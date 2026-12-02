@@ -25,6 +25,9 @@ GH_PR_READ_SUBCOMMANDS = {"view", "diff", "checks", "list"}
 GRADLE_TASKS = {"assembleDebug", "testDebugUnitTest", "spotlessCheck", "lint", "lintDebug"}
 GRADLE_OPTIONS = {"-q", "--quiet", "--console=plain", "--offline", "--continue", "--stacktrace"}
 
+# The guard's own tests (see CLAUDE.md); no other Python is allowed.
+HOOK_TESTS = ["-m", "unittest", "discover", "-s", ".claude/hooks"]
+
 BACKLOG_READ = {("task", "view"), ("task", "list"), ("doc", "view"), ("doc", "list"), ("search",)}
 
 
@@ -110,6 +113,8 @@ def is_allowed(command: str) -> bool:
     program, args = tokens[0], tokens[1:]
     if program == "pwd":
         return not args
+    if program == "python":
+        return args == HOOK_TESTS
     if program == "git":
         return is_allowed_git(args)
     if program == "gh":
@@ -133,7 +138,8 @@ def main() -> int:
     print(
         "Blocked: the projektmanager reviewer may only run single read-only commands "
         "(git status/diff/log/show/rev-parse/merge-base/ls-files, gh pr view/diff/checks/list, "
-        "backlog task view/list, backlog doc view/list, backlog search, ./gradlew check tasks) "
+        "backlog task view/list, backlog doc view/list, backlog search, ./gradlew check tasks, "
+        "python -m unittest discover -s .claude/hooks) "
         "and `backlog task edit <nr> --append-notes '<review>'`. "
         "No chaining, redirection, `$` or backticks.",
         file=sys.stderr,

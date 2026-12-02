@@ -21,6 +21,7 @@ ALLOWED = [
     "backlog task edit 29 --append-notes '### Review SG-29 (Projektmanager)\n\n| K4 `./gradlew lint` | entfällt |\nKosten $0\n\nREVIEW-ERGEBNIS: BESTANDEN'",
     "backlog task edit SG-10.1 --append-notes 'Text mit | Pipe; und > im Zitat'",
     "pwd",
+    "python -m unittest discover -s .claude/hooks",
 ]
 
 BLOCKED = [
@@ -52,6 +53,7 @@ BLOCKED = [
     "backlog task edit 29 --notes 'replaced'",
     "backlog task create 'neu'",
     "python -c 'print(1)'",
+    "python -m unittest discover -s app",
     "echo hi > file",
     "",
     "git status 'unterminated",

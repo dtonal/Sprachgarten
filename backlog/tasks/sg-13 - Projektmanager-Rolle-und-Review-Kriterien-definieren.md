@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-02T09:46:56Z'
-updated_date: '2026-12-02T19:36:31Z'
+updated_date: '2026-12-02T19:38:26Z'
 labels:
   - konzept
   - workflow
@@ -47,7 +47,7 @@ Festlegen, was das Review eines Tasks prüft: Akzeptanzkriterien tatsächlich er
 <!-- SECTION:PLAN:BEGIN -->
 1. Review-Kriterien als eigenes Dokument (doc-5) unter backlog/docs/workflow/: Prüfkriterien, blockierend vs. Hinweis, Ablauf, Ausgabeformat. Einzige Quelle für lokalen Agenten und GitHub Action (SG-14).
 2. .claude/agents/projektmanager.md: Werkzeuge Read, Grep, Glob, Bash; kein Edit/Write. Bash nur über PreToolUse-Hook mit Allowlist lesender Befehle (git, gh pr view/diff/checks, backlog view/list/search, gradlew-Prüfaufgaben) plus backlog task edit --append-notes zum Ablegen des Reviews.
-3. Hook-Skript .claude/hooks/projektmanager-bash-guard.py und Tests der Allowlist.
+3. Hook-Skript .claude/hooks/projektmanager_bash_guard.py und Tests der Allowlist.
 4. Beispiel-Review für SG-29 durchführen, Ergebnis in den Implementation Notes von SG-29 ablegen (Backlog.md hat keine Kommentare).
 5. CLAUDE.md: Review-Schritt und Arbeiten aus der Sitzung, die den Worktree anlegt.
 6. PR.
@@ -65,6 +65,52 @@ Abweichungen:
 - Beispiel-Review lief per claude -p --agent projektmanager im Worktree, weil die Sitzung im Hauptordner gestartet war und den im Branch neuen Agenten nicht kannte. Hook-Funktionstest dabei: ls wurde blockiert. Ergebnis SG-29: BESTANDEN, Hinweise zu K3 (DoD nicht abgehakt), K8, K12.
 - CLAUDE.md: Die Sitzung, die den Worktree anlegt, arbeitet direkt darin weiter (Wunsch des Entwicklers). Review-Schritt nach Schritt 4 ergänzt, DoD-Punkte als entfällt begründen (Befund aus dem SG-29-Review).
 - DoD #1–#4 entfallen: keine Änderung an App-Code, Build oder UI.
+
+### Review SG-13 (Projektmanager, 2026-12-02)
+
+Geprüft: Branch sg-13-projektmanager-review, Stand 51e720d
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | Hinweis |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | entfällt |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | Hinweis |
+| K9 Task-Dokumentation | Hinweis |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung | entfällt |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K2: AC #4 verlangt einen Task-Kommentar. Backlog.md kennt keine Kommentare, das Beispiel-Review steht in den Implementation Notes von SG-29 (Diff von `backlog/tasks/sg-29 - …md`, Abschnitt „Review SG-29“ mit Ergebniszeile BESTANDEN). Die Abweichung ist in den Notizen begründet und für den Zweck gleichwertig. Die Hook-Tests (`python -m unittest discover -s .claude/hooks`) konnte der Reviewer nicht selbst ausführen, weil der Bash-Wächter `python` nicht zulässt; Grundlage ist die Notiz „grün“.
+- K8: Commit 51e720d ergänzt `__pycache__/` in `.gitignore` (Zeile 23); klein und direkt zugehörig (Python-Hook-Tests), aber in den Notizen nicht genannt. Die Änderung in CLAUDE.md Schritt 1 und 7 (Sitzung, die den Worktree anlegt, arbeitet darin weiter) geht über die AC hinaus, ist aber in den Notizen als Wunsch des Entwicklers begründet und im Plan (Schritt 5) angekündigt.
+- K9: Plan Schritt 3 nennt `.claude/hooks/projektmanager-bash-guard.py` (Bindestriche), die Datei heißt `projektmanager_bash_guard.py`. Die Notizen nennen den richtigen Namen, erklären die Abweichung aber nicht.
+
+Belege zu den ok- und entfällt-Kriterien:
+- K1: Branch sg-13-projektmanager-review, beide Commits mit Titel „SG-13: …“ (git log --oneline 9f1d9da..HEAD: 40d4795, 51e720d).
+- K2 (sonst): AC #1 und #2 durch doc-5, Abschnitt Prüfkriterien K1–K12 mit B/H je Kriterium; AC #3 durch `.claude/agents/projektmanager.md` mit `tools: Read, Grep, Glob, Bash` ohne Edit/Write und PreToolUse-Hook, der Bash auf eine Allowlist begrenzt (`projektmanager_bash_guard.py`, Tests für Verkettung, Umleitung, `$()`, Backticks, Zeilenumbrüche, `git diff --output`, `gradlew spotlessApply`, `gh pr merge`).
+- K3: DoD #5 und #6 abgehakt; #1–#4 in den Notizen als „entfallen: keine Änderung an App-Code, Build oder UI“ begründet. DoD-Punkte entsprechen `backlog/config.yml`.
+- K4: Diff enthält keine Dateien unter `app/`, `gradle/`, `*.gradle.kts` oder `.editorconfig` (git diff --stat: nur `.claude/`, `.gitignore`, CLAUDE.md, Backlog-Dateien).
+- K5: Keine Änderung in `core.*`.
+- K6: Python-Code, Bezeichner und Kommentare auf Englisch; doc-5, Agent-Prompt, CLAUDE.md und Task-Texte auf Deutsch. Keine App-Architektur berührt.
+- K7: doc-5 ist neu und widerspricht doc-3 E19 nicht; Ablage als PR-Review in SG-14 und Beschränkung auf den Repo-Besitzer (E19 Bedingung 4) bleiben unberührt.
+- K10: Offene Punkte (GitHub Action) liegen in SG-14, das als Folge-Task existiert; keine TODO/FIXME im Diff.
+- K11: Keine Namen, E-Mail-Adressen (nur noreply im Co-Authored-By), absoluten Benutzerpfade, Secrets oder Workflows im Diff und in den Commit-Nachrichten; Personen nur als „der Entwickler“.
+- K12: Noch kein PR.
+
+REVIEW-ERGEBNIS: BESTANDEN
+
+Nach dem Selbst-Review von SG-13 (BESTANDEN, drei Hinweise) ergänzt:
+- .gitignore: __pycache__/, weil die Hook-Tests Python-Cache erzeugen
+- Der Wächter erlaubt genau python -m unittest discover -s .claude/hooks, damit der Reviewer die Hook-Tests selbst ausführen kann (doc-5 K4, Agent-Vorgehen Schritt 4)
+- Dateiname im Plan korrigiert (projektmanager_bash_guard.py)
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
