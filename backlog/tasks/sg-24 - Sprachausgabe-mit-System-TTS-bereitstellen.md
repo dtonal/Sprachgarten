@@ -1,0 +1,37 @@
+---
+id: SG-24
+title: Sprachausgabe mit System-TTS bereitstellen
+status: To Do
+assignee: []
+created_date: '2026-12-02T18:37:32Z'
+labels:
+  - app
+  - audio
+milestone: m-1
+dependencies:
+  - SG-17
+  - SG-19
+documentation:
+  - backlog/docs/konzept/doc-3 - Sprachgarten-–-Architektur-Entscheidungen.md
+priority: high
+type: feature
+ordinal: 25000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Wörter und Beispielsätze werden vorgelesen (doc-2 #7). Stufe 2 der Übungsleiter (Hörverstehen) funktioniert nur mit Audio. Im MVP kommt die eingebaute Android-Sprachausgabe zum Einsatz, offline und ohne Kosten (doc-3 E13). Später soll Cloud-TTS sie ersetzen. Deshalb steckt die Sprachausgabe hinter einer Schnittstelle in `core.audio`, und der Rest der App kennt keinen Anbieter (E16, CLAUDE.md).
+
+Die App funktioniert im MVP vollständig offline und hat keine Internet-Berechtigung (E18). Welche Stimmen auf den Zielgeräten taugen, klärt SG-17. Welche Sprache und Variante gesprochen wird (`es-ES`, `sv-SE`), liefert das Sprachmodul (SG-19).
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Die Sprachausgabe ist über eine Schnittstelle in core.audio nutzbar, die System-TTS ist eine Implementierung davon
+- [ ] #2 Die Stimme richtet sich nach dem Sprachmodul (es-ES bzw. sv-SE)
+- [ ] #3 Die Ausgabe funktioniert ohne Netzverbindung; das Manifest enthält keine Internet-Berechtigung
+- [ ] #4 Fehlt die Stimme auf dem Gerät, zeigt die App einen verständlichen Hinweis statt abzustürzen, und das Training ohne Audio bleibt möglich
+- [ ] #5 Außerhalb von core.audio und di greift kein Code auf die Android-TTS zu
+- [ ] #6 Im Emulator geprüft: Wort und Satz werden in beiden Sprachen vorgelesen
+<!-- AC:END -->
