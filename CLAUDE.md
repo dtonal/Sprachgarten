@@ -82,7 +82,7 @@ Jeder Task läuft auf einem eigenen Branch in einem eigenen Git-Worktree und end
 - Worktree: Geschwisterordner außerhalb des Projekts, `../Sprachgarten-worktrees/<branch>`. Nie im Projektordner, sonst sehen Gradle, Android Studio und Backlog.md die Dateien doppelt.
 - Der Hauptordner bleibt immer auf `main`. Dort wird nur Backlog-Pflege ohne Umsetzung (Tasks anlegen, planen) direkt committet.
 - Commit-Nachricht: `SG-<nr>: <Titel>`, Details als Aufzählung im Body. Die aktualisierte Task-Datei aus `backlog/` wird mit der Umsetzung zusammen committet.
-- Gemergt wird nur per Squash-Merge, nur durch den Entwickler. Claude Code merged nicht. Merge = Task Done.
+- Gemergt wird nur per Squash-Merge, nur durch den Entwickler. Claude Code merged nicht. Merge = Task Done. Das gilt bis SG-16: Danach werden PRs mit dem Label `low-risk` nach grünem CI und Claude-Review automatisch gemergt (`gh pr merge --auto`).
 
 ### Ablauf
 
