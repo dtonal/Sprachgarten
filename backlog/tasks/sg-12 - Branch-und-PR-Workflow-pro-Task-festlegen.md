@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-02T09:46:54Z'
-updated_date: '2026-12-02T18:12:51Z'
+updated_date: '2026-12-02T18:13:25Z'
 labels:
   - setup
   - workflow
@@ -29,7 +29,7 @@ Arbeitsablauf für Claude Code definieren und in der CLAUDE.md festhalten: pro T
 - [x] #1 Branch-Namensschema ist in der CLAUDE.md beschrieben
 - [x] #2 Ablauf Umsetzung → Commit → PR ist in der CLAUDE.md beschrieben
 - [x] #3 PR-Vorlage (.github/pull_request_template.md) mit Task-ID und Akzeptanzkriterien existiert
-- [ ] #4 Ein erster Test-PR wurde nach dem Ablauf erstellt
+- [x] #4 Ein erster Test-PR wurde nach dem Ablauf erstellt
 - [x] #5 Arbeit an einem Task im eigenen Git-Worktree ist in der CLAUDE.md beschrieben, inkl. Ort, Einrichtung, Backlog-Nutzung und Aufräumen
 <!-- AC:END -->
 
@@ -68,6 +68,8 @@ Entscheidungen des Entwicklers (2026-12-02): Worktrees werden Teil von SG-12 (ne
 `gh` ist installiert und angemeldet, liegt in dieser Claude-Code-Sitzung aber nicht im PATH (vermutlich nach dem Start der Sitzung installiert). Nach einem Neustart der Sitzung sollte `gh` direkt funktionieren.
 
 Zusätzlich festgelegt: Der Hauptordner bleibt auf `main`; Backlog-Pflege ohne Umsetzung (Tasks anlegen, planen) wird dort direkt committet, damit Task-IDs nicht in parallelen Branches doppelt vergeben werden. Claude Code merged nicht; gemergt wird per Squash durch den Entwickler.
+
+2026-12-02: Erster PR nach dem Ablauf erstellt: https://github.com/dtonal/Sprachgarten/pull/1
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
