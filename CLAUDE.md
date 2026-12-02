@@ -157,6 +157,7 @@ Weitere Regeln aus dem öffentlichen Repo:
 
 - Secrets liegen nie im Projektordner, auch nicht in ignorierten Dateien. Claude Code kann alles im Projektordner lesen.
 - Secrets legt nur der Entwickler per Hand ab. Claude Code erzeugt, liest, kopiert oder verschiebt keine Secrets und gibt keine Werte aus.
+- `.claude/settings.json` verbietet zusätzlich das Lesen typischer Secret-Dateien (Signierordner, `~/.gradle/gradle.properties`, `*.jks`, `*.keystore`, `*.kdbx`, `.env`). Das ist nur ein Zusatzschutz: Shell-Befehle können ihn umgehen. Dieselbe Datei gibt Gradle-Wrapper, Git-Lesebefehle sowie `git add` und `git commit` ohne Rückfrage frei; `git push` und destruktive Befehle fragen weiter nach. Persönliche Zusatzfreigaben gehören in `.claude/settings.local.json`.
 - Einziges Secret im MVP ist der Release-Signierschlüssel:
   - Keystore: `%USERPROFILE%\.android-signing\sprachgarten-release.jks`
   - Pfad und Passwörter: `%USERPROFILE%\.gradle\gradle.properties` mit `SPRACHGARTEN_STORE_FILE`, `SPRACHGARTEN_STORE_PASSWORD`, `SPRACHGARTEN_KEY_ALIAS`, `SPRACHGARTEN_KEY_PASSWORD`. `app/build.gradle.kts` liest nur diese Namen.
