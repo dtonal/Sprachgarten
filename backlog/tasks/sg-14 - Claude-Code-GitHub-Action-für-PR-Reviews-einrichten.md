@@ -4,7 +4,7 @@ title: Claude-Code-GitHub-Action für PR-Reviews einrichten
 status: To Do
 assignee: []
 created_date: '2026-12-02T09:47:06Z'
-updated_date: '2026-12-02T17:30:20Z'
+updated_date: '2026-12-02T18:28:26Z'
 labels:
   - setup
   - workflow
@@ -43,4 +43,6 @@ Claude-Code-GitHub-Action per /install-github-app einrichten. Review-Workflow so
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-02 (aus SG-4): Das Repo ist öffentlich (doc-3 E19). Jeder kann Issues, PRs und Kommentare schreiben. Fork-PRs bekommen keine Secrets, Kommentar-Trigger (issue_comment, pull_request_review_comment) laufen aber im Kontext des Repos mit Secrets. Deshalb Trigger auf den Besitzer beschränken (z. B. über `author_association == 'OWNER'` bzw. die entsprechenden Optionen der Action) und keine Workflows mit `pull_request_target` verwenden, die fremden Code auschecken. Die Fork-Freigabe (`approval_policy = all_external_contributors`) ist bereits gesetzt.
+
+2026-12-02 (nach SG-12): PR-Erstellung ist auf Collaborators beschränkt (`pull_request_creation_policy = collaborators_only`, doc-3 E19 Bedingung 7). Falls die Claude-Action selbst PRs anlegen soll, prüfen, ob die GitHub-App das unter dieser Einstellung darf.
 <!-- SECTION:NOTES:END -->

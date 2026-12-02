@@ -256,6 +256,11 @@ Sprachgarten/        Repository-Wurzel
 4. **GitHub Actions absichern.** Workflows aus Fork-PRs externer Personen laufen nur nach Freigabe (Repo-Einstellung `approval_policy = all_external_contributors`, gesetzt am 02.12.2026). Die Claude-Code-Action (SG-14) reagiert nur auf PRs und Kommentare des Repo-Besitzers, damit Fremde keine Läufe auf Kosten des Entwicklers auslösen oder Claude über Kommentare Anweisungen unterschieben können.
 5. **Rückweg möglich, aber nicht vollständig.** Das Repo kann jederzeit wieder privat gestellt werden; bis dahin erstellte Klone und Forks bleiben jedoch bestehen.
 6. **Keine Lizenzdatei vorerst.** Ohne LICENSE darf der Code angesehen, aber nicht weiterverwendet werden. Ob eine Open-Source-Lizenz hinzukommt, ist bewusst offen.
+7. **PRs und Merges eingeschränkt** (gesetzt am 02.12.2026 nach SG-12). Fremde Konten dürfen Issues und Kommentare schreiben, aber keine PRs mehr anlegen:
+   - PRs dürfen nur Collaborators anlegen (`pull_request_creation_policy = collaborators_only`). Einziger Collaborator ist der Entwickler; Claude Code pusht mit dessen Konto. Fremder Code und fremde PR-Texte gelangen so gar nicht erst in Review-Läufe (zweite Schutzschicht zu Bedingung 4).
+   - Nur Squash-Merge ist erlaubt, Commit-Titel ist der PR-Titel (`allow_merge_commit = false`, `allow_rebase_merge = false`, `squash_merge_commit_title = PR_TITLE`). Das setzt die Merge-Regel aus CLAUDE.md technisch durch.
+   - Branches werden nach dem Merge automatisch gelöscht (`delete_branch_on_merge = true`).
+   - Offen: Ob PRs von GitHub-Apps (z. B. Claude-App, Dependabot) unter `collaborators_only` angelegt werden dürfen, ist ungeprüft. Wird in SG-14 getestet, falls die Action selbst PRs anlegen soll.
 
 ---
 
