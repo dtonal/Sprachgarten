@@ -1,0 +1,236 @@
+---
+id: doc-3
+title: Sprachgarten – Architektur-Entscheidungen
+type: specification
+created_date: '2026-12-01T19:06:15Z'
+updated_date: '2026-12-01T19:36:30Z'
+tags:
+  - konzept
+  - architektur
+---
+# Sprachgarten – Architektur-Entscheidungen
+
+*Ergebnis von SG-2 · Grundlage: doc-1 (Konzeptentwurf), doc-2 (Vision & MVP) · Status: entschieden (Stand 01.12.2026)*
+
+Jede Entscheidung folgt dem Muster „Wir nehmen X, weil Y“. Bewusst vertagte Punkte stehen am Ende.
+
+---
+
+## Rahmen aus SG-1 (doc-2)
+
+- Android, Installation per APK, kein Play Store
+- MVP rein lokal: kein LLM und kein Backend zur Laufzeit, kein Konto, kein Sync
+- Ein Profil pro Gerät
+
+---
+
+## E1 – Sprache und UI
+
+**Entscheidung:** Kotlin, Jetpack Compose mit Material 3.
+
+**Begründung:** Heutiger Android-Standard. Compose ist deklarativ und gut testbar, und Claude Code kennt diesen Stack am besten. Kotlin ist für einen Java-Entwickler schnell lesbar.
+
+## E2 – Architekturmuster
+
+**Entscheidung:** MVVM mit unidirektionalem Datenfluss: Compose-Screens beobachten `StateFlow` aus `ViewModel`s, die Logik liegt in Use-Cases/Services, der Datenzugriff in Repositories.
+
+**Begründung:** Von Google empfohlenes Muster für Compose, verbreitet und gut dokumentiert. Die Fachlogik (Lernermodell, Spaced Repetition, Sitzungsplaner) bleibt so UI-frei und unit-testbar.
+
+## E3 – Dependency Injection
+
+**Entscheidung:** Hilt.
+
+**Begründung:** Android-Standard mit offizieller Integration für ViewModels und Compose-Navigation. Er erlaubt, die Sprachmodule als Implementierungen einer gemeinsamen Schnittstelle einzubinden (z. B. per Multibinding), ohne dass der Kern die konkreten Module kennt.
+
+## E4 – Mindest-Android-Version
+
+**Entscheidung:** `minSdk` 35 (Android 15). `targetSdk`/`compileSdk` = jeweils aktuelle stabile Version beim Anlegen des Projekts (SG-5).
+
+**Begründung:** Beide Zielgeräte laufen mit Android 15. Da die App nur für den Eigengebrauch ist, gibt es keinen Grund, ältere Versionen zu unterstützen. Das vereinfacht Code und Tests.
+
+## E5 – Modulstruktur
+
+**Entscheidung:** Ein einziges Gradle-Modul (`:app`) mit klarer Package-Grenze zwischen sprachunabhängigem Kern und Sprachmodulen.
+
+**Begründung:** Für ein kleines Projekt ist ein Modul einfacher zu bauen und für Claude Code leichter zu überblicken. Die Trennung von Kern und Sprachen aus doc-1 wird über Packages und eine Abhängigkeitsregel abgesichert. Ein späteres Aufteilen in Gradle-Module bleibt möglich, weil die Grenze von Anfang an sauber ist.
+
+**Package-Struktur (relativ zum Basis-Package, das in SG-5 festgelegt wird):**
+
+```
+core/          sprachunabhängiger Kern
+  model/       Domänenmodelle (Lemma, Lernstand, Sitzung …)
+  learner/     Lernermodell
+  srs/         Spaced Repetition
+  session/     Sitzungsplaner
+  data/        Datenbank, Repositories
+  audio/       Schnittstelle Sprachausgabe (E13)
+  ai/          Schnittstelle KI-Funktionen (E16) – im MVP noch leer
+  ui/          Screens, ViewModels, Theme
+lang/
+  api/         Schnittstelle LanguageModule (Lemmatisierung, Besonderheiten, Metadaten)
+  es/          Sprachmodul Spanisch
+  sv/          Sprachmodul Schwedisch
+di/            Hilt-Module, verdrahtet Kern und Sprachmodule
+```
+
+**Abhängigkeitsregel:**
+
+- `core` darf nur `lang.api` kennen, niemals `lang.es` oder `lang.sv`.
+- `lang.es` und `lang.sv` dürfen `lang.api` und `core.model` nutzen.
+- Nur `di` kennt die konkreten Sprachmodule.
+- Die Regel soll automatisch geprüft werden (z. B. per Architektur-Test). Umsetzung in SG-7.
+
+## E6 – Datenbank
+
+**Entscheidung:** Room (SQLite).
+
+**Begründung:** Offizielle Jetpack-Bibliothek, gut mit Kotlin Coroutines/Flow integriert, Schema-Migrationen eingebaut. Für eine rein lokale App mit relationalen Daten (Lexikon, Lernstand pro Lemma, Wiederholungsdaten) die naheliegende Wahl.
+
+## E7 – Trennung von Lexikon und Lernerdaten
+
+**Entscheidung:** Zwei getrennte Room-Datenbanken:
+
+- **Lexikon-DB:** schreibgeschützt, wird mit der App ausgeliefert, enthält Einträge beider Sprachen.
+- **Lerner-DB:** veränderlich, enthält Lernstand, Wiederholungsdaten und Sitzungsverlauf.
+
+Verbunden sind beide ausschließlich über eine **stabile Eintrags-ID** (Wort oder feste Wendung). Die Lerner-DB speichert keine Lexikon-Inhalte, nur IDs.
+
+**Begründung:** Das Lexikon wird außerhalb der App verbessert und per App-Update ersetzt. Durch die Trennung kann die Lexikon-DB komplett ausgetauscht werden, ohne den Lernfortschritt anzutasten. Die Anforderung an stabile IDs ist in SG-10.2 (AC #8) aufgenommen.
+
+**Folgerungen:**
+
+- Die Lexikon-DB trägt eine Versionsnummer. Bei neuer Version wird sie vollständig ersetzt; eine Migration ist nicht nötig, weil sie keine Nutzerdaten enthält.
+- Die Lerner-DB wird mit echten Room-Migrationen gepflegt, nie destruktiv.
+- Verweist die Lerner-DB auf eine ID, die im neuen Lexikon fehlt oder als veraltet markiert ist, wird der Eintrag beim Training übersprungen, aber nicht gelöscht.
+
+## E8 – Auslieferung des Lexikons
+
+**Entscheidung:** Das Aufbereitungsskript erzeugt aus dem JSON-Austauschformat (SG-10.2) eine fertige SQLite-Datei mit dem Room-Schema der Lexikon-DB. Sie liegt in den App-Assets und wird per `createFromAsset` übernommen. Die App selbst liest kein JSON.
+
+**Begründung:** Kein Importcode und keine Wartezeit beim ersten Start in der App. Das JSON bleibt die lesbare, versionierbare Quelle; die SQLite-Datei ist ein reines Build-Ergebnis.
+
+**Folgerung:** Das Skript muss das Room-Schema der Lexikon-DB exakt treffen. Das exportierte Room-Schema (JSON) dient als Vertrag zwischen App und Skript, ein Test prüft die Übereinstimmung.
+
+## E9 – Datensicherung
+
+**Entscheidung:** Android Auto Backup für die Lerner-DB. Die Lexikon-DB wird vom Backup ausgeschlossen. Ein manueller Export/Import kommt erst nach dem MVP.
+
+**Begründung:** Auto Backup läuft ohne eigenen Code über das Google-Konto und deckt den Handywechsel ab. Das Lexikon kommt ohnehin mit der App und muss nicht gesichert werden. Ein eigener Export lohnt erst, wenn Auto Backup nicht reicht.
+
+## E10 – Spaced-Repetition-Algorithmus
+
+**Entscheidung:** FSRS, selbst implementiert im Package `core.srs`, mit den veröffentlichten Standardparametern und ohne Parameter-Optimierung. Eine offizielle Referenzimplementierung (z. B. py-fsrs) dient als Vorlage; deren Testfälle werden als Unit-Tests übernommen.
+
+**Begründung:** Der Algorithmus besteht aus wenigen Formeln und ist gut dokumentiert. Eine eigene Umsetzung vermeidet eine Abhängigkeit von einer Community-Portierung mit unklarer Pflege im Kern der App. Die übernommenen Testfälle sichern die Korrektheit. Eine Optimierung der Parameter lohnt erst mit genug eigenen Wiederholungsdaten.
+
+## E11 – Lernstand pro Eintrag
+
+**Entscheidung:** Pro Lexikon-Eintrag und Lerner werden in der Lerner-DB geführt:
+
+- **ein** FSRS-Wiederholungsstand (bestimmt, *wann* der Eintrag wieder dran ist)
+- die **Stufe auf der Übungsleiter** (1–4, bestimmt, *welche* Übung kommt)
+- der Status (*unbekannt → im Training → sitzt*, sowie *ignoriert*)
+
+Rezeptives und produktives Wissen werden im MVP nicht getrennt geführt; die Stufe bildet es grob ab (Stufen 1–2 verstehen, 3–4 benutzen).
+
+**Begründung:** Ein Stand pro Eintrag hält Modell und Sitzungsplanung einfach. Eine Trennung nach rezeptiv/produktiv wird erst mit Stufe 5 und Gesprächen relevant und lässt sich dann ergänzen.
+
+## E12 – Automatische Bewertung
+
+**Entscheidung:** Die App leitet die FSRS-Bewertung automatisch aus der Antwort ab. Es gibt keine Selbsteinschätzung durch den Lernenden.
+
+**Begründung:** Passt zum Grundprinzip „keine manuelle Pflege“ (doc-1) und hält die Sitzungen schnell.
+
+**Nicht Teil dieser Entscheidung:** Die genauen Regeln für Auf- und Abstieg auf der Leiter, die Abbildung auf die FSRS-Bewertungen, die Wirkung von „kenne ich schon“ und die Kriterien für „sitzt“. Sie werden in **SG-11** konzipiert, weil sie nach den ersten Wochen Nutzung nachjustiert werden sollen.
+
+## E13 – Sprachausgabe (TTS)
+
+**Entscheidung:**
+
+- **MVP:** eingebaute Android-Sprachausgabe (System-TTS, offline).
+- **Nach dem MVP (Zielbild):** Cloud-Sprachausgabe zur Laufzeit. Wie der Cloud-Dienst angebunden wird, folgt E16.
+- Beides steckt hinter einer gemeinsamen Schnittstelle in `core.audio`, sodass der Umstieg den Rest der App nicht berührt.
+
+**Begründung:** System-TTS kostet nichts, braucht keine Aufbereitung und funktioniert offline – ideal für das MVP. Für später ist Cloud-TTS zur Laufzeit vorgegeben statt vorab erzeugter Audiodateien, weil sie auch Texte abdeckt, die die App erst zur Laufzeit erzeugt (Mini-Geschichten, Gespräche), die APK klein hält und keine Neuerzeugung bei Lexikon-Änderungen braucht.
+
+**Folgerungen:**
+
+- Vor dem Bau werden die System-Stimmen für Spanisch und Schwedisch auf beiden Zielgeräten installiert und angehört.
+- Wie sich die Sprachausgabe nach dem Umstieg ohne Netz verhält, ist noch offen (siehe E18).
+- Bereits abgespielte Cloud-Audios können lokal zwischengespeichert werden, um Kosten und Wartezeit zu sparen (Detail für später).
+
+## E14 – Sprachvarianten
+
+**Entscheidung:** Spanisch wird in der europäischen Variante gelernt (Spanien, `es-ES`), Schwedisch als Standardschwedisch (`sv-SE`). Die Variante ist eine Eigenschaft des Sprachmoduls.
+
+**Begründung:** Person A will das Spanisch vor allem in Spanien nutzen. Für Schwedisch gibt es keine sinnvolle Alternative zum Standard.
+
+**Folgerungen:**
+
+- Sprachausgabe nutzt die Stimmen `es-ES` und `sv-SE`.
+- Lexikon (SG-10): Wortschatz in spanischer Ausprägung (z. B. *coche*, *ordenador*); Häufigkeitslisten und Beispielsätze möglichst aus Quellen aus Spanien; lateinamerikanische Alternativen dürfen als Zusatzinfo vorkommen, sind aber nicht Lernziel.
+- Grammatik: *vosotros* gehört zum Lernstoff.
+
+## E15 – KI für die Lexikon-Aufbereitung (MVP)
+
+**Entscheidung:** Die einmalige KI-Anreicherung des Lexikons (Übersetzungen, Beispielsätze, Markierung des Zielworts, feste Wendungen) erledigt Claude direkt über Claude Code, in überschaubaren Paketen. Es gibt dafür keinen eigenen API-Zugang und kein Skript, das eine KI-API aufruft.
+
+**Begründung:** Claude Code ist ohnehin im Einsatz, also kein zusätzlicher Key, kein Abo und keine Secret-Verwaltung. Die Aufbereitung läuft einmalig und außerhalb der App, da lohnt eine eigene API-Anbindung nicht.
+
+**Folgerungen:**
+
+- Im MVP gibt es nirgends einen KI-API-Key – weder in der App noch in den Tools (relevant für SG-3).
+- Damit das Lexikon trotzdem wiederholbar entsteht (SG-10, AC #3), werden die Arbeitsanweisungen (Prompts), die Aufteilung in Pakete und die Prüfregeln im Repository abgelegt. Die Ergebnisse werden als JSON im Austauschformat versioniert.
+- Die Qualitätsprüfung bleibt wie in SG-10.4 beschrieben: automatische Plausibilitätsprüfungen plus eine Stichprobe, die gegen ein Wörterbuch geprüft wird.
+- **Rückfallebene:** Zeigt sich in SG-10.4, dass der Umfang über Claude Code nicht sinnvoll machbar ist (Nutzungslimits, Zeitaufwand), wird nach Rücksprache mit Person A auf die API gewechselt. Dann gelten die Key-Regeln aus SG-3.
+
+## E16 – KI-Funktionen und Backend nach dem MVP
+
+**Entscheidung:** Ob es nach dem MVP ein eigenes Backend gibt und welcher KI-Anbieter genutzt wird, wird **bewusst erst entschieden, wenn die erste KI-Funktion ansteht** (z. B. Gespräche, Bewertung freier Antworten, Mini-Geschichten). Festgelegt ist jetzt nur: KI-Funktionen und Cloud-Sprachausgabe werden in der App hinter eigenen Schnittstellen gekapselt (`core.ai`, `core.audio`). Der Rest der App kennt weder Anbieter noch Anbindungsweg.
+
+**Begründung:** Für das MVP ist kein Backend nötig, und für die Zeit danach sind mehrere Wege gleichwertig denkbar. Mit sauberen Schnittstellen bleibt der Weg später austauschbar, ohne dass jetzt etwas gebaut oder betrieben werden muss.
+
+**Mögliche Wege (für die spätere Entscheidung):**
+
+1. **API-Key direkt in der App:** am einfachsten, ohne Server. Vertretbar, weil die APK nur auf zwei eigenen Geräten liegt; Absicherung über ein Ausgabenlimit beim Anbieter.
+2. **Schlanker Weiterleitungsdienst** (eine einzelne Cloud-Funktion): hält den Key, kaum Wartung.
+3. **Eigenes Backend:** lohnt erst, wenn es mehr als Weiterleitung leisten soll, z. B. die nächtliche Textquellen-Pipeline aus doc-1. Auch diese könnte alternativ als geplanter Job (z. B. GitHub Actions) laufen.
+
+**Folgerung:** SG-3 (API-Keys) betrifft im MVP nur die Grundhygiene (Secret-Dateien in `.gitignore`); die Frage Backend/Proxy wird auf diese spätere Entscheidung verschoben.
+
+## E17 – Aufbereitungs-Tools und Repository-Struktur
+
+**Entscheidung:** Die Werkzeuge rund um das Lexikon (Prüfskripte, Umwandlung JSON → SQLite, später ggf. Lemmatisierung) werden in **Python** geschrieben. Sie liegen im **selben Repository** wie die App, im Ordner `tools/` neben dem Android-Projekt.
+
+```
+Sprachgarten/        Repository-Wurzel
+  app/               Android-App (Gradle-Modul :app)
+  tools/             Python-Werkzeuge für die Lexikon-Aufbereitung
+  backlog/           Backlog.md (Tasks, Dokumente)
+```
+
+**Begründung:** Die im Konzept vorgesehenen Sprachbibliotheken (spaCy, Stanza) sowie Werkzeuge für Datenaufbereitung sind in Python zu Hause. Ein gemeinsames Repository hält App, Room-Schema (Vertrag aus E8) und Tools in einem Stand, sodass Schemaänderungen und Tool-Anpassungen zusammen versioniert und gemeinsam getestet werden können.
+
+**Folgerungen:**
+
+- Die Python-Abhängigkeiten werden in einer Projektdatei unter `tools/` festgehalten, damit die Umgebung reproduzierbar ist.
+- Wo die Lexikon-Daten (JSON, Prompts, Prüfregeln) genau abgelegt werden, legt SG-10 fest.
+
+## E18 – Offline-Anforderungen
+
+**Entscheidung:**
+
+- **MVP:** Die App funktioniert vollständig offline – Training, Fortschritt und Sprachausgabe. Sie benötigt keine Internet-Berechtigung für ihre Funktionen.
+- **Nach dem MVP:** Training und Fortschritt bleiben immer offline nutzbar. KI-Funktionen (Gespräche, Bewertung freier Antworten, Generierung) dürfen eine Internetverbindung voraussetzen und sind ohne Netz nicht verfügbar.
+
+**Begründung:** Das tägliche Vokabeltraining soll überall funktionieren, auch unterwegs ohne Empfang. KI-Funktionen sind ohne Netz technisch nicht sinnvoll machbar und ein Zusatz, kein Kern.
+
+**Bewusst offen:** Wie sich die Sprachausgabe nach dem Umstieg auf Cloud-TTS ohne Netz verhält (z. B. Rückfall auf System-TTS, nur zwischengespeicherte Audios oder keine Ausgabe). Wird zusammen mit dem Umstieg (E13/E16) entschieden.
+
+---
+
+## Bewusst vertagt
+
+- Backend und KI-Anbieter nach dem MVP (E16)
+- Offline-Verhalten der Sprachausgabe nach dem Umstieg auf Cloud-TTS (E18)
+- Regeln für Übungsleiter und Wiederholung (SG-11)
