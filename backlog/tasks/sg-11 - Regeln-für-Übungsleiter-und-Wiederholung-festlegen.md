@@ -4,11 +4,11 @@ title: Regeln für Übungsleiter und Wiederholung festlegen
 status: To Do
 assignee: []
 created_date: '2026-12-01T19:19:37Z'
-updated_date: '2026-12-02T16:59:48Z'
+updated_date: '2026-12-02T18:30:43Z'
 labels:
   - konzept
   - lernlogik
-milestone: m-0
+milestone: m-1
 dependencies:
   - SG-2
 documentation:

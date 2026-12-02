@@ -1,11 +1,11 @@
 ---
 id: SG-4
-title: Privates GitHub-Repo als Remote einrichten
+title: GitHub-Repo als Remote einrichten
 status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-01T18:42:52Z'
-updated_date: '2026-12-02T17:30:20Z'
+updated_date: '2026-12-02T18:30:43Z'
 labels:
   - setup
 milestone: m-0
@@ -62,6 +62,8 @@ GitHub-Plan: Free (persönliches Konto). Ergebnis für private Repos:
 - Actions-Einstellung gesetzt: Workflows aus Fork-PRs aller externen Personen brauchen Freigabe (`approval_policy = all_external_contributors`).
 - Nachgeprüft: Branch-Schutz-API antwortet jetzt mit 404 „Branch not protected“ statt 403, Rulesets-API liefert eine leere Liste, `allow_auto_merge` lässt sich setzen (testweise true, danach wieder false). Damit sind SG-15 und SG-16 ohne Pro-Abo umsetzbar.
 - Folgeanpassungen: CLAUDE.md (Datenschutz-Abschnitt), SG-9, SG-10, SG-10.1, SG-14, SG-15, SG-16.
+
+2026-12-02 (Projekt-Review): Titel von „Privates GitHub-Repo als Remote einrichten“ geändert, weil das Repo inzwischen öffentlich ist (doc-3 E19). AC #1 und #2 beschreiben den Stand zum Abschluss der Task und bleiben unverändert.
 <!-- SECTION:NOTES:END -->
 
 ## Comments

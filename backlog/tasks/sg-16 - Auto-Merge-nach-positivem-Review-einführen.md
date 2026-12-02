@@ -4,7 +4,7 @@ title: Auto-Merge nach positivem Review einführen
 status: To Do
 assignee: []
 created_date: '2026-12-02T09:47:19Z'
-updated_date: '2026-12-02T17:30:21Z'
+updated_date: '2026-12-02T18:30:42Z'
 labels:
   - workflow
 milestone: m-0
@@ -18,7 +18,7 @@ ordinal: 9700
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Später, wenn sich die Claude-Reviews als zuverlässig erwiesen haben: Auto-Merge im Repo aktivieren und Claude Code anweisen, PRs mit gh pr merge --auto zu erstellen. Zunächst nur für PRs mit dem Label low-risk; der Rest wird weiter manuell gemergt. Bis dahin merged Person A selbst nach kurzem Blick auf die Review-Zusammenfassung.
+Später, wenn sich die Claude-Reviews als zuverlässig erwiesen haben: Auto-Merge im Repo aktivieren und Claude Code anweisen, PRs mit gh pr merge --auto zu erstellen. Zunächst nur für PRs mit dem Label low-risk; der Rest wird weiter manuell gemergt. Bis dahin merged der Entwickler selbst nach kurzem Blick auf die Review-Zusammenfassung.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

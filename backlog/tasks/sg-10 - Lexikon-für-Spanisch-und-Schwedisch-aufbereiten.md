@@ -4,10 +4,11 @@ title: Lexikon für Spanisch und Schwedisch aufbereiten
 status: To Do
 assignee: []
 created_date: '2026-12-01T18:59:55Z'
-updated_date: '2026-12-02T17:30:23Z'
+updated_date: '2026-12-02T18:30:44Z'
 labels:
   - lexikon
   - daten
+milestone: m-1
 dependencies: []
 documentation:
   - backlog/docs/konzept/doc-2 - Sprachgarten-–-Vision-MVP.md
