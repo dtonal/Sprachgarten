@@ -14,3 +14,10 @@ bypass_git_hooks: false
 check_active_branches: true
 active_branch_days: 30
 task_prefix: "sg"
+definition_of_done:
+  - "`./gradlew assembleDebug` baut fehlerfrei"
+  - "`./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt"
+  - "`./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler"
+  - "UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)"
+  - "Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert"
+  - "Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)"
