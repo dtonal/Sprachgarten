@@ -70,6 +70,7 @@ Projektweite Definition of Done: `definition_of_done` in `backlog/config.yml`. B
 - Training und Fortschritt funktionieren immer offline. Im MVP keine Internet-Berechtigung, kein Backend, kein KI-API-Key.
 - Sprachausgabe nur über die Schnittstelle in `core.audio`, KI-Funktionen nur über `core.ai`. Der Rest der App kennt keinen Anbieter.
 - Python-Werkzeuge für die Lexikon-Aufbereitung liegen unter `tools/`.
+- Der Review-Subagent `projektmanager` liegt unter `.claude/agents/`, sein Bash-Wächter unter `.claude/hooks/` (Tests: `python -m unittest discover -s .claude/hooks`).
 
 ## Konventionen
 
@@ -101,10 +102,11 @@ Jeder Task läuft auf einem eigenen Branch in einem eigenen Git-Worktree und end
    git worktree add ../Sprachgarten-worktrees/<branch> -b <branch> main
    cp local.properties CLAUDE.local.md ../Sprachgarten-worktrees/<branch>/
    ```
-   Zeigt `git status -sb` ahead und behind zugleich, ist `main` von origin abgewichen: nicht weitermachen, sondern den Entwickler fragen. Ignorierte Dateien fehlen im neuen Worktree und werden deshalb kopiert. Danach im Worktree-Ordner eine eigene Sitzung mit `claude` starten.
+   Zeigt `git status -sb` ahead und behind zugleich, ist `main` von origin abgewichen: nicht weitermachen, sondern den Entwickler fragen. Ignorierte Dateien fehlen im neuen Worktree und werden deshalb kopiert. Danach arbeitet die Sitzung, die den Worktree angelegt hat, direkt darin weiter: Befehle im Worktree-Ordner ausführen, Dateien über ihre Pfade im Worktree ändern, den Hauptordner nicht anfassen. Eine neue Sitzung im Worktree-Ordner ist nur nötig, wenn Claude Code Dateien des Branches beim Start laden muss (z. B. einen im Branch neu angelegten Subagenten unter `.claude/agents/`).
 2. **Task starten** (im Worktree): Status auf In Progress, Assignee `@claude`, Plan eintragen (Backlog-Workflow, siehe unten zur CLI).
 3. **Umsetzen und prüfen**: Build, Tests, Lint; UI-Änderungen zusätzlich im Emulator.
-4. **Task abschließen** (im Branch): Akzeptanzkriterien abhaken, Abschlusszusammenfassung schreiben, Status Done. So landet der fertige Task mit dem Merge auf `main`.
+4. **Task abschließen** (im Branch): Akzeptanzkriterien abhaken, DoD-Punkte abhaken oder in den Notizen als „entfällt“ begründen, Abschlusszusammenfassung schreiben, Status Done. So landet der fertige Task mit dem Merge auf `main`.
+   Danach committen und den Subagenten `projektmanager` mit der Task-Nummer aufrufen. Er prüft den Branch nach doc-5 (Review-Kriterien und Anleitung, `backlog/docs/workflow/`) und hängt das Review an die Notizen des Tasks. Bei „BLOCKIERT“ die Befunde beheben und erneut prüfen lassen; das Review mit der Task-Datei committen.
 5. **Commit, Push, PR**:
    ```
    git push -u origin <branch>
@@ -112,7 +114,7 @@ Jeder Task läuft auf einem eigenen Branch in einem eigenen Git-Worktree und end
    ```
    Die Beschreibung folgt `.github/pull_request_template.md` und wird als Datei im Scratchpad übergeben, nicht im Repo.
 6. **Review und Merge** durch den Entwickler (Squash). Änderungswünsche werden im selben Branch umgesetzt.
-7. **Aufräumen** (im Hauptordner, aus einer Sitzung, die nicht im Worktree steht; die Sitzung im Worktree vorher beenden):
+7. **Aufräumen** (im Hauptordner; eine Sitzung, die im Worktree gestartet wurde, vorher beenden, eine im Hauptordner gestartete Sitzung kehrt in den Hauptordner zurück):
    ```
    ./gradlew --stop      # Gradle-Daemons beenden, starten beim nächsten Build neu
    adb kill-server       # adb-Server beenden, startet beim nächsten adb-Aufruf neu
