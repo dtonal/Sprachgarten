@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-01T18:42:52Z'
-updated_date: '2026-12-02T17:19:12Z'
+updated_date: '2026-12-02T17:30:20Z'
 labels:
   - setup
 milestone: m-0
@@ -55,6 +55,13 @@ GitHub-Plan: Free (persönliches Konto). Ergebnis für private Repos:
 - Rulesets: ebenfalls HTTP 403 mit derselben Meldung.
 - Auto-Merge: nicht verfügbar. `PATCH allow_auto_merge=true` wird stillschweigend ignoriert (Antwort bleibt false); laut GitHub-Doku gibt es Auto-Merge bei Free nur für öffentliche Repos.
 - Konsequenz für SG-15/SG-16: entweder GitHub Pro (ca. 4 USD/Monat) oder Repo öffentlich machen oder Schutz und Merge per Konvention bzw. eigener Action lösen. Entscheidung offen, gehört zu SG-15/SG-16.
+
+2026-12-02, Nachtrag: Entscheidung des Entwicklers, das Repo **öffentlich** zu machen, statt GitHub Pro zu buchen. Festgehalten als doc-3 E19 mit allen Bedingungen.
+- Vorab geprüft: Arbeitsbaum und gesamte Git-Historie enthalten nur den freigegebenen Handle (Package-Name, Git-Autor) und die GitHub-noreply-Adresse, keine Klarnamen oder echte E-Mail-Adresse.
+- `gh repo edit --visibility public` ausgeführt; Sichtbarkeit jetzt PUBLIC.
+- Actions-Einstellung gesetzt: Workflows aus Fork-PRs aller externen Personen brauchen Freigabe (`approval_policy = all_external_contributors`).
+- Nachgeprüft: Branch-Schutz-API antwortet jetzt mit 404 „Branch not protected“ statt 403, Rulesets-API liefert eine leere Liste, `allow_auto_merge` lässt sich setzen (testweise true, danach wieder false). Damit sind SG-15 und SG-16 ohne Pro-Abo umsetzbar.
+- Folgeanpassungen: CLAUDE.md (Datenschutz-Abschnitt), SG-9, SG-10, SG-10.1, SG-14, SG-15, SG-16.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -78,4 +85,6 @@ Privates GitHub-Repo als origin eingerichtet.
 - Privates Repo `Sprachgarten` angelegt, origin gesetzt, `main` gepusht und als Upstream eingetragen.
 - Die backlog-Warnung zu remoteOperations tritt nicht mehr auf.
 - Geprüft: Mit GitHub Free sind Branch-Schutz, Rulesets und Auto-Merge für private Repos nicht verfügbar (HTTP 403 bzw. Einstellung wird ignoriert). Das betrifft SG-15 und SG-16. Dort muss zwischen GitHub Pro, öffentlichem Repo und einer Lösung per Konvention entschieden werden.
+
+Nachtrag: Statt GitHub Pro wurde das Repo öffentlich gemacht (doc-3 E19). Branch-Schutz, Rulesets und Auto-Merge sind damit verfügbar. Workflows aus Fork-PRs externer Personen laufen nur nach Freigabe. Die Bedingungen (Lexikon-Lizenzen, keine öffentlichen Builds, abgesicherte Claude-Action) sind in die betroffenen Tasks übernommen.
 <!-- SECTION:FINAL_SUMMARY:END -->

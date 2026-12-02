@@ -3,14 +3,14 @@ id: doc-3
 title: Sprachgarten – Architektur-Entscheidungen
 type: specification
 created_date: '2026-12-01T19:06:15Z'
-updated_date: '2026-12-02T17:01:37Z'
+updated_date: '2026-12-02T17:29:54Z'
 tags:
   - konzept
   - architektur
 ---
 # Sprachgarten – Architektur-Entscheidungen
 
-*Ergebnis von SG-2 · Grundlage: doc-1 (Konzeptentwurf), doc-2 (Vision & MVP) · Status: entschieden (Stand 01.12.2026)*
+*Ergebnis von SG-2 · Grundlage: doc-1 (Konzeptentwurf), doc-2 (Vision & MVP) · Status: entschieden (Stand 01.12.2026, E19 ergänzt am 02.12.2026)*
 
 Jede Entscheidung folgt dem Muster „Wir nehmen X, weil Y“. Bewusst vertagte Punkte stehen am Ende.
 
@@ -111,6 +111,8 @@ Verbunden sind beide ausschließlich über eine **stabile Eintrags-ID** (Wort od
 
 **Folgerung:** Das Skript muss das Room-Schema der Lexikon-DB exakt treffen. Das exportierte Room-Schema (JSON) dient als Vertrag zwischen App und Skript, ein Test prüft die Übereinstimmung.
 
+**Ergänzung durch E19:** Ob das JSON im öffentlichen Repository liegt oder nur privat versioniert wird, hängt von den Lizenzen der Quellen ab (siehe E19).
+
 ## E9 – Datensicherung
 
 **Entscheidung:** Android Auto Backup für die Lerner-DB. Die Lexikon-DB wird vom Backup ausgeschlossen. Ein manueller Export/Import kommt erst nach dem MVP.
@@ -180,7 +182,7 @@ Rezeptives und produktives Wissen werden im MVP nicht getrennt geführt; die Stu
 **Folgerungen:**
 
 - Im MVP gibt es nirgends einen KI-API-Key – weder in der App noch in den Tools (relevant für SG-3).
-- Damit das Lexikon trotzdem wiederholbar entsteht (SG-10, AC #3), werden die Arbeitsanweisungen (Prompts), die Aufteilung in Pakete und die Prüfregeln im Repository abgelegt. Die Ergebnisse werden als JSON im Austauschformat versioniert.
+- Damit das Lexikon trotzdem wiederholbar entsteht (SG-10, AC #3), werden die Arbeitsanweisungen (Prompts), die Aufteilung in Pakete und die Prüfregeln im Repository abgelegt. Die Ergebnisse werden als JSON im Austauschformat versioniert (Ablageort nach E19).
 - Die Qualitätsprüfung bleibt wie in SG-10.4 beschrieben: automatische Plausibilitätsprüfungen plus eine Stichprobe, die gegen ein Wörterbuch geprüft wird.
 - **Rückfallebene:** Zeigt sich in SG-10.4, dass der Umfang über Claude Code nicht sinnvoll machbar ist (Nutzungslimits, Zeitaufwand), wird nach Rücksprache mit Person A auf die API gewechselt. Dann gelten die Key-Regeln aus SG-3.
 
@@ -198,6 +200,8 @@ Rezeptives und produktives Wissen werden im MVP nicht getrennt geführt; die Stu
 
 **Folgerung:** SG-3 (API-Keys) betrifft im MVP nur die Grundhygiene (Secret-Dateien in `.gitignore`); die Frage Backend/Proxy wird auf diese spätere Entscheidung verschoben.
 
+**Hinweis aus E19:** Weg 1 setzt voraus, dass der Key nur in der lokal gebauten APK steckt und nie im öffentlichen Repository oder in einem öffentlichen Build-Artefakt.
+
 ## E17 – Aufbereitungs-Tools und Repository-Struktur
 
 **Entscheidung:** Die Werkzeuge rund um das Lexikon (Prüfskripte, Umwandlung JSON → SQLite, später ggf. Lemmatisierung) werden in **Python** geschrieben. Sie liegen im **selben Repository** wie die App, im Ordner `tools/` neben dem Android-Projekt.
@@ -214,7 +218,7 @@ Sprachgarten/        Repository-Wurzel
 **Folgerungen:**
 
 - Die Python-Abhängigkeiten werden in einer Projektdatei unter `tools/` festgehalten, damit die Umgebung reproduzierbar ist.
-- Wo die Lexikon-Daten (JSON, Prompts, Prüfregeln) genau abgelegt werden, legt SG-10 fest.
+- Wo die Lexikon-Daten (JSON, Prompts, Prüfregeln) genau abgelegt werden, legt SG-10 fest, unter den Bedingungen aus E19.
 
 ## E18 – Offline-Anforderungen
 
@@ -227,6 +231,32 @@ Sprachgarten/        Repository-Wurzel
 
 **Bewusst offen:** Wie sich die Sprachausgabe nach dem Umstieg auf Cloud-TTS ohne Netz verhält (z. B. Rückfall auf System-TTS, nur zwischengespeicherte Audios oder keine Ausgabe). Wird zusammen mit dem Umstieg (E13/E16) entschieden.
 
+## E19 – Öffentliches GitHub-Repository
+
+*Entschieden am 02.12.2026 im Rahmen von SG-4.*
+
+**Entscheidung:** Das Repository liegt **öffentlich** auf GitHub (Konto des Entwicklers, GitHub-Free-Plan).
+
+**Begründung:**
+
+- Im Free-Plan sind Branch-Schutz, Rulesets und Auto-Merge nur für öffentliche Repos verfügbar. Für ein privates Repo lieferte die API HTTP 403 („Upgrade to GitHub Pro or make this repository public“), und `allow_auto_merge` wurde ignoriert. Der geplante PR-Workflow (SG-14 bis SG-16) braucht diese Funktionen.
+- Die Alternative GitHub Pro (ca. 4 USD/Monat) bringt für ein Eigengebrauchsprojekt keinen weiteren Nutzen.
+- Öffentliche Repos haben unbegrenzte Actions-Minuten, was CI (SG-9) und Claude-Reviews (SG-14) entgegenkommt.
+- Das Projekt wurde vorher bereinigt (SG-4.1): keine Klarnamen, Commits mit GitHub-noreply-Adresse, keine Secrets (SG-3). Das Handle des Entwicklers im Package-Namen und als Git-Autor ist freigegeben.
+
+**Bedingungen und Folgerungen:**
+
+1. **Keine privaten Informationen, keine Secrets.** Die Datenschutz- und Secret-Regeln aus CLAUDE.md gelten für jeden Commit, auch für Backlog-Notizen und Dokumente. Alles im Repo ist für jeden lesbar, auch rückwirkend über die Git-Historie.
+2. **Lexikon-Daten nur bei passender Lizenz im Repo.** Daten aus Quellen, deren Lizenz die Weitergabe erlaubt (z. B. CC BY-SA, CC BY), dürfen als JSON ins Repo, mit Quellen- und Lizenzangabe. Daten aus Quellen ohne Weitergaberecht kommen nicht ins Repo. Dann gilt:
+   - Ins Repo kommen nur die Werkzeuge unter `tools/`, die die Quelldaten laden und aufbereiten.
+   - Rohdaten, JSON und SQLite stehen in `.gitignore` und werden privat gesichert und versioniert (z. B. privates Zweit-Repo oder Cloud-Speicher, Entscheidung in SG-10).
+   - CI und Unit-Tests laufen gegen ein kleines, selbst geschriebenes Testlexikon im Repo.
+   - Die Entscheidung je Quelle fällt in SG-10.1.
+3. **Keine öffentlichen Builds.** Die APK wird nicht als GitHub-Release oder Actions-Artefakt veröffentlicht, weil sie das Lexikon (und nach dem MVP evtl. Keys, siehe E16) enthält. Verteilung weiter nur per Hand auf die beiden Geräte.
+4. **GitHub Actions absichern.** Workflows aus Fork-PRs externer Personen laufen nur nach Freigabe (Repo-Einstellung `approval_policy = all_external_contributors`, gesetzt am 02.12.2026). Die Claude-Code-Action (SG-14) reagiert nur auf PRs und Kommentare des Repo-Besitzers, damit Fremde keine Läufe auf Kosten des Entwicklers auslösen oder Claude über Kommentare Anweisungen unterschieben können.
+5. **Rückweg möglich, aber nicht vollständig.** Das Repo kann jederzeit wieder privat gestellt werden; bis dahin erstellte Klone und Forks bleiben jedoch bestehen.
+6. **Keine Lizenzdatei vorerst.** Ohne LICENSE darf der Code angesehen, aber nicht weiterverwendet werden. Ob eine Open-Source-Lizenz hinzukommt, ist bewusst offen.
+
 ---
 
 ## Bewusst vertagt
@@ -234,3 +264,4 @@ Sprachgarten/        Repository-Wurzel
 - Backend und KI-Anbieter nach dem MVP (E16)
 - Offline-Verhalten der Sprachausgabe nach dem Umstieg auf Cloud-TTS (E18)
 - Regeln für Übungsleiter und Wiederholung (SG-11)
+- Lizenz für den eigenen Code (E19)

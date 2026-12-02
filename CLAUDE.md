@@ -81,7 +81,13 @@ UI-Änderungen gelten erst als fertig, wenn sie im Emulator gelaufen sind, nicht
 
 ## Datenschutz
 
-Das Repository wird auf GitHub gesichert. Keine Klarnamen, E-Mail-Adressen, Wohnorte, Arbeitgeber, Benutzernamen in absoluten Pfaden oder Secrets in Projektdateien, Backlog-Einträge oder Commit-Nachrichten schreiben. Personen nur über Rollen bezeichnen: „der Entwickler“, die beiden Nutzer als „Person A“ (Spanisch) und „Person B“ (Schwedisch).
+Das Repository ist **öffentlich** auf GitHub (doc-3 E19). Alles, was committet wird, ist für jeden lesbar, auch rückwirkend über die Git-Historie. Keine Klarnamen, E-Mail-Adressen, Wohnorte, Arbeitgeber, Benutzernamen in absoluten Pfaden oder Secrets in Projektdateien, Backlog-Einträge oder Commit-Nachrichten schreiben. Personen nur über Rollen bezeichnen: „der Entwickler“, die beiden Nutzer als „Person A“ (Spanisch) und „Person B“ (Schwedisch).
+
+Weitere Regeln aus dem öffentlichen Repo:
+
+- Lexikon- und andere Fremddaten nur committen, wenn ihre Lizenz die Weitergabe erlaubt, mit Quellen- und Lizenzangabe. Sonst bleiben sie in `.gitignore` und privat abgelegt (SG-10.1).
+- Keine APK als GitHub-Release oder Actions-Artefakt veröffentlichen.
+- Workflows, die Secrets nutzen (z. B. die Claude-Code-Action), reagieren nur auf den Repo-Besitzer. Kein `pull_request_target` mit Checkout von fremdem Code.
 
 ## Secrets
 

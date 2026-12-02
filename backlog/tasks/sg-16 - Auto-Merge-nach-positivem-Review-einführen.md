@@ -4,7 +4,7 @@ title: Auto-Merge nach positivem Review einführen
 status: To Do
 assignee: []
 created_date: '2026-12-02T09:47:19Z'
-updated_date: '2026-12-02T16:59:48Z'
+updated_date: '2026-12-02T17:30:21Z'
 labels:
   - workflow
 milestone: m-0
@@ -28,3 +28,9 @@ Später, wenn sich die Claude-Reviews als zuverlässig erwiesen haben: Auto-Merg
 - [ ] #3 Regel, welche PRs automatisch gemergt werden (Label low-risk), steht in der CLAUDE.md
 - [ ] #4 Ein low-risk-PR wurde nach grünen Checks automatisch gemergt
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-02 (aus SG-4): Auto-Merge ist verfügbar, weil das Repo öffentlich ist (doc-3 E19). `allow_auto_merge` wurde testweise erfolgreich gesetzt und danach wieder deaktiviert; das Aktivieren bleibt Teil dieser Task (AC #2).
+<!-- SECTION:NOTES:END -->
