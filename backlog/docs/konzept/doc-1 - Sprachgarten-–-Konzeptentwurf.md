@@ -3,7 +3,7 @@ id: doc-1
 title: Sprachgarten – Konzeptentwurf
 type: specification
 created_date: '2026-12-01T18:47:29Z'
-updated_date: '2026-12-01T18:57:16Z'
+updated_date: '2026-12-02T17:01:36Z'
 tags:
   - konzept
 ---

@@ -4,7 +4,7 @@ title: Android-Projekt-Grundgerüst anlegen
 status: Done
 assignee: []
 created_date: '2026-12-01T18:42:53Z'
-updated_date: '2026-12-02T06:47:47Z'
+updated_date: '2026-12-02T16:59:33Z'
 labels:
   - setup
 milestone: m-0

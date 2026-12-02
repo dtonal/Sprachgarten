@@ -4,6 +4,7 @@ title: Regeln für Übungsleiter und Wiederholung festlegen
 status: To Do
 assignee: []
 created_date: '2026-12-01T19:19:37Z'
+updated_date: '2026-12-02T16:59:48Z'
 labels:
   - konzept
   - lernlogik

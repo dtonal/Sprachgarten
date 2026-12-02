@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-01T18:42:35Z'
-updated_date: '2026-12-01T18:57:30Z'
+updated_date: '2026-12-02T14:32:42Z'
 labels:
   - konzept
 milestone: m-0

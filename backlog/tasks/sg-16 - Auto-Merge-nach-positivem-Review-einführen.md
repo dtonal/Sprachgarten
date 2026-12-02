@@ -4,6 +4,7 @@ title: Auto-Merge nach positivem Review einführen
 status: To Do
 assignee: []
 created_date: '2026-12-02T09:47:19Z'
+updated_date: '2026-12-02T16:59:48Z'
 labels:
   - workflow
 milestone: m-0

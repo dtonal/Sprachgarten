@@ -4,7 +4,7 @@ title: Claude-Code-Berechtigungen konfigurieren
 status: To Do
 assignee: []
 created_date: '2026-12-01T18:43:10Z'
-updated_date: '2026-12-02T05:57:44Z'
+updated_date: '2026-12-02T16:59:34Z'
 labels:
   - setup
   - claude

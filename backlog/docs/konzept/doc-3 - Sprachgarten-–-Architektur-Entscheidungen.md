@@ -3,7 +3,7 @@ id: doc-3
 title: Sprachgarten – Architektur-Entscheidungen
 type: specification
 created_date: '2026-12-01T19:06:15Z'
-updated_date: '2026-12-01T19:36:30Z'
+updated_date: '2026-12-02T17:01:37Z'
 tags:
   - konzept
   - architektur

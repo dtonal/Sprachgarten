@@ -81,7 +81,7 @@ UI-Änderungen gelten erst als fertig, wenn sie im Emulator gelaufen sind, nicht
 
 ## Datenschutz
 
-Das Repository wird auf GitHub gesichert. Keine Klarnamen, E-Mail-Adressen, Wohnorte, Arbeitgeber, Benutzernamen in absoluten Pfaden oder Secrets in Projektdateien, Backlog-Einträge oder Commit-Nachrichten schreiben. Personen nur über Rollen bezeichnen, z. B. „der Entwickler“.
+Das Repository wird auf GitHub gesichert. Keine Klarnamen, E-Mail-Adressen, Wohnorte, Arbeitgeber, Benutzernamen in absoluten Pfaden oder Secrets in Projektdateien, Backlog-Einträge oder Commit-Nachrichten schreiben. Personen nur über Rollen bezeichnen: „der Entwickler“, die beiden Nutzer als „Person A“ (Spanisch) und „Person B“ (Schwedisch).
 
 ## Secrets
 

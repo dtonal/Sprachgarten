@@ -4,7 +4,7 @@ title: Architektur-Grundentscheidungen treffen
 status: Done
 assignee: []
 created_date: '2026-12-01T18:42:50Z'
-updated_date: '2026-12-01T19:37:25Z'
+updated_date: '2026-12-02T14:32:43Z'
 labels:
   - konzept
 milestone: m-0

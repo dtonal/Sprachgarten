@@ -3,7 +3,7 @@ id: doc-2
 title: Sprachgarten – Vision & MVP
 type: specification
 created_date: '2026-12-01T18:52:05Z'
-updated_date: '2026-12-01T18:56:38Z'
+updated_date: '2026-12-02T17:00:17Z'
 tags:
   - konzept
   - mvp

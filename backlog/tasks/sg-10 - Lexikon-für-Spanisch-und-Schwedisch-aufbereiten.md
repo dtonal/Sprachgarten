@@ -4,7 +4,7 @@ title: Lexikon für Spanisch und Schwedisch aufbereiten
 status: To Do
 assignee: []
 created_date: '2026-12-01T18:59:55Z'
-updated_date: '2026-12-01T19:24:44Z'
+updated_date: '2026-12-02T16:59:34Z'
 labels:
   - lexikon
   - daten
