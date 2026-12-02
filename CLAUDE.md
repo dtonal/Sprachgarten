@@ -83,6 +83,17 @@ UI-Änderungen gelten erst als fertig, wenn sie im Emulator gelaufen sind, nicht
 
 Das Repository wird auf GitHub gesichert. Keine Klarnamen, E-Mail-Adressen, Wohnorte, Arbeitgeber, Benutzernamen in absoluten Pfaden oder Secrets in Projektdateien, Backlog-Einträge oder Commit-Nachrichten schreiben. Personen nur über Rollen bezeichnen, z. B. „der Entwickler“.
 
+## Secrets
+
+- Secrets liegen nie im Projektordner, auch nicht in ignorierten Dateien. Claude Code kann alles im Projektordner lesen.
+- Secrets legt nur der Entwickler per Hand ab. Claude Code erzeugt, liest, kopiert oder verschiebt keine Secrets und gibt keine Werte aus.
+- Einziges Secret im MVP ist der Release-Signierschlüssel:
+  - Keystore: `%USERPROFILE%\.android-signing\sprachgarten-release.jks`
+  - Pfad und Passwörter: `%USERPROFILE%\.gradle\gradle.properties` mit `SPRACHGARTEN_STORE_FILE`, `SPRACHGARTEN_STORE_PASSWORD`, `SPRACHGARTEN_KEY_ALIAS`, `SPRACHGARTEN_KEY_PASSWORD`. `app/build.gradle.kts` liest nur diese Namen.
+  - Fehlen die Einträge, bleibt der Release-Build unsigniert; Debug-Build und Tests laufen ohne Secrets.
+- Sicherung: Keystore und Passwörter liegen zusätzlich in einer Passwortmanager-Datenbank, die regelmäßig auf einen getrennten Datenträger kopiert wird. Geht der Schlüssel verloren, lassen sich keine Updates mehr über die installierte App installieren.
+- Die Verwaltung von Keys für KI und Cloud-Sprachausgabe nach dem MVP wird mit E16 in doc-3 entschieden.
+
 ## Stolperfallen
 
 - AGP 9 bringt Kotlin mit: kein `org.jetbrains.kotlin.android`-Plugin hinzufügen.

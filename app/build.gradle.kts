@@ -5,6 +5,16 @@ plugins {
     alias(libs.plugins.hilt)
 }
 
+// Release signing secrets live outside the project in ~/.gradle/gradle.properties (see CLAUDE.md).
+// Without them the release build stays unsigned, so debug builds and CI work without secrets.
+val releaseStoreFile = providers.gradleProperty("SPRACHGARTEN_STORE_FILE").orNull
+val releaseStorePassword = providers.gradleProperty("SPRACHGARTEN_STORE_PASSWORD").orNull
+val releaseKeyAlias = providers.gradleProperty("SPRACHGARTEN_KEY_ALIAS").orNull
+val releaseKeyPassword = providers.gradleProperty("SPRACHGARTEN_KEY_PASSWORD").orNull
+val hasReleaseSigning = listOf(
+    releaseStoreFile, releaseStorePassword, releaseKeyAlias, releaseKeyPassword,
+).all { !it.isNullOrBlank() }
+
 android {
     namespace = "de.dtonal.sprachgarten"
     compileSdk {
@@ -21,8 +31,22 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(releaseStoreFile!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             optimization {
                 enable = false
             }

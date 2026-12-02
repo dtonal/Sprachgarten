@@ -11,3 +11,12 @@
 local.properties
 CLAUDE.local.md
 .claude/settings.local.json
+
+# Secrets never belong in the project folder; these entries only guard against accidents
+*.jks
+*.keystore
+*.p12
+*.pem
+*.kdbx
+.env
+.env.*
