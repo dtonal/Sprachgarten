@@ -3,7 +3,7 @@ id: doc-1
 title: Sprachgarten – Konzeptentwurf
 type: specification
 created_date: '2026-12-01T18:47:29Z'
-updated_date: '2026-12-02T18:31:27Z'
+updated_date: '2026-12-02T18:38:50Z'
 tags:
   - konzept
 ---
@@ -224,7 +224,7 @@ Der Lernende gibt nur ein Zeitbudget an (z. B. 20 Minuten). Die App stellt die S
 - **Backend: selbst gehostet oder Cloud? Welches LLM, welche TTS/Spracherkennung?** → MVP ohne Backend und ohne LLM zur Laufzeit, System-TTS, keine Spracherkennung (doc-2, doc-3 E13). Backend und KI-Anbieter nach dem MVP bewusst vertagt (doc-3 E16).
 - **Spanisch: Spanien oder Lateinamerika als Standardvariante?** → Spanien, `es-ES` (doc-3 E14).
 - **Wie genau wird eine einzelne Übung bewertet (exakt, tolerant, LLM)?** → automatisch aus der Antwort, ohne Selbsteinschätzung (doc-3 E12); die genauen Regeln folgen in SG-11.
-- **Welche Gewichtung zwischen den Übungsarten im Sitzungsplaner?** → Im MVP gibt es nur die Übungsleiter (doc-2); Mischung aus Wiederholungen und neuen Wörtern siehe SG-11.
+- **Welche Gewichtung zwischen den Übungsarten im Sitzungsplaner?** → Im MVP gibt es nur die Übungsleiter (doc-2); Mischung aus Wiederholungen und neuen Wörtern siehe SG-18.
 - **Datenquellen für Lexikon und Texte: Lizenzen und Verfügbarkeit prüfen** → Lexikon in SG-10.1 (unter den Bedingungen von doc-3 E19); Textquellen erst nach dem MVP.
 
 ## 13. MVP

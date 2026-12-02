@@ -4,7 +4,7 @@ title: Regeln für Übungsleiter und Wiederholung festlegen
 status: To Do
 assignee: []
 created_date: '2026-12-01T19:19:37Z'
-updated_date: '2026-12-02T18:30:43Z'
+updated_date: '2026-12-02T18:36:49Z'
 labels:
   - konzept
   - lernlogik
@@ -43,4 +43,16 @@ Startvorschlag aus der Diskussion zu SG-2 (noch nicht entschieden):
 - [ ] #5 Verhalten bei vertippten, aber fast richtigen Antworten in Stufe 3 ist festgelegt
 - [ ] #6 Alle Schwellwerte sind als Konfiguration benannt, damit sie ohne Codeänderung der Logik angepasst werden können
 - [ ] #7 Regeln sind als Backlog-Dokument gespeichert und mit dieser Task verknüpft
+- [ ] #8 Festgelegt ist, wie die Antwortoptionen (Ablenker) in Stufe 1 und 2 ausgewählt werden: ähnlich, aber eindeutig falsch (doc-1 8.1)
+- [ ] #9 Festgelegt ist für Stufe 3, wie mit mehreren richtigen Zielwörtern zu einer deutschen Bedeutung (Synonyme) umgegangen wird
+- [ ] #10 Festgelegt ist, wie Akzente und Sonderzeichen (á, ñ, å, ä, ö), Groß-/Kleinschreibung und Artikel beim Tippen bewertet werden; sprachspezifische Teile sind als Aufgabe des Sprachmoduls (lang.api) benannt
+- [ ] #11 Festgelegt ist für Stufe 4, ob die gebeugte Form oder das Lemma eingegeben wird und ob getippt oder ausgewählt wird
+- [ ] #12 Festgelegt ist, wie feste Wendungen die Stufen 1–4 durchlaufen
+- [ ] #13 Anforderungen an das Lexikon-Format, die aus diesen Regeln folgen (z. B. Synonyme, erlaubte Alternativen), sind an SG-10.2 übergeben
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-02 (Projekt-Review): AC #8–#13 ergänzt. Die Regeln für die einzelnen Übungen (Ablenker, Synonyme, Tipp-Toleranz, Lückensatz, feste Wendungen) waren bisher in keinem Task verortet und beeinflussen das Lexikon-Format (SG-10.2). Die Zusammenstellung ganzer Sitzungen (Zeitbudget, Dosierung) steht in SG-18. Grundlage zum Nachjustieren ist das Antwortprotokoll der Lerner-DB.
+<!-- SECTION:NOTES:END -->
