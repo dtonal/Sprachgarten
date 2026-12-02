@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(./gradlew:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(git rev-parse:*)",
+      "Bash(git ls-files:*)",
+      "Bash(git worktree list:*)",
+      "Bash(git branch --show-current)",
+      "Bash(git fetch)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(backlog task view:*)",
+      "Bash(backlog task list:*)"
+    ],
+    "deny": [
+      "Read(~/.android-signing/**)",
+      "Read(~/.gradle/gradle.properties)",
+      "Read(**/*.jks)",
+      "Read(~/**/*.jks)",
+      "Read(**/*.keystore)",
+      "Read(~/**/*.keystore)",
+      "Read(**/*.kdbx)",
+      "Read(~/**/*.kdbx)",
+      "Read(**/.env)",
+      "Read(**/.env.*)"
+    ]
+  }
+}
