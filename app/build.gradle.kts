@@ -11,9 +11,13 @@ val releaseStoreFile = providers.gradleProperty("SPRACHGARTEN_STORE_FILE").orNul
 val releaseStorePassword = providers.gradleProperty("SPRACHGARTEN_STORE_PASSWORD").orNull
 val releaseKeyAlias = providers.gradleProperty("SPRACHGARTEN_KEY_ALIAS").orNull
 val releaseKeyPassword = providers.gradleProperty("SPRACHGARTEN_KEY_PASSWORD").orNull
-val hasReleaseSigning = listOf(
-    releaseStoreFile, releaseStorePassword, releaseKeyAlias, releaseKeyPassword,
-).all { !it.isNullOrBlank() }
+val hasReleaseSigning =
+    listOf(
+        releaseStoreFile,
+        releaseStorePassword,
+        releaseKeyAlias,
+        releaseKeyPassword,
+    ).all { !it.isNullOrBlank() }
 
 android {
     namespace = "de.dtonal.sprachgarten"
@@ -73,6 +77,8 @@ dependencies {
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.konsist)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)

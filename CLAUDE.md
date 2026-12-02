@@ -37,7 +37,9 @@ Android-App zum Vokabellernen (Spanisch `es-ES`, Schwedisch `sv-SE`) für den Ei
 
 ```
 ./gradlew assembleDebug          # Build
-./gradlew testDebugUnitTest      # Unit-Tests (JVM)
+./gradlew testDebugUnitTest      # Unit-Tests (JVM), inkl. Architektur-Test
+./gradlew spotlessCheck          # Formatierung/Stil prüfen (ktlint + Compose-Regeln)
+./gradlew spotlessApply          # Formatierung automatisch korrigieren
 ./gradlew lint                   # Android Lint
 ```
 
@@ -51,6 +53,8 @@ adb exec-out screencap -p > screen.png   # Screenshot als Nachweis, nicht ins Re
 
 UI-Änderungen gelten erst als fertig, wenn sie im Emulator gelaufen sind, nicht schon nach grünem Build.
 
+Projektweite Definition of Done: `definition_of_done` in `backlog/config.yml`. Backlog.md übernimmt sie in jeden neuen Task. Vor dem Abschluss eines Tasks alle Punkte prüfen.
+
 ## Architekturregeln
 
 - Ein Gradle-Modul `:app`, Basis-Package `de.dtonal.sprachgarten`.
@@ -60,6 +64,7 @@ UI-Änderungen gelten erst als fertig, wenn sie im Emulator gelaufen sind, nicht
   - `core` kennt nur `lang.api`, niemals `lang.es` oder `lang.sv`.
   - `lang.es` und `lang.sv` nutzen nur `lang.api` und `core.model`.
   - Nur `di` kennt die konkreten Sprachmodule.
+  - Geprüft durch `ArchitectureTest` (Konsist, prüft Imports im Quellcode); ein Verstoß lässt `testDebugUnitTest` fehlschlagen. Sprachmodule nicht per voll qualifiziertem Namen ohne Import referenzieren, das erkennt der Test nicht.
 - Fachlogik (`core.model`, `core.learner`, `core.srs`, `core.session`) bleibt frei von Android- und UI-Abhängigkeiten und wird mit JVM-Unit-Tests getestet.
 - Zwei Room-Datenbanken: Lexikon-DB (schreibgeschützt, aus Asset, wird bei Updates komplett ersetzt) und Lerner-DB (nur echte Migrationen, nie destruktiv). Verbunden ausschließlich über stabile Eintrags-IDs; die Lerner-DB speichert keine Lexikon-Inhalte.
 - Training und Fortschritt funktionieren immer offline. Im MVP keine Internet-Berechtigung, kein Backend, kein KI-API-Key.
@@ -71,6 +76,7 @@ UI-Änderungen gelten erst als fertig, wenn sie im Emulator gelaufen sind, nicht
 - Code, Bezeichner und Kommentare auf Englisch. Backlog, Dokumente und diese Datei auf Deutsch.
 - UI-Texte nur über `strings.xml`, nie hart im Code.
 - Versionen und Abhängigkeiten nur über `gradle/libs.versions.toml`.
+- Kotlin-Stil: ktlint (`ktlint_official`) mit Compose-Regeln, konfiguriert in `.editorconfig`. Unit-Tests mit JUnit 4, Coroutines mit `kotlinx-coroutines-test`.
 
 ## Arbeitsablauf pro Task
 
