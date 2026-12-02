@@ -187,9 +187,38 @@ Die letzte Zeile steht immer genau so da. SG-14 lässt den Job anhand dieser Zei
 - **Lokal** (Subagent `projektmanager`): Das Review wird an die Implementation Notes des geprüften Tasks angehängt, im Task-Branch über `backlog task edit <nr> --append-notes`. Backlog.md kennt keine Kommentare, die Notizen sind der nächstliegende Ort und gehen mit dem Squash-Merge auf `main` über.
 - **GitHub Action** (SG-14): Das Review wird als PR-Review gepostet. Die Task-Datei bleibt unverändert.
 
-## Ablauf eines lokalen Reviews
+## Anleitung: lokales Review mit dem Projektmanager
 
-1. Im Worktree des Tasks den Subagent `projektmanager` mit der Task-Nummer aufrufen, nachdem der Task abgeschlossen (Schritt 4 des Arbeitsablaufs) und committet ist.
-2. Der Agent prüft K1–K12 nach diesem Dokument, legt das Review ab und gibt es zurück.
-3. Bei „Blockiert“ behebt die umsetzende Sitzung die Befunde, committet und ruft das Review erneut auf.
-4. Erst danach Push und PR (Schritt 5).
+### Wann
+
+Nach Schritt 4 des Arbeitsablaufs (Task abgeschlossen und committet), vor Push und PR (Schritt 5). Claude Code macht diesen Schritt laut CLAUDE.md von sich aus; der Entwickler kann ihn jederzeit selbst anstoßen.
+
+### Ablauf
+
+1. **Task abschließen und committen**: Akzeptanzkriterien abhaken, nicht zutreffende DoD-Punkte in den Notizen als „entfällt“ begründen, Abschlusszusammenfassung schreiben, Status `Done`.
+2. **Review anstoßen**: In der Sitzung, die im Worktree arbeitet, z. B. „Lass den Projektmanager SG-17 prüfen.“ Claude ruft den Subagenten `projektmanager` mit der Task-Nummer auf.
+3. **Prüfung**: Der Agent liest Task-Datei und Diff gegen `main`, führt bei Code-Änderungen Build, Tests, Stil- und Lint-Prüfung aus und bewertet K1–K12. Das Review hängt er an die Implementation Notes des Tasks und gibt es zurück.
+4. **Ergebnis**:
+   - `BESTANDEN`: Task-Datei mit dem Review committen, dann Push und PR. Ob offene Hinweise vorher behoben werden, entscheidet der Entwickler.
+   - `BLOCKIERT`: Befunde im selben Branch beheben, committen, Review erneut anstoßen.
+5. **Merge** wie bisher durch den Entwickler (Squash).
+
+### Ohne laufende Sitzung
+
+Im Worktree-Ordner im Terminal:
+
+```
+claude -p --agent projektmanager "Prüfe SG-17"
+```
+
+Der Befehl ist auch nötig, wenn der Agent der laufenden Sitzung nicht bekannt ist: Claude Code lädt Subagenten beim Start der Sitzung. Ein Agent, der erst im Task-Branch entsteht oder geändert wird, ist nur in einer Sitzung verfügbar, die danach im Worktree gestartet wurde.
+
+### Was der Agent darf
+
+- Lesen (Read, Grep, Glob) und einzelne lesende Shell-Befehle. Der Hook `.claude/hooks/projektmanager_bash_guard.py` blockiert alles andere, auch Verkettung und Umleitung.
+- Einzige Schreibaktion: `backlog task edit <nr> --append-notes` für das Review.
+- Kein Code ändern, kein Push, kein Merge.
+
+### Ausblick
+
+Mit SG-14 läuft dieselbe Prüfung nach diesem Dokument automatisch als GitHub Action auf jedem PR und postet das Review dort. Ab SG-15/SG-16 entscheidet ihr Ergebnis über den Merge mit. Das lokale Review bleibt die Vorprüfung, damit ein PR nicht erst auf GitHub scheitert.

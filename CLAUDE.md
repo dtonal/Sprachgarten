@@ -106,7 +106,7 @@ Jeder Task läuft auf einem eigenen Branch in einem eigenen Git-Worktree und end
 2. **Task starten** (im Worktree): Status auf In Progress, Assignee `@claude`, Plan eintragen (Backlog-Workflow, siehe unten zur CLI).
 3. **Umsetzen und prüfen**: Build, Tests, Lint; UI-Änderungen zusätzlich im Emulator.
 4. **Task abschließen** (im Branch): Akzeptanzkriterien abhaken, DoD-Punkte abhaken oder in den Notizen als „entfällt“ begründen, Abschlusszusammenfassung schreiben, Status Done. So landet der fertige Task mit dem Merge auf `main`.
-   Danach committen und den Subagenten `projektmanager` mit der Task-Nummer aufrufen. Er prüft den Branch nach doc-5 (Review-Kriterien, `backlog/docs/workflow/`) und hängt das Review an die Notizen des Tasks. Bei „BLOCKIERT“ die Befunde beheben und erneut prüfen lassen; das Review mit der Task-Datei committen.
+   Danach committen und den Subagenten `projektmanager` mit der Task-Nummer aufrufen. Er prüft den Branch nach doc-5 (Review-Kriterien und Anleitung, `backlog/docs/workflow/`) und hängt das Review an die Notizen des Tasks. Bei „BLOCKIERT“ die Befunde beheben und erneut prüfen lassen; das Review mit der Task-Datei committen.
 5. **Commit, Push, PR**:
    ```
    git push -u origin <branch>

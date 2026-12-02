@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-02T09:46:56Z'
-updated_date: '2026-12-02T19:38:26Z'
+updated_date: '2026-12-02T19:47:22Z'
 labels:
   - konzept
   - workflow
@@ -111,6 +111,8 @@ Nach dem Selbst-Review von SG-13 (BESTANDEN, drei Hinweise) ergänzt:
 - .gitignore: __pycache__/, weil die Hook-Tests Python-Cache erzeugen
 - Der Wächter erlaubt genau python -m unittest discover -s .claude/hooks, damit der Reviewer die Hook-Tests selbst ausführen kann (doc-5 K4, Agent-Vorgehen Schritt 4)
 - Dateiname im Plan korrigiert (projektmanager_bash_guard.py)
+
+Auf Wunsch des Entwicklers: doc-5 um eine Anleitung zur Nutzung des Projektmanagers ergänzt (ersetzt den kurzen Abschnitt Ablauf eines lokalen Reviews), CLAUDE.md verweist darauf.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
