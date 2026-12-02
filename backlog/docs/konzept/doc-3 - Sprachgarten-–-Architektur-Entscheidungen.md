@@ -143,7 +143,7 @@ Rezeptives und produktives Wissen werden im MVP nicht getrennt geführt; die Stu
 
 **Begründung:** Passt zum Grundprinzip „keine manuelle Pflege“ (doc-1) und hält die Sitzungen schnell.
 
-**Nicht Teil dieser Entscheidung:** Die genauen Regeln für Auf- und Abstieg auf der Leiter, die Abbildung auf die FSRS-Bewertungen, die Wirkung von „kenne ich schon“ und die Kriterien für „sitzt“. Sie werden in **SG-11** konzipiert, weil sie nach den ersten Wochen Nutzung nachjustiert werden sollen.
+**Nicht Teil dieser Entscheidung:** Die genauen Regeln für Auf- und Abstieg auf der Leiter, die Abbildung auf die FSRS-Bewertungen, die Wirkung von „kenne ich schon“ und die Kriterien für „sitzt“. Sie wurden in **SG-11** konzipiert und stehen in **doc-4 „Regeln für Übungsleiter und Wiederholung“**; ihre Schwellwerte sind Konfiguration, weil sie nach den ersten Wochen Nutzung nachjustiert werden sollen.
 
 ## E13 – Sprachausgabe (TTS)
 
@@ -268,5 +268,5 @@ Sprachgarten/        Repository-Wurzel
 
 - Backend und KI-Anbieter nach dem MVP (E16)
 - Offline-Verhalten der Sprachausgabe nach dem Umstieg auf Cloud-TTS (E18)
-- Regeln für Übungsleiter und Wiederholung (SG-11)
+- ~~Regeln für Übungsleiter und Wiederholung (SG-11)~~ → entschieden in doc-4
 - Lizenz für den eigenen Code (E19)

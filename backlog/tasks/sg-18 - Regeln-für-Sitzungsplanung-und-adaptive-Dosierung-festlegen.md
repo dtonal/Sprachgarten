@@ -4,6 +4,7 @@ title: Regeln für Sitzungsplanung und adaptive Dosierung festlegen
 status: To Do
 assignee: []
 created_date: '2026-12-02T18:36:07Z'
+updated_date: '2026-12-02T18:55:28Z'
 labels:
   - konzept
   - lernlogik
@@ -14,6 +15,9 @@ documentation:
   - backlog/docs/konzept/doc-2 - Sprachgarten-–-Vision-MVP.md
   - backlog/docs/konzept/doc-3 - Sprachgarten-–-Architektur-Entscheidungen.md
   - backlog/docs/konzept/doc-1 - Sprachgarten-–-Konzeptentwurf.md
+  - >-
+    backlog/docs/konzept/doc-4 -
+    Sprachgarten-–-Regeln-für-Übungsleiter-und-Wiederholung.md
 priority: high
 type: spike
 ordinal: 15500

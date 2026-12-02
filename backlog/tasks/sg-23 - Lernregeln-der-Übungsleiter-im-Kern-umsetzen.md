@@ -4,6 +4,7 @@ title: Lernregeln der Übungsleiter im Kern umsetzen
 status: To Do
 assignee: []
 created_date: '2026-12-02T18:37:30Z'
+updated_date: '2026-12-02T18:55:27Z'
 labels:
   - app
   - lernlogik
@@ -16,6 +17,9 @@ dependencies:
 documentation:
   - backlog/docs/konzept/doc-3 - Sprachgarten-–-Architektur-Entscheidungen.md
   - backlog/docs/konzept/doc-2 - Sprachgarten-–-Vision-MVP.md
+  - >-
+    backlog/docs/konzept/doc-4 -
+    Sprachgarten-–-Regeln-für-Übungsleiter-und-Wiederholung.md
 priority: high
 type: feature
 ordinal: 24000

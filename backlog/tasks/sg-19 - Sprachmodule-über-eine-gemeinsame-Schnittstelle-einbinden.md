@@ -4,6 +4,7 @@ title: Sprachmodule über eine gemeinsame Schnittstelle einbinden
 status: To Do
 assignee: []
 created_date: '2026-12-02T18:36:49Z'
+updated_date: '2026-12-02T18:55:27Z'
 labels:
   - app
   - sprachmodul
@@ -13,6 +14,9 @@ dependencies:
   - SG-11
 documentation:
   - backlog/docs/konzept/doc-3 - Sprachgarten-–-Architektur-Entscheidungen.md
+  - >-
+    backlog/docs/konzept/doc-4 -
+    Sprachgarten-–-Regeln-für-Übungsleiter-und-Wiederholung.md
 priority: high
 type: feature
 ordinal: 20000
@@ -33,3 +37,9 @@ Ohne diese Klärung bleibt die Schnittstelle leer oder wächst zufällig, und sp
 - [ ] #3 Der Kern erhält die Module über Hilt nach Sprachcode, ohne die konkreten Module zu kennen; der Architektur-Test aus SG-7 ist grün
 - [ ] #4 Sprachspezifische Regeln (z. B. Artikel zum Genus, Normalisierung von Antworten nach SG-11) sind mit JVM-Unit-Tests für beide Sprachen abgedeckt
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-02 (aus SG-11): Sprachspezifische Teile der Antwortbewertung stehen in doc-4 R6.4: Locale für Kleinschreibung, Akzentfaltung (es: á é í ó ú ü ñ; sv: å ä ö é), akzeptierte Artikel zum Genus samt Erkennen und Abtrennen am Anfang der Eingabe, optionales „att“ vor schwedischen Verben, Anzeigeform und Sprachausgabe-Text mit Artikel. Ablauf, Abstand und Vergleich liegen im Kern.
+<!-- SECTION:NOTES:END -->
