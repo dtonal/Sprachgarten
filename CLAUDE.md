@@ -72,12 +72,65 @@ UI-Änderungen gelten erst als fertig, wenn sie im Emulator gelaufen sind, nicht
 - UI-Texte nur über `strings.xml`, nie hart im Code.
 - Versionen und Abhängigkeiten nur über `gradle/libs.versions.toml`.
 
-## Git
+## Arbeitsablauf pro Task
 
-- Pro Task ein Branch: `sg-<nr>-<kurztitel>`, z. B. `sg-6-claude-md`.
-- Commit-Nachricht: `SG-<nr>: <Titel>`, Details als Aufzählung im Body.
-- Die aktualisierte Task-Datei aus `backlog/` wird mit der Umsetzung zusammen committet.
-- Der genaue PR-Ablauf folgt mit SG-12.
+Jeder Task läuft auf einem eigenen Branch in einem eigenen Git-Worktree und endet mit einem PR. So kann der Entwickler mehrere Tasks parallel in getrennten Claude-Code-Sitzungen bearbeiten lassen.
+
+### Grundregeln
+
+- Branch: `sg-<nr>-<kurztitel>`, Kurztitel in Kleinbuchstaben mit Bindestrichen, ohne Umlaute. Beispiele: `sg-7-tests-lint`, `sg-10.1-lexikon-quellen`.
+- Worktree: Geschwisterordner außerhalb des Projekts, `../Sprachgarten-worktrees/<branch>`. Nie im Projektordner, sonst sehen Gradle, Android Studio und Backlog.md die Dateien doppelt.
+- Der Hauptordner bleibt immer auf `main`. Dort wird nur Backlog-Pflege ohne Umsetzung (Tasks anlegen, planen) direkt committet.
+- Commit-Nachricht: `SG-<nr>: <Titel>`, Details als Aufzählung im Body. Die aktualisierte Task-Datei aus `backlog/` wird mit der Umsetzung zusammen committet.
+- Gemergt wird nur per Squash-Merge, nur durch den Entwickler. Claude Code merged nicht. Merge = Task Done. Das gilt bis SG-16: Danach werden PRs mit dem Label `low-risk` nach grünem CI und Claude-Review automatisch gemergt (`gh pr merge --auto`).
+
+### Ablauf
+
+1. **Worktree anlegen** (im Hauptordner):
+   ```
+   git pull --ff-only
+   git worktree add ../Sprachgarten-worktrees/<branch> -b <branch> main
+   cp local.properties CLAUDE.local.md ../Sprachgarten-worktrees/<branch>/
+   ```
+   Ignorierte Dateien fehlen im neuen Worktree und werden deshalb kopiert. Danach im Worktree-Ordner eine eigene Sitzung mit `claude` starten.
+2. **Task starten** (im Worktree): Status auf In Progress, Assignee `@claude`, Plan eintragen (Backlog-Workflow, siehe unten zur CLI).
+3. **Umsetzen und prüfen**: Build, Tests, Lint; UI-Änderungen zusätzlich im Emulator.
+4. **Task abschließen** (im Branch): Akzeptanzkriterien abhaken, Abschlusszusammenfassung schreiben, Status Done. So landet der fertige Task mit dem Merge auf `main`.
+5. **Commit, Push, PR**:
+   ```
+   git push -u origin <branch>
+   gh pr create --title "SG-<nr>: <Titel>" --body-file <datei>
+   ```
+   Die Beschreibung folgt `.github/pull_request_template.md` und wird als Datei im Scratchpad übergeben, nicht im Repo.
+6. **Review und Merge** durch den Entwickler (Squash). Änderungswünsche werden im selben Branch umgesetzt.
+7. **Aufräumen** (im Hauptordner):
+   ```
+   git worktree remove ../Sprachgarten-worktrees/<branch>
+   git branch -D <branch>
+   git pull --ff-only
+   git fetch --prune
+   ```
+   `-D` ist nötig, weil Git squash-gemergte Branches nicht als gemergt erkennt.
+
+### Backlog im Worktree
+
+- Der Backlog-MCP-Server ist an den Hauptordner gebunden. Seine Schreibzugriffe landen dort auf `main`, nicht im Task-Branch.
+- Im Worktree Tasks deshalb mit der `backlog`-CLI aus dem Worktree-Ordner lesen und ändern, z. B.:
+  ```
+  backlog task view <nr> --plain
+  backlog task edit <nr> -s "In Progress" -a @claude
+  backlog task edit <nr> --plan "..."
+  backlog task edit <nr> --append-notes "..."
+  backlog task edit <nr> --check-ac 1 --check-ac 2
+  backlog task edit <nr> --final-summary "..." -s Done
+  ```
+- Neue Tasks (auch Folge-Tasks, die bei der Arbeit auffallen) im Hauptordner auf `main` anlegen, damit Task-IDs nicht in zwei Branches doppelt vergeben werden.
+
+### Parallel arbeiten
+
+- Alle Worktrees teilen sich einen Emulator. Eine APK-Installation überschreibt die vorige, deshalb UI-Prüfungen nacheinander machen.
+- Tasks, die dieselben zentralen Dateien ändern (z. B. `gradle/libs.versions.toml`, `CLAUDE.md`), möglichst nicht parallel bearbeiten. Kommt es doch zum Konflikt, den späteren Branch vor dem Merge auf `main` rebasen.
+- Gradle-Daemon und Build-Cache werden geteilt, jeder Worktree hat einen eigenen `build`-Ordner. Der erste Build in einem neuen Worktree dauert daher länger.
 
 ## Datenschutz
 

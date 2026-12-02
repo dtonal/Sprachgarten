@@ -4,7 +4,7 @@ title: Branch-Schutz für main einrichten
 status: To Do
 assignee: []
 created_date: '2026-12-02T09:47:12Z'
-updated_date: '2026-12-02T17:30:21Z'
+updated_date: '2026-12-02T18:16:57Z'
 labels:
   - setup
   - workflow
@@ -29,3 +29,9 @@ Branch-Schutzregel bzw. Ruleset für main anlegen: keine direkten Pushes, Merge 
 - [ ] #2 CI- und Claude-Review-Job sind als erforderliche Prüfungen eingetragen
 - [ ] #3 Ein PR mit rotem Check kann nicht gemergt werden
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-02 (aus SG-12): Die CLAUDE.md erlaubt Backlog-Pflege ohne Umsetzung (Tasks anlegen, planen) als direkten Commit auf `main` im Hauptordner, damit Task-IDs nicht in parallelen Branches doppelt vergeben werden. Das kollidiert mit AC #1 (keine direkten Pushes). Vor der Umsetzung entscheiden: (a) der Repo-Besitzer steht im Ruleset auf der Bypass-Liste, oder (b) auch Backlog-Pflege läuft über kleine PRs. Ergebnis in der CLAUDE.md (Abschnitt „Arbeitsablauf pro Task“) nachziehen.
+<!-- SECTION:NOTES:END -->
