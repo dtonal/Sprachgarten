@@ -86,7 +86,7 @@ Jeder Task läuft auf einem eigenen Branch in einem eigenen Git-Worktree und end
 
 - Branch: `sg-<nr>-<kurztitel>`, Kurztitel in Kleinbuchstaben mit Bindestrichen, ohne Umlaute. Beispiele: `sg-7-tests-lint`, `sg-10.1-lexikon-quellen`.
 - Worktree: Geschwisterordner außerhalb des Projekts, `../Sprachgarten-worktrees/<branch>`. Nie im Projektordner, sonst sehen Gradle, Android Studio und Backlog.md die Dateien doppelt.
-- Der Hauptordner bleibt immer auf `main`. Dort wird nur Backlog-Pflege ohne Umsetzung (Tasks anlegen, planen) direkt committet.
+- Der Hauptordner bleibt immer auf `main`. Dort wird nur Backlog-Pflege ohne Umsetzung (Tasks anlegen, planen) direkt committet und sofort gepusht. Ein ungepushter Commit auf `main` landet sonst im nächsten abgezweigten Task-Branch und mit dessen Squash-Merge unter falschem Titel auf GitHub.
 - Commit-Nachricht: `SG-<nr>: <Titel>`, Details als Aufzählung im Body. Die aktualisierte Task-Datei aus `backlog/` wird mit der Umsetzung zusammen committet.
 - Gemergt wird nur per Squash-Merge, nur durch den Entwickler. Claude Code merged nicht. Merge = Task Done. Das gilt bis SG-16: Danach werden PRs mit dem Label `low-risk` nach grünem CI und Claude-Review automatisch gemergt (`gh pr merge --auto`).
 
@@ -94,11 +94,14 @@ Jeder Task läuft auf einem eigenen Branch in einem eigenen Git-Worktree und end
 
 1. **Worktree anlegen** (im Hauptordner):
    ```
+   git fetch
+   git status -sb        # muss "## main...origin/main" ohne [ahead …]/[behind …] zeigen
+   git push              # nur falls ahead: Backlog-Commits zuerst pushen
    git pull --ff-only
    git worktree add ../Sprachgarten-worktrees/<branch> -b <branch> main
    cp local.properties CLAUDE.local.md ../Sprachgarten-worktrees/<branch>/
    ```
-   Ignorierte Dateien fehlen im neuen Worktree und werden deshalb kopiert. Danach im Worktree-Ordner eine eigene Sitzung mit `claude` starten.
+   Zeigt `git status -sb` ahead und behind zugleich, ist `main` von origin abgewichen: nicht weitermachen, sondern den Entwickler fragen. Ignorierte Dateien fehlen im neuen Worktree und werden deshalb kopiert. Danach im Worktree-Ordner eine eigene Sitzung mit `claude` starten.
 2. **Task starten** (im Worktree): Status auf In Progress, Assignee `@claude`, Plan eintragen (Backlog-Workflow, siehe unten zur CLI).
 3. **Umsetzen und prüfen**: Build, Tests, Lint; UI-Änderungen zusätzlich im Emulator.
 4. **Task abschließen** (im Branch): Akzeptanzkriterien abhaken, Abschlusszusammenfassung schreiben, Status Done. So landet der fertige Task mit dem Merge auf `main`.
@@ -109,14 +112,16 @@ Jeder Task läuft auf einem eigenen Branch in einem eigenen Git-Worktree und end
    ```
    Die Beschreibung folgt `.github/pull_request_template.md` und wird als Datei im Scratchpad übergeben, nicht im Repo.
 6. **Review und Merge** durch den Entwickler (Squash). Änderungswünsche werden im selben Branch umgesetzt.
-7. **Aufräumen** (im Hauptordner):
+7. **Aufräumen** (im Hauptordner, aus einer Sitzung, die nicht im Worktree steht; die Sitzung im Worktree vorher beenden):
    ```
+   ./gradlew --stop      # Gradle-Daemons beenden, starten beim nächsten Build neu
+   adb kill-server       # adb-Server beenden, startet beim nächsten adb-Aufruf neu
    git worktree remove ../Sprachgarten-worktrees/<branch>
    git branch -D <branch>
    git pull --ff-only
    git fetch --prune
    ```
-   `-D` ist nötig, weil Git squash-gemergte Branches nicht als gemergt erkennt.
+   `-D` ist nötig, weil Git squash-gemergte Branches nicht als gemergt erkennt. Gradle-Daemon und adb-Server behalten das Verzeichnis, aus dem sie gestartet wurden, als Arbeitsverzeichnis und sperren unter Windows sonst den Worktree-Ordner (siehe Stolperfallen).
 
 ### Backlog im Worktree
 
@@ -164,3 +169,6 @@ Weitere Regeln aus dem öffentlichen Repo:
 - AGP 9 bringt Kotlin mit: kein `org.jetbrains.kotlin.android`-Plugin hinzufügen.
 - Annotation-Processing (Hilt, später Room) über KSP, nicht kapt. KSP-Versionen hängen nicht mehr an der Kotlin-Version.
 - Die Gradle-Daemon-JVM ist in `gradle/gradle-daemon-jvm.properties` festgelegt und wird über die Toolchain geladen.
+- Lässt sich ein Worktree-Ordner nicht löschen („Device or resource busy“, „Permission denied“), hält ihn noch ein Prozess als Arbeitsverzeichnis offen: meist der adb-Server, ein Gradle- oder Kotlin-Daemon oder eine Claude-Code-Sitzung, die noch im Worktree läuft. Diese Prozesse beenden (Schritt 7), dann den leeren Ordner löschen. `git worktree remove` hat den Worktree in dem Fall meist schon abgemeldet.
+- `adb` muss im PATH liegen (`<Android-SDK>/platform-tools`), sonst funktionieren die Emulator-Befehle oben nicht.
+- In Windows PowerShell 5.1 gelten typografische Anführungszeichen („ “) als Stringgrenzen. `backlog`-Aufrufe mit deutschem Text deshalb über die Bash oder mit Text aus einer Datei ausführen, sonst wird das Argument zerlegt.
