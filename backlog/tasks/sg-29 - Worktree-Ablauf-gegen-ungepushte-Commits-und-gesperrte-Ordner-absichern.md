@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-02T19:12:17Z'
-updated_date: '2026-12-02T19:13:12Z'
+updated_date: '2026-12-02T19:35:21Z'
 labels:
   - setup
   - workflow
@@ -57,6 +57,44 @@ Der Ablauf in CLAUDE.md soll beides verhindern.
 
 <!-- SECTION:NOTES:BEGIN -->
 Zusätzlich aufgenommen (beim Aufräumen nach SG-11 ebenfalls aufgefallen): adb muss im PATH liegen; typografische Anführungszeichen zerlegen backlog-Argumente in Windows PowerShell 5.1.
+
+### Review SG-29 (Projektmanager, 2026-12-02)
+
+Geprüft: PR #4 (Branch sg-29-worktree-ablauf-absichern, bereits per Squash gemergt), Stand a3820b4
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | Hinweis |
+| K4 Build, Tests, Stil | entfällt |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | Hinweis |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung | Hinweis |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K3: Alle sechs DoD-Punkte sind nicht abgehakt. #5 (AC abgehakt, Notizen, Final Summary) und #6 (keine privaten Daten) treffen zu und sind inhaltlich erfüllt, aber nicht abgehakt. #1 bis #4 (Build, Tests, Lint, Emulator) treffen bei einer reinen Doku-Änderung nicht zu, sind aber in den Task-Notizen nicht als „entfällt“ vermerkt; das steht nur in der PR-Beschreibung unter „Prüfung“ (Task-Datei, Abschnitt Definition of Done und Implementation Notes).
+- K8: Zwei Stolperfallen gehen über die AC hinaus (`adb` im PATH, typografische Anführungszeichen in PowerShell 5.1). Klein, direkt zugehörig und in den Implementation Notes sowie im PR unter „Hinweise für das Review“ genannt (CLAUDE.md, letzte zwei Zeilen im Abschnitt Stolperfallen).
+- K12: Die Akzeptanzkriterien im PR sind gekürzt und weichen im Wortlaut von der Task-Datei ab, z. B. #1 ohne „weder vor noch hinter“, #2 ohne „vor git worktree remove“ (gh pr view 4, Abschnitt Akzeptanzkriterien). Die Vorlage verlangt, sie aus der Task-Datei zu übernehmen. Sonst folgt die Beschreibung der Vorlage, „Prüfung“ begründet die gestrichenen Punkte.
+
+Belege zu den ok-Kriterien:
+- K1: Commit- und PR-Titel „SG-29: Worktree-Ablauf gegen ungepushte Commits und gesperrte Ordner absichern (#4)“, Branch sg-29-worktree-ablauf-absichern (gh pr view 4 --json headRefName).
+- K2: AC #1 durch `git fetch`, `git status -sb`, `git push` (nur falls ahead) und die Regel „ahead und behind zugleich: Entwickler fragen“ in Schritt 1; AC #2 durch `./gradlew --stop` und `adb kill-server` vor `git worktree remove` sowie „aus einer Sitzung, die nicht im Worktree steht“ in Schritt 7; AC #3 durch die neue Stolperfalle zum belegten Worktree-Ordner (git diff a3820b4~1 a3820b4, CLAUDE.md).
+- K4: Diff enthält nur CLAUDE.md und die Task-Datei, keine Code- oder Build-Dateien (git show --stat a3820b4). PR-Check GitGuardian: pass (gh pr checks 4).
+- K6/K7: Texte auf Deutsch; Squash-Regel und E19 aus doc-3 werden nicht berührt, die Ergänzung zu ungepushten main-Commits stützt die Squash-Titel-Regel aus doc-3 E19.
+- K8: Der vorangehende Backlog-Commit d58c9a3 ist nicht im Squash-Commit enthalten (2 Dateien in a3820b4).
+- K9: Task-Datei im Diff, Status Done, Assignee @claude, Plan, Notes und Final Summary vorhanden.
+- K11: Keine Namen, E-Mail-Adressen (nur noreply im Co-authored-by), absoluten Benutzerpfade oder Secrets im Diff und in der Commit-Nachricht; Pfad als Platzhalter `<Android-SDK>/platform-tools`.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
