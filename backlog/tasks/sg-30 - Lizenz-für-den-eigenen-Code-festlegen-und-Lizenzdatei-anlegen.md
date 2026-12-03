@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-03T12:28:38Z'
-updated_date: '2026-12-03T14:23:53Z'
+updated_date: '2026-12-03T14:28:38Z'
 labels:
   - setup
 milestone: m-0
@@ -31,7 +31,7 @@ Zu beachten: Die Lizenz für den eigenen Code ist getrennt von den Lizenzen der 
 - [x] #1 Der Entwickler hat entschieden, unter welcher Lizenz der eigene Code steht (Open-Source-Lizenz oder ausdrücklich alle Rechte vorbehalten), und die Entscheidung mit Begründung steht in doc-3 E19; der offene Punkt dort ist erledigt
 - [x] #2 Im Projektwurzelverzeichnis liegt eine Lizenzdatei mit dem vollständigen Lizenztext, ohne Klarnamen oder E-Mail-Adresse (Datenschutzregeln der CLAUDE.md)
 - [x] #3 Die Lizenzdatei oder ein Hinweis daneben stellt klar, dass Lexikon-Daten aus Fremdquellen eigenen Lizenzen unterliegen und nicht unter die Code-Lizenz fallen
-- [ ] #4 GitHub erkennt die Lizenz in der Repo-Übersicht (falls eine Standardlizenz gewählt wurde)
+- [x] #4 GitHub erkennt die Lizenz in der Repo-Übersicht (falls eine Standardlizenz gewählt wurde)
 <!-- AC:END -->
 
 ## Definition of Done
@@ -107,6 +107,8 @@ Belege zu den übrigen Kriterien:
 - K12: Noch kein PR vorhanden (`gh pr list --head sg-30-lizenz` ohne Ergebnis).
 
 REVIEW-ERGEBNIS: BESTANDEN
+
+AC #4 nach dem Merge geprüft (03.12.2026): `gh api repos/{owner}/{repo}/license` liefert `Apache-2.0`, die Repo-Übersicht zeigt die Lizenz an.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
