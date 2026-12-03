@@ -118,7 +118,7 @@ Einzelheiten: `tools/lexicon/README.md`.
 **Folgerungen nach doc-3 E19:**
 
 - Ins Repo kommen nur die Werkzeuge unter `tools/`, die die Quelldaten laden und aufbereiten, sowie Prompts, Paketaufteilung und Prüfregeln (doc-3 E15).
-- Rohdaten, JSON und SQLite kommen nicht ins Repo. Rohdaten und Rohlisten liegen außerhalb des Repos im Geschwisterordner `../Sprachgarten-lexikon/` (`sources/`, `lexicon/`, SG-10.3), deshalb braucht es dafür keinen `.gitignore`-Eintrag. Den Ort der privaten Sicherung (z. B. privates Zweit-Repo oder Cloud-Speicher) SG-10.
+- Rohdaten, JSON und SQLite kommen nicht ins Repo. Rohdaten und Rohlisten liegen außerhalb des Repos im Geschwisterordner `../Sprachgarten-lexikon/` (`sources/`, `lexicon/`, SG-10.3), deshalb braucht es dafür keinen `.gitignore`-Eintrag. Den Ort der privaten Sicherung (z. B. privates Zweit-Repo oder Cloud-Speicher) legt SG-10 fest.
 - CI und Unit-Tests laufen gegen ein kleines, selbst geschriebenes Testlexikon im Repo.
 - Die Quellenangaben aus Q1 und Q2 werden trotzdem gepflegt (z. B. in einer Lizenzdatei neben den privaten Daten und in der App, Umsetzung in SG-10), weil CC BY und CC BY-NC-SA sie auch für den privaten Einsatz verlangen, sobald die Daten auf die Geräte beider Personen gelangen.
 

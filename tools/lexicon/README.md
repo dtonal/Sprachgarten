@@ -129,3 +129,4 @@ Die Tests nutzen selbst geschriebene Testdaten unter `tests/fixtures/`, die nur 
 - Die Wortart einzelner Einträge ist falsch getaggt (z. B. *eso* als Determinativ). Eine Korrektur in SG-10.4 behält die ID.
 - Kelly stammt aus einem Webkorpus von etwa 2010. Politik- und Blogwortschatz (*riksdag*, *blogg*) steht weiter oben als in einem Lehrwerk.
 - Die Ränge der Ergänzungen sind Schätzungen.
+- Der Neuaufbau erkennt einen Eintrag nur an Art, Lemma und Wortart (oder einer reinen Wortart-Änderung). Wird in SG-10.4 die Schreibweise eines Lemmas korrigiert (*video* → *vídeo*) oder ein Eintrag aufgeteilt (doc-7 F4 Regeln 2 und 3), würde ein erneuter Lauf von `build_raw.py` eine neue ID vergeben bzw. nur einen der Einträge aktualisieren. Vor einem Neuaufbau nach SG-10.4 muss die Zuordnung deshalb erweitert werden, z. B. über eine Zuordnungstabelle in der Kuration.
