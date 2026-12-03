@@ -4,7 +4,7 @@ title: Lexikon für Spanisch und Schwedisch aufbereiten
 status: To Do
 assignee: []
 created_date: '2026-12-01T18:59:55Z'
-updated_date: '2026-12-02T18:37:30Z'
+updated_date: '2026-12-03T07:27:54Z'
 labels:
   - lexikon
   - daten
@@ -14,6 +14,7 @@ documentation:
   - backlog/docs/konzept/doc-2 - Sprachgarten-–-Vision-MVP.md
   - backlog/docs/konzept/doc-1 - Sprachgarten-–-Konzeptentwurf.md
   - backlog/docs/konzept/doc-3 - Sprachgarten-–-Architektur-Entscheidungen.md
+  - backlog/docs/konzept/doc-6 - Sprachgarten-–-Datenquellen-für-das-Lexikon.md
 priority: high
 type: feature
 ordinal: 10000
@@ -45,4 +46,6 @@ Diese Task fasst die Teilaufgaben zusammen: Quellen klären, Austauschformat fes
 2026-12-02 (aus SG-4): Repo ist öffentlich, siehe doc-3 E19 Bedingung 2. Ablageort der Lexikon-Daten richtet sich nach den Lizenzen aus SG-10.1. Falls private Ablage: Ort (z. B. privates Zweit-Repo, Cloud-Speicher) hier entscheiden; Rohdaten, JSON und SQLite dann in `.gitignore`.
 
 2026-12-02 (Projekt-Review): Teilaufgabe SG-10.5 (JSON → SQLite-Datei, Schema-Vertrag, Testlexikon) ergänzt. Die Beschreibung nennt nicht mehr „unabhängig von der App-Architektur“, weil seit doc-3 E8 das Room-Schema der Lexikon-DB die Zieldatei bestimmt.
+
+Aus SG-10.1 (doc-6, Q5): Quellenangaben für die Kelly-Liste (CC BY 4.0 bzw. CC BY-SA 3.0) und ELELex (CC BY-NC-SA 4.0) pflegen, z. B. in einer Lizenzdatei neben den privaten Daten und in der App. Außerdem den Ort der privaten Sicherung der Lexikon-Daten festlegen (z. B. privates Zweit-Repo oder Cloud-Speicher).
 <!-- SECTION:NOTES:END -->
