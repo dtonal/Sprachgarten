@@ -10,7 +10,7 @@ tags:
 ---
 # Sprachgarten – Architektur-Entscheidungen
 
-*Ergebnis von SG-2 · Grundlage: doc-1 (Konzeptentwurf), doc-2 (Vision & MVP) · Status: entschieden (Stand 01.12.2026, E19 ergänzt am 02.12.2026)*
+*Ergebnis von SG-2 · Grundlage: doc-1 (Konzeptentwurf), doc-2 (Vision & MVP) · Status: entschieden (Stand 01.12.2026, E19 ergänzt am 02.12.2026, Verweis auf doc-6 am 03.12.2026)*
 
 Jede Entscheidung folgt dem Muster „Wir nehmen X, weil Y“. Bewusst vertagte Punkte stehen am Ende.
 
@@ -251,7 +251,7 @@ Sprachgarten/        Repository-Wurzel
    - Ins Repo kommen nur die Werkzeuge unter `tools/`, die die Quelldaten laden und aufbereiten.
    - Rohdaten, JSON und SQLite stehen in `.gitignore` und werden privat gesichert und versioniert (z. B. privates Zweit-Repo oder Cloud-Speicher, Entscheidung in SG-10).
    - CI und Unit-Tests laufen gegen ein kleines, selbst geschriebenes Testlexikon im Repo.
-   - Die Entscheidung je Quelle fällt in SG-10.1.
+   - Die Entscheidung je Quelle fällt in SG-10.1. Ergebnis (doc-6): Kelly-Liste (Schwedisch) und ELELex (Spanisch) würden die Weitergabe erlauben; der Entwickler hat trotzdem die private Ablage gewählt.
 3. **Keine öffentlichen Builds.** Die APK wird nicht als GitHub-Release oder Actions-Artefakt veröffentlicht, weil sie das Lexikon (und nach dem MVP evtl. Keys, siehe E16) enthält. Verteilung weiter nur per Hand auf die beiden Geräte.
 4. **GitHub Actions absichern.** Workflows aus Fork-PRs externer Personen laufen nur nach Freigabe (Repo-Einstellung `approval_policy = all_external_contributors`, gesetzt am 02.12.2026). Die Claude-Code-Action (SG-14) reagiert nur auf PRs und Kommentare des Repo-Besitzers, damit Fremde keine Läufe auf Kosten des Entwicklers auslösen oder Claude über Kommentare Anweisungen unterschieben können.
 5. **Rückweg möglich, aber nicht vollständig.** Das Repo kann jederzeit wieder privat gestellt werden; bis dahin erstellte Klone und Forks bleiben jedoch bestehen.
