@@ -89,23 +89,30 @@ Jeder Task läuft auf einem eigenen Branch in einem eigenen Git-Worktree und end
 
 - Branch: `sg-<nr>-<kurztitel>`, Kurztitel in Kleinbuchstaben mit Bindestrichen, ohne Umlaute. Beispiele: `sg-7-tests-lint`, `sg-10.1-lexikon-quellen`.
 - Worktree: Geschwisterordner außerhalb des Projekts, `../Sprachgarten-worktrees/<branch>`. Nie im Projektordner, sonst sehen Gradle, Android Studio und Backlog.md die Dateien doppelt.
-- Der Hauptordner bleibt immer auf `main`. Dort wird nur Backlog-Pflege ohne Umsetzung (Tasks anlegen, planen) direkt committet und sofort gepusht. Ein ungepushter Commit auf `main` landet sonst im nächsten abgezweigten Task-Branch und mit dessen Squash-Merge unter falschem Titel auf GitHub.
+- Der Hauptordner bleibt immer auf `main`. Dort wird nur Backlog-Pflege ohne Umsetzung (Tasks anlegen, planen, starten) direkt committet und sofort gepusht. Ein ungepushter Commit auf `main` landet sonst im nächsten abgezweigten Task-Branch und mit dessen Squash-Merge unter falschem Titel auf GitHub.
 - Commit-Nachricht: `SG-<nr>: <Titel>`, Details als Aufzählung im Body. Die aktualisierte Task-Datei aus `backlog/` wird mit der Umsetzung zusammen committet.
 - Gemergt wird nur per Squash-Merge, nur durch den Entwickler. Claude Code merged nicht. Merge = Task Done. Das gilt bis SG-16: Danach werden PRs mit dem Label `low-risk` nach grünem CI und Claude-Review automatisch gemergt (`gh pr merge --auto`).
 
 ### Ablauf
 
-1. **Worktree anlegen** (im Hauptordner):
+1. **Task starten** (im Hauptordner auf `main`):
    ```
    git fetch
    git status -sb        # muss "## main...origin/main" ohne [ahead …]/[behind …] zeigen
    git push              # nur falls ahead: Backlog-Commits zuerst pushen
    git pull --ff-only
+   backlog task edit <nr> -s "In Progress" -a @claude --plan "..."   # oder per Backlog-MCP
+   git add backlog/
+   git commit -m "Backlog: SG-<nr> starten"
+   git push
+   ```
+   Zeigt `git status -sb` ahead und behind zugleich, ist `main` von origin abgewichen: nicht weitermachen, sondern den Entwickler fragen. Der Start wird auf `main` committet, damit Backlog-Board und GitHub sofort zeigen, dass der Task in Arbeit ist. Der Task-Branch zweigt erst danach ab, deshalb gibt es beim Squash-Merge keinen Konflikt in der Task-Datei. Wird ein Task abgebrochen, ihn auf `main` wieder auf To Do setzen.
+2. **Worktree anlegen** (im Hauptordner):
+   ```
    git worktree add ../Sprachgarten-worktrees/<branch> -b <branch> main
    cp local.properties CLAUDE.local.md ../Sprachgarten-worktrees/<branch>/
    ```
-   Zeigt `git status -sb` ahead und behind zugleich, ist `main` von origin abgewichen: nicht weitermachen, sondern den Entwickler fragen. Ignorierte Dateien fehlen im neuen Worktree und werden deshalb kopiert. Danach arbeitet die Sitzung, die den Worktree angelegt hat, direkt darin weiter: Befehle im Worktree-Ordner ausführen, Dateien über ihre Pfade im Worktree ändern, den Hauptordner nicht anfassen. Eine neue Sitzung im Worktree-Ordner ist nur nötig, wenn Claude Code Dateien des Branches beim Start laden muss (z. B. einen im Branch neu angelegten Subagenten unter `.claude/agents/`).
-2. **Task starten** (im Worktree): Status auf In Progress, Assignee `@claude`, Plan eintragen (Backlog-Workflow, siehe unten zur CLI).
+   Ignorierte Dateien fehlen im neuen Worktree und werden deshalb kopiert. Danach arbeitet die Sitzung, die den Worktree angelegt hat, direkt darin weiter: Befehle im Worktree-Ordner ausführen, Dateien über ihre Pfade im Worktree ändern, den Hauptordner nicht anfassen. Eine neue Sitzung im Worktree-Ordner ist nur nötig, wenn Claude Code Dateien des Branches beim Start laden muss (z. B. einen im Branch neu angelegten Subagenten unter `.claude/agents/`).
 3. **Umsetzen und prüfen**: Build, Tests, Lint; UI-Änderungen zusätzlich im Emulator.
 4. **Task abschließen** (im Branch): Akzeptanzkriterien abhaken, DoD-Punkte abhaken oder in den Notizen als „entfällt“ begründen, Abschlusszusammenfassung schreiben, Status Done. So landet der fertige Task mit dem Merge auf `main`.
    Danach committen und den Subagenten `projektmanager` mit der Task-Nummer aufrufen. Er prüft den Branch nach doc-5 (Review-Kriterien und Anleitung, `backlog/docs/workflow/`) und hängt das Review an die Notizen des Tasks. Bei „BLOCKIERT“ die Befunde beheben und erneut prüfen lassen; das Review mit der Task-Datei committen.
@@ -130,10 +137,9 @@ Jeder Task läuft auf einem eigenen Branch in einem eigenen Git-Worktree und end
 ### Backlog im Worktree
 
 - Der Backlog-MCP-Server ist an den Hauptordner gebunden. Seine Schreibzugriffe landen dort auf `main`, nicht im Task-Branch.
-- Im Worktree Tasks deshalb mit der `backlog`-CLI aus dem Worktree-Ordner lesen und ändern, z. B.:
+- Status, Assignee und Plan sind schon beim Start auf `main` gesetzt (Schritt 1). Alles Weitere (Plan-Anpassungen, Notizen, Akzeptanzkriterien, Abschluss) bleibt im Branch: Im Worktree Tasks mit der `backlog`-CLI aus dem Worktree-Ordner lesen und ändern, z. B.:
   ```
   backlog task view <nr> --plain
-  backlog task edit <nr> -s "In Progress" -a @claude
   backlog task edit <nr> --plan "..."
   backlog task edit <nr> --append-notes "..."
   backlog task edit <nr> --check-ac 1 --check-ac 2
