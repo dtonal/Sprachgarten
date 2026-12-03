@@ -4,7 +4,7 @@ title: FSRS-Wiederholungsplanung im Kern umsetzen
 status: To Do
 assignee: []
 created_date: '2026-12-02T18:36:54Z'
-updated_date: '2026-12-03T15:05:27Z'
+updated_date: '2026-12-03T17:38:52Z'
 labels:
   - app
   - lernlogik
@@ -43,3 +43,9 @@ Fachlogik bleibt frei von Android-Abhängigkeiten (CLAUDE.md). Das Repo ist öff
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-03 (aus SG-18): Laut doc-8 S5.5 kommen Einträge in derselben Sitzung erneut dran, und jede dieser Antworten geht als normale Bewertung an FSRS. Die umgesetzte FSRS-Version muss deshalb Wiederholungen am selben Tag verarbeiten (ab FSRS-5, Kurzzeit-Stabilität). Eigene Lernschritte (learning steps) innerhalb eines Tages werden nicht zusätzlich umgesetzt.
+<!-- SECTION:NOTES:END -->

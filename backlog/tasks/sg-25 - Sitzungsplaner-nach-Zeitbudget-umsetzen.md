@@ -4,7 +4,7 @@ title: Sitzungsplaner nach Zeitbudget umsetzen
 status: To Do
 assignee: []
 created_date: '2026-12-02T18:38:05Z'
-updated_date: '2026-12-03T15:05:41Z'
+updated_date: '2026-12-03T17:38:51Z'
 labels:
   - app
   - lernlogik
@@ -16,6 +16,9 @@ dependencies:
 documentation:
   - backlog/docs/konzept/doc-2 - Sprachgarten-–-Vision-MVP.md
   - backlog/docs/konzept/doc-3 - Sprachgarten-–-Architektur-Entscheidungen.md
+  - >-
+    backlog/docs/konzept/doc-8 -
+    Sprachgarten-–-Regeln-für-Sitzungsplanung-und-Dosierung.md
 priority: high
 type: feature
 ordinal: 26000

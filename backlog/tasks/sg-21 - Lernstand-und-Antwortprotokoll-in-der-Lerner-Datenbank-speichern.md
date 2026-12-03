@@ -4,7 +4,7 @@ title: Lernstand und Antwortprotokoll in der Lerner-Datenbank speichern
 status: To Do
 assignee: []
 created_date: '2026-12-02T18:36:52Z'
-updated_date: '2026-12-03T15:05:27Z'
+updated_date: '2026-12-03T17:38:53Z'
 labels:
   - app
   - daten
@@ -46,3 +46,9 @@ Bisher sieht doc-3 nur einen „Sitzungsverlauf“ vor. Zwei spätere Schritte b
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-03 (aus SG-18): doc-8 S8 braucht zusätzlich eine Tabelle pro Sitzung (Start, Ende, Budget, aktive Zeit, Grund des Endes, eingeplante und nicht eingeplante fällige Einträge, Zahl neuer Wörter, newWordsPer10Min vorher/nachher, sessionRulesVersion), den gespeicherten Reglerwert newWordsPer10Min samt Stand der letzten Anpassung (S4.2) und pro Antwort Sitzungs-ID und Anlass der Übung (fällig, neues Wort mit Kontaktnummer, nach falsch, nach anderem passendem Wort, vorgezogen).
+<!-- SECTION:NOTES:END -->
