@@ -191,22 +191,21 @@ def cross_check(document: dict) -> list[str]:
         if len(ids) > 1:
             label = f"{meaning!r}" + (f" ({hint})" if hint else "")
             found.append(f"P7: same main meaning and hint {label}: {', '.join(ids)}")
-    # P8 compares entries of the same part of speech only (phrases with phrases). German
-    # homographs across word classes ("sein" as verb and as possessive) are no synonyms.
-    by_meaning: dict[tuple[str, str], set[str]] = {}
+    # P8, as decided in SG-10.4: synonyms are entries of the same part of speech (phrases with
+    # phrases) with the same main meaning that are not told apart by two different hints
+    # (coche/auto: yes; ser/estar with hints: no). A shared secondary meaning (por/para "für")
+    # or a German homograph across word classes (ser/su "sein") does not make synonyms.
+    by_main: dict[tuple[str, str], list[dict]] = {}
     for entry in active:
         word_class = entry.get("pos") or entry["kind"]
-        for meaning in entry["meanings"]:
-            by_meaning.setdefault((word_class, meaning_key(meaning)), set()).add(entry["id"])
-    synonyms = {e["id"]: set(e.get("synonyms", [])) for e in active}
-    pairs: dict[tuple[str, str], set[str]] = {}
-    for (_, meaning), ids in by_meaning.items():
-        for first in sorted(ids):
-            for second in sorted(ids):
-                if first < second and second not in synonyms[first] and first not in synonyms[second]:
-                    pairs.setdefault((first, second), set()).add(meaning)
-    for (first, second), shared in sorted(pairs.items()):
-        found.append(f"P8: {first} and {second} share {', '.join(sorted(shared))!r} but are no synonyms")
+        by_main.setdefault((word_class, meaning_key(entry["meanings"][0])), []).append(entry)
+    for (_, meaning), entries in sorted(by_main.items()):
+        for index, first in enumerate(entries):
+            for second in entries[index + 1 :]:
+                told_apart = first.get("hint") and second.get("hint") and first["hint"] != second["hint"]
+                linked = second["id"] in first.get("synonyms", []) or first["id"] in second.get("synonyms", [])
+                if not told_apart and not linked:
+                    found.append(f"P8: {first['id']} and {second['id']} share {meaning!r} but are no synonyms")
     return found
 
 

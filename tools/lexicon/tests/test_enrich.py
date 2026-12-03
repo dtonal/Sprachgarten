@@ -230,6 +230,18 @@ class MergeAndCrossCheckTest(unittest.TestCase):
         self.assertIn("P8: es-000001 and es-000002 share 'auto' but are no synonyms", found)
         self.assertFalse(any(f.startswith("P7") and "schnell" in f for f in found))
         self.assertFalse(any("es-000003" in f for f in found), "different parts of speech are no synonyms")
+
+    def test_p8_only_main_meaning_without_distinguishing_hints(self):
+        doc = document(
+            [
+                enriched(raw(1, "ser", "verb", 1), meanings=["sein"], hint="Eigenschaft", examples=[]),
+                enriched(raw(2, "estar", "verb", 2), meanings=["sein"], hint="Zustand", examples=[]),
+                enriched(raw(3, "por", "preposition", 3), meanings=["durch", "für"], examples=[]),
+                enriched(raw(4, "para", "preposition", 4), meanings=["für"], hint="Zweck", examples=[]),
+                enriched(raw(5, "su", "determiner", 5), meanings=["sein"], hint="Possessiv", examples=[]),
+            ]
+        )
+        self.assertEqual([f for f in enrich.cross_check(doc) if f.startswith("P8")], [])
         doc["entries"][0]["synonyms"] = ["es-000002"]
         doc["entries"][1]["hint"] = "umgangssprachlich"
         self.assertFalse(any("es-000002" in f for f in enrich.cross_check(doc)))

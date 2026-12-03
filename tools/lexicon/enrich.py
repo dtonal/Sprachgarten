@@ -101,31 +101,39 @@ def cmd_check(paths: Paths, args) -> int:
     return 1 if errors else 0
 
 
-def cmd_merge(paths: Paths, args) -> int:
-    if args.package in paths.merged_numbers():
-        print(f"error: package {args.package} is already merged", file=sys.stderr)
-        return 1
-    checked = _check(paths, args.package)
+def merge_package(paths: Paths, number: int, again: bool = False) -> bool:
+    """Check package `number` and write it into the lexicon file; True on success.
+
+    `again` allows merging a package a second time, after the review corrected it.
+    """
+    if number in paths.merged_numbers() and not again:
+        print(f"error: package {number} is already merged", file=sys.stderr)
+        return False
+    checked = _check(paths, number)
     if checked is None:
-        return 1
+        return False
     document, result, errors, warnings = checked
     if errors:
         _print("errors", errors)
-        print("not merged", file=sys.stderr)
-        return 1
+        print(f"package {number} not merged", file=sys.stderr)
+        return False
     merged = enrich.merge(document, result)
     file_errors, _ = validate.check(merged)
     if file_errors:
         _print("errors in the merged file", file_errors)
-        return 1
+        return False
     _write(paths.lexicon, merged)
     if not paths.log.is_file():
         paths.log.write_text("package\tdate\tentries\twarnings\n", encoding="utf-8")
     with paths.log.open("a", encoding="utf-8") as log:
-        log.write(f"{args.package}\t{datetime.date.today().isoformat()}\t{len(result['entries'])}\t{len(warnings)}\n")
+        log.write(f"{number}\t{datetime.date.today().isoformat()}\t{len(result['entries'])}\t{len(warnings)}\n")
     _print("warnings", warnings)
-    print(f"merged package {args.package} into {paths.lexicon}")
-    return 0
+    print(f"merged package {number} into {paths.lexicon}")
+    return True
+
+
+def cmd_merge(paths: Paths, args) -> int:
+    return 0 if merge_package(paths, args.package) else 1
 
 
 def cmd_status(paths: Paths, args) -> int:
