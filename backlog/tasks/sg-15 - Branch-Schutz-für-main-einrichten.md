@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-02T09:47:12Z'
-updated_date: '2026-12-03T10:26:04Z'
+updated_date: '2026-12-03T10:26:58Z'
 labels:
   - setup
   - workflow
@@ -76,6 +76,37 @@ Definition of Done (dieser Task hat keine eigenen DoD-Einträge, Projekt-DoD sin
 - Build, Unit-Tests, spotlessCheck, lint: Es gibt keine Code-Änderung (nur CLAUDE.md, `.claude/settings.json` und Task-Datei); die CI prüft im PR. Die Hook-Tests sind lokal grün.
 - UI-Änderungen: entfällt.
 - Datenschutz: Diff ohne private Daten; Ruleset-ID und Rollen-ID sind keine Secrets.
+
+### Review SG-15 (Projektmanager, 2026-12-03)
+
+Geprüft: Branch sg-15-branch-schutz, Stand 6ceb6fa
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | Hinweis |
+| K3 Definition of Done | Hinweis |
+| K4 Build, Tests, Stil | entfällt |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung | entfällt |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K2: AC #3 wurde im Branch umformuliert („ohne Bypass blockiert; Bypass nur für Backlog-Pflege und PRs, die claude-review.yml ändern“) und die AC-Reihenfolge geändert. Die Umformulierung ist in den Notizen als Entscheidung des Entwicklers begründet und folgt aus Variante (a). Ein abgelehnter direkter Push wurde nicht praktisch getestet (kein Konto ohne Admin-Recht), belegt ist nur die aktive Regel per API. Der Entwickler entscheidet beim Merge (Task-Datei, Abschnitte Acceptance Criteria und Implementation Notes „Nachweise“).
+- K2: Das Ruleset selbst (AC #1, AC #3) konnte der Reviewer nicht unabhängig prüfen, weil der Bash-Wächter `gh api` nicht zulässt (Aufruf `gh api repos/{owner}/{repo}/rulesets/28647671` blockiert). AC #2 ist unabhängig belegt: `gh pr view 16` zeigt state CLOSED, mergedAt null, `Build, Tests, Lint` = FAILURE, `Claude Review` = CANCELLED. Vor dem Merge die Ruleset-Definition kurz selbst abrufen; der PR zu diesem Branch ist zugleich der erste Lauf unter dem Ruleset.
+- K3: Der Task enthält keine DoD-Punkte aus `backlog/config.yml` („No Definition of Done items defined“). Die Notizen behandeln die Projekt-DoD sinngemäß (Build/Tests/Lint ohne Code-Änderung über die CI, UI entfällt, Datenschutz geprüft).
+
+Zur Einordnung: K4 entfällt, weil der Diff nur `CLAUDE.md`, `.claude/settings.json` und die Task-Datei ändert (keine Dateien unter `app/`, `gradle/`, `*.gradle.kts`, `.editorconfig` oder `.claude/hooks/`). Die neuen deny-Muster in `.claude/settings.json` Zeile 21-22 decken `--admin` am Anfang und nach weiteren Argumenten ab. Diff und Commit-Nachricht enthalten keine privaten Daten; Repo-Pfade sind als `{owner}/{repo}` geschrieben. Die CLAUDE.md-Ergänzung passt zu doc-3 E19 und zum Ausblick in doc-5. Working Tree sauber, ein Commit `SG-15: Branch-Schutz für main einrichten` auf Basis bb855f4.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
