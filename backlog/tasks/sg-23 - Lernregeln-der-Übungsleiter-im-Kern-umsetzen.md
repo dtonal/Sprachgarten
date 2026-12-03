@@ -1,10 +1,11 @@
 ---
 id: SG-23
 title: Lernregeln der Übungsleiter im Kern umsetzen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-02T18:37:30Z'
-updated_date: '2026-12-03T15:05:28Z'
+updated_date: '2026-12-03T18:48:38Z'
 labels:
   - app
   - lernlogik
@@ -51,3 +52,15 @@ Die Logik gehört nach `core.learner` und bleibt frei von Android-Abhängigkeite
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Lexikon-Domänenmodell in core.model (LexiconEntry, EntryKind, ExampleSentence mit Markierung [[…]]) nach doc-7, damit core.learner ohne Lexikon-DB (SG-20) arbeiten kann; SG-20 bildet seine Tabellen darauf ab.
+2. LadderRules in core.learner: alle Schwellwerte aus doc-4 R11 als eine data class mit rulesVersion.
+3. LadderPolicy: Endstufe (R2, R8.1), Auf- und Abstieg (R2), FSRS-Bewertung (R3), kenne ich schon (R4), Status (R5), als reine Funktion über FsrsScheduler.
+4. Antwortbewertung: Normalisierung (R6.1), Damerau-Levenshtein, Prüfreihenfolge und Toleranz (R6.2, R6.3), Artikel (R7.2), Synonyme (R7.3), Lückensatz (R8.2), Wendungen (R10); sprachspezifisches nur über LanguageModule. Auswahlübungen Stufe 1/2.
+5. Ablenker (R9) und Satzwahl (R8.1) mit injizierbarem Zufall.
+6. AnswerRecorder: lädt Lernstand, wendet LadderPolicy an und schreibt Lernstand und Antwortprotokoll über LearningProgressRepository.recordAnswer (SG-21); Hilt-Bindung in di.
+7. JVM-Unit-Tests je Regel inkl. Randfällen (Stufe 1 falsch, Stufe 4 richtig, kenne ich schon, fast richtig), mit es- und sv-Modul; Architektur-Test grün.
+<!-- SECTION:PLAN:END -->
