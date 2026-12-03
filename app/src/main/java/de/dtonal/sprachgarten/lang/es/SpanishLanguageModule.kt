@@ -1,0 +1,55 @@
+package de.dtonal.sprachgarten.lang.es
+
+import de.dtonal.sprachgarten.core.model.Gender
+import de.dtonal.sprachgarten.lang.api.LanguageModule
+
+/**
+ * European Spanish (doc-3 E14). Nouns are shown with the definite article (*la casa*); definite and
+ * indefinite singular articles are accepted (doc-4 R6.4, R7.2).
+ */
+object SpanishLanguageModule : LanguageModule {
+    override val languageTag = "es-ES"
+
+    override val recognizedArticles = setOf("el", "la", "los", "las", "un", "una", "unos", "unas")
+
+    private val accentFolding =
+        mapOf(
+            'á' to 'a',
+            'é' to 'e',
+            'í' to 'i',
+            'ó' to 'o',
+            'ú' to 'u',
+            'ü' to 'u',
+            'ñ' to 'n',
+            'Á' to 'A',
+            'É' to 'E',
+            'Í' to 'I',
+            'Ó' to 'O',
+            'Ú' to 'U',
+            'Ü' to 'U',
+            'Ñ' to 'N',
+        )
+
+    private val definiteArticle = mapOf(Gender.MASCULINE to "el", Gender.FEMININE to "la")
+    private val indefiniteArticle = mapOf(Gender.MASCULINE to "un", Gender.FEMININE to "una")
+
+    override fun foldAccents(text: String): String = text.map { accentFolding[it] ?: it }.joinToString("")
+
+    override fun acceptedArticles(
+        genders: List<Gender>,
+        explicitArticles: List<String>,
+    ): List<String> =
+        explicitArticles.ifEmpty {
+            genders.flatMap { listOfNotNull(definiteArticle[it], indefiniteArticle[it]) }.distinct()
+        }
+
+    override fun displayArticles(
+        genders: List<Gender>,
+        explicitArticles: List<String>,
+    ): List<String> =
+        if (explicitArticles.isNotEmpty()) {
+            listOf(explicitArticles.first())
+        } else {
+            genders.mapNotNull { definiteArticle[it] }.distinct()
+        }
+}

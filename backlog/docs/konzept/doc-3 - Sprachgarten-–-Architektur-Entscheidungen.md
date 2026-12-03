@@ -3,7 +3,7 @@ id: doc-3
 title: Sprachgarten – Architektur-Entscheidungen
 type: specification
 created_date: '2026-12-01T19:06:15Z'
-updated_date: '2026-12-02T17:29:54Z'
+updated_date: '2026-12-03T16:00:00Z'
 tags:
   - konzept
   - architektur
@@ -67,7 +67,7 @@ core/          sprachunabhängiger Kern
   ai/          Schnittstelle KI-Funktionen (E16) – im MVP noch leer
   ui/          Screens, ViewModels, Theme
 lang/
-  api/         Schnittstelle LanguageModule (Lemmatisierung, Besonderheiten, Metadaten)
+  api/         Schnittstelle LanguageModule (Umfang im MVP siehe unten)
   es/          Sprachmodul Spanisch
   sv/          Sprachmodul Schwedisch
 di/            Hilt-Module, verdrahtet Kern und Sprachmodule
@@ -79,6 +79,24 @@ di/            Hilt-Module, verdrahtet Kern und Sprachmodule
 - `lang.es` und `lang.sv` dürfen `lang.api` und `core.model` nutzen.
 - Nur `di` kennt die konkreten Sprachmodule.
 - Die Regel soll automatisch geprüft werden (z. B. per Architektur-Test). Umsetzung in SG-7.
+
+**Schnittstelle `LanguageModule` im MVP (SG-19):**
+
+Ursprünglich waren Lemmatisierung, Besonderheiten und Metadaten vorgesehen. Lemmatisierung braucht das MVP zur Laufzeit nicht, weil das Lexikon fertig aufbereitet ausgeliefert wird (E8, doc-7); sie bleibt Aufgabe der Werkzeuge unter `tools/`. Die Schnittstelle enthält deshalb nur, was der Kern zur Laufzeit von einer Sprache wissen muss (doc-4 R6.4):
+
+| Inhalt | Spanisch | Schwedisch |
+|---|---|---|
+| Sprach-Tag (BCP 47) und Locale für Kleinschreibung und Sprachausgabe (E14) | `es-ES` | `sv-SE` |
+| Akzentfaltung für „fast richtig“ | á é í ó ú ü → a e i o u u, ñ → n | å ä → a, ö → o, é → e |
+| Akzeptierte Artikel zum Genus; Ausnahmen aus dem Lexikon (`articles`) ersetzen sie | m: *el, un*; f: *la, una* | utrum: *en*; neutrum: *ett* |
+| Anzeigeartikel, einer pro Genus | bestimmt: *la casa*, *el/la estudiante* | unbestimmt: *ett hus* |
+| Erkannte Artikel am Anfang einer Nomen-Eingabe, zum Abtrennen | *el, la, los, las, un, una, unos, unas* | *en, ett* |
+| Sprachspezifische Normalisierung (R6.1 Schritt 4) | – | optionales *att* vor Verben entfernen |
+| Anzeigeform und Text für die Sprachausgabe | aus Lemma, Wortart, Genus und Artikeln | ebenso |
+
+- Genus und Wortart sind als gemeinsame Typen in `core.model` definiert, weil Kern, Lexikon und Sprachmodule sie teilen.
+- Der Kern holt ein Modul über `LanguageModules` (in `lang.api`) nach Sprach-Tag. `di` bindet die konkreten Module per Hilt-Multibinding in diese Menge; eine neue Sprache wird nur dort ergänzt.
+- Ablauf der Antwortbewertung, Abstand und Vergleich bleiben im Kern (doc-4 R6.2, R6.3). Weitere Inhalte (z. B. Lemmatisierung zur Laufzeit) kommen erst dazu, wenn eine Funktion sie braucht.
 
 ## E6 – Datenbank
 
