@@ -185,7 +185,7 @@ Die letzte Zeile steht immer genau so da. SG-14 lässt den Job anhand dieser Zei
 ## Ablage
 
 - **Lokal** (Subagent `projektmanager`): Das Review wird an die Implementation Notes des geprüften Tasks angehängt, im Task-Branch über `backlog task edit <nr> --append-notes`. Backlog.md kennt keine Kommentare, die Notizen sind der nächstliegende Ort und gehen mit dem Squash-Merge auf `main` über.
-- **GitHub Action** (SG-14): Das Review wird als PR-Review gepostet. Die Task-Datei bleibt unverändert.
+- **GitHub Action** (SG-14, `.github/workflows/claude-review.yml`): Das Review wird als PR-Review gepostet. Die Task-Datei bleibt unverändert. Der Job schlägt fehl, wenn das Ergebnis nicht `BESTANDEN` ist oder die letzte Zeile fehlt.
 
 ## Anleitung: lokales Review mit dem Projektmanager
 
