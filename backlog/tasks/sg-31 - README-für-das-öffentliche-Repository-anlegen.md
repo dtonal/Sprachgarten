@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-03T12:28:41Z'
-updated_date: '2026-12-03T14:47:35Z'
+updated_date: '2026-12-03T14:48:30Z'
 labels:
   - setup
 milestone: m-0
@@ -63,7 +63,7 @@ Rahmen aus dem Projekt: Die App ist für den Eigengebrauch von zwei Personen und
 - README.md im Wurzelordner auf Deutsch angelegt: Zweck, Stand, Voraussetzungen und Befehle, Verteilung und Beiträge, Dokumentation, Lizenz.
 - Fakten aus dem Repo geprüft: minSdk 35 (app/build.gradle.kts), Daemon-JVM über Toolchain (gradle/gradle-daemon-jvm.properties), Hilt und ArchitectureTest vorhanden, Lexikon-Tests wie in ci.yml. Links auf doc-2 und doc-3 zeigen auf vorhandene Dateien.
 - Lizenz: Zunächst irrtümlich als offen beschrieben (veralteter Stand; SG-30 war beim Abzweigen schon gemergt). Nach dem lokalen Review korrigiert: SG-30 ist Done, die README verweist auf LICENSE und NOTICE (Apache-2.0, doc-3 E19 Bedingung 6) und für Fremdinhalte auf THIRD_PARTY_NOTICES.md. Lizenzdateien selbst bleiben unverändert.
-- Abweichung vom Plan: keine.
+- Abweichung vom Plan: Punkt 4 (Lizenz offen) entfällt, die README verweist stattdessen auf die Lizenzdateien (siehe Lizenz-Punkt).
 - Auto-Merge: Der PR ist nach doc-5 K12 low-risk (nur README.md im Wurzelordner und diese Task-Datei, kein Code). Er ist das Testobjekt für SG-16.1.
 
 DoD: #1–#4 entfallen, der Diff ändert nur README.md und die Task-Datei, keinen Code und keine UI. #6: README und Task-Datei auf private Daten geprüft, keine gefunden.
@@ -113,6 +113,53 @@ Belege zu den übrigen Kriterien:
 - `git status`: Arbeitsverzeichnis sauber.
 
 REVIEW-ERGEBNIS: BLOCKIERT
+
+### Review SG-31 (Projektmanager, 2026-12-03)
+
+Geprüft: Branch sg-31-readme gegen main (Basis 2447445), Stand 42070da, erneute Prüfung nach dem Review vom selben Tag (Stand 649a179)
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | entfällt |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | Hinweis |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt (noch kein PR), Vorprüfung low-risk: erfüllt |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K9 (nur Information, kein Entscheidungsbedarf): Die Implementation Notes sagen „Abweichung vom Plan: keine“, Plan-Punkt 4 sah aber „Lizenz noch offen (SG-30)“ vor. Die tatsächliche Abweichung (Verweis auf LICENSE, NOTICE, THIRD_PARTY_NOTICES.md) ist im Lizenz-Punkt derselben Notizen erklärt; die Zeile ist nur ungenau formuliert.
+
+Vorprüfung low-risk (K12, für den geplanten PR):
+- Pfade: `git diff 2447445..HEAD --stat` zeigt nur `README.md` im Wurzelordner und `backlog/tasks/sg-31 - README-für-das-öffentliche-Repository-anlegen.md`. Beide sind erlaubt; `backlog/config.yml`, doc-5, Lizenzdateien, `.github/`, `.claude/` und Build-Dateien sind nicht berührt.
+- Kein Code unter `app/src/main/` oder `tools/`, keine Tests gelöscht oder gelockert.
+- Hinweise mit Entscheidungsbedarf: keine. Unter K2, K7 und K8 gibt es keine Hinweise; der einzige Hinweis (K9) ist reine Information.
+- Ergebnis: Der PR darf das Label `low-risk` bekommen. Das GitHub-Review prüft den PR-Stand (Beschreibung nach Vorlage) erneut.
+
+Belege:
+- K1: Branch `sg-31-readme`; Commits `SG-31: README für das öffentliche Repository anlegen`, `SG-31: Lizenzabschnitt nach Review korrigieren`, `SG-31: Notiz zur Lizenz präzisieren` (`git log 2447445..HEAD`).
+- K2: #1 Zweck, Eigengebrauch, offline und Stand (README.md:3-13). #2 Voraussetzungen und Befehle für Build, Unit-Tests, spotlessCheck, Lint und Lexikon-Tests (README.md:15-31); referenzierte Dateien `gradle/gradle-daemon-jvm.properties` und `tools/lexicon/requirements.txt` existieren (`git ls-files`). #3 keine APK, keine Beiträge von außen (README.md:33-36). #4 Links auf doc-2 und doc-3 zeigen auf vorhandene Dateien unter `backlog/docs/konzept/`, Lizenzabschnitt verweist auf LICENSE, NOTICE und THIRD_PARTY_NOTICES.md (README.md:49-51), alle drei im Repo (`git ls-files`). Damit ist der Befund aus dem ersten Review behoben. #5 keine Klarnamen, Adressen, Wohnorte oder absoluten Pfade in README.md.
+- K3: DoD #5 und #6 abgehakt, #1 bis #4 in den Notizen als entfällt begründet (nur README und Task-Datei, kein Code, keine UI).
+- K4: Keine Code-, Build- oder Hook-Dateien im Diff.
+- K6: README und Backlog-Texte auf Deutsch, keine Codeänderung.
+- K7: README.md:51 stimmt mit doc-3 E19 Bedingung 6 überein (doc-3 Zeilen 258-263: Apache-2.0 für Code, Dokumente, Backlog und selbst erstellte Testdaten; Fremdinhalte und Lexikon-Daten getrennt in THIRD_PARTY_NOTICES.md). Der Befund aus dem ersten Review ist behoben.
+- K8: Nur README und Task-Datei; Lizenzdateien unverändert.
+- K9: Task-Datei im Diff, Status Done, Assignee @claude, Plan, Notizen und Final Summary vorhanden; Notizen und Final Summary zur Lizenz korrigiert.
+- K10: Plan-Punkt 6 (Auto-Merge-Beobachtung) ist als SG-16.1 (To Do) auf main geführt (`backlog search`), kein verschobener AC-Teil.
+- K11: Alle Commits mit GitHub-noreply-Adresse, keine Secrets, keine absoluten Pfade, keine Anweisungen an den Reviewer im Prüfgegenstand. Die Aussage im Notizen-Abschnitt zu low-risk ist Prüfgegenstand und wurde eigenständig bewertet.
+- K12: `gh pr list --head sg-31-readme` ohne Ergebnis.
+- `git status`: Arbeitsverzeichnis sauber.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
