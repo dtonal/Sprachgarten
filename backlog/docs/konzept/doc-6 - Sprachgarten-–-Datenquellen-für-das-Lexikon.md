@@ -118,9 +118,20 @@ Einzelheiten: `tools/lexicon/README.md`.
 **Folgerungen nach doc-3 E19:**
 
 - Ins Repo kommen nur die Werkzeuge unter `tools/`, die die Quelldaten laden und aufbereiten, sowie Prompts, Paketaufteilung und Prüfregeln (doc-3 E15).
-- Rohdaten, JSON und SQLite kommen nicht ins Repo. Rohdaten und Rohlisten liegen außerhalb des Repos im Geschwisterordner `../Sprachgarten-lexikon/` (`sources/`, `lexicon/`, SG-10.3), deshalb braucht es dafür keinen `.gitignore`-Eintrag. Den Ort der privaten Sicherung (z. B. privates Zweit-Repo oder Cloud-Speicher) legt SG-10 fest.
+- Rohdaten, JSON und SQLite kommen nicht ins Repo. Rohdaten und Rohlisten liegen außerhalb des Repos im Geschwisterordner `../Sprachgarten-lexikon/` (`sources/`, `lexicon/`, SG-10.3), deshalb braucht es dafür keinen `.gitignore`-Eintrag. Gesichert wird der Ordner in Google Drive (siehe Sicherung unten, SG-10.6).
 - CI und Unit-Tests laufen gegen ein kleines, selbst geschriebenes Testlexikon im Repo.
-- Die Quellenangaben aus Q1 und Q2 werden trotzdem gepflegt (z. B. in einer Lizenzdatei neben den privaten Daten und in der App, Umsetzung in SG-10), weil CC BY und CC BY-NC-SA sie auch für den privaten Einsatz verlangen, sobald die Daten auf die Geräte beider Personen gelangen.
+- Die Quellenangaben aus Q1 und Q2 werden trotzdem gepflegt (in der Lizenzdatei `LIZENZEN.md` neben den privaten Daten, SG-10.6, und in der App, SG-10), weil CC BY und CC BY-NC-SA sie auch für den privaten Einsatz verlangen, sobald die Daten auf die Geräte beider Personen gelangen.
+
+**Sicherung (Entwickler, SG-10.6):** Der Ordner `../Sprachgarten-lexikon/` wird als datiertes ZIP-Archiv in einem eigenen Ordner im Google Drive des Entwicklers gesichert. Ordner und Archive sind nur für den Besitzer freigegeben, ohne Link-Freigabe und ohne geerbte Freigaben. Das Archiv erzeugt `tools/lexicon/backup.py`. Es enthält Quelldaten, Rohlisten, Berichte, die Lizenzangaben (`LIZENZEN.md`) und ein Manifest mit SHA-256-Prüfsummen. Jede Sicherung ist ein neues Archiv, ältere bleiben liegen. So lässt sich auch ein früherer Stand der IDs wiederherstellen.
+
+Begründung:
+
+- Der Entwickler nutzt Google Drive ohnehin. Die Daten liegen damit an einem zweiten Ort, getrennt vom Rechner, und ein Plattendefekt vernichtet weder die Kuration noch die Anreicherung (SG-10.4).
+- Ein privates Zweit-Repo hätte eine Git-Historie geboten, aber ein zweites Repository mit eigener Pflege erfordert. Die datierten Archive mit Manifest decken den Bedarf: Wiederherstellen eines Stands mit unveränderten IDs (doc-7 F4, doc-3 E7).
+- Ein externer Datenträger hätte manuelles Kopieren ohne zweiten Standort bedeutet.
+- Die Lizenzen erlauben die private Ablage. Weitergegeben wird nur an Person A, Person B und den Entwickler (doc-3 E19).
+
+Den Ablauf zum Aktualisieren und Wiederherstellen beschreibt `tools/lexicon/README.md`, Abschnitt „Sicherung“.
 
 ## Verworfene Quellen
 

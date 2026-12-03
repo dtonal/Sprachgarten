@@ -73,7 +73,7 @@ Claude-Review: `.github/workflows/claude-review.yml` prüft jeden PR nach doc-5,
 - Zwei Room-Datenbanken: Lexikon-DB (schreibgeschützt, aus Asset, wird bei Updates komplett ersetzt) und Lerner-DB (nur echte Migrationen, nie destruktiv). Verbunden ausschließlich über stabile Eintrags-IDs; die Lerner-DB speichert keine Lexikon-Inhalte.
 - Training und Fortschritt funktionieren immer offline. Im MVP keine Internet-Berechtigung, kein Backend, kein KI-API-Key.
 - Sprachausgabe nur über die Schnittstelle in `core.audio`, KI-Funktionen nur über `core.ai`. Der Rest der App kennt keinen Anbieter.
-- Python-Werkzeuge für die Lexikon-Aufbereitung liegen unter `tools/` (Tests: `python -m unittest discover -s tools/lexicon`, braucht `tools/lexicon/requirements.txt`). Quelldaten und erzeugte Listen liegen privat außerhalb des Repos in `../Sprachgarten-lexikon/` (doc-6 Q5).
+- Python-Werkzeuge für die Lexikon-Aufbereitung liegen unter `tools/` (Tests: `python -m unittest discover -s tools/lexicon`, braucht `tools/lexicon/requirements.txt`). Quelldaten und erzeugte Listen liegen privat außerhalb des Repos in `../Sprachgarten-lexikon/` (doc-6 Q5). Nach jeder Änderung daran wird die Sicherung in Google Drive aktualisiert, Ablauf in `tools/lexicon/README.md`, Abschnitt „Sicherung“ (SG-10.6).
 - Der Review-Subagent `projektmanager` liegt unter `.claude/agents/`, sein Bash-Wächter unter `.claude/hooks/` (Tests: `python -m unittest discover -s .claude/hooks`).
 
 ## Konventionen
