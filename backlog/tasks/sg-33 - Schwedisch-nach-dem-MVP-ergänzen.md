@@ -4,10 +4,12 @@ title: Schwedisch nach dem MVP ergänzen
 status: To Do
 assignee: []
 created_date: '2026-12-03T18:41:10Z'
+updated_date: '2026-12-03T18:41:35Z'
 labels:
   - lexikon
   - sprache
-dependencies: []
+dependencies:
+  - SG-28
 references:
   - backlog/docs/konzept/doc-2 - Sprachgarten-–-Vision-MVP.md
   - backlog/docs/konzept/doc-3 - Sprachgarten-–-Architektur-Entscheidungen.md
