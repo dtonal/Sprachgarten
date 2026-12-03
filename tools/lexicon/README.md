@@ -6,6 +6,7 @@ Werkzeuge für die Lexikon-Aufbereitung außerhalb der App (SG-10). Das Austausc
 |---|---|
 | `schema/`, `examples/` | Austauschformat Version 1 mit handgeschriebenen Beispielen (SG-10.2) |
 | `fetch_sources.py` | lädt die Quelldateien in die private Ablage |
+| `backup.py`, `LIZENZEN.md` | Sicherung der privaten Ablage mit Lizenzangaben (SG-10.6) |
 | `build_raw.py` | baut die Rohlisten (SG-10.3) |
 | `lexicon_tools/` | Einlesen der Quellen, Filter, Ranking, ID-Vergabe, Prüfung |
 | `curation/es.tsv`, `curation/sv.tsv` | kuratierte Streichungen, Hinweise und Ergänzungen pro Sprache |
@@ -33,9 +34,40 @@ Sprachgarten-lexikon/
   lexicon/
     es.json, sv.json    Rohlisten im Austauschformat
     es.report.txt, sv.report.txt   Bericht des letzten Laufs
+  LIZENZEN.md           Lizenzen aller Daten, von backup.py aus dem Repo kopiert
+  backups/              Sicherungsarchive, wird selbst nicht mitgesichert
 ```
 
-Den Ordner geben beide Skripte mit `--data-dir` oder über die Umgebungsvariable `SPRACHGARTEN_LEXICON_DIR` an. Wo der Ordner gesichert wird, entscheidet SG-10.
+Den Ordner geben die Skripte mit `--data-dir` oder über die Umgebungsvariable `SPRACHGARTEN_LEXICON_DIR` an. Gesichert wird er in Google Drive (doc-6 Q5, Abschnitt „Sicherung“ unten).
+
+## Sicherung
+
+Die private Ablage wird in Google Drive gesichert, im Ordner `Sprachgarten-Lexikon-Sicherung` des Entwicklers (doc-6 Q5). Ordner und Archive sind nur für den Besitzer freigegeben. Gesichert wird nach jeder Änderung an den Lexikon-Daten, also nach jedem Lauf von `fetch_sources.py` oder `build_raw.py` und nach jedem Schritt der Anreicherung (SG-10.4). Spätestens vor dem Merge des PRs, der die Änderung bringt, muss die neue Sicherung in Drive liegen.
+
+**Sicherung aktualisieren:**
+
+1. Archiv erzeugen:
+   ```
+   python tools/lexicon/backup.py create --data-dir ../Sprachgarten-lexikon
+   ```
+   Das Skript kopiert `LIZENZEN.md` in die Ablage und schreibt `backups/sprachgarten-lexikon-<datum>.zip` mit allen Dateien und einem Manifest (`MANIFEST.sha256`). Es gibt Pfad und SHA-256 des Archivs aus.
+2. Das Archiv in den Drive-Ordner hochladen, im Browser oder in einer Claude-Code-Sitzung über den Google-Drive-Connector. Der Connector liest nur Dateien aus den Arbeitsordnern der Sitzung, das Archiv dafür vorher ins Scratchpad kopieren. Ältere Archive bleiben liegen.
+3. In Drive prüfen, dass das Archiv die gleiche Größe hat und nur für den Besitzer freigegeben ist.
+
+`LIZENZEN.md` wird im Repo gepflegt (`tools/lexicon/LIZENZEN.md`). Ändert sich eine Quelle oder Lizenz in doc-6, wird die Datei mit angepasst.
+
+**Wiederherstellen:**
+
+1. Das gewünschte Archiv aus Drive herunterladen.
+2. In einen leeren Ordner entpacken und prüfen lassen:
+   ```
+   python tools/lexicon/backup.py restore --archive <zip> --target <leerer-ordner>
+   ```
+   Das Skript bricht ab, wenn eine Datei fehlt, nicht im Manifest steht oder eine andere Prüfsumme hat.
+3. Liegt noch eine lokale Ablage vor, mit `--compare-with ../Sprachgarten-lexikon` zusätzlich prüfen, dass die Rohlisten dieselben IDs mit derselben Art, demselben Lemma, derselben Wortart und demselben Status haben. Bei einem Unterschied den neueren Stand verwenden und klären, wie er entstanden ist.
+4. Den wiederhergestellten Ordner als `../Sprachgarten-lexikon/` verwenden.
+
+Die Wiederherstellung wurde in SG-10.6 einmal mit dem ersten Archiv aus Drive erprobt.
 
 ## Rohlisten bauen
 
