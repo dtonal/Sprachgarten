@@ -10,7 +10,7 @@ tags:
 ---
 # Sprachgarten – Architektur-Entscheidungen
 
-*Ergebnis von SG-2 · Grundlage: doc-1 (Konzeptentwurf), doc-2 (Vision & MVP) · Status: entschieden (Stand 01.12.2026, E19 ergänzt am 02.12.2026)*
+*Ergebnis von SG-2 · Grundlage: doc-1 (Konzeptentwurf), doc-2 (Vision & MVP) · Status: entschieden (Stand 01.12.2026, E19 ergänzt am 02.12.2026, Verweis auf doc-6 am 03.12.2026)*
 
 Jede Entscheidung folgt dem Muster „Wir nehmen X, weil Y“. Bewusst vertagte Punkte stehen am Ende.
 
