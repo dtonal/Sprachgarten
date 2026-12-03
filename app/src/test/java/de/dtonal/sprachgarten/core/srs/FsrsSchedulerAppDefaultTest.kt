@@ -3,6 +3,7 @@ package de.dtonal.sprachgarten.core.srs
 import de.dtonal.sprachgarten.core.srs.FsrsScheduler.Companion.daysBetween
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Duration
@@ -102,6 +103,23 @@ class FsrsSchedulerAppDefaultTest {
 
         assertEquals(5.0, card.stability!!, 0.0)
         assertEquals(5L, daysBetween(NOW, card.due))
+    }
+
+    @Test
+    fun settingsRejectInvalidRetentionAndMaximumInterval() {
+        for (retention in listOf(0.0, 1.0, -0.5, 1.5)) {
+            assertThrows(IllegalArgumentException::class.java) { FsrsSettings(desiredRetention = retention) }
+        }
+        assertThrows(IllegalArgumentException::class.java) { FsrsSettings(maximumIntervalDays = 0) }
+    }
+
+    @Test
+    fun inconsistentCardsAreRejected() {
+        val reviewWithoutMemory = FsrsCard.new(NOW).copy(state = FsrsState.REVIEW, step = null)
+        assertThrows(IllegalStateException::class.java) { scheduler.review(reviewWithoutMemory, Rating.GOOD, NOW) }
+
+        val learningWithoutStep = FsrsCard.new(NOW).copy(step = null)
+        assertThrows(IllegalStateException::class.java) { scheduler.review(learningWithoutStep, Rating.GOOD, NOW) }
     }
 
     @Test
