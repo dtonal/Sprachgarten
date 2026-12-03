@@ -185,7 +185,7 @@ Die letzte Zeile steht immer genau so da. SG-14 lässt den Job anhand dieser Zei
 ## Ablage
 
 - **Lokal** (Subagent `projektmanager`): Das Review wird an die Implementation Notes des geprüften Tasks angehängt, im Task-Branch über `backlog task edit <nr> --append-notes`. Backlog.md kennt keine Kommentare, die Notizen sind der nächstliegende Ort und gehen mit dem Squash-Merge auf `main` über.
-- **GitHub Action** (SG-14): Das Review wird als PR-Review gepostet. Die Task-Datei bleibt unverändert.
+- **GitHub Action** (SG-14, `.github/workflows/claude-review.yml`): Das Review wird als PR-Review gepostet. Die Task-Datei bleibt unverändert. Der Job schlägt fehl, wenn das Ergebnis nicht `BESTANDEN` ist oder die letzte Zeile fehlt.
 
 ## Anleitung: lokales Review mit dem Projektmanager
 
@@ -221,4 +221,4 @@ Der Befehl ist auch nötig, wenn der Agent der laufenden Sitzung nicht bekannt i
 
 ### Ausblick
 
-Mit SG-14 läuft dieselbe Prüfung nach diesem Dokument automatisch als GitHub Action auf jedem PR und postet das Review dort. Ab SG-15/SG-16 entscheidet ihr Ergebnis über den Merge mit. Das lokale Review bleibt die Vorprüfung, damit ein PR nicht erst auf GitHub scheitert.
+Mit SG-14 läuft dieselbe Prüfung nach diesem Dokument automatisch als GitHub Action auf jedem PR und postet das Review dort. Ausnahme: PRs, die `.github/workflows/claude-review.yml` ändern, bekommen kein Review und einen roten Check (siehe CLAUDE.md). Ab SG-15/SG-16 entscheidet ihr Ergebnis über den Merge mit. Das lokale Review bleibt die Vorprüfung, damit ein PR nicht erst auf GitHub scheitert.
