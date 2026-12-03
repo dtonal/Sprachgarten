@@ -55,7 +55,7 @@ UI-Änderungen gelten erst als fertig, wenn sie im Emulator gelaufen sind, nicht
 
 Projektweite Definition of Done: `definition_of_done` in `backlog/config.yml`. Backlog.md übernimmt sie in jeden neuen Task. Vor dem Abschluss eines Tasks alle Punkte prüfen.
 
-CI: `.github/workflows/ci.yml` führt bei jedem PR und Push auf `main` dieselben Prüfungen aus (Build, Unit-Tests, `spotlessCheck`, `lint`, Hook-Tests). Den Status eines PRs mit `gh pr checks` abfragen. Der Workflow nutzt keine Secrets und lädt keine APK hoch; das soll so bleiben (Datenschutz unten). `gradlew` muss in Git ausführbar bleiben (`git update-index --chmod=+x gradlew`), sonst scheitert die CI auf Linux.
+CI: `.github/workflows/ci.yml` führt bei jedem PR und Push auf `main` dieselben Prüfungen aus (Build, Unit-Tests, `spotlessCheck`, `lint`, Hook-Tests, Tests der Lexikon-Werkzeuge). Den Status eines PRs mit `gh pr checks` abfragen. Der Workflow nutzt keine Secrets und lädt keine APK hoch; das soll so bleiben (Datenschutz unten). `gradlew` muss in Git ausführbar bleiben (`git update-index --chmod=+x gradlew`), sonst scheitert die CI auf Linux.
 
 Claude-Review: `.github/workflows/claude-review.yml` prüft jeden PR nach doc-5, postet das Review als PR-Review und schlägt fehl, wenn das Ergebnis nicht `BESTANDEN` ist. Er läuft nur für PRs, die der Repo-Besitzer aus einem Branch dieses Repos anlegt und aktualisiert, und hat keine Kommentar-Trigger (doc-3 E19, Bedingung 4). Er wartet auf den CI-Check desselben Commits. Das lokale Review mit dem `projektmanager` bleibt die Vorprüfung. Die Action läuft über die Claude-GitHub-App nur, wenn `claude-review.yml` im PR identisch mit `main` ist. Ein PR, der diese Datei ändert, bekommt deshalb kein Review und einen roten Check; der Entwickler prüft die Änderung selbst und merged bewusst trotzdem per Bypass (Branch-Schutz unten).
 
@@ -73,7 +73,7 @@ Claude-Review: `.github/workflows/claude-review.yml` prüft jeden PR nach doc-5,
 - Zwei Room-Datenbanken: Lexikon-DB (schreibgeschützt, aus Asset, wird bei Updates komplett ersetzt) und Lerner-DB (nur echte Migrationen, nie destruktiv). Verbunden ausschließlich über stabile Eintrags-IDs; die Lerner-DB speichert keine Lexikon-Inhalte.
 - Training und Fortschritt funktionieren immer offline. Im MVP keine Internet-Berechtigung, kein Backend, kein KI-API-Key.
 - Sprachausgabe nur über die Schnittstelle in `core.audio`, KI-Funktionen nur über `core.ai`. Der Rest der App kennt keinen Anbieter.
-- Python-Werkzeuge für die Lexikon-Aufbereitung liegen unter `tools/`.
+- Python-Werkzeuge für die Lexikon-Aufbereitung liegen unter `tools/` (Tests: `python -m unittest discover -s tools/lexicon`, braucht `tools/lexicon/requirements.txt`). Quelldaten und erzeugte Listen liegen privat außerhalb des Repos in `../Sprachgarten-lexikon/` (doc-6 Q5).
 - Der Review-Subagent `projektmanager` liegt unter `.claude/agents/`, sein Bash-Wächter unter `.claude/hooks/` (Tests: `python -m unittest discover -s .claude/hooks`).
 
 ## Konventionen

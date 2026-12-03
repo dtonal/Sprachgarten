@@ -55,3 +55,11 @@ jobs:
       - name: Hook tests
         if: ${{ !cancelled() }}
         run: python3 -m unittest discover -s .claude/hooks
+
+      # Own virtual environment: the runner's system Python refuses pip installs (PEP 668).
+      - name: Lexicon tool tests
+        if: ${{ !cancelled() }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/lexicon-venv"
+          "$RUNNER_TEMP/lexicon-venv/bin/pip" install --quiet -r tools/lexicon/requirements.txt
+          "$RUNNER_TEMP/lexicon-venv/bin/python" -m unittest discover -s tools/lexicon

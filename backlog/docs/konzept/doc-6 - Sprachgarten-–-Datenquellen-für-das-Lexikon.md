@@ -66,6 +66,8 @@ Lizenzangaben wurden am 03.12.2026 auf den Seiten der Anbieter geprüft. Dieses 
 
 **Folgerung für SG-10.3 und SG-10.4:** Die Rohliste wird auf lateinamerikanisch geprägte Lemmata geprüft. Solche Einträge werden durch die Variante aus Spanien ersetzt, oder sie werden behalten und als Zusatzinfo markiert (doc-3 E14). Fehlende Wörter für Spanien, die in ELELex selten sind, werden ergänzt.
 
+**Umsetzung in SG-10.3 (Entscheidung des Entwicklers):** Lateinamerikanische Wörter mit klarer Entsprechung in Spanien (*carro* → *coche*) werden vor der ID-Vergabe gestrichen, Wörter, die auch in Spanien üblich sind, bleiben mit `usageNote` (*acá*: „In Spanien meist: aquí“). Die Liste steht mit Begründungen in `tools/lexicon/curation/es.tsv`.
+
 ### Q3 – Beispielsätze: vollständig per LLM
 
 **Entscheidung:** Beispielsätze werden vollständig per LLM in SG-10.4 erzeugt. Tatoeba wird im MVP nicht genutzt.
@@ -90,7 +92,14 @@ Lizenzangaben wurden am 03.12.2026 auf den Seiten der Anbieter geprüft. Dieses 
 - Bleibt in SG-10.4 in vertretbaren Paketen anreicherbar und stichprobenartig prüfbar.
 - Ein Ausbau ist später ohne Verlust möglich: Die Lexikon-DB wird bei Updates ersetzt, der Lernstand hängt an stabilen IDs (doc-3 E7).
 
-**Offen für SG-10.3:** Wie genau geschnitten wird (z. B. nach Häufigkeit, nach erster CEFR-Stufe oder kombiniert) und wie viele feste Wendungen zusätzlich aufgenommen werden.
+**Schnittregel (Entscheidung des Entwicklers, SG-10.3):**
+
+- Nach dem Filtern bleiben die 2000 häufigsten Einträge jeder Quelle; die CEFR-Stufe wird nur als Niveaustufe übernommen.
+- Zusätzlich kommen etwa 100–150 feste Wendungen pro Sprache: die aus der Quelle, ergänzt um eine kuratierte Liste im Repo mit geschätztem Rang.
+- Zahlwörter bleiben als Vokabeln und werden ergänzt, weil beide Quellen sie kaum mit Häufigkeit führen. Ziffern und Jahreszahlen fallen weg.
+- Artikel werden entfernt, weil die App sie aus dem Genus ableitet. Pronomen, Präpositionen und Konjunktionen bleiben.
+
+Einzelheiten: `tools/lexicon/README.md`.
 
 ### Q5 – Ablage: private Ablage
 
@@ -109,7 +118,7 @@ Lizenzangaben wurden am 03.12.2026 auf den Seiten der Anbieter geprüft. Dieses 
 **Folgerungen nach doc-3 E19:**
 
 - Ins Repo kommen nur die Werkzeuge unter `tools/`, die die Quelldaten laden und aufbereiten, sowie Prompts, Paketaufteilung und Prüfregeln (doc-3 E15).
-- Rohdaten, JSON und SQLite stehen in `.gitignore`. Die genauen Pfade legt SG-10.3 fest, den Ort der privaten Sicherung (z. B. privates Zweit-Repo oder Cloud-Speicher) SG-10.
+- Rohdaten, JSON und SQLite kommen nicht ins Repo. Rohdaten und Rohlisten liegen außerhalb des Repos im Geschwisterordner `../Sprachgarten-lexikon/` (`sources/`, `lexicon/`, SG-10.3), deshalb braucht es dafür keinen `.gitignore`-Eintrag. Den Ort der privaten Sicherung (z. B. privates Zweit-Repo oder Cloud-Speicher) SG-10.
 - CI und Unit-Tests laufen gegen ein kleines, selbst geschriebenes Testlexikon im Repo.
 - Die Quellenangaben aus Q1 und Q2 werden trotzdem gepflegt (z. B. in einer Lizenzdatei neben den privaten Daten und in der App, Umsetzung in SG-10), weil CC BY und CC BY-NC-SA sie auch für den privaten Einsatz verlangen, sobald die Daten auf die Geräte beider Personen gelangen.
 

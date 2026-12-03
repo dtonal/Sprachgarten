@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hand-written test data in the structure of kelly.xml; frequencies are made up. -->
+<Lexicon>
+  <LexicalEntry><id>1</id><wpm>1000000,00</wpm><cefr>1</cefr><source>manual</source><grammar></grammar><gf>fem</gf><pos>numeral</pos></LexicalEntry>
+  <LexicalEntry><id>2</id><wpm>1000000,00</wpm><cefr>1</cefr><source>SweWaC</source><grammar></grammar><gf>Stockholm</gf><pos>proper name</pos></LexicalEntry>
+  <LexicalEntry><id>3</id><wpm>900,50</wpm><cefr>1</cefr><source>SweWaC</source><grammar></grammar><gf>och (vardagl. å; förk. o.)</gf><pos>conj</pos></LexicalEntry>
+  <LexicalEntry><id>4</id><wpm>800,00</wpm><cefr>1</cefr><source>SweWaC</source><grammar>en</grammar><gf>en</gf><pos>det</pos></LexicalEntry>
+  <LexicalEntry><id>5</id><wpm>500,00</wpm><cefr>1</cefr><source>SweWaC</source><grammar>ett</grammar><gf>hus</gf><pos>noun-ett</pos></LexicalEntry>
+  <LexicalEntry><id>6</id><wpm>400,00</wpm><cefr>1</cefr><source>SweWaC</source><grammar>att</grammar><gf>prata</gf><pos>verb</pos></LexicalEntry>
+  <LexicalEntry><id>7</id><wpm>300,00</wpm><cefr>1</cefr><source>SweWaC</source><grammar></grammar><gf>idag (el. i dag)</gf><pos>adverb</pos></LexicalEntry>
+  <LexicalEntry><id>8</id><wpm>200,00</wpm><cefr>2</cefr><source>SweWaC</source><grammar></grammar><gf>i alla fall (el. iallafall; förk. iaf)</gf><pos>adverb</pos></LexicalEntry>
+  <LexicalEntry><id>9</id><wpm>150,00</wpm><cefr>2</cefr><source>SweWaC</source><grammar>att</grammar><gf>bry sig</gf><pos>verb</pos></LexicalEntry>
+  <LexicalEntry><id>10</id><wpm>120,00</wpm><cefr>2</cefr><source>SweWaC</source><grammar></grammar><gf>sedan (vardagl. sen)</gf><pos>adverb</pos></LexicalEntry>
+  <LexicalEntry><id>11</id><wpm>110,00</wpm><cefr>2</cefr><source>SweWaC</source><grammar></grammar><gf>sedan (vardagl. sen)</gf><pos>adverb</pos></LexicalEntry>
+  <LexicalEntry><id>12</id><wpm>100,00</wpm><cefr>2</cefr><source>SweWaC</source><grammar>en/ett</grammar><gf>lag</gf><pos>noun-en/-ett</pos></LexicalEntry>
+  <LexicalEntry><id>13</id><wpm>90,00</wpm><cefr>3</cefr><source>SweWaC</source><grammar></grammar><gf>kl. (klockan)</gf><pos>noun-en</pos></LexicalEntry>
+  <LexicalEntry><id>14</id><wpm>80,00</wpm><cefr>3</cefr><source>T2</source><grammar></grammar><gf>VD (verkställande direktör)</gf><pos>noun-en</pos></LexicalEntry>
+  <LexicalEntry><id>15</id><wpm>70,00</wpm><cefr>3</cefr><source>SweWaC</source><grammar></grammar><gf>far (el. fader, vardagl. farsa)</gf><pos>noun-en</pos></LexicalEntry>
+</Lexicon>

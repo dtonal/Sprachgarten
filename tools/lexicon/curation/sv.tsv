@@ -1,0 +1,203 @@
+# Curation of the Swedish raw list (SG-10.3). Format: see lexicon_tools/curation.py.
+# Columns are separated by tabs. Ranks of additions are estimates of how early a
+# beginner needs the entry; the source ranks run from 1 to 2000 (doc-6 Q4).
+# The Kelly list comes from a web corpus (SweWaC); some frequencies are inflated by the
+# automatic lemmatisation, which explains most of the drops below.
+
+# --- Lemmatisation and frequency artefacts ---------------------------------------------
+drop	å	preposition	colloquial spelling of "och"/"på"
+drop	analog	adjective	frequency artefact
+drop	unna	verb	frequency artefact ("kunna")
+drop	el	noun	frequency artefact (abbreviation "el.")
+drop	ro	verb	frequency artefact
+drop	lik	adjective	counted from "olika"
+drop	olik	adjective	counted from "olika"
+drop	ring	noun	frequency artefact
+drop	ätt	noun	frequency artefact
+drop	orm	noun	frequency artefact
+drop	akt	noun	frequency artefact
+drop	kapa	verb	frequency artefact
+drop	beta	verb	frequency artefact
+drop	ena	verb	frequency artefact
+drop	ämna	verb	frequency artefact
+drop	öva	verb	frequency artefact
+drop	givare	noun	frequency artefact
+drop	ed	noun	frequency artefact
+drop	ek	noun	frequency artefact
+drop	eka	verb	frequency artefact
+drop	ösa	verb	frequency artefact
+drop	mana	verb	frequency artefact
+drop	tona	verb	frequency artefact
+drop	toppa	verb	frequency artefact
+drop	para	verb	frequency artefact
+drop	äng	noun	frequency artefact
+drop	get	noun	frequency artefact
+drop	kull	noun	frequency artefact
+drop	vag	adjective	frequency artefact
+drop	lever	noun	counted from the verb "leva"
+drop	visa	noun	counted from the verb "visa"
+drop	skull	noun	only in "för ... skull"
+drop	vis	noun	only in "på så vis"
+drop	reda	noun	only in "få reda på"
+drop	an	particle	only in particle verbs
+drop	ihåg	particle	only in "komma ihåg", added as verb
+drop	närma	verb	duplicate of "närma sig"
+drop	eget	adjective	form of "egen"
+
+# --- Names ----------------------------------------------------------------------------------
+drop	piratparti	noun	name of a party
+drop	vänsterparti	noun	name of a party
+drop	centerparti	noun	name of a party
+drop	folkparti	noun	name of a party
+drop	miljöparti	noun	name of a party
+
+# --- Words the source lacks or ranks too low for a beginner ---------------------------------
+add	hejdå	interjection	150
+add	okej	interjection	300
+add	förlåt	interjection	400
+add	varsågod	interjection	400
+add	välkommen	interjection	400
+add	ursäkta	verb	500
+add	grattis	interjection	900
+add	lagom	adverb	900
+add	fika	noun:common	700
+add	tycka om	verb	300
+add	komma ihåg	verb	300
+add	se ut	verb	500
+add	hålla med	verb	700
+add	känna igen	verb	800
+add	ge upp	verb	900
+add	hålla på	verb	900
+
+# Numerals: the Kelly list has them only as hand-made entries without frequency.
+add	noll	numeral	800
+add	en	numeral	150
+add	ett	numeral	150
+add	två	numeral	150
+add	tre	numeral	200
+add	fyra	numeral	300
+add	fem	numeral	300
+add	sex	numeral	300
+add	sju	numeral	300
+add	åtta	numeral	300
+add	nio	numeral	300
+add	tio	numeral	300
+add	elva	numeral	600
+add	tolv	numeral	600
+add	tretton	numeral	600
+add	fjorton	numeral	600
+add	femton	numeral	600
+add	sexton	numeral	600
+add	sjutton	numeral	600
+add	arton	numeral	600
+add	nitton	numeral	600
+add	tjugo	numeral	600
+add	trettio	numeral	700
+add	fyrtio	numeral	700
+add	femtio	numeral	700
+add	sextio	numeral	700
+add	sjuttio	numeral	700
+add	åttio	numeral	700
+add	nittio	numeral	700
+add	hundra	numeral	400
+add	tusen	numeral	400
+add	första	numeral	400
+add	andra	numeral	500
+add	tredje	numeral	700
+add	fjärde	numeral	900
+add	femte	numeral	1000
+
+# --- Fixed expressions (doc-1 section 6, doc-4 R10) ---------------------------------------------
+# Kelly already contains many multiword units ("till exempel", "i alla fall", "på grund av");
+# these are taken from the source with their frequency. The list below adds what a
+# beginner needs in conversation.
+add	hur mår du?	phrase	80
+add	tack så mycket	phrase	100
+add	vad heter du?	phrase	120
+add	jag heter	phrase	120
+add	hur är det?	phrase	120
+add	god morgon	phrase	150
+add	just nu	phrase	300
+add	vi ses	phrase	300
+add	jag vet inte	phrase	300
+add	var kommer du ifrån?	phrase	300
+add	vad är klockan?	phrase	300
+add	hur mycket kostar det?	phrase	300
+add	hela tiden	phrase	400
+add	god natt	phrase	400
+add	jag förstår inte	phrase	400
+add	hur gammal är du?	phrase	400
+add	trevligt att träffas	phrase	400
+add	det gör inget	phrase	500
+add	ha det bra	phrase	500
+add	hur går det?	phrase	500
+add	hur mycket?	phrase	500
+add	ha rätt	phrase	500
+add	så klart	phrase	500
+add	varje dag	phrase	500
+add	vad betyder det?	phrase	500
+add	ingen fara	phrase	600
+add	det spelar ingen roll	phrase	600
+add	det går bra	phrase	600
+add	hur många?	phrase	600
+add	vad är det?	phrase	600
+add	kan jag få	phrase	600
+add	eller hur?	phrase	600
+add	inte alls	phrase	600
+add	till slut	phrase	600
+add	till höger	phrase	600
+add	till vänster	phrase	600
+add	på morgonen	phrase	600
+add	på kvällen	phrase	600
+add	det är lugnt	phrase	700
+add	ta det lugnt	phrase	700
+add	ha en bra dag	phrase	700
+add	vi hörs	phrase	700
+add	ha fel	phrase	700
+add	inte heller	phrase	700
+add	vad bra!	phrase	700
+add	vad gör du?	phrase	700
+add	vad händer?	phrase	700
+add	en gång till	phrase	700
+add	lycka till	phrase	700
+add	på väg	phrase	700
+add	ta hand om	phrase	700
+add	vad synd!	phrase	800
+add	ingen orsak	phrase	800
+add	det beror på	phrase	800
+add	ha ont	phrase	800
+add	ha lust att	phrase	800
+add	ha bråttom	phrase	800
+add	ha roligt	phrase	800
+add	på riktigt	phrase	800
+add	var ligger	phrase	800
+add	det är okej	phrase	800
+add	för länge sedan	phrase	900
+add	om en stund	phrase	900
+add	för det mesta	phrase	900
+add	först och främst	phrase	900
+add	rakt fram	phrase	900
+add	i tid	phrase	900
+add	trevlig helg	phrase	900
+add	tack för maten	phrase	900
+add	vem är det?	phrase	900
+add	var är toaletten?	phrase	900
+add	jag skulle vilja ha	phrase	900
+add	det gör ont	phrase	900
+add	hur dags?	phrase	900
+add	ha råd med	phrase	1000
+add	ha tråkigt	phrase	1000
+add	efter ett tag	phrase	1000
+add	lite grann	phrase	1000
+add	god jul	phrase	1000
+add	tack detsamma	phrase	1000
+add	tack för hjälpen	phrase	1000
+add	kan du säga det igen?	phrase	1000
+add	gå och lägga sig	phrase	1000
+add	grattis på födelsedagen	phrase	1000
+add	gott nytt år	phrase	1100
+add	ta en fika	phrase	1100
+add	bli kär i	phrase	1100
+add	smaklig måltid	phrase	1200
+add	tycka synd om	phrase	1200
+add	om och om igen	phrase	1300
