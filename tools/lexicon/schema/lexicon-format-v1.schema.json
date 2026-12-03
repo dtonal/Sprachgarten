@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sprachgarten:lexicon-format:1",
+  "title": "Sprachgarten lexicon exchange format, version 1",
+  "description": "One file per language. Described in backlog doc-7 (SG-10.2). Rules a schema cannot express (unique IDs, references, ID stability across versions) are listed there and enforced by the build tool (SG-10.5).",
+  "type": "object",
+  "required": ["formatVersion", "language", "variant", "entries"],
+  "additionalProperties": false,
+  "properties": {
+    "formatVersion": { "const": 1 },
+    "language": { "enum": ["es", "sv"] },
+    "variant": { "enum": ["es-ES", "sv-SE"] },
+    "note": { "$ref": "#/$defs/text" },
+    "sources": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/source" }
+    },
+    "entries": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "language": { "const": "es" } } },
+      "then": {
+        "properties": {
+          "variant": { "const": "es-ES" },
+          "entries": {
+            "items": {
+              "properties": {
+                "id": { "pattern": "^es-[0-9]{6}$" },
+                "replacedBy": { "pattern": "^es-[0-9]{6}$" },
+                "synonyms": { "items": { "pattern": "^es-[0-9]{6}$" } },
+                "gender": { "items": { "enum": ["masculine", "feminine"] } }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "language": { "const": "sv" } } },
+      "then": {
+        "properties": {
+          "variant": { "const": "sv-SE" },
+          "entries": {
+            "items": {
+              "properties": {
+                "id": { "pattern": "^sv-[0-9]{6}$" },
+                "replacedBy": { "pattern": "^sv-[0-9]{6}$" },
+                "synonyms": { "items": { "pattern": "^sv-[0-9]{6}$" } },
+                "gender": { "items": { "enum": ["common", "neuter"] } }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "text": {
+      "description": "Non-empty text without leading or trailing whitespace.",
+      "type": "string",
+      "pattern": "^\\S(.*\\S)?$"
+    },
+    "entryId": {
+      "type": "string",
+      "pattern": "^(es|sv)-[0-9]{6}$"
+    },
+    "source": {
+      "type": "object",
+      "required": ["name", "license"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "#/$defs/text" },
+        "license": { "$ref": "#/$defs/text" },
+        "url": { "type": "string", "format": "uri" },
+        "citation": { "$ref": "#/$defs/text" }
+      }
+    },
+    "example": {
+      "type": "object",
+      "required": ["text", "translation"],
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "description": "Sentence in the target language. Exactly one contiguous [[marked]] span: the target word or phrase in the form used in the sentence.",
+          "allOf": [
+            { "$ref": "#/$defs/text" },
+            { "pattern": "^[^\\[\\]]*\\[\\[[^\\[\\]\\s]([^\\[\\]]*[^\\[\\]\\s])?\\]\\][^\\[\\]]*$" }
+          ]
+        },
+        "translation": { "$ref": "#/$defs/text" },
+        "otherForms": {
+          "description": "Further forms that fit the gap grammatically and in meaning, accepted as correct in stage 4.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/text" }
+        }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "required": ["id", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/entryId" },
+        "status": { "enum": ["raw", "enriched", "deprecated"] },
+        "replacedBy": { "$ref": "#/$defs/entryId" },
+        "kind": { "enum": ["word", "phrase"] },
+        "lemma": { "$ref": "#/$defs/text" },
+        "pos": {
+          "enum": [
+            "noun",
+            "verb",
+            "adjective",
+            "adverb",
+            "pronoun",
+            "determiner",
+            "preposition",
+            "conjunction",
+            "interjection",
+            "numeral",
+            "particle"
+          ]
+        },
+        "rank": { "type": "integer", "minimum": 1 },
+        "gender": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": { "enum": ["masculine", "feminine", "common", "neuter"] }
+        },
+        "articles": {
+          "description": "Explicit list of accepted articles, replacing the ones the language module derives from the gender. The first one is used for display.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/text" }
+        },
+        "meanings": {
+          "description": "German meanings, main meaning first. Nouns with German article.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/text" }
+        },
+        "hint": { "$ref": "#/$defs/text" },
+        "alternatives": {
+          "description": "Further spellings of the lemma, accepted as correct in stage 3.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/text" }
+        },
+        "synonyms": {
+          "description": "IDs of entries in the same file with overlapping meaning.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/entryId" }
+        },
+        "examples": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/example" }
+        },
+        "level": { "enum": ["A1", "A2", "B1", "B2", "C1", "C2"] },
+        "tags": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z0-9äöüß]+(-[a-z0-9äöüß]+)*$" }
+        },
+        "usageNote": { "$ref": "#/$defs/text" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "enum": ["raw", "enriched"] } } },
+          "then": {
+            "required": ["kind", "lemma", "rank"],
+            "not": { "required": ["replacedBy"] }
+          }
+        },
+        {
+          "if": {
+            "properties": { "status": { "enum": ["raw", "enriched"] }, "kind": { "const": "word" } },
+            "required": ["kind"]
+          },
+          "then": { "required": ["pos"] }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "phrase" } }, "required": ["kind"] },
+          "then": { "properties": { "pos": false } }
+        },
+        {
+          "if": { "properties": { "pos": { "const": "noun" } }, "required": ["pos"] },
+          "else": { "properties": { "gender": false, "articles": false } }
+        },
+        {
+          "if": { "properties": { "status": { "const": "enriched" } } },
+          "then": { "required": ["meanings", "examples"] }
+        },
+        {
+          "if": {
+            "properties": { "status": { "const": "enriched" }, "kind": { "const": "word" } },
+            "required": ["kind"]
+          },
+          "then": { "properties": { "examples": { "minItems": 1 } } }
+        },
+        {
+          "if": {
+            "properties": { "status": { "const": "enriched" }, "pos": { "const": "noun" } },
+            "required": ["pos"]
+          },
+          "then": { "required": ["gender"] }
+        }
+      ]
+    }
+  }
+}
