@@ -28,3 +28,9 @@ Task-Datei: `backlog/tasks/sg-<nr> - <Titel>.md`
 ## Hinweise für das Review
 
 <!-- Offene Punkte, bewusste Abweichungen vom Plan, Folge-Tasks. Sonst "keine". -->
+
+## Auto-Merge
+
+<!-- "low-risk: nein" oder "low-risk: ja" mit kurzer Begründung nach doc-5 K12 (geänderte Pfade, Tests). Nur mit "ja" bekommt der PR das Label low-risk. -->
+
+low-risk: nein
