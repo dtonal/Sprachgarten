@@ -45,7 +45,7 @@ Grundprinzip aus doc-1: Der Lernende wählt nur die Dauer, die App entscheidet, 
 1. **Fällige Wiederholungen**, sortiert nach Abrufwahrscheinlichkeit aufsteigend (größtes Vergessensrisiko zuerst). Wie viele, regelt S3.
 2. **Neue Wörter** in der Reihenfolge des Häufigkeitsrangs (doc-2 #8), häufigste zuerst. Wie viele, regelt S4.
 
-Einträge mit Status „ignoriert“ werden nie eingeplant (doc-4 R5). Jeder Eintrag erscheint mit der Übung seiner aktuellen Leiterstufe.
+Einträge mit Status „ignoriert“ (doc-4 R5) und im Lexikon als veraltet markierte Einträge werden nie als neue Wörter eingeplant; ignorierte auch nie als Wiederholung. Jeder Eintrag erscheint mit der Übung seiner aktuellen Leiterstufe.
 
 ### S2.2 Mischung
 

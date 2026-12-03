@@ -36,7 +36,7 @@ Der Planer gehört nach `core.session`, bleibt frei von Android-Abhängigkeiten 
 <!-- AC:BEGIN -->
 - [ ] #1 Alle Regeln aus dem Regel-Dokument von SG-18 sind in core.session umgesetzt
 - [ ] #2 Neue Wörter kommen nach Häufigkeitsrang ins Training, übersprungen werden ignorierte und im Lexikon veraltete Einträge
-- [ ] #3 Die Zahl neuer Wörter passt sich der Trefferquote der letzten Sitzungen an und hält die Grenzen aus SG-18 ein
+- [ ] #3 Die Zahl neuer Wörter passt sich der Trefferquote der letzten auswertbaren Antworten an (doc-8 S4) und hält die Grenzen aus SG-18 ein
 - [ ] #4 JVM-Unit-Tests decken ab: erste Sitzung, normaler Tag, Rückstau nach einer Pause, schwache und starke Trefferquote, abgebrochene Sitzung
 - [ ] #5 Die Schwellwerte liegen als Konfiguration vor und lassen sich ohne Änderung der Logik anpassen
 <!-- AC:END -->

@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-02T18:36:07Z'
-updated_date: '2026-12-03T17:38:54Z'
+updated_date: '2026-12-03T17:42:54Z'
 labels:
   - konzept
   - lernlogik
@@ -77,6 +77,48 @@ Von Claude ergänzt (ohne eigene Rückfrage, im Dokument begründet): Lerntag be
 DoD #1–#4 entfallen: Konzept-Task (spike) ohne Code- und UI-Änderung, nur Backlog-Dokumente.
 
 Folgen für andere Tasks: SG-22 (FSRS mit Wiederholungen am selben Tag, keine eigenen Lernschritte) und SG-21 (Sitzungstabelle, Reglerwert, Sitzungs-ID und Anlass pro Antwort) haben je eine Notiz bekommen; SG-25 verweist auf doc-8. Querverweise in doc-1 (12) und doc-4 (Einleitung, R3) zeigen auf doc-8.
+
+### Review SG-18 (Projektmanager, 2026-12-03)
+
+Geprüft: Branch sg-18-sitzungsplanung, Stand 80a144a
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | entfällt |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | Hinweis |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K7 (Entscheidungsbedarf): doc-8 legt mehrere Regeln fest, die laut Implementation Notes von Claude ohne Rückfrage ergänzt wurden (Lerntag ab 04:00 Uhr, Reserve 15 %, Reglerrhythmus 20/20 Antworten, Hintergrund-Zeitüberschreitung 10 Minuten, Sitzungsdaten S8). Im Dokument selbst sind sie nicht von den Entscheidungen des Entwicklers unterschieden. Zusätzlich tragen die Begründungen von S1 und S7 den Vermerk „Entscheidung des Entwicklers“, obwohl die Schätzwerte 8/15 Sekunden (S1) und der Ausschluss der am selben Lerntag beantworteten Einträge (S7) in der Liste der Dialog-Entscheidungen nicht vorkommen. doc-8 ist verbindliche Vorgabe für SG-25 (AC #1); der Entwickler sollte diese Werte vor dem Merge bestätigen oder anpassen (doc-8 S1, S4.2, S6, S7, S8; Task SG-18, Implementation Notes Absatz 2).
+
+Belege zu den übrigen Kriterien:
+- K1: Branch sg-18-sitzungsplanung, Commit 80a144a „SG-18: Regeln für Sitzungsplanung und adaptive Dosierung festlegen“.
+- K2: AC #1 bis #8 sind durch doc-8 S1 (Zeitbudget), S2 (Reihenfolge, Mischung), S3 (Überlast), S4 (Eingangsgröße letzte 100 auswertbare Antworten, Grenzen 0 bis 10, Startwert 5, Tageslimit 20), S5 (Wiederholung nach falsch), S6 (Abbruch), S9 (Konfigurationstabelle mit sessionRulesVersion) und die documentation-Verknüpfung im Task erfüllt. Die Eingangsgröße weicht vom Wortlaut „Trefferquote der letzten Sitzungen“ (doc-2 #9) bewusst ab; S4.1 begründet das, die Notizen nennen es als Entscheidung des Entwicklers.
+- K3: DoD #5 und #6 abgehakt, #1 bis #4 in den Notizen als entfallend begründet (Spike ohne Code und UI).
+- K4/K5: Diff enthält nur Dateien unter backlog/ (git diff --stat: 7 Dateien, doc-1, doc-4, doc-8, SG-18, SG-21, SG-22, SG-25), keinen Code.
+- K6: Dokumente auf Deutsch, Konfigurationsnamen englisch; S9 verortet die Konfiguration in core.session getrennt von doc-4 R11 in core.learner, passend zu doc-3.
+- K7 (übrige Prüfung): Kein Widerspruch zu doc-2, doc-3 E10 bis E12 oder doc-4 gefunden. doc-4 R3 wurde im selben Branch angepasst (S5.3, S5.5), die Abweichung von der Reihenfolge in doc-1 9 ist in S2.2 begründet, die FSRS-Anforderung (Wiederholungen am selben Tag) ist als Notiz an SG-22 übergeben.
+- K8: Änderungen an SG-21, SG-22 und SG-25 sowie doc-1 sind direkte Folgen des Tasks und in den Notizen genannt.
+- K9: Task-Datei im Diff, Status Done, Assignee @claude, Plan, Notizen und Final Summary vorhanden.
+- K10: Folgen für SG-21, SG-22, SG-25 als Notizen bzw. Verknüpfung an bestehenden Tasks, keine neuen Tasks im Branch angelegt. Nicht-MVP-Punkte in S10 bewusst vertagt.
+- K11: Keine Namen, Pfade, Adressen oder Secrets im Diff; Commit-Autor nutzt GitHub-noreply-Adresse.
+- K12: Noch kein PR (gh pr list --head sg-18-sitzungsplanung ohne Ergebnis). Zur geplanten low-risk-Einstufung: Alle geänderten Pfade liegen unter backlog/ und nicht in backlog/config.yml oder doc-5, sind also zulässig. Der K7-Hinweis oben hat aber Entscheidungsbedarf und würde bei Label low-risk nach K12 blockieren. Label erst setzen, wenn der Entwickler die Werte bestätigt hat und ein erneutes Review ohne diesen Hinweis vorliegt.
+
+REVIEW-ERGEBNIS: BESTANDEN
+
+2026-12-03 (nach Review): Der Entwickler hat alle von Claude ergänzten Werte bestätigt (Lerntag ab 04:00 Uhr, Reserve 15 %, Reglerrhythmus 20/20 Antworten, Hintergrund-Zeitüberschreitung 10 Minuten, Ausschluss am selben Lerntag beantworteter Einträge in S7, Sitzungsdaten S8). Die Schätzwerte 8/15 Sekunden (S1) waren Teil der im Dialog gewählten Option. Damit sind alle Vermerke „Entscheidung des Entwicklers“ in doc-8 gedeckt. Zusätzlich: doc-8 S2.1 schließt im Lexikon veraltete Einträge als neue Wörter aus (passend zu SG-25 AC #2), SG-25 AC #3 nennt jetzt die Eingangsgröße aus doc-8 S4.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
