@@ -1,0 +1,136 @@
+---
+id: doc-6
+title: Sprachgarten – Datenquellen für das Lexikon
+type: specification
+created_date: '2026-12-03T06:23:11Z'
+tags:
+  - konzept
+  - lexikon
+---
+# Sprachgarten – Datenquellen für das Lexikon
+
+*Ergebnis von SG-10.1 · Grundlage: doc-1 (Abschnitt 6), doc-2, doc-3 (E14, E15, E19) · Status: entschieden (03.12.2026)*
+
+Lizenzangaben wurden am 03.12.2026 auf den Seiten der Anbieter geprüft. Dieses Dokument ist keine Rechtsberatung. Vor dem ersten Download in SG-10.3 die Lizenzangabe der Quelle noch einmal prüfen.
+
+## Ergebnis auf einen Blick
+
+| Zweck | Quelle | Lizenz | Sprachvariante | Ablage der abgeleiteten Daten |
+|---|---|---|---|---|
+| Häufigkeit Schwedisch | Kelly-Liste (Språkbanken) | CC BY 4.0 (laut Seite teils CC BY-SA 3.0, siehe unten) | Standardschwedisch, passt zu `sv-SE` | private Ablage |
+| Häufigkeit Spanisch | ELELex (CEFRLex, UCLouvain) | CC BY-NC-SA 4.0 | nicht dokumentiert, Abweichung begründet (siehe unten) | private Ablage |
+| Beispielsätze | keine Fremdquelle, vollständig per LLM (doc-3 E15) | entfällt | `es-ES` mit *vosotros*, `sv-SE`, vom LLM vorgegeben | private Ablage |
+| Übersetzungen, Tags, feste Wendungen | per LLM (doc-3 E15) | entfällt | wie oben | private Ablage |
+
+**Umfang:** ca. 2000 Einträge pro Sprache aus der Häufigkeitsquelle, etwa Niveau A1–A2.
+
+## Entscheidungen
+
+### Q1 – Schwedisch: Kelly-Liste
+
+**Entscheidung:** Grundlage des schwedischen Grundwortschatzes ist die schwedische Kelly-Liste von Språkbanken Text.
+
+**Begründung:**
+
+- 8 425 Lemmata mit Wortart, Häufigkeit (Rohzahl und *words per million*) und CEFR-Stufe A1–C2. Die Einträge sind schon lemmatisiert; in SG-10.3 ist keine eigene Lemmatisierung nötig.
+- Grammatikmarker (Artikel *en/ett*, *att* beim Verb) sind teilweise enthalten und helfen bei Genus und Wortart.
+- Grundlage ist das Webkorpus SweWaC (114 Mio. Wörter) mit allgemeinem modernem Schwedisch. Das passt zu `sv-SE` (doc-3 E14).
+- Freie Lizenz, Download ohne Anmeldung (`Swedish-Kelly_M3_CEFR.xls`, `kelly.xml`).
+
+**Lizenz:** Die Downloadtabelle nennt für beide Dateien CC BY 4.0, der Beschreibungstext der Seite nennt CC BY-SA 3.0 und LGPL 3.0. Beide Lizenzen erlauben den privaten Einsatz und die Weitergabe. Weil die Daten privat abgelegt werden (Q5), muss der Widerspruch nicht aufgelöst werden. Sollen die Daten später ins öffentliche Repo, wird vorsichtshalber CC BY-SA 3.0 angenommen (Weitergabe unter gleicher Lizenz).
+
+**Quellenangabe:** Volodina, E. & Johansson Kokkinakis, S. (2012): *Introducing the Swedish Kelly-list, a new lexical e-resource for Swedish.* LREC 2012. DOI [10.23695/6act-rs25](https://doi.org/10.23695/6act-rs25). Quelle: <https://spraakbanken.gu.se/en/resources/kelly>
+
+**Bekannte Schwäche:** Die CEFR-Einstufung der Kelly-Liste folgt der Häufigkeit und gilt als grob. Für die Reihenfolge im Training zählt die Häufigkeit, die CEFR-Stufe ist nur Zusatzinfo. SVALex (siehe Verworfene Quellen) wäre die genauere Alternative.
+
+### Q2 – Spanisch: ELELex
+
+**Entscheidung:** Grundlage des spanischen Grundwortschatzes ist ELELex aus dem CEFRLex-Projekt der UCLouvain.
+
+**Begründung:**
+
+- 14 290 Lemmata mit Wortart (FreeLing-Tagset) und Häufigkeiten je CEFR-Stufe A1–C1. Die Einträge sind lemmatisiert und enthalten auch Mehrwortausdrücke.
+- Die Häufigkeiten stammen aus Leseaufgaben in Lehrwerken für Spanisch als Fremdsprache und aus vereinfachten Lektüren. Das ist genau der Wortschatz, den Anfänger zuerst brauchen, und passt besser zum Ziel „alltagstauglicher Grundwortschatz“ (doc-2) als Untertitel- oder Webkorpora.
+- Eine CEFR-Stufe pro Eintrag (erste Stufe, auf der das Wort vorkommt) lässt sich direkt ableiten. Das liefert die Niveaustufe aus doc-1 Abschnitt 6.
+- Download als eine TSV-Datei (`ELELex.tsv`) ohne Anmeldung.
+
+**Lizenz:** CC BY-NC-SA 4.0. Der private, nicht kommerzielle Einsatz ist erlaubt. Abgeleitete Daten (das spanische Lexikon) müssen bei Weitergabe unter derselben Lizenz stehen und die Quelle nennen. Die App ist nicht kommerziell (zwei Nutzer, keine Einnahmen, kein Store), die NC-Klausel schränkt sie also nicht ein. Würde die App je kommerziell, müsste die spanische Quelle ersetzt werden.
+
+**Quellenangabe:** ELELex, CEFRLex-Projekt, CENTAL, UCLouvain (T. François, B. De Cock). Das Referenzpapier ist laut Anbieter noch nicht erschienen. Quelle: <https://cental.uclouvain.be/cefrlex/elelex/download/>
+
+**Sprachvariante (AC #5):** Die Herkunft der Lehrwerke ist nicht dokumentiert. ELELex kann also Wörter in lateinamerikanischer Ausprägung enthalten. Die Abweichung ist vertretbar:
+
+- Der Grundwortschatz bis A2 ist zum größten Teil in allen Varianten gleich. Unterschiede betreffen einzelne Wörter (*coche/carro*, *ordenador/computadora*, *móvil/celular*, *zumo/jugo*) und die Anrede (*vosotros/ustedes*).
+- Keine geprüfte Quelle erfüllt alle Anforderungen zugleich: frei lizenziert, lemmatisiert, mit Niveaustufen und nachweislich aus Spanien.
+- Die Sprachvariante wird nicht durch die Häufigkeitsliste festgelegt, sondern durch die Anreicherung: Übersetzungen, Beispielsätze und Formen erzeugt das LLM ausdrücklich in `es-ES` (SG-10.4).
+
+**Folgerung für SG-10.3 und SG-10.4:** Die Rohliste wird auf lateinamerikanisch geprägte Lemmata geprüft. Solche Einträge werden durch die Variante aus Spanien ersetzt, oder sie werden behalten und als Zusatzinfo markiert (doc-3 E14). Fehlende Wörter für Spanien, die in ELELex selten sind, werden ergänzt.
+
+### Q3 – Beispielsätze: vollständig per LLM
+
+**Entscheidung:** Beispielsätze werden vollständig per LLM in SG-10.4 erzeugt. Tatoeba wird im MVP nicht genutzt.
+
+**Begründung:**
+
+- Generierte Sätze lassen sich auf das Niveau des Lerners zuschneiden: kurz, mit möglichst bekanntem Wortschatz, mit markiertem Zielwort (doc-3 E15).
+- Die Sprachvariante ist steuerbar (`es-ES` mit *vosotros*). Tatoeba-Sätze haben gemischte Varianten und schwankende Qualität und müssten gefiltert werden.
+- Es entfällt die Quellenangabe pro Satz und die Mischung zweier Lizenzen im selben Datensatz.
+
+**Lizenz:** Keine Fremdlizenz. Nach den Nutzungsbedingungen von Anthropic stehen die Rechte an den Ausgaben von Claude dem Nutzer zu. Stichproben prüft der Entwickler (SG-10.4).
+
+**Rückweg:** Tatoeba (CC BY 2.0 FR, ein Teil zusätzlich CC0, Download unter <https://tatoeba.org/en/downloads>) bleibt eine Option, falls generierte Sätze bei der Prüfung nicht überzeugen.
+
+### Q4 – Umfang: ca. 2000 Einträge pro Sprache
+
+**Entscheidung (Entwickler):** Der Grundwortschatz im MVP umfasst pro Sprache etwa 2000 Einträge aus der Häufigkeitsquelle.
+
+**Begründung:**
+
+- Etwa Niveau A1–A2, deckt den Alltagswortschatz ab, den beide Personen als Anfänger brauchen (doc-2).
+- Bleibt in SG-10.4 in vertretbaren Paketen anreicherbar und stichprobenartig prüfbar.
+- Ein Ausbau ist später ohne Verlust möglich: Die Lexikon-DB wird bei Updates ersetzt, der Lernstand hängt an stabilen IDs (doc-3 E7).
+
+**Offen für SG-10.3:** Wie genau geschnitten wird (z. B. nach Häufigkeit, nach erster CEFR-Stufe oder kombiniert) und wie viele feste Wendungen zusätzlich aufgenommen werden.
+
+### Q5 – Ablage: private Ablage
+
+**Entscheidung (Entwickler):** Rohdaten, das abgeleitete JSON im Austauschformat und die SQLite-Datei kommen nicht ins öffentliche Repository, sondern in eine private Ablage. Das gilt für beide Sprachen.
+
+**Weitergabe im öffentlichen Repo nach Lizenz (AC #7):**
+
+| Quelle | Weitergabe im öffentlichen Repo erlaubt? | Bedingung |
+|---|---|---|
+| Kelly-Liste | ja | Quellenangabe; bei CC BY-SA 3.0 Weitergabe unter gleicher Lizenz |
+| ELELex | ja, nicht kommerziell | Quellenangabe, abgeleitetes Lexikon unter CC BY-NC-SA 4.0 |
+| LLM-Ausgaben | ja | keine |
+
+**Begründung:** Die Lizenzen würden das öffentliche Repo erlauben. Der Entwickler hat sich trotzdem für die private Ablage entschieden. So veröffentlicht das Repo keine Daten, und eine spätere Änderung der Quellen oder Lizenzen betrifft keine bereits öffentlichen Daten in der Git-Historie.
+
+**Folgerungen nach doc-3 E19:**
+
+- Ins Repo kommen nur die Werkzeuge unter `tools/`, die die Quelldaten laden und aufbereiten, sowie Prompts, Paketaufteilung und Prüfregeln (doc-3 E15).
+- Rohdaten, JSON und SQLite stehen in `.gitignore`. Die genauen Pfade legt SG-10.3 fest, den Ort der privaten Sicherung (z. B. privates Zweit-Repo oder Cloud-Speicher) SG-10.
+- CI und Unit-Tests laufen gegen ein kleines, selbst geschriebenes Testlexikon im Repo.
+- Die Quellenangaben aus Q1 und Q2 werden trotzdem gepflegt (z. B. in einer Lizenzdatei neben den privaten Daten und in der App, Umsetzung in SG-10), weil CC BY und CC BY-NC-SA sie auch für den privaten Einsatz verlangen, sobald die Daten auf die Geräte beider Personen gelangen.
+
+## Verworfene Quellen
+
+| Quelle | Lizenz | Grund für die Ablehnung |
+|---|---|---|
+| Plan Curricular des Instituto Cervantes | keine offene Lizenz; das Impressum erlaubt nur Ansehen und Kopien zum ausschließlich persönlichen Gebrauch | keine Weitergabe an zweite Person und kein Repo möglich; keine Häufigkeiten, kein Download als Datensatz |
+| OpenSubtitles über FrequencyWords (Hermit Dave) | CC BY-SA 4.0 | nur Wortformen (Lemmatisierung nötig), keine Niveaustufen; Spanisch gemischt aus Spanien und Lateinamerika, größtenteils aus dem Englischen übersetzt |
+| SUBTLEX-ESP | nicht geklärt | Lizenz und Bezugsquelle nicht auffindbar; laut Folgearbeit über 92 % aus dem Englischen übersetzte Untertitel |
+| Leipzig Corpora Collection (Spanisch) | Downloads laut Nutzungsbedingungen CC BY, andere Angaben nennen CC BY-NC | nur Wortformen, keine Niveaustufen; Angaben widersprüchlich, Download-Seite für automatisierte Abrufe gesperrt |
+| SVALex (CEFRLex, Schwedisch) | CC BY-NC-SA 4.0 | fachlich gut (15 681 Lemmata, Lehrwerke, Mehrwortausdrücke), aber Kelly reicht für 2000 Einträge und hat die freiere Lizenz; bleibt Option für eine genauere Niveaustufe |
+| Tatoeba | CC BY 2.0 FR, teils CC0 | siehe Q3 |
+
+## Quellen der Prüfung
+
+- Kelly-Liste: <https://spraakbanken.gu.se/en/resources/kelly>
+- ELELex: <https://cental.uclouvain.be/cefrlex/elelex/download/>
+- SVALex: <https://cental.uclouvain.be/cefrlex/svalex/download/>
+- Tatoeba: <https://tatoeba.org/en/downloads>
+- FrequencyWords: <https://github.com/hermitdave/FrequencyWords>
+- Leipzig Corpora Collection: <https://wortschatz.uni-leipzig.de/en/usage>
+- Instituto Cervantes, Impressum: <https://cervantes.org/es/aviso-legal>
+- SUBTLEX-ESP: Cuetos, F. et al. (2011), *Psicológica* 32, 133–143
