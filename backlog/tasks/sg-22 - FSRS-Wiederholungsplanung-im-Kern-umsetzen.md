@@ -1,11 +1,11 @@
 ---
 id: SG-22
 title: FSRS-Wiederholungsplanung im Kern umsetzen
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-02T18:36:54Z'
-updated_date: '2026-12-03T17:57:38Z'
+updated_date: '2026-12-03T18:04:54Z'
 labels:
   - app
   - lernlogik
@@ -29,20 +29,20 @@ Fachlogik bleibt frei von Android-Abhängigkeiten (CLAUDE.md). Das Repo ist öff
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 FSRS ist in core.srs ohne Android-Abhängigkeiten umgesetzt; die umgesetzte FSRS-Version und die Standardparameter sind im Code dokumentiert
-- [ ] #2 Die Testfälle der Referenzimplementierung sind als JVM-Unit-Tests übernommen und grün
-- [ ] #3 Quelle, Version und Lizenz der Referenzimplementierung sind dokumentiert, die Lizenz erlaubt die Übernahme im öffentlichen Repo
-- [ ] #4 Die Parameter sind austauschbar, damit eine spätere Optimierung ohne Änderung des Algorithmus möglich ist
+- [x] #1 FSRS ist in core.srs ohne Android-Abhängigkeiten umgesetzt; die umgesetzte FSRS-Version und die Standardparameter sind im Code dokumentiert
+- [x] #2 Die Testfälle der Referenzimplementierung sind als JVM-Unit-Tests übernommen und grün
+- [x] #3 Quelle, Version und Lizenz der Referenzimplementierung sind dokumentiert, die Lizenz erlaubt die Übernahme im öffentlichen Repo
+- [x] #4 Die Parameter sind austauschbar, damit eine spätere Optimierung ohne Änderung des Algorithmus möglich ist
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 `./gradlew assembleDebug` baut fehlerfrei
-- [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
-- [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
+- [x] #1 `./gradlew assembleDebug` baut fehlerfrei
+- [x] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
+- [x] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
 - [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
-- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
-- [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
+- [x] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [x] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -60,4 +60,25 @@ Fachlogik bleibt frei von Android-Abhängigkeiten (CLAUDE.md). Das Repo ist öff
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-03 (aus SG-18): Laut doc-8 S5.5 kommen Einträge in derselben Sitzung erneut dran, und jede dieser Antworten geht als normale Bewertung an FSRS. Die umgesetzte FSRS-Version muss deshalb Wiederholungen am selben Tag verarbeiten (ab FSRS-5, Kurzzeit-Stabilität). Eigene Lernschritte (learning steps) innerhalb eines Tages werden nicht zusätzlich umgesetzt.
+
+2026-12-03 Umsetzung:
+- Vorlage py-fsrs v6.3.4 (Commit cb8b14e, MIT), umgesetzt ist FSRS-6 mit 21 Gewichten. MIT erlaubt Übernahme und Anpassung im öffentlichen Repo; Herkunftshinweis im Kopf jeder portierten Datei, Lizenztext in `THIRD_PARTY_NOTICES.md`.
+- Lernschritte sind wie in der Vorlage konfigurierbar, damit deren Testfälle unverändert übertragbar sind. Die App nutzt `FsrsSettings.APP_DEFAULT` ohne Lern- und Wiederlernschritte (doc-8 S5.5); auch `FsrsScheduler()` ohne Argumente verwendet diese Voreinstellung.
+- Python-Rundung nachgebildet: `round()` rundet zur geraden Zahl (`kotlin.math.round`), `timedelta.days` rundet ab (`daysBetween` mit `floorDiv`).
+- Übertragen: 32 Testfälle aus `tests/test_basic.py` (gleiche Namen). Feste Zeitpunkte statt `now()`, für die Python-Seeds 42 und 12345 die Werte, die Pythons `random()` dafür liefert. Nicht übertragen, weil es kein Gegenstück gibt: Serialisierung (dict/JSON), `repr`, Card-IDs und Review-Logs mit Card-ID, Zeitzonen-Prüfungen (`Instant` ist immer UTC), Gleichheit von Kopien, Optimizer-Import.
+- 9 eigene Tests für die App-Voreinstellung: kein Lernschritt, Wiederholung am selben Tag über Kurzzeit-Stabilität, Abrufwahrscheinlichkeit, austauschbare Parameter.
+- Der Fuzz-Zufall ist als Funktion injizierbar, damit Tests deterministisch sind.
+- Kein Review-Log und keine Persistenz in diesem Task: Antwortprotokoll und Speicherung folgen mit SG-21/SG-23.
+- DoD #4 entfällt: keine UI-Änderung.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+FSRS-6 als reine Kotlin-Portierung von py-fsrs v6.3.4 in `core.srs` umgesetzt (`FsrsScheduler`, `FsrsCard`, `FsrsParameters`, `FsrsSettings`, `Rating`, `FsrsState`), ohne Android-Abhängigkeiten.
+
+- Standardgewichte von FSRS-6 in `FsrsParameters.DEFAULT`, Parameter als Daten austauschbar und gegen die Grenzen der Vorlage geprüft.
+- `FsrsSettings.APP_DEFAULT` ohne Lernschritte (doc-8 S5.5); Antworten am selben Tag laufen über die Kurzzeit-Stabilität.
+- `reschedule` berechnet eine Karte aus ihrer Bewertungsliste neu, z. B. nach einer späteren Optimierung.
+- 32 übertragene Referenztests und 9 eigene Tests, alle grün; Quelle, Version und MIT-Lizenz in `THIRD_PARTY_NOTICES.md`.
+<!-- SECTION:FINAL_SUMMARY:END -->

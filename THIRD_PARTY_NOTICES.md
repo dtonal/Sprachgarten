@@ -24,3 +24,34 @@ Die Testdateien unter `tools/lexicon/tests/fixtures/` haben das Dateiformat dies
 |---|---|---|
 | `gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar` | Gradle Wrapper, Gradle Inc. | Apache License 2.0 |
 | `app/src/main/res/mipmap-*/ic_launcher*`, `app/src/main/res/drawable/ic_launcher_*.xml` | Standard-Icon der Android-Studio-Projektvorlage | Apache License 2.0 |
+
+## Portierter Code: py-fsrs
+
+Die FSRS-Wiederholungsplanung unter `app/src/main/java/de/dtonal/sprachgarten/core/srs/` ist eine Kotlin-Portierung von py-fsrs, die Tests unter `app/src/test/java/de/dtonal/sprachgarten/core/srs/FsrsSchedulerReferenceTest.kt` sind aus dessen Testfällen übertragen. Diese Dateien tragen einen Herkunftshinweis im Kopf. Für die übernommenen Teile gilt zusätzlich die MIT-Lizenz der Vorlage:
+
+- Quelle: <https://github.com/open-spaced-repetition/py-fsrs>, Version v6.3.4 (Commit `cb8b14e`), umgesetzte Algorithmus-Version FSRS-6
+- Lizenz: MIT
+
+```
+MIT License
+
+Copyright (c) 2022 Open Spaced Repetition
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
