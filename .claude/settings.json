@@ -18,6 +18,8 @@
       "Bash(backlog task list:*)"
     ],
     "deny": [
+      "Bash(gh pr merge --admin*)",
+      "Bash(gh pr merge * --admin*)",
       "Read(~/.android-signing/**)",
       "Read(~/.gradle/gradle.properties)",
       "Read(**/*.jks)",
