@@ -111,9 +111,18 @@ class AnswerGraderTest {
     }
 
     @Test
-    fun `typo after folding counts once`() {
-        // "trabájr": accent folds away, one letter missing → only TYPO.
-        assertEquals(nearMiss(TYPO), grader.gradeRecall(Es.trabajar, "trabájr", es))
+    fun `typo and accent error together log both categories`() {
+        // "trabájr": the accent folds away, the missing letter is the only typo (distance 1).
+        assertEquals(nearMiss(TYPO, DIACRITIC), grader.gradeRecall(Es.trabajar, "trabájr", es))
+        assertEquals(nearMiss(TYPO, DIACRITIC), grader.gradeGap(Es.hablar, ayer, "hble", es))
+    }
+
+    @Test
+    fun `typo with an accent error is wrong when accent errors are`() {
+        val strict = AnswerGrader(LadderRules(diacriticIsNearMiss = false))
+
+        assertEquals(Grade.WRONG, strict.gradeRecall(Es.trabajar, "trabájr", es))
+        assertEquals(nearMiss(TYPO), strict.gradeRecall(Es.trabajar, "trabjar", es))
     }
 
     // Stage 3: R6.2 order

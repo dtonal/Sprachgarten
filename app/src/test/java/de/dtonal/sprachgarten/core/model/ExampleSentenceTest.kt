@@ -26,4 +26,11 @@ class ExampleSentenceTest {
     fun `sentence without marking is rejected`() {
         assertThrows(IllegalArgumentException::class.java) { ExampleSentence("Ayer hablé.", "Gestern sprach ich.") }
     }
+
+    @Test
+    fun `sentence with two markings is rejected`() {
+        assertThrows(IllegalArgumentException::class.java) {
+            ExampleSentence("[[Ayer]] [[hablé]].", "Gestern sprach ich.")
+        }
+    }
 }

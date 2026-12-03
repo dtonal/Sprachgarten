@@ -58,6 +58,7 @@ data class ExampleSentence(
 
     init {
         require(start >= 0 && end > start) { "Sentence needs a marked target [[…]]: $text" }
+        require(text.indexOf(MARK_START, startIndex = end) < 0) { "Sentence has more than one marked target: $text" }
     }
 
     /** The marked form as it stands in the sentence (*hablé*). */

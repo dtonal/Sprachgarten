@@ -168,9 +168,16 @@ class AnswerGrader
             if (foldedGiven == foldedExpected) {
                 return if (rules.diacriticIsNearMiss) setOf(NearMissCategory.DIACRITIC) else null
             }
-            // Measured after folding, so a missing accent does not count as a typo as well.
+            // Measured after folding, so a missing accent does not count as a typo as well (R6.3).
             val distance = damerauLevenshtein(foldedGiven, foldedExpected)
-            return if (distance <= rules.maxTypoDistance(expected.length)) setOf(NearMissCategory.TYPO) else null
+            if (distance > rules.maxTypoDistance(expected.length)) return null
+            // Accents differ as well if they add to the distance; all categories are logged (R6.3).
+            val accentsDiffer = damerauLevenshtein(given, expected) > distance
+            return when {
+                !accentsDiffer -> setOf(NearMissCategory.TYPO)
+                rules.diacriticIsNearMiss -> setOf(NearMissCategory.TYPO, NearMissCategory.DIACRITIC)
+                else -> null
+            }
         }
 
         /**
