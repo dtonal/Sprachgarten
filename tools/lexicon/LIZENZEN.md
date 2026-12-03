@@ -12,11 +12,11 @@ und den Entwickler. Die Sicherung ist nicht öffentlich und nicht per Link freig
 | Quelle | Sprache | Datei | Lizenz | Weitergabe im öffentlichen Repo |
 |---|---|---|---|---|
 | ELELex (CEFRLex, CENTAL, UCLouvain) | Spanisch | `sources/ELELex.tsv` | CC BY-NC-SA 4.0 | ja, nicht kommerziell, Quellenangabe, abgeleitetes Lexikon unter CC BY-NC-SA 4.0 |
-| Kelly-Liste (Språkbanken Text) | Schwedisch | `sources/kelly.xml` | CC BY-SA 3.0 (Downloadtabelle: CC BY 4.0) | ja, Quellenangabe, bei CC BY-SA 3.0 Weitergabe unter gleicher Lizenz |
+| Kelly-Liste (Språkbanken Text) | Schwedisch | `sources/kelly.xml` | CC BY-SA 3.0 (Downloadtabelle: CC BY 4.0, Beschreibungstext zusätzlich LGPL 3.0) | ja, Quellenangabe, bei CC BY-SA 3.0 Weitergabe unter gleicher Lizenz |
 | LLM-Ausgaben (SG-10.4) | beide | `lexicon/*.json` | keine Einschränkung | ja |
 
-Bei der Kelly-Liste nennen die Downloadtabelle und der Beschreibungstext der Seite verschiedene
-Lizenzen. Vorsichtshalber gilt CC BY-SA 3.0.
+Bei der Kelly-Liste nennen die Downloadtabelle (CC BY 4.0) und der Beschreibungstext der Seite
+(CC BY-SA 3.0, LGPL 3.0) verschiedene Lizenzen. Vorsichtshalber gilt CC BY-SA 3.0.
 
 Die Rohlisten unter `lexicon/` sind aus diesen Quellen abgeleitet. Für sie gelten die Lizenzen
 der jeweiligen Quelle: `es.json` unter CC BY-NC-SA 4.0, `sv.json` unter CC BY-SA 3.0.
