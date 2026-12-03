@@ -7,6 +7,10 @@
 # runs only for pull requests opened and updated by the repository owner from a
 # branch of this repository. There are no comment triggers, so comments by other
 # accounts never start a run. No pull_request_target.
+#
+# Authentication runs through the Claude GitHub App. The app token is only
+# issued when this file is identical to the version on main, so a PR that
+# changes this file gets no review and a red check (decision in SG-14).
 name: Claude Review
 
 on:

@@ -57,7 +57,7 @@ Projektweite Definition of Done: `definition_of_done` in `backlog/config.yml`. B
 
 CI: `.github/workflows/ci.yml` führt bei jedem PR und Push auf `main` dieselben Prüfungen aus (Build, Unit-Tests, `spotlessCheck`, `lint`, Hook-Tests). Den Status eines PRs mit `gh pr checks` abfragen. Der Workflow nutzt keine Secrets und lädt keine APK hoch; das soll so bleiben (Datenschutz unten). `gradlew` muss in Git ausführbar bleiben (`git update-index --chmod=+x gradlew`), sonst scheitert die CI auf Linux.
 
-Claude-Review: `.github/workflows/claude-review.yml` prüft jeden PR nach doc-5, postet das Review als PR-Review und schlägt fehl, wenn das Ergebnis nicht `BESTANDEN` ist. Er läuft nur für PRs, die der Repo-Besitzer aus einem Branch dieses Repos anlegt und aktualisiert, und hat keine Kommentar-Trigger (doc-3 E19, Bedingung 4). Er wartet auf den CI-Check desselben Commits. Das lokale Review mit dem `projektmanager` bleibt die Vorprüfung.
+Claude-Review: `.github/workflows/claude-review.yml` prüft jeden PR nach doc-5, postet das Review als PR-Review und schlägt fehl, wenn das Ergebnis nicht `BESTANDEN` ist. Er läuft nur für PRs, die der Repo-Besitzer aus einem Branch dieses Repos anlegt und aktualisiert, und hat keine Kommentar-Trigger (doc-3 E19, Bedingung 4). Er wartet auf den CI-Check desselben Commits. Das lokale Review mit dem `projektmanager` bleibt die Vorprüfung. Die Action läuft über die Claude-GitHub-App nur, wenn `claude-review.yml` im PR identisch mit `main` ist. Ein PR, der diese Datei ändert, bekommt deshalb kein Review und einen roten Check; der Entwickler prüft die Änderung selbst und merged bewusst trotzdem (nach SG-15 per Bypass).
 
 ## Architekturregeln
 
