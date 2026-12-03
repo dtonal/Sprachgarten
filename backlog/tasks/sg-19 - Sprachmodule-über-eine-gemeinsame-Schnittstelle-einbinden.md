@@ -1,10 +1,11 @@
 ---
 id: SG-19
 title: Sprachmodule über eine gemeinsame Schnittstelle einbinden
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-02T18:36:49Z'
-updated_date: '2026-12-03T15:05:26Z'
+updated_date: '2026-12-03T17:39:30Z'
 labels:
   - app
   - sprachmodul
@@ -47,6 +48,17 @@ Ohne diese Klärung bleibt die Schnittstelle leer oder wächst zufällig, und sp
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Umfang der Schnittstelle festlegen und in doc-3 E5 nachtragen: Sprach-Tag und Locale (es-ES, sv-SE, E14), Akzentfaltung, Artikel zum Genus (mit Ausnahmen aus dem Lexikon) samt Anzeigeartikel, Erkennen und Abtrennen eines Artikels am Anfang der Eingabe, sprachspezifische Normalisierung (sv: optionales att vor Verben), Anzeigeform und Sprachausgabe-Text. Keine Lemmatisierung im MVP (doc-4 R6.4, doc-7).
+2. Gemeinsame Typen in core.model (Genus, Wortart), Schnittstelle LanguageModule in lang.api.
+3. SpanishLanguageModule in lang.es und SwedishLanguageModule in lang.sv implementieren.
+4. Hilt-Modul in di bindet beide Module per Multibinding nach Sprach-Tag; der Kern bekommt eine Zuordnung Sprach-Tag -> LanguageModule über lang.api, ohne die konkreten Module zu kennen.
+5. JVM-Unit-Tests für beide Sprachen (Artikel, Ausnahmen, Abtrennen, Akzentfaltung, Normalisierung, Anzeigeform) und für die Zuordnung; ArchitectureTest bleibt grün.
+6. Build, Tests, spotlessCheck, lint; keine UI-Änderung.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
