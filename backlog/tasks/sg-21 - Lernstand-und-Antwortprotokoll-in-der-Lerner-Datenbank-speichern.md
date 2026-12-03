@@ -1,10 +1,11 @@
 ---
 id: SG-21
 title: Lernstand und Antwortprotokoll in der Lerner-Datenbank speichern
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-02T18:36:52Z'
-updated_date: '2026-12-03T17:38:53Z'
+updated_date: '2026-12-03T18:20:58Z'
 labels:
   - app
   - daten
@@ -46,6 +47,18 @@ Bisher sieht doc-3 nur einen „Sitzungsverlauf“ vor. Zwei spätere Schritte b
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Room 2.8.5 (KSP, Room-Gradle-Plugin mit Schema-Export nach app/schemas) und Robolectric/androidx.test für JVM-Tests über libs.versions.toml einbinden.
+2. Domänenmodelle in core.model: EntryProgress (FSRS-Karte, Stufe, Status), LearningStatus, AnswerRecord mit AnswerResult, NearMissCategory, ExerciseOccasion, SessionRecord mit SessionEndReason, NewWordDosage.
+3. Lerner-DB in core.data (Version 1): Tabellen entry_progress, answer_log, session, new_word_dosage; nur Eintrags-IDs, keine Lexikon-Inhalte; Konverter für Instant und Enums.
+4. DAOs und Repositories (Interfaces + Room-Implementierung), Hilt-Modul in di; kein fallbackToDestructiveMigration, Migrationsliste zentral.
+5. Tests (Robolectric, JVM): DAO- und Repository-Tests, Migrationstest mit MigrationTestHelper gegen die exportierten Schemata (jede Version hat einen Migrationspfad zur aktuellen), Test gegen destruktive Migration.
+6. Auto Backup: data_extraction_rules.xml und backup_rules.xml schließen die Lerner-DB ein, die spätere Lexikon-DB aus.
+7. doc-3 E7/E11 um Antwortprotokoll und Sitzungsdaten ergänzen.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
