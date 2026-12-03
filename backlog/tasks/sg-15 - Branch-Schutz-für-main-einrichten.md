@@ -1,10 +1,11 @@
 ---
 id: SG-15
 title: Branch-Schutz für main einrichten
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-02T09:47:12Z'
-updated_date: '2026-12-03T07:37:56Z'
+updated_date: '2026-12-03T09:58:14Z'
 labels:
   - setup
   - workflow
@@ -29,6 +30,24 @@ Branch-Schutzregel bzw. Ruleset für main anlegen: keine direkten Pushes, Merge 
 - [ ] #2 CI- und Claude-Review-Job sind als erforderliche Prüfungen eingetragen
 - [ ] #3 Ein PR mit rotem Check kann nicht gemergt werden
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Ist-Zustand (2026-12-03): Repo öffentlich, nur Squash-Merge, Branch wird nach Merge gelöscht. Für main gibt es weder Ruleset noch klassischen Branch-Schutz. Check-Namen aus PR #15: `Build, Tests, Lint` (CI, GitHub Actions, App-ID 15368), `Claude Review` (GitHub Actions) und `GitGuardian Security Checks` (externe App).
+
+1. Ein Repository-Ruleset `main-schutz` für `~DEFAULT_BRANCH` per `gh api` anlegen (die JSON-Definition kommt in den Task, nicht als Datei ins Repo):
+   - Bypass: Rolle Repository-Admin, Modus `always` (Entscheidung (a) vom 2026-12-03, für Backlog-Pflege und PRs, die `claude-review.yml` ändern)
+   - `pull_request` mit 0 Approvals, `allowed_merge_methods: [squash]`
+   - `required_status_checks`: `Build, Tests, Lint` und `Claude Review`, beide an GitHub Actions (15368) gebunden; strict nach Entscheidung des Entwicklers
+   - `non_fast_forward` (keine Force-Pushes), `deletion` (main nicht löschbar)
+2. Prüfen:
+   - AC #1: ein direkter Push mit einem Konto/Token ohne Bypass wird abgelehnt, oder mindestens zeigt `gh api .../rules/branches/main` die aktiven Regeln und ein Bypass-Push die Meldung „Bypassed rule violations“
+   - AC #2: Die Regeln listen beide Checks.
+   - AC #3: Ein Test-PR mit rotem CI-Check lässt sich mit `gh pr merge --squash` ohne `--admin` nicht mergen; danach den PR schließen und den Branch löschen.
+3. In der CLAUDE.md im Abschnitt „Arbeitsablauf pro Task“ ergänzen: Ruleset, Bypass nur für Backlog-Pflege und `claude-review.yml`-PRs, Claude Code nutzt nie `--admin` und pusht auf main nur Backlog-Commits.
+4. Den Task abschließen, den `projektmanager` prüfen lassen, dann PR. Dieser PR ist der erste, der unter dem Ruleset läuft.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
