@@ -4,6 +4,7 @@ title: Sprachausgabe mit System-TTS bereitstellen
 status: To Do
 assignee: []
 created_date: '2026-12-02T18:37:32Z'
+updated_date: '2026-12-03T15:05:41Z'
 labels:
   - app
   - audio
@@ -35,3 +36,13 @@ Die App funktioniert im MVP vollständig offline und hat keine Internet-Berechti
 - [ ] #5 Außerhalb von core.audio und di greift kein Code auf die Android-TTS zu
 - [ ] #6 Im Emulator geprüft: Wort und Satz werden in beiden Sprachen vorgelesen
 <!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 `./gradlew assembleDebug` baut fehlerfrei
+- [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
+- [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
+- [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
+- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
+<!-- DOD:END -->

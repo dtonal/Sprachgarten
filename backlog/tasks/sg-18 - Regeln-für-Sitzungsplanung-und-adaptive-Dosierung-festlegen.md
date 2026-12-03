@@ -4,7 +4,7 @@ title: Regeln für Sitzungsplanung und adaptive Dosierung festlegen
 status: To Do
 assignee: []
 created_date: '2026-12-02T18:36:07Z'
-updated_date: '2026-12-02T18:55:28Z'
+updated_date: '2026-12-03T15:05:13Z'
 labels:
   - konzept
   - lernlogik
@@ -42,3 +42,13 @@ Die Regeln sollen wie die aus SG-11 nach den ersten Wochen echter Nutzung nachju
 - [ ] #7 Alle Schwellwerte sind als Konfiguration benannt, damit sie ohne Codeänderung der Logik angepasst werden können
 - [ ] #8 Regeln sind als Backlog-Dokument gespeichert und mit dieser Task verknüpft
 <!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 `./gradlew assembleDebug` baut fehlerfrei
+- [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
+- [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
+- [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
+- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
+<!-- DOD:END -->

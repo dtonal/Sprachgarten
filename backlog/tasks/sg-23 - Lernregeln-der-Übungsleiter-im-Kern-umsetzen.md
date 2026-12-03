@@ -4,7 +4,7 @@ title: Lernregeln der Übungsleiter im Kern umsetzen
 status: To Do
 assignee: []
 created_date: '2026-12-02T18:37:30Z'
-updated_date: '2026-12-02T18:55:27Z'
+updated_date: '2026-12-03T15:05:28Z'
 labels:
   - app
   - lernlogik
@@ -41,3 +41,13 @@ Die Logik gehört nach `core.learner` und bleibt frei von Android-Abhängigkeite
 - [ ] #4 Jede Antwort aktualisiert Lernstand und Antwortprotokoll über die Repositories aus SG-21
 - [ ] #5 Der Kern enthält keine sprachspezifischen Regeln; der Architektur-Test aus SG-7 ist grün
 <!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 `./gradlew assembleDebug` baut fehlerfrei
+- [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
+- [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
+- [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
+- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
+<!-- DOD:END -->

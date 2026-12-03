@@ -4,6 +4,7 @@ title: Lexikon-Datenbank in der App bereitstellen
 status: To Do
 assignee: []
 created_date: '2026-12-02T18:36:51Z'
+updated_date: '2026-12-03T15:05:26Z'
 labels:
   - app
   - daten
@@ -35,3 +36,13 @@ Room übernimmt eine Asset-Datenbank nur beim ersten Anlegen. Wie eine neue Lexi
 - [ ] #5 Ein Repository liefert Einträge einer Sprache nach Häufigkeitsrang und einzelne Einträge per ID
 - [ ] #6 Die Lexikon-DB ist vom Auto Backup ausgeschlossen (E9)
 <!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 `./gradlew assembleDebug` baut fehlerfrei
+- [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
+- [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
+- [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
+- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
+<!-- DOD:END -->

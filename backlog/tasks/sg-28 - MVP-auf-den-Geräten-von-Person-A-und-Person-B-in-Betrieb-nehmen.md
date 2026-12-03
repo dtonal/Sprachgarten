@@ -4,6 +4,7 @@ title: MVP auf den Geräten von Person A und Person B in Betrieb nehmen
 status: To Do
 assignee: []
 created_date: '2026-12-02T18:38:09Z'
+updated_date: '2026-12-03T15:05:43Z'
 labels:
   - release
 milestone: m-1
@@ -11,6 +12,7 @@ dependencies:
   - SG-10
   - SG-26
   - SG-27
+  - SG-32
 documentation:
   - backlog/docs/konzept/doc-2 - Sprachgarten-–-Vision-MVP.md
   - backlog/docs/konzept/doc-3 - Sprachgarten-–-Architektur-Entscheidungen.md
@@ -35,3 +37,19 @@ Zwei Zusagen aus der Architektur lassen sich erst mit echten Geräten belegen: D
 - [ ] #4 Das Manifest der Release-APK enthält keine Internet-Berechtigung
 - [ ] #5 Die Rückmeldungen von Person A und Person B nach der ersten Nutzungswoche sind als Folge-Tasks erfasst
 <!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 `./gradlew assembleDebug` baut fehlerfrei
+- [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
+- [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
+- [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
+- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
+<!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-03 (Projekt-Review nach Abschluss m-0): Abhängigkeit zu SG-32 ergänzt. Die Lizenzen der Lexikon-Quellen verlangen eine Quellenangabe, sobald die APK auf die Geräte kommt (doc-6 Q5).
+<!-- SECTION:NOTES:END -->

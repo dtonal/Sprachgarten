@@ -4,6 +4,7 @@ title: FSRS-Wiederholungsplanung im Kern umsetzen
 status: To Do
 assignee: []
 created_date: '2026-12-02T18:36:54Z'
+updated_date: '2026-12-03T15:05:27Z'
 labels:
   - app
   - lernlogik
@@ -32,3 +33,13 @@ Fachlogik bleibt frei von Android-Abhängigkeiten (CLAUDE.md). Das Repo ist öff
 - [ ] #3 Quelle, Version und Lizenz der Referenzimplementierung sind dokumentiert, die Lizenz erlaubt die Übernahme im öffentlichen Repo
 - [ ] #4 Die Parameter sind austauschbar, damit eine spätere Optimierung ohne Änderung des Algorithmus möglich ist
 <!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 `./gradlew assembleDebug` baut fehlerfrei
+- [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
+- [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
+- [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
+- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
+<!-- DOD:END -->

@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-02T09:47:06Z'
-updated_date: '2026-12-03T08:24:52Z'
+updated_date: '2026-12-03T15:04:13Z'
 labels:
   - setup
   - workflow
@@ -33,9 +33,9 @@ Claude-Code-GitHub-Action per /install-github-app einrichten. Review-Workflow so
 <!-- AC:BEGIN -->
 - [x] #1 Claude GitHub App ist für das Repo installiert und das Secret hinterlegt
 - [x] #2 Review-Workflow läuft bei jedem neuen oder aktualisierten PR
-- [ ] #3 Review nutzt die Kriterien aus SG-13 und postet das Ergebnis im PR
-- [ ] #4 Bei blockierenden Befunden schlägt der Job fehl, sonst ist er grün
-- [ ] #5 Ein Test-PR mit absichtlich verletztem Akzeptanzkriterium wird korrekt blockiert
+- [x] #3 Review nutzt die Kriterien aus SG-13 und postet das Ergebnis im PR
+- [x] #4 Bei blockierenden Befunden schlägt der Job fehl, sonst ist er grün
+- [x] #5 Ein Test-PR mit absichtlich verletztem Akzeptanzkriterium wird korrekt blockiert
 - [x] #6 Workflow reagiert nur auf PRs und Kommentare des Repo-Besitzers; PRs oder Kommentare anderer Konten lösen keinen Claude-Lauf aus (doc-3 E19, Bedingung 4)
 - [x] #7 Die Repo-Einstellung, dass Workflows aus Fork-PRs externer Personen eine Freigabe brauchen, ist weiterhin aktiv
 - [x] #8 Das Repo-Secret für die Action hat der Entwickler per Hand hinterlegt (Claude Code erzeugt oder liest es nicht); der Abschnitt „Secrets“ der CLAUDE.md nennt es als zweites Secret neben dem Signierschlüssel, ohne Wert
@@ -114,6 +114,8 @@ Begründungen zu ok/entfällt:
 REVIEW-ERGEBNIS: BESTANDEN
 
 2026-12-03 nach dem Projektmanager-Review: Hinweise behoben. doc-5 Ausblick um die Ausnahme für Änderungen an claude-review.yml ergänzt (Plan Schritt 5), actions/checkout auf v7 wie in ci.yml angeglichen, Aufräumen von Test-PR #10 in SG-14.1 aufgenommen (K10). AC #7 ist nur per Notiz belegt, weil gh api für den Reviewer gesperrt ist.
+
+2026-12-03 (Projekt-Review nach Abschluss m-0): AC #3, #4 und #5 sind mit SG-14.1 nach dem Merge nachgewiesen (Test-PR #12: BLOCKIERT und roter Check, Test-PR #14: BESTANDEN und grüner Check) und deshalb nachträglich abgehakt.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

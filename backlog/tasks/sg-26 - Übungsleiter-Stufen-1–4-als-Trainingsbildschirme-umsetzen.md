@@ -4,7 +4,7 @@ title: Übungsleiter Stufen 1–4 als Trainingsbildschirme umsetzen
 status: To Do
 assignee: []
 created_date: '2026-12-02T18:38:06Z'
-updated_date: '2026-12-02T18:38:16Z'
+updated_date: '2026-12-03T15:05:42Z'
 labels:
   - app
   - ui
@@ -46,3 +46,13 @@ Falls der Umfang für einen PR zu groß ist, wird die Task bei der Planung in Te
 - [ ] #6 ViewModels sind mit Unit-Tests abgedeckt
 - [ ] #7 Eine komplette Sitzung mit dem Testlexikon (SG-10.5) ist im Emulator in beiden Sprachen durchgespielt, mit Screenshot-Nachweis je Stufe
 <!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 `./gradlew assembleDebug` baut fehlerfrei
+- [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
+- [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
+- [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
+- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
+<!-- DOD:END -->

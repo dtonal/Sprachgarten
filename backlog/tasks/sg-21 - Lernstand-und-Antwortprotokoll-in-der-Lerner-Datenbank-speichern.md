@@ -4,6 +4,7 @@ title: Lernstand und Antwortprotokoll in der Lerner-Datenbank speichern
 status: To Do
 assignee: []
 created_date: '2026-12-02T18:36:52Z'
+updated_date: '2026-12-03T15:05:27Z'
 labels:
   - app
   - daten
@@ -35,3 +36,13 @@ Bisher sieht doc-3 nur einen „Sitzungsverlauf“ vor. Zwei spätere Schritte b
 - [ ] #5 doc-3 E7/E11 ist um das Antwortprotokoll ergänzt
 - [ ] #6 DAO- und Repository-Zugriffe sind getestet
 <!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 `./gradlew assembleDebug` baut fehlerfrei
+- [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
+- [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
+- [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
+- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
+<!-- DOD:END -->

@@ -4,7 +4,7 @@ title: Lexikon für Spanisch und Schwedisch aufbereiten
 status: To Do
 assignee: []
 created_date: '2026-12-01T18:59:55Z'
-updated_date: '2026-12-03T07:27:54Z'
+updated_date: '2026-12-03T15:05:11Z'
 labels:
   - lexikon
   - daten
@@ -38,6 +38,16 @@ Diese Task fasst die Teilaufgaben zusammen: Quellen klären, Austauschformat fes
 - [ ] #4 Liegen Lexikon-Daten nicht im Repo, gibt es ein selbst geschriebenes Testlexikon im Repo, gegen das CI und Unit-Tests laufen
 <!-- AC:END -->
 
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 `./gradlew assembleDebug` baut fehlerfrei
+- [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
+- [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
+- [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
+- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
+<!-- DOD:END -->
+
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
@@ -48,4 +58,6 @@ Diese Task fasst die Teilaufgaben zusammen: Quellen klären, Austauschformat fes
 2026-12-02 (Projekt-Review): Teilaufgabe SG-10.5 (JSON → SQLite-Datei, Schema-Vertrag, Testlexikon) ergänzt. Die Beschreibung nennt nicht mehr „unabhängig von der App-Architektur“, weil seit doc-3 E8 das Room-Schema der Lexikon-DB die Zieldatei bestimmt.
 
 Aus SG-10.1 (doc-6, Q5): Quellenangaben für die Kelly-Liste (CC BY 4.0 bzw. CC BY-SA 3.0) und ELELex (CC BY-NC-SA 4.0) pflegen, z. B. in einer Lizenzdatei neben den privaten Daten und in der App. Außerdem den Ort der privaten Sicherung der Lexikon-Daten festlegen (z. B. privates Zweit-Repo oder Cloud-Speicher).
+
+2026-12-03 (Projekt-Review nach Abschluss m-0): Die beiden offenen Punkte aus SG-10.1 haben jetzt eigene Tasks: Ort der privaten Sicherung in SG-10.6 (Teilaufgabe), Quellenangaben in der App in SG-32 (eigener App-Task, weil er von SG-27 abhängt). In die Lizenzdatei neben den privaten Daten kommen sie mit SG-10.6.
 <!-- SECTION:NOTES:END -->

@@ -4,7 +4,7 @@ title: Sprachmodule über eine gemeinsame Schnittstelle einbinden
 status: To Do
 assignee: []
 created_date: '2026-12-02T18:36:49Z'
-updated_date: '2026-12-02T18:55:27Z'
+updated_date: '2026-12-03T15:05:26Z'
 labels:
   - app
   - sprachmodul
@@ -37,6 +37,16 @@ Ohne diese Klärung bleibt die Schnittstelle leer oder wächst zufällig, und sp
 - [ ] #3 Der Kern erhält die Module über Hilt nach Sprachcode, ohne die konkreten Module zu kennen; der Architektur-Test aus SG-7 ist grün
 - [ ] #4 Sprachspezifische Regeln (z. B. Artikel zum Genus, Normalisierung von Antworten nach SG-11) sind mit JVM-Unit-Tests für beide Sprachen abgedeckt
 <!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 `./gradlew assembleDebug` baut fehlerfrei
+- [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
+- [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
+- [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
+- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
+<!-- DOD:END -->
 
 ## Implementation Notes
 
