@@ -128,14 +128,16 @@ Jeder Task läuft auf einem eigenen Branch in einem eigenen Git-Worktree und end
 6. **Review und Merge** durch den Entwickler (Squash). Änderungswünsche werden im selben Branch umgesetzt.
 7. **Aufräumen** (im Hauptordner; eine Sitzung, die im Worktree gestartet wurde, vorher beenden, eine im Hauptordner gestartete Sitzung kehrt in den Hauptordner zurück):
    ```
-   ./gradlew --stop      # Gradle-Daemons beenden, starten beim nächsten Build neu
-   adb kill-server       # adb-Server beenden, startet beim nächsten adb-Aufruf neu
    git worktree remove ../Sprachgarten-worktrees/<branch>
    git branch -D <branch>
    git pull --ff-only
    git fetch --prune
    ```
-   `-D` ist nötig, weil Git squash-gemergte Branches nicht als gemergt erkennt. Gradle-Daemon und adb-Server behalten das Verzeichnis, aus dem sie gestartet wurden, als Arbeitsverzeichnis und sperren unter Windows sonst den Worktree-Ordner (siehe Stolperfallen).
+   `-D` ist nötig, weil Git squash-gemergte Branches nicht als gemergt erkennt.
+   Meldet `git worktree remove`, dass der Ordner sich nicht löschen lässt, hält ihn ein Prozess als Arbeitsverzeichnis offen (siehe Stolperfallen). Dann der Reihe nach:
+   1. Die eigene Sitzung muss außerhalb des Worktrees stehen, dann den Ordner erneut löschen. Das reicht meistens.
+   2. Hält ihn dann noch etwas fest, waren es Gradle- oder Kotlin-Daemon oder der adb-Server. `./gradlew --stop` beendet alle Gradle-Daemons des Rechners, `adb kill-server` trennt den Emulator für alle Sitzungen. Beides erst ausführen, wenn geklärt ist, dass keine andere Sitzung gerade baut oder den Emulator nutzt; im Zweifel den Entwickler fragen. Beide starten beim nächsten Build bzw. adb-Aufruf von selbst neu.
+   3. Den leeren Ordner löschen und `git worktree prune` ausführen.
 
 ### Backlog im Worktree
 
@@ -188,6 +190,6 @@ Weitere Regeln aus dem öffentlichen Repo:
 - AGP 9 bringt Kotlin mit: kein `org.jetbrains.kotlin.android`-Plugin hinzufügen.
 - Annotation-Processing (Hilt, später Room) über KSP, nicht kapt. KSP-Versionen hängen nicht mehr an der Kotlin-Version.
 - Die Gradle-Daemon-JVM ist in `gradle/gradle-daemon-jvm.properties` festgelegt und wird über die Toolchain geladen.
-- Lässt sich ein Worktree-Ordner nicht löschen („Device or resource busy“, „Permission denied“), hält ihn noch ein Prozess als Arbeitsverzeichnis offen: meist der adb-Server, ein Gradle- oder Kotlin-Daemon oder eine Claude-Code-Sitzung, die noch im Worktree läuft. Diese Prozesse beenden (Schritt 7), dann den leeren Ordner löschen. `git worktree remove` hat den Worktree in dem Fall meist schon abgemeldet.
+- Lässt sich ein Worktree-Ordner nicht löschen („Device or resource busy“, „Permission denied“), hält ihn noch ein Prozess als Arbeitsverzeichnis offen: meist der adb-Server, ein Gradle- oder Kotlin-Daemon oder eine Claude-Code-Sitzung, die noch im Worktree läuft. Vorgehen in Schritt 7: zuerst die eigene Sitzung aus dem Worktree holen, Daemons und adb-Server nur beenden, wenn keine andere Sitzung sie gerade braucht. `git worktree remove` hat den Worktree in dem Fall meist schon abgemeldet.
 - `adb` muss im PATH liegen (`<Android-SDK>/platform-tools`), sonst funktionieren die Emulator-Befehle oben nicht.
 - In Windows PowerShell 5.1 gelten typografische Anführungszeichen („ “) als Stringgrenzen. `backlog`-Aufrufe mit deutschem Text deshalb über die Bash oder mit Text aus einer Datei ausführen, sonst wird das Argument zerlegt.
