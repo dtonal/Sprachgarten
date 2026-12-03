@@ -186,7 +186,7 @@ Die Beispieldateien wurden mit dem Schema und mit P1, P3–P6 geprüft (SG-10.2)
 ## F9 – Ablage
 
 - Schema und Beispiele liegen im öffentlichen Repository unter `tools/lexicon/`. Die Beispiele sind selbst geschrieben, ihre Ränge und Niveaustufen sind ausgedacht.
-- Die echten Lexikon-Dateien beider Sprachen liegen nicht im Repository, sondern in der privaten Ablage (doc-6 Q5). Pfade und Dateinamen legt SG-10.3 fest.
+- Die echten Lexikon-Dateien beider Sprachen liegen nicht im Repository, sondern in der privaten Ablage (doc-6 Q5). Sie heißen `es.json` und `sv.json` und liegen im Ordner `lexicon/` der privaten Ablage `../Sprachgarten-lexikon/` (SG-10.3, `tools/lexicon/README.md`).
 - Das Testlexikon für CI und Unit-Tests (SG-10.5) nutzt dasselbe Format und kann auf den Beispielen aufbauen.
 
 ## Beispiele

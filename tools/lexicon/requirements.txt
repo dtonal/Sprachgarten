@@ -1,0 +1,2 @@
+# Python packages for the lexicon tools (tools/lexicon/README.md).
+jsonschema==4.26.0

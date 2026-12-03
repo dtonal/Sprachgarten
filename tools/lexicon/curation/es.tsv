@@ -1,0 +1,215 @@
+# Curation of the Spanish raw list (SG-10.3). Format: see lexicon_tools/curation.py.
+# Columns are separated by tabs. Ranks of additions are estimates of how early a
+# beginner needs the entry; the source ranks run from 1 to 2000 (doc-6 Q4).
+
+# --- Articles and tagging errors ----------------------------------------------------
+drop	uno	determiner	indefinite article (FreeLing tags un/una as DI); "uno" is added as numeral
+drop	un	determiner	indefinite article
+drop	mil	noun	numeral tagged as noun; added as numeral
+drop	ciento	noun	numeral tagged as noun; "cien" is added as numeral
+drop	pero	adverb	tagging error, the conjunction stays
+drop	cuando	pronoun	tagging error, the conjunction stays
+drop	señor	interjection	tagging error, the noun stays
+drop	web	adjective	tagging error
+drop	sólo	adverb	old spelling of "solo", which stays
+
+# --- Lemmatisation errors and artefacts of the textbook corpus ------------------------
+drop	vengar	verb	lemma of "venga" (interjection, which stays)
+drop	grita	noun	form of "gritar"
+drop	mira	noun	form of "mirar"
+drop	llama	noun	counted from "se llama"
+drop	señorito	noun	lemmatisation error
+drop	hacendar	verb	lemmatisation error ("hacienda")
+drop	miar	verb	lemmatisation error ("mía")
+drop	privar	verb	counted from "privado"
+drop	adecuar	verb	counted from "adecuado"
+drop	culpabilizar	verb	rare word, frequency from a single text
+drop	menudo	noun	only in "a menudo", added as phrase
+drop	embargo	noun	only in "sin embargo", added as phrase
+drop	ve	noun	name of a letter
+drop	ong	noun	abbreviation
+drop	san	adjective	part of names
+drop	chile	noun	name of a country
+drop	inca	*	cultural topic of the textbooks, not basic vocabulary
+drop	maya	adjective	cultural topic of the textbooks, not basic vocabulary
+
+# --- Latin American variety (doc-6 Q2, doc-3 E14) -------------------------------------
+drop	carro	noun	Latin American, Spain: coche (in the list)
+drop	vos	pronoun	Latin American voseo
+drop	nomás	adverb	Latin American
+note	acá	adverb	In Spanien meist: aquí
+note	lindo	adjective	In Spanien meist: bonito
+note	extrañar	verb	In Spanien meist: echar de menos
+note	agarrar	verb	In Spanien meist: coger
+note	departamento	noun	In Lateinamerika auch: die Wohnung
+note	plata	noun	In Lateinamerika auch: das Geld
+
+# --- Words the source lacks ------------------------------------------------------------
+add	gracias	interjection	40
+add	vale	interjection	150	Spain: "okay"
+add	fin de semana	noun:masculine	400
+
+# Numerals: ELELex counts digits, so number words are nearly missing.
+add	cero	numeral	800
+add	uno	numeral	150
+add	dos	numeral	150
+add	tres	numeral	200
+add	cuatro	numeral	300
+add	cinco	numeral	300
+add	seis	numeral	300
+add	siete	numeral	300
+add	ocho	numeral	300
+add	nueve	numeral	300
+add	diez	numeral	300
+add	once	numeral	600
+add	doce	numeral	600
+add	trece	numeral	600
+add	catorce	numeral	600
+add	quince	numeral	600
+add	dieciséis	numeral	600
+add	diecisiete	numeral	600
+add	dieciocho	numeral	600
+add	diecinueve	numeral	600
+add	veinte	numeral	600
+add	treinta	numeral	700
+add	cuarenta	numeral	700
+add	cincuenta	numeral	700
+add	sesenta	numeral	700
+add	setenta	numeral	700
+add	ochenta	numeral	700
+add	noventa	numeral	700
+add	cien	numeral	400
+add	mil	numeral	400
+add	primero	numeral	500
+add	segundo	numeral	600
+add	tercero	numeral	800
+add	cuarto	numeral	900
+add	quinto	numeral	1000
+
+# --- Fixed expressions (doc-1 section 6, doc-4 R10) ------------------------------------
+add	por favor	phrase	50
+add	¿qué tal?	phrase	60
+add	buenos días	phrase	70
+add	¿cómo estás?	phrase	80
+add	hasta luego	phrase	100
+add	me llamo	phrase	100
+add	tener que	phrase	100
+add	buenas tardes	phrase	120
+add	buenas noches	phrase	120
+add	¿cómo te llamas?	phrase	120
+add	de nada	phrase	150
+add	lo siento	phrase	150
+add	hay que	phrase	150
+add	¿por qué?	phrase	150
+add	por ejemplo	phrase	200
+add	a veces	phrase	200
+add	hasta mañana	phrase	250
+add	de acuerdo	phrase	250
+add	¿de dónde eres?	phrase	250
+add	¿cuánto cuesta?	phrase	250
+add	por eso	phrase	300
+add	sin embargo	phrase	300
+add	otra vez	phrase	300
+add	antes de	phrase	300
+add	después de	phrase	300
+add	no sé	phrase	300
+add	¿y tú?	phrase	300
+add	¿qué hora es?	phrase	300
+add	¿dónde está?	phrase	300
+add	mucho gusto	phrase	300
+add	así que	phrase	400
+add	para que	phrase	400
+add	cerca de	phrase	400
+add	está bien	phrase	400
+add	no entiendo	phrase	400
+add	tener hambre	phrase	400
+add	todos los días	phrase	400
+add	¿qué pasa?	phrase	400
+add	¡qué bien!	phrase	400
+add	¿cuántos años tienes?	phrase	400
+add	no pasa nada	phrase	500
+add	tener ganas de	phrase	500
+add	tener razón	phrase	500
+add	darse cuenta de	phrase	500
+add	más o menos	phrase	500
+add	sobre todo	phrase	500
+add	al final	phrase	500
+add	por supuesto	phrase	500
+add	por la mañana	phrase	500
+add	por la tarde	phrase	500
+add	por la noche	phrase	500
+add	¡nos vemos!	phrase	500
+add	por fin	phrase	600
+add	a menudo	phrase	600
+add	echar de menos	phrase	600
+add	acabar de	phrase	600
+add	volver a	phrase	600
+add	dejar de	phrase	600
+add	tal vez	phrase	600
+add	es decir	phrase	600
+add	a la derecha	phrase	600
+add	a la izquierda	phrase	600
+add	¡hasta pronto!	phrase	600
+add	tener sed	phrase	700
+add	tener frío	phrase	700
+add	tener miedo	phrase	700
+add	hacer falta	phrase	700
+add	hace frío	phrase	700
+add	hace calor	phrase	700
+add	a lo mejor	phrase	700
+add	querer decir	phrase	700
+add	en serio	phrase	700
+add	claro que sí	phrase	700
+add	en realidad	phrase	700
+add	al principio	phrase	700
+add	de repente	phrase	700
+add	lejos de	phrase	700
+add	al lado de	phrase	700
+add	delante de	phrase	700
+add	detrás de	phrase	700
+add	dentro de	phrase	700
+add	tener calor	phrase	800
+add	¡qué pena!	phrase	800
+add	además de	phrase	800
+add	fuera de	phrase	800
+add	de nuevo	phrase	800
+add	en general	phrase	800
+add	al menos	phrase	800
+add	o sea	phrase	800
+add	ya que	phrase	800
+add	con permiso	phrase	900
+add	tener suerte	phrase	900
+add	hace buen tiempo	phrase	900
+add	poco a poco	phrase	900
+add	en vez de	phrase	900
+add	a pesar de	phrase	900
+add	encima de	phrase	900
+add	debajo de	phrase	900
+add	a través de	phrase	900
+add	a partir de	phrase	900
+add	vale la pena	phrase	900
+add	ni idea	phrase	900
+add	me da igual	phrase	900
+add	hoy en día	phrase	900
+add	llevarse bien	phrase	900
+add	dar las gracias	phrase	900
+add	por cierto	phrase	900
+add	de hecho	phrase	900
+add	en cambio	phrase	900
+add	todo recto	phrase	900
+add	cada vez más	phrase	1000
+add	de vez en cuando	phrase	1000
+add	desde luego	phrase	1000
+add	la cuenta, por favor	phrase	1000
+add	¿puedes repetirlo, por favor?	phrase	1000
+add	¿qué te pasa?	phrase	1000
+add	mientras tanto	phrase	1200
+add	hacer caso	phrase	1200
+add	¡qué va!	phrase	1200
+add	¡buen provecho!	phrase	1200
+add	¡feliz cumpleaños!	phrase	1200
+add	¡buen viaje!	phrase	1300
+add	¡buen fin de semana!	phrase	1300
+add	¡que aproveche!	phrase	1500
+add	¡que te mejores!	phrase	1500
+add	¿diga?	phrase	1500
