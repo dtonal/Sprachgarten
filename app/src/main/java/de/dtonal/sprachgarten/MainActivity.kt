@@ -56,3 +56,5 @@ private fun StartScreenPreview() {
         StartScreen()
     }
 }
+
+val   sg15RedCheck=1
