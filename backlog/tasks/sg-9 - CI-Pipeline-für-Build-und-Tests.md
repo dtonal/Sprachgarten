@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-01T18:43:11Z'
-updated_date: '2026-12-03T06:29:28Z'
+updated_date: '2026-12-03T06:30:25Z'
 labels:
   - setup
 milestone: m-0
@@ -63,6 +63,45 @@ DoD: Der Task wurde vor Einführung von `definition_of_done` angelegt und hat ke
 - `assembleDebug`, `testDebugUnitTest`, `spotlessCheck`, `lint` lokal und in der CI grün; keine neue Fachlogik.
 - UI-Prüfung im Emulator: entfällt, keine UI-Änderung.
 - Keine privaten Informationen oder Secrets im Diff.
+
+### Review SG-9 (Projektmanager, 2026-12-03)
+
+Geprüft: Branch sg-9-ci-pipeline (Draft-PR #8), Stand e599c6c
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | Hinweis |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | Hinweis |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung | Hinweis |
+
+Belege zu den ok-Kriterien:
+- K1: Branch sg-9-ci-pipeline, Commits 0083020 und e599c6c mit Präfix `SG-9:`, PR-Titel `SG-9: CI-Pipeline für Build und Tests`.
+- K2: #1 `.github/workflows/ci.yml` Trigger `pull_request` und `push` auf `main`, Schritt Build `./gradlew assembleDebug`. #2 Schritte `testDebugUnitTest`, `spotlessCheck`, `lint`, Hook-Tests. #3 erster roter Lauf in den Notizen beschrieben, Check `Build, Tests, Lint` erscheint in `gh pr checks 8`. #4 kein `upload-artifact`, kein Release-Schritt im Workflow. #5 keine Assets oder ignorierten Lexikon-Daten nötig; spätere Absicherung über SG-10 AC #4 und SG-10.5 AC #5 (Testlexikon).
+- K4: `gh pr checks 8`: `Build, Tests, Lint` pass (3m44s), GitGuardian pass, auf PR-Head 0083020. Der lokale Folge-Commit e599c6c ändert nur die Task-Datei. `.claude/hooks/` ist nicht geändert; die Hook-Tests laufen trotzdem in der CI mit.
+- K6: Keine App-Code-Änderung; `gradlew` nur Mode 100644 -> 100755.
+- K8: `gradlew`-Mode und CI-Absatz in CLAUDE.md gehören direkt zum Task und sind in den Notizen genannt.
+- K9: Status Done, Assignee @claude, Plan, Notizen und Final Summary vorhanden, Task-Datei im Diff.
+- K11: `permissions: contents: read`, keine Secrets, kein `pull_request_target`, keine Artefakte. Keine privaten Angaben im Diff oder in den Commit-Nachrichten.
+
+Blockierend:
+- keine
+
+Hinweise:
+- K3: Der Task hat keine DoD-Einträge aus `backlog/config.yml` (Task-Ausgabe „No Definition of Done items defined“). In den Notizen begründet und nach Projekt-DoD geprüft.
+- K10: Die Notizen nennen für das vorübergehende Auflösungsproblem von `foojay-resolver-convention` einen möglichen Folge-Task (Retry oder Verzicht auf das Plugin) ohne Task-Verweis. Bei Wiederholung auf `main` anlegen.
+- K12: Die Beschreibung von PR #8 ist noch der Entwurf („wird nach dem ersten CI-Lauf vervollständigt“); es fehlen die Abschnitte Akzeptanzkriterien, Prüfung und Hinweise für das Review aus `.github/pull_request_template.md`. Vor dem Merge vervollständigen.
+- Allgemein: Commit e599c6c ist noch nicht gepusht (`git status`: ahead 1); die grünen Checks beziehen sich auf 0083020.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
