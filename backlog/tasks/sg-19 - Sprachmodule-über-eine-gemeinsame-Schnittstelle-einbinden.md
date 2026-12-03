@@ -1,11 +1,11 @@
 ---
 id: SG-19
 title: Sprachmodule über eine gemeinsame Schnittstelle einbinden
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-02T18:36:49Z'
-updated_date: '2026-12-03T17:39:30Z'
+updated_date: '2026-12-03T17:44:33Z'
 labels:
   - app
   - sprachmodul
@@ -33,20 +33,20 @@ Ohne diese Klärung bleibt die Schnittstelle leer oder wächst zufällig, und sp
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Der Umfang der Schnittstelle für das MVP ist festgelegt und in doc-3 E5 nachgetragen
-- [ ] #2 lang.es und lang.sv implementieren die Schnittstelle
-- [ ] #3 Der Kern erhält die Module über Hilt nach Sprachcode, ohne die konkreten Module zu kennen; der Architektur-Test aus SG-7 ist grün
-- [ ] #4 Sprachspezifische Regeln (z. B. Artikel zum Genus, Normalisierung von Antworten nach SG-11) sind mit JVM-Unit-Tests für beide Sprachen abgedeckt
+- [x] #1 Der Umfang der Schnittstelle für das MVP ist festgelegt und in doc-3 E5 nachgetragen
+- [x] #2 lang.es und lang.sv implementieren die Schnittstelle
+- [x] #3 Der Kern erhält die Module über Hilt nach Sprachcode, ohne die konkreten Module zu kennen; der Architektur-Test aus SG-7 ist grün
+- [x] #4 Sprachspezifische Regeln (z. B. Artikel zum Genus, Normalisierung von Antworten nach SG-11) sind mit JVM-Unit-Tests für beide Sprachen abgedeckt
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 `./gradlew assembleDebug` baut fehlerfrei
-- [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
-- [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
+- [x] #1 `./gradlew assembleDebug` baut fehlerfrei
+- [x] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
+- [x] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
 - [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
-- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
-- [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
+- [x] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [x] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -64,4 +64,26 @@ Ohne diese Klärung bleibt die Schnittstelle leer oder wächst zufällig, und sp
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-02 (aus SG-11): Sprachspezifische Teile der Antwortbewertung stehen in doc-4 R6.4: Locale für Kleinschreibung, Akzentfaltung (es: á é í ó ú ü ñ; sv: å ä ö é), akzeptierte Artikel zum Genus samt Erkennen und Abtrennen am Anfang der Eingabe, optionales „att“ vor schwedischen Verben, Anzeigeform und Sprachausgabe-Text mit Artikel. Ablauf, Abstand und Vergleich liegen im Kern.
+
+2026-12-03 Umsetzung:
+- Schnittstelle LanguageModule in lang.api, Umfang nach doc-4 R6.4 und in doc-3 E5 nachgetragen. Keine Lemmatisierung zur Laufzeit, weil das Lexikon fertig aufbereitet ausgeliefert wird.
+- Genus und Wortart als gemeinsame Typen in core.model (Werte nach doc-7). Unbekannte Genera einer Sprache (z. B. neutrum im Spanischen) ergeben keinen Artikel.
+- Anzeigeform und Sprachausgabe-Text als Standardmethoden der Schnittstelle: Nomen mit zwei Genera werden als „el/la estudiante“ angezeigt und als „el estudiante, la estudiante“ gesprochen.
+- splitLeadingArticle ist nur für Nomen gedacht, weil en/un bei anderen Einträgen Teil der Antwort sein können (en gång, un poco).
+- Zuordnung nach Sprach-Tag über LanguageModules (lang.api, @Inject), gefüllt per @IntoSet aus di.LanguageModuleBindings. Eine Menge statt einer Map mit @StringKey, damit Schlüssel und languageTag nicht auseinanderlaufen können; doppelte Tags lassen die Zuordnung scheitern.
+- Hinweis: Dagger prüft die Multibinding-Bindung erst, wenn ein Konsument LanguageModules injiziert (voraussichtlich SG-23 oder SG-27). Bis dahin decken LanguageModulesTest und LanguageModuleBindingsTest die Zuordnung ab.
+DoD #4 entfällt: keine UI-Änderung.
+Lint: nur bekannte Warnungen aus Versionen, Manifest, Theme und colors.xml, keine aus den neuen Dateien.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Sprachmodule über eine gemeinsame Schnittstelle eingebunden:
+- lang.api.LanguageModule mit Sprach-Tag/Locale, Akzentfaltung, akzeptierten und angezeigten Artikeln zum Genus (mit Lexikon-Ausnahmen), Abtrennen eines Artikels, sprachspezifischer Normalisierung (sv: optionales att) sowie Anzeigeform und Sprachausgabe-Text.
+- SpanishLanguageModule (es-ES) und SwedishLanguageModule (sv-SE) implementieren sie.
+- lang.api.LanguageModules liefert dem Kern das Modul nach Sprach-Tag; nur di.LanguageModuleBindings kennt die konkreten Module (Hilt @IntoSet).
+- Gender und PartOfSpeech in core.model.
+- doc-3 E5 um den Umfang der Schnittstelle ergänzt.
+- 33 neue JVM-Unit-Tests für beide Sprachen, die Zuordnung und die Bindungen; ArchitectureTest grün.
+<!-- SECTION:FINAL_SUMMARY:END -->
