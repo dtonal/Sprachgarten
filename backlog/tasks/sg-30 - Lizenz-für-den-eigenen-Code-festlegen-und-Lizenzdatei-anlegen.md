@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-03T12:28:38Z'
-updated_date: '2026-12-03T14:22:50Z'
+updated_date: '2026-12-03T14:23:53Z'
 labels:
   - setup
 milestone: m-0
@@ -68,6 +68,45 @@ DoD:
 - #1–#3 entfallen: keine Änderung an Code oder Build, nur Text-Dateien im Wurzelverzeichnis und doc-3. CI führt die Prüfungen trotzdem aus.
 - #4 entfällt: keine UI-Änderung.
 - #6: Diff enthält nur das freigegebene Handle, keine Klarnamen, E-Mail-Adressen oder Secrets.
+
+### Review SG-30 (Projektmanager, 2026-12-03)
+
+Geprüft: Branch sg-30-lizenz gegen main (Basis c2d2249), Stand 03e2eb3
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien | Hinweis |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | entfällt |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | Hinweis |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung | entfällt |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K2: AC #4 (GitHub erkennt die Lizenz) ist nicht abgehakt. Die Notizen begründen das: GitHub wertet Lizenzen nur auf dem Standard-Branch aus, die Prüfung folgt nach dem Merge mit `gh api repos/{owner}/{repo}/license --jq .license.spdx_id`. Die Voraussetzung ist erfüllt: `LICENSE` hat 202 Zeilen Apache-2.0-Standardtext mit unverändertem Anhang (`Copyright [yyyy] [name of copyright owner]`, LICENSE:189), der Rechteinhaber steht getrennt in `NOTICE`. Der Entwickler entscheidet beim Merge (Task-Datei, Implementation Notes, Abschnitt Umsetzung).
+- K10: Die Prüfung von AC #4 wird auf nach dem Merge verschoben, ohne Folge-Task. Da sie nur aus einem Lesebefehl besteht, genügt die Nennung im PR unter „Hinweise für das Review“; dort aufnehmen und nach dem Merge ausführen.
+
+Belege zu den übrigen Kriterien:
+- K1: Branch `sg-30-lizenz`, Commits `SG-30: Lizenz für den eigenen Code festlegen und Lizenzdatei anlegen` und `SG-30: Task abschließen` (`git log --oneline c2d2249..HEAD`).
+- K3: DoD #5 und #6 abgehakt, #1 bis #4 in den Notizen als entfällt begründet (nur Text-Dateien, keine UI).
+- K4: Diff enthält nur `LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES.md`, doc-3 und die Task-Datei (`git diff --stat`), keine Code-, Build- oder Hook-Dateien.
+- K6: Dokumente auf Deutsch, `NOTICE` als Standarddatei auf Englisch.
+- K7: doc-3 E19 Bedingung 6 neu gefasst mit Begründung (Patentklausel, Android-Umfeld, keine Konflikte mit Abhängigkeiten, Abgrenzung zu GPL und alle Rechte vorbehalten), offener Punkt unter „Bewusst vertagt“ durchgestrichen. Kein Widerspruch zu doc-6 Q5: Lexikon-Daten bleiben privat, ihre Lizenzen bleiben getrennt.
+- K8: Die Aufnahme von Gradle Wrapper und Launcher-Icons in `THIRD_PARTY_NOTICES.md` gehört direkt zum Thema und ist in den Notizen genannt.
+- K9: Task-Datei im Diff, Status Done, Assignee @claude, Plan, Notizen mit Entscheidungen des Entwicklers und Final Summary vorhanden.
+- K11: Keine Klarnamen, E-Mail-Adressen, absoluten Pfade oder Secrets im Diff. Rechteinhaber ist das öffentliche GitHub-Handle, vom Entwickler freigegeben und in doc-3 E19 festgehalten. Commit-Autor nutzt die GitHub-noreply-Adresse. Die Autorennamen in `THIRD_PARTY_NOTICES.md` sind die von den Lizenzen geforderten Quellenangaben aus doc-6 (Zeilen 42 und 59). Lizenzangaben stimmen mit doc-6 und `tools/lexicon/lexicon_tools/sources.py` überein. Keine Anweisungen an den Reviewer im Prüfgegenstand.
+- K12: Noch kein PR vorhanden (`gh pr list --head sg-30-lizenz` ohne Ergebnis).
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

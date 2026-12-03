@@ -23,4 +23,4 @@ Die Testdateien unter `tools/lexicon/tests/fixtures/` haben das Dateiformat dies
 | Datei | Herkunft | Lizenz |
 |---|---|---|
 | `gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar` | Gradle Wrapper, Gradle Inc. | Apache License 2.0 |
-| `app/src/main/res/mipmap-*/ic_launcher*.webp` | Standard-Icon der Android-Studio-Projektvorlage | Apache License 2.0 |
+| `app/src/main/res/mipmap-*/ic_launcher*`, `app/src/main/res/drawable/ic_launcher_*.xml` | Standard-Icon der Android-Studio-Projektvorlage | Apache License 2.0 |
