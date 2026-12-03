@@ -47,7 +47,7 @@ jobs:
     steps:
       # The PR head itself (not the merge commit), with full history, so the
       # review sees the same commits and hashes as a local review.
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0

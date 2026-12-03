@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-02T09:47:06Z'
-updated_date: '2026-12-03T08:23:14Z'
+updated_date: '2026-12-03T08:24:52Z'
 labels:
   - setup
   - workflow
@@ -75,6 +75,45 @@ Claude-Code-GitHub-Action per /install-github-app einrichten. Review-Workflow so
 - AC #3, #4 und #5 lassen sich deshalb erst nach dem Merge nachweisen: Folge-Task SG-14.1 (auf main angelegt). AC #4 ist zur Hälfte belegt (fehlende Ausgabe führt zu rotem Job).
 - DoD: Der Task hat keine DoD-Punkte (vor Einführung der Vorgaben angelegt). Build, Tests, Lint entfallen, der Diff enthält keinen Code und keine Build-Dateien; CI im Test-PR war trotzdem grün. Keine privaten Informationen oder Secrets im Diff.
 - Offen für den Entwickler: Test-PR #10 schließen und Branch sg-14-test-blockiert löschen (für Claude Code gesperrt).
+
+### Review SG-14 (Projektmanager, 2026-12-03)
+
+Geprüft: Branch `sg-14-claude-review-action`, Stand 1fd13b4
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien | Hinweis |
+| K3 Definition of Done | Hinweis |
+| K4 Build, Tests, Stil | entfällt |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | Hinweis |
+| K10 Folge-Tasks | Hinweis |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung | entfällt |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K2: AC #3, #4 und #5 sind nicht abgehakt. Die Notizen begründen das (Action läuft über die Claude-App nur, wenn `claude-review.yml` identisch auf `main` liegt), der Nachweis ist in SG-14.1 (AC #1, #2) ausgelagert. Belegt: `gh pr checks 10` zeigt „Build, Tests, Lint“ pass und „Claude Review“ fail, passend zur Notiz. Der Entwickler entscheidet beim Merge, ob der Task mit drei offenen AC als Done gelten soll. AC #7 (Fork-Freigabe) ist nur über die Notiz belegt, `gh api` ist für den Reviewer gesperrt.
+- K3: Dem Task fehlen die DoD-Punkte aus `backlog/config.yml` (Task-Ansicht: „No Definition of Done items defined“). Die Notizen begründen das und vermerken Build/Tests/Lint als entfällt sowie keine privaten Daten im Diff.
+- K9: Plan Schritt 5 nennt „doc-5 Ablage/Ausblick kurz nachziehen“, geändert wurde nur der Abschnitt Ablage (Diff doc-5, Zeile 188). Der Abschnitt Ausblick sagt weiter „auf jedem PR“, ohne die Ausnahme für PRs, die `claude-review.yml` ändern; die Abweichung vom Plan ist in den Notizen nicht erklärt.
+- K10: Die Notizen nennen offene Arbeit ohne Task-Verweis: „Test-PR #10 schließen und Branch sg-14-test-blockiert löschen“. SG-14.1 AC #3 betrifft nur die neuen Test-PRs, nicht PR #10.
+
+Begründungen zu ok/entfällt:
+- K1: Branch `sg-14-claude-review-action`, beide Commits `SG-14: …`, Task SG-14 existiert.
+- K4: Diff enthält keine Dateien unter `app/`, `gradle/`, `*.gradle.kts`, `.editorconfig` oder `.claude/hooks/` (nur `.github/workflows/claude-review.yml`, `CLAUDE.md`, doc-5, Task-Datei).
+- K6/K7: `ci.yml` bleibt ohne Secrets; Workflow erfüllt doc-3 E19 Bedingung 4 (Job-Bedingung `pull_request.user.login`, `github.actor` und `head.repo.full_name`, Zeilen 30-33), keine Kommentar-Trigger. Die bewusste Abweichung „Claude postet nicht selbst“ ist begründet.
+- K8: Nur die zwei SG-14-Commits ab `268ec42`; `main` entspricht `origin/main`. `git status` sauber.
+- K11: Kein `pull_request_target`, kein Artefakt-Upload, Secret nur per Name referenziert; Notizen nutzen den Platzhalter `<repo>`; keine Klarnamen, Mailadressen außer noreply oder Pfade mit Benutzernamen im Diff oder in den Commit-Nachrichten.
+
+REVIEW-ERGEBNIS: BESTANDEN
+
+2026-12-03 nach dem Projektmanager-Review: Hinweise behoben. doc-5 Ausblick um die Ausnahme für Änderungen an claude-review.yml ergänzt (Plan Schritt 5), actions/checkout auf v7 wie in ci.yml angeglichen, Aufräumen von Test-PR #10 in SG-14.1 aufgenommen (K10). AC #7 ist nur per Notiz belegt, weil gh api für den Reviewer gesperrt ist.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

@@ -221,4 +221,4 @@ Der Befehl ist auch nötig, wenn der Agent der laufenden Sitzung nicht bekannt i
 
 ### Ausblick
 
-Mit SG-14 läuft dieselbe Prüfung nach diesem Dokument automatisch als GitHub Action auf jedem PR und postet das Review dort. Ab SG-15/SG-16 entscheidet ihr Ergebnis über den Merge mit. Das lokale Review bleibt die Vorprüfung, damit ein PR nicht erst auf GitHub scheitert.
+Mit SG-14 läuft dieselbe Prüfung nach diesem Dokument automatisch als GitHub Action auf jedem PR und postet das Review dort. Ausnahme: PRs, die `.github/workflows/claude-review.yml` ändern, bekommen kein Review und einen roten Check (siehe CLAUDE.md). Ab SG-15/SG-16 entscheidet ihr Ergebnis über den Merge mit. Das lokale Review bleibt die Vorprüfung, damit ein PR nicht erst auf GitHub scheitert.
