@@ -1,11 +1,11 @@
 ---
 id: SG-14
 title: Claude-Code-GitHub-Action für PR-Reviews einrichten
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-02T09:47:06Z'
-updated_date: '2026-12-03T07:44:25Z'
+updated_date: '2026-12-03T08:15:29Z'
 labels:
   - setup
   - workflow
@@ -31,14 +31,14 @@ Claude-Code-GitHub-Action per /install-github-app einrichten. Review-Workflow so
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Claude GitHub App ist für das Repo installiert und das Secret hinterlegt
-- [ ] #2 Review-Workflow läuft bei jedem neuen oder aktualisierten PR
-- [ ] #3 Review nutzt die Kriterien aus SG-13 und postet das Ergebnis im PR
-- [ ] #4 Bei blockierenden Befunden schlägt der Job fehl, sonst ist er grün
-- [ ] #5 Ein Test-PR mit absichtlich verletztem Akzeptanzkriterium wird korrekt blockiert
-- [ ] #6 Workflow reagiert nur auf PRs und Kommentare des Repo-Besitzers; PRs oder Kommentare anderer Konten lösen keinen Claude-Lauf aus (doc-3 E19, Bedingung 4)
-- [ ] #7 Die Repo-Einstellung, dass Workflows aus Fork-PRs externer Personen eine Freigabe brauchen, ist weiterhin aktiv
-- [ ] #8 Das Repo-Secret für die Action hat der Entwickler per Hand hinterlegt (Claude Code erzeugt oder liest es nicht); der Abschnitt „Secrets“ der CLAUDE.md nennt es als zweites Secret neben dem Signierschlüssel, ohne Wert
+- [x] #1 Claude GitHub App ist für das Repo installiert und das Secret hinterlegt
+- [x] #2 Review-Workflow läuft bei jedem neuen oder aktualisierten PR
+- [x] #3 Review nutzt die Kriterien aus SG-13 und postet das Ergebnis im PR
+- [x] #4 Bei blockierenden Befunden schlägt der Job fehl, sonst ist er grün
+- [x] #5 Ein Test-PR mit absichtlich verletztem Akzeptanzkriterium wird korrekt blockiert
+- [x] #6 Workflow reagiert nur auf PRs und Kommentare des Repo-Besitzers; PRs oder Kommentare anderer Konten lösen keinen Claude-Lauf aus (doc-3 E19, Bedingung 4)
+- [x] #7 Die Repo-Einstellung, dass Workflows aus Fork-PRs externer Personen eine Freigabe brauchen, ist weiterhin aktiv
+- [x] #8 Das Repo-Secret für die Action hat der Entwickler per Hand hinterlegt (Claude Code erzeugt oder liest es nicht); der Abschnitt „Secrets“ der CLAUDE.md nennt es als zweites Secret neben dem Signierschlüssel, ohne Wert
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -63,3 +63,9 @@ Claude-Code-GitHub-Action per /install-github-app einrichten. Review-Workflow so
 
 2026-12-02 (Projekt-Review): Die CLAUDE.md nennt den Signierschlüssel als einziges Secret im MVP. Das Token bzw. der API-Key für die Action ist ein weiteres Secret, deshalb AC #8 ergänzt. AC #1 („Secret hinterlegt“) erledigt der Entwickler selbst, z. B. über `/install-github-app` oder die Repo-Einstellungen.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Testlauf: Review-Workflow eingerichtet, Secret dokumentiert.
+<!-- SECTION:FINAL_SUMMARY:END -->

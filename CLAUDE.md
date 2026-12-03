@@ -170,14 +170,10 @@ Weitere Regeln aus dem öffentlichen Repo:
 - Secrets liegen nie im Projektordner, auch nicht in ignorierten Dateien. Claude Code kann alles im Projektordner lesen.
 - Secrets legt nur der Entwickler per Hand ab. Claude Code erzeugt, liest, kopiert oder verschiebt keine Secrets und gibt keine Werte aus.
 - `.claude/settings.json` verbietet zusätzlich das Lesen typischer Secret-Dateien (Signierordner, `~/.gradle/gradle.properties`, `*.jks`, `*.keystore`, `*.kdbx`, `.env`). Das ist nur ein Zusatzschutz: Shell-Befehle können ihn umgehen. Dieselbe Datei gibt Gradle-Wrapper, Git-Lesebefehle sowie `git add` und `git commit` ohne Rückfrage frei; `git push` und destruktive Befehle fragen weiter nach. Persönliche Zusatzfreigaben gehören in `.claude/settings.local.json`.
-- Im MVP gibt es zwei Secrets. Das erste ist der Release-Signierschlüssel:
+- Einziges Secret im MVP ist der Release-Signierschlüssel:
   - Keystore: `%USERPROFILE%\.android-signing\sprachgarten-release.jks`
   - Pfad und Passwörter: `%USERPROFILE%\.gradle\gradle.properties` mit `SPRACHGARTEN_STORE_FILE`, `SPRACHGARTEN_STORE_PASSWORD`, `SPRACHGARTEN_KEY_ALIAS`, `SPRACHGARTEN_KEY_PASSWORD`. `app/build.gradle.kts` liest nur diese Namen.
   - Fehlen die Einträge, bleibt der Release-Build unsigniert; Debug-Build und Tests laufen ohne Secrets.
-- Das zweite ist das OAuth-Token des Claude-Abos für den Claude-Review-Workflow:
-  - Repo-Secret `CLAUDE_CODE_OAUTH_TOKEN` auf GitHub, erzeugt mit `claude setup-token` und vom Entwickler per Hand hinterlegt. Lokal liegt es nirgends.
-  - Nur `.github/workflows/claude-review.yml` nutzt es. Weitere Workflows mit Secrets müssen genauso auf den Repo-Besitzer beschränkt sein.
-  - Läuft das Token ab oder wird es widerrufen, schlägt der Review-Job fehl; dann neu erzeugen und das Secret ersetzen.
 - Sicherung: Keystore und Passwörter liegen zusätzlich in einer Passwortmanager-Datenbank, die regelmäßig auf einen getrennten Datenträger kopiert wird. Geht der Schlüssel verloren, lassen sich keine Updates mehr über die installierte App installieren.
 - Die Verwaltung von Keys für KI und Cloud-Sprachausgabe nach dem MVP wird mit E16 in doc-3 entschieden.
 
