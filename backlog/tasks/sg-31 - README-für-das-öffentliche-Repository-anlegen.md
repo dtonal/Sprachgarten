@@ -1,9 +1,11 @@
 ---
 id: SG-31
 title: README für das öffentliche Repository anlegen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-03T12:28:41Z'
+updated_date: '2026-12-03T14:45:16Z'
 labels:
   - setup
 milestone: m-0
@@ -42,3 +44,14 @@ Rahmen aus dem Projekt: Die App ist für den Eigengebrauch von zwei Personen und
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. README.md im Wurzelordner auf Deutsch: Was Sprachgarten ist (Vokabellernen Spanisch es-ES und Schwedisch sv-SE, Eigengebrauch, offline), Stand des Projekts (Grundgerüst, Workflow, Lexikon-Werkzeuge; App-Funktionen noch im Aufbau).
+2. Voraussetzungen (JDK über Gradle-Toolchain, Android SDK, minSdk 35) und Befehle: assembleDebug, testDebugUnitTest, spotlessCheck, lint; Tests der Lexikon-Werkzeuge.
+3. Hinweise: keine APK-Veröffentlichung, keine Beiträge von außen gedacht.
+4. Verweise auf doc-2, doc-3 und die weiteren Dokumente unter backlog/docs/; Lizenz noch offen (SG-30), keine LICENSE-Datei in diesem Task.
+5. Datenschutz prüfen (keine Namen, Pfade, Adressen).
+6. Testobjekt für SG-16.1: PR mit Label low-risk und gh pr merge --auto --squash; beobachten, ob Auto-Merge bei laufenden Checks wartet, und Ergebnisse für SG-16.1 festhalten.
+<!-- SECTION:PLAN:END -->
