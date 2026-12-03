@@ -48,4 +48,4 @@ Konzept und Planung liegen im Backlog ([Backlog.md](https://github.com/MrLesk/Ba
 
 ## Lizenz
 
-Die Lizenz ist noch nicht festgelegt (eigener Task); bis dahin liegt keine Lizenzdatei im Repository und es ist keine Nutzungslizenz erteilt. Lexikon-Daten aus fremden Quellen haben eigene Lizenzen (doc-6).
+Der eigene Inhalt dieses Repositorys (Code, Dokumente, Backlog, selbst erstellte Testdaten) steht unter der Apache License 2.0, siehe [LICENSE](LICENSE) und [NOTICE](NOTICE). Fremde Inhalte fallen nicht darunter, vor allem nicht die Lexikon-Daten, die eigene Lizenzen haben und nicht im Repository liegen. Sie sind in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) aufgeführt.
