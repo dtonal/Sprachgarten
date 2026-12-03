@@ -1,0 +1,57 @@
+# Build, tests and static checks for every pull request and every push to main.
+# Public repository (doc-3 E19): no secrets, no APK artifacts, no releases.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build, Tests, Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      # Matches toolchainVersion in gradle/gradle-daemon-jvm.properties, so Gradle
+      # finds the daemon JVM locally instead of downloading it.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          # Only main writes the cache; pull requests read it.
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+
+      # Later steps also run after an earlier failure, so one PR run reports every
+      # broken check at once. Steps that need compiled code wait for a green build.
+      - name: Build
+        id: build
+        run: ./gradlew assembleDebug
+
+      - name: Unit tests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: ./gradlew testDebugUnitTest
+
+      - name: Formatting
+        if: ${{ !cancelled() }}
+        run: ./gradlew spotlessCheck
+
+      - name: Android Lint
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: ./gradlew lint
+
+      - name: Hook tests
+        if: ${{ !cancelled() }}
+        run: python3 -m unittest discover -s .claude/hooks
