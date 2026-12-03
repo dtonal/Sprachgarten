@@ -9,6 +9,7 @@ Werkzeuge für die Lexikon-Aufbereitung außerhalb der App (SG-10). Das Austausc
 | `backup.py`, `LIZENZEN.md` | Sicherung der privaten Ablage mit Lizenzangaben (SG-10.6) |
 | `build_raw.py` | baut die Rohlisten (SG-10.3) |
 | `lexicon_tools/` | Einlesen der Quellen, Filter, Ranking, ID-Vergabe, Prüfung |
+| `enrich.py`, `enrichment/anweisung.md` | Anreicherung in Paketen und Arbeitsanweisung dafür (SG-10.4) |
 | `curation/es.tsv`, `curation/sv.tsv` | kuratierte Streichungen, Hinweise und Ergänzungen pro Sprache |
 | `tests/` | Unit-Tests mit selbst geschriebenen Testdaten |
 
@@ -136,6 +137,37 @@ Liegt schon eine Datei `lexicon/<sprache>.json` vor, liest `build_raw.py` sie zu
 - Neue Einträge bekommen die nächste freie Nummer. Ein veralteter Eintrag wird nicht wieder aktiv, sondern bekommt eine neue ID.
 
 Beim ersten Bau werden die IDs in Rangfolge vergeben. Sie sagen trotzdem nichts über die Häufigkeit aus.
+
+## Anreicherung
+
+Die Rohlisten bekommen Übersetzungen, Genus, Hinweise und Beispielsätze in Paketen (SG-10.4). Claude erledigt das in Claude Code nach der Arbeitsanweisung `enrichment/anweisung.md`, ohne KI-API (doc-3 E15). `enrich.py` schneidet die Pakete, prüft das Ergebnis und übernimmt es:
+
+```
+python tools/lexicon/enrich.py next   --data-dir ../Sprachgarten-lexikon --language es        # nächstes Paket
+python tools/lexicon/enrich.py check  --data-dir ../Sprachgarten-lexikon --language es --package 1
+python tools/lexicon/enrich.py merge  --data-dir ../Sprachgarten-lexikon --language es --package 1
+python tools/lexicon/enrich.py status --data-dir ../Sprachgarten-lexikon --language es        # Stand und Gesamtprüfung
+```
+
+Ablauf je Paket:
+
+1. `next` schreibt `enrichment/<sprache>/package-NNN.input.json` in die private Ablage: die 50 häufigsten Einträge im Stand `raw`, nach Rang und ID. Solange ein Paket nicht übernommen ist, legt `next` kein neues an.
+2. Claude liest die Arbeitsanweisung und schreibt `package-NNN.output.json` mit denselben Einträgen im Stand `enriched` (oder `deprecated`) und einen Bericht `package-NNN.notes.md`.
+3. `check` prüft das Ergebnis. **Fehler** (verhindern die Übernahme): Schema und Pflichtfelder für `enriched`, NFC (P5), jeder Eintrag des Pakets genau einmal, keine fremden Einträge, `id`, `kind`, `lemma`, `rank` und `level` unverändert, keine `synonyms` im Paket, `replacedBy` zeigt auf einen aktiven Eintrag (P4). **Warnungen** (werden einzeln angesehen): geänderte Wortart oder geändertes Genus, Nomen ohne deutschen Artikel in der Hauptbedeutung, Satz länger als 10 Wörter, Klammern in der Übersetzung, Markierung ohne Lücke, markierte Form passt nicht zum Lemma (meist unregelmäßige Formen), Wort mit mehreren markierten Wörtern, Wendung nicht ganz markiert, `otherForms` wiederholt die markierte Form.
+4. `merge` prüft erneut, schreibt die Einträge in `lexicon/<sprache>.json`, prüft die ganze Datei gegen das Schema und vermerkt das Paket in `enrichment/<sprache>/log.tsv`.
+5. Sicherung aktualisieren (Abschnitt „Sicherung“).
+
+`status` führt die Gesamtprüfung über alle angereicherten Einträge aus: P7 (Hauptbedeutung plus Hinweis eindeutig) und P8 (Einträge derselben Wortart mit überschneidender deutscher Bedeutung, die keine Synonyme sind). Wörter verschiedener Wortarten mit gleicher deutscher Übersetzung (*ser* und *su*, beide „sein“) zählen für P8 nicht als Überschneidung. Synonyme werden erst nach allen Paketen gesetzt, weil sie über Paketgrenzen reichen.
+
+Die Paketdateien und das Protokoll liegen in der privaten Ablage, weil sie Lexikon-Inhalte enthalten:
+
+```
+Sprachgarten-lexikon/
+  enrichment/
+    es/, sv/
+      package-001.input.json, package-001.output.json, package-001.notes.md
+      log.tsv           übernommene Pakete mit Datum und Zahl der Warnungen
+```
 
 ## Tests
 
