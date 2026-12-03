@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-02T18:36:07Z'
-updated_date: '2026-12-03T17:42:54Z'
+updated_date: '2026-12-03T17:43:22Z'
 labels:
   - konzept
   - lernlogik
@@ -119,6 +119,46 @@ Belege zu den übrigen Kriterien:
 REVIEW-ERGEBNIS: BESTANDEN
 
 2026-12-03 (nach Review): Der Entwickler hat alle von Claude ergänzten Werte bestätigt (Lerntag ab 04:00 Uhr, Reserve 15 %, Reglerrhythmus 20/20 Antworten, Hintergrund-Zeitüberschreitung 10 Minuten, Ausschluss am selben Lerntag beantworteter Einträge in S7, Sitzungsdaten S8). Die Schätzwerte 8/15 Sekunden (S1) waren Teil der im Dialog gewählten Option. Damit sind alle Vermerke „Entscheidung des Entwicklers“ in doc-8 gedeckt. Zusätzlich: doc-8 S2.1 schließt im Lexikon veraltete Einträge als neue Wörter aus (passend zu SG-25 AC #2), SG-25 AC #3 nennt jetzt die Eingangsgröße aus doc-8 S4.
+
+### Review SG-18 (Projektmanager, 2026-12-03)
+
+Geprüft: Branch sg-18-sitzungsplanung, Stand b151a18
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | entfällt |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+
+Blockierend:
+- keine
+
+Hinweise:
+- keine
+
+Belege:
+- K1: Branch sg-18-sitzungsplanung, Commits 80a144a und b151a18, beide im Format „SG-18: …“.
+- K2: AC #1 bis #8 erfüllt durch doc-8 S1 bis S9 und die documentation-Verknüpfung (siehe Review zu 80a144a). Die Eingangsgröße „letzte 100 auswertbare Antworten“ ist Entscheidung des Entwicklers und in S4.1 begründet; SG-25 AC #3 nennt sie jetzt ebenfalls.
+- K3: DoD #5 und #6 abgehakt, #1 bis #4 in den Notizen als entfallend begründet.
+- K4/K5: Diff (git diff 56e5b5b..HEAD) enthält nur Dateien unter backlog/, keinen Code.
+- K6: Dokumente auf Deutsch, Konfigurationsnamen englisch, Konfiguration in core.session (S9).
+- K7: Der Hinweis aus dem Review zu 80a144a ist erledigt. Die Notiz vom 2026-12-03 (nach Review) hält fest, dass der Entwickler alle von Claude ergänzten Werte bestätigt hat und die Schätzwerte 8/15 Sekunden Teil der im Dialog gewählten Option waren; damit sind die Vermerke „Entscheidung des Entwicklers“ in doc-8 gedeckt. Die Ergänzung in S2.1 (veraltete Einträge nie als neue Wörter) entspricht SG-25 AC #2 und doc-4 R9 („nicht veraltet“) und widerspricht keinem Konzept-Dokument. Kein Widerspruch zu doc-2, doc-3 E10 bis E12 oder doc-4; doc-4 R3 ist im Branch angepasst.
+- K8: Änderungen an doc-1, doc-4, SG-21, SG-22, SG-25 sind direkte Folgen des Tasks und in den Notizen genannt.
+- K9: Task-Datei im Diff, Status Done, Assignee @claude, Plan, Notizen mit Entscheidungen und Final Summary vorhanden.
+- K10: Folgen an SG-21, SG-22, SG-25 übergeben, keine neuen Tasks im Branch angelegt.
+- K11: Keine Namen, Pfade, Adressen oder Secrets im Diff und in den Commit-Nachrichten; Autor mit GitHub-noreply-Adresse.
+- K12: Noch kein PR. Zur Einstufung low-risk: Alle geänderten Dateien liegen unter backlog/ (nicht config.yml, nicht doc-5), kein Code, keine Tests gelöscht, und das Review enthält keinen Hinweis mit Entscheidungsbedarf. Ein PR mit Label low-risk wäre nach K12 zulässig.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
