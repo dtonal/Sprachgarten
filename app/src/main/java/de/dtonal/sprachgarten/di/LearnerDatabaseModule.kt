@@ -1,0 +1,44 @@
+package de.dtonal.sprachgarten.di
+
+import android.content.Context
+import dagger.Binds
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import de.dtonal.sprachgarten.core.data.learner.AnswerLogRepository
+import de.dtonal.sprachgarten.core.data.learner.LearnerDatabase
+import de.dtonal.sprachgarten.core.data.learner.LearningProgressRepository
+import de.dtonal.sprachgarten.core.data.learner.NewWordDosageRepository
+import de.dtonal.sprachgarten.core.data.learner.RoomAnswerLogRepository
+import de.dtonal.sprachgarten.core.data.learner.RoomLearningProgressRepository
+import de.dtonal.sprachgarten.core.data.learner.RoomNewWordDosageRepository
+import de.dtonal.sprachgarten.core.data.learner.RoomSessionRepository
+import de.dtonal.sprachgarten.core.data.learner.SessionRepository
+import javax.inject.Singleton
+
+/** Provides the learner database (doc-3 E7) and binds its repositories. */
+@Module
+@InstallIn(SingletonComponent::class)
+internal abstract class LearnerDatabaseModule {
+    @Binds
+    abstract fun learningProgress(impl: RoomLearningProgressRepository): LearningProgressRepository
+
+    @Binds
+    abstract fun answerLog(impl: RoomAnswerLogRepository): AnswerLogRepository
+
+    @Binds
+    abstract fun sessions(impl: RoomSessionRepository): SessionRepository
+
+    @Binds
+    abstract fun newWordDosage(impl: RoomNewWordDosageRepository): NewWordDosageRepository
+
+    companion object {
+        @Provides
+        @Singleton
+        fun learnerDatabase(
+            @ApplicationContext context: Context,
+        ): LearnerDatabase = LearnerDatabase.open(context)
+    }
+}

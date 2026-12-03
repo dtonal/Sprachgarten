@@ -1,11 +1,11 @@
 ---
 id: SG-21
 title: Lernstand und Antwortprotokoll in der Lerner-Datenbank speichern
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-02T18:36:52Z'
-updated_date: '2026-12-03T18:20:58Z'
+updated_date: '2026-12-03T18:35:57Z'
 labels:
   - app
   - daten
@@ -30,22 +30,22 @@ Bisher sieht doc-3 nur einen „Sitzungsverlauf“ vor. Zwei spätere Schritte b
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Die Lerner-DB speichert pro Eintrags-ID FSRS-Stand, Leiterstufe und Status, ohne Lexikon-Inhalte
-- [ ] #2 Jede beantwortete Übung wird protokolliert, mit mindestens Eintrags-ID, Zeitpunkt, Stufe, Ergebnis, FSRS-Bewertung und Antwortzeit
-- [ ] #3 Das Room-Schema wird exportiert, Migrationen sind mit einem Migrationstest abgesichert, eine destruktive Migration ist ausgeschlossen
-- [ ] #4 Die Lerner-DB ist im Auto Backup enthalten (Regeln für Android 12+ und ältere Variante)
-- [ ] #5 doc-3 E7/E11 ist um das Antwortprotokoll ergänzt
-- [ ] #6 DAO- und Repository-Zugriffe sind getestet
+- [x] #1 Die Lerner-DB speichert pro Eintrags-ID FSRS-Stand, Leiterstufe und Status, ohne Lexikon-Inhalte
+- [x] #2 Jede beantwortete Übung wird protokolliert, mit mindestens Eintrags-ID, Zeitpunkt, Stufe, Ergebnis, FSRS-Bewertung und Antwortzeit
+- [x] #3 Das Room-Schema wird exportiert, Migrationen sind mit einem Migrationstest abgesichert, eine destruktive Migration ist ausgeschlossen
+- [x] #4 Die Lerner-DB ist im Auto Backup enthalten (Regeln für Android 12+ und ältere Variante)
+- [x] #5 doc-3 E7/E11 ist um das Antwortprotokoll ergänzt
+- [x] #6 DAO- und Repository-Zugriffe sind getestet
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 `./gradlew assembleDebug` baut fehlerfrei
-- [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
-- [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
+- [x] #1 `./gradlew assembleDebug` baut fehlerfrei
+- [x] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
+- [x] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
 - [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
-- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
-- [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
+- [x] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [x] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -64,4 +64,23 @@ Bisher sieht doc-3 nur einen „Sitzungsverlauf“ vor. Zwei spätere Schritte b
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-03 (aus SG-18): doc-8 S8 braucht zusätzlich eine Tabelle pro Sitzung (Start, Ende, Budget, aktive Zeit, Grund des Endes, eingeplante und nicht eingeplante fällige Einträge, Zahl neuer Wörter, newWordsPer10Min vorher/nachher, sessionRulesVersion), den gespeicherten Reglerwert newWordsPer10Min samt Stand der letzten Anpassung (S4.2) und pro Antwort Sitzungs-ID und Anlass der Übung (fällig, neues Wort mit Kontaktnummer, nach falsch, nach anderem passendem Wort, vorgezogen).
+
+Umsetzung:
+- Room 2.8.5 über KSP, Room-Gradle-Plugin exportiert das Schema nach app/schemas/ (Version 1 committet). Datenbankdatei learner.db, Klassen in core.data.learner, Domänenmodelle in core.model, Hilt-Modul di/LearnerDatabaseModule.
+- Tabellen: entry_progress (FSRS-Karte, Stufe, Status je Eintrags-ID), answer_log (doc-4 R12 und doc-8 S8, Fremdschlüssel auf session), session (doc-8 S8), new_word_dosage (eine Zeile, doc-8 S4.2). Nur Eintrags-IDs, keine Lexikon-Inhalte. Status UNKNOWN wird nicht gespeichert.
+- LearningProgressRepository.recordAnswer schreibt Lernstand und Protokolleintrag in einer Transaktion (Test mit verletztem Fremdschlüssel prüft das Zurückrollen). Das ist die Schnittstelle für SG-23 AC #4.
+- Tests laufen auf der JVM mit Robolectric 4.18.1 (sdk=35, weil Robolectric SDK 37 noch nicht kennt; einfache Application statt Hilt).
+- Migrationstest ohne room-testing: MigrationTestHelper liest Schemata nur aus APK-Assets, die JVM-Tests nicht haben. Der Test baut stattdessen jede exportierte Version aus dem JSON nach, schreibt eine Antwort hinein, öffnet mit den aktuellen Migrationen (Room validiert dabei das Schema) und prüft, dass die Antwort erhalten bleibt. Gegenprobe gemacht: Version 2 mit zusätzlicher Spalte und leerer Migration lässt den Test fehlschlagen. Weitere Tests: jede Version hat ein exportiertes Schema, genau eine Migration je Schritt, kein fallbackToDestructiveMigration im Produktivcode. Die Schemata sind als Eingabe des Test-Tasks deklariert.
+- Auto Backup: data_extraction_rules.xml (cloud-backup und device-transfer) und backup_rules.xml nehmen nur learner.db und learner.db-wal auf; die spätere Lexikon-DB ist damit ausgeschlossen.
+- doc-3 E7/E11 um Antwortprotokoll, Sitzungsdaten und Regler ergänzt.
+
+Hinweis für spätere Schemaänderungen: Das Room-Plugin kopiert Schemata aus app/build/intermediates/room/schemas zurück nach app/schemas. Eine verworfene Schemaversion muss auch dort gelöscht werden.
+
+DoD #4 entfällt: keine UI-Änderung, die Datenbank wird erst mit SG-23/SG-25 benutzt.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Lerner-DB (Room, Version 1) mit Lernstand pro Eintrags-ID, Antwortprotokoll, Sitzungsdaten und Regler für neue Wörter; Repositories mit transaktionalem recordAnswer für SG-23; Schema-Export, Migrationstest und Verbot destruktiver Migrationen; Auto-Backup-Regeln für die Lerner-DB; doc-3 E7/E11 ergänzt. Tests mit Robolectric auf der JVM.
+<!-- SECTION:FINAL_SUMMARY:END -->

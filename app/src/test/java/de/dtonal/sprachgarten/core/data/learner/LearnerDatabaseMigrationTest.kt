@@ -1,0 +1,146 @@
+package de.dtonal.sprachgarten.core.data.learner
+
+import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import com.lemonappdev.konsist.api.Konsist
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import java.io.File
+
+/**
+ * Guards the learner database against losing learning progress (doc-3 E7): every exported schema
+ * version must reach the current one through real migrations, and nothing may fall back to
+ * recreating the database.
+ *
+ * Old databases are built from the schemas exported to `app/schemas/` (Room's own
+ * MigrationTestHelper only reads them from APK assets, which JVM tests do not have). Opening such a
+ * database with Room runs the migrations and validates the resulting tables against the current
+ * entities; a missing migration or a mismatch makes Room throw.
+ */
+@RunWith(RobolectricTestRunner::class)
+internal class LearnerDatabaseMigrationTest {
+    private val context: Context = ApplicationProvider.getApplicationContext()
+
+    private val schemaDir = File("schemas/${LearnerDatabase::class.java.name}")
+
+    private val exportedVersions: List<Int> =
+        schemaDir
+            .listFiles { file -> file.extension == "json" }
+            .orEmpty()
+            .map { it.nameWithoutExtension.toInt() }
+            .sorted()
+
+    @Test
+    fun `a schema is exported for every version up to the current one`() {
+        assertEquals(
+            "Commit the exported schemas in $schemaDir",
+            (1..LearnerDatabase.VERSION).toList(),
+            exportedVersions,
+        )
+    }
+
+    @Test
+    fun `there is exactly one migration for each step to the current version`() {
+        val steps = LearnerDatabase.MIGRATIONS.map { it.startVersion to it.endVersion }
+        val expected = (1 until LearnerDatabase.VERSION).map { it to it + 1 }
+
+        assertEquals(expected, steps)
+    }
+
+    @Test
+    fun `every exported version opens as the current schema and keeps its data`() {
+        exportedVersions.forEach { version ->
+            val name = "learner-v$version.db"
+            createFromSchema(name, version)
+            insertMarkerAnswer(name)
+
+            val database = openWithRoom(name)
+            val markerKept =
+                database.openHelper.writableDatabase
+                    .query("SELECT COUNT(*) FROM answer_log WHERE entry_id = '$MARKER_ENTRY'")
+                    .use { cursor -> cursor.moveToFirst() && cursor.getInt(0) == 1 }
+            database.close()
+
+            assertTrue("Answers from schema version $version are lost", markerKept)
+        }
+    }
+
+    @Test
+    fun `no production code allows a destructive migration`() {
+        val offenders =
+            Konsist
+                .scopeFromProduction()
+                .files
+                .filter { it.text.contains("fallbackToDestructiveMigration") }
+                .map { it.path }
+
+        assertTrue("Destructive migration is not allowed (doc-3 E7): $offenders", offenders.isEmpty())
+    }
+
+    /** Creates database [name] exactly as Room would at [version], from the exported schema. */
+    private fun createFromSchema(
+        name: String,
+        version: Int,
+    ) {
+        val schema = JSONObject(File(schemaDir, "$version.json").readText()).getJSONObject("database")
+        val file = context.getDatabasePath(name)
+        file.parentFile?.mkdirs()
+        file.delete()
+        SQLiteDatabase.openOrCreateDatabase(file, null).use { db ->
+            val entities = schema.getJSONArray("entities")
+            for (i in 0 until entities.length()) {
+                val entity = entities.getJSONObject(i)
+                val table = entity.getString("tableName")
+                db.execSQL(entity.getString("createSql").replace("\${TABLE_NAME}", table))
+                val indices = entity.optJSONArray("indices") ?: continue
+                for (j in 0 until indices.length()) {
+                    db.execSQL(indices.getJSONObject(j).getString("createSql").replace("\${TABLE_NAME}", table))
+                }
+            }
+            val setupQueries = schema.getJSONArray("setupQueries")
+            for (i in 0 until setupQueries.length()) {
+                db.execSQL(setupQueries.getString(i))
+            }
+            db.version = version
+        }
+    }
+
+    /**
+     * Inserts one answer with the columns of schema version 1. A migration may add columns (with
+     * defaults) but must keep these, so the insert stays valid for every later version.
+     */
+    private fun insertMarkerAnswer(name: String) {
+        SQLiteDatabase.openDatabase(context.getDatabasePath(name).path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
+            db.execSQL(
+                """
+                INSERT INTO answer_log (entry_id, session_id, answered_at, exercise_stage, sentence_index, input,
+                    result, near_miss_categories, response_time_millis, rating, stage_before, stage_after,
+                    stability_after, rules_version, occasion, new_word_contact)
+                VALUES ('$MARKER_ENTRY', NULL, 0, 1, NULL, '', 'CORRECT', '', 0, 'GOOD', NULL, 2, 1.0, 1, 'NEW_WORD', 1)
+                """.trimIndent(),
+            )
+        }
+    }
+
+    private fun openWithRoom(name: String): LearnerDatabase {
+        val database =
+            Room
+                .databaseBuilder(context, LearnerDatabase::class.java, name)
+                .addMigrations(*LearnerDatabase.MIGRATIONS.toTypedArray())
+                .allowMainThreadQueries()
+                .build()
+        // Opening runs the migrations and Room's schema validation.
+        database.openHelper.writableDatabase
+        return database
+    }
+
+    private companion object {
+        const val MARKER_ENTRY = "es-999999"
+    }
+}
