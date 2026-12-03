@@ -1,9 +1,11 @@
 ---
 id: SG-30
 title: Lizenz für den eigenen Code festlegen und Lizenzdatei anlegen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-03T12:28:38Z'
+updated_date: '2026-12-03T14:09:35Z'
 labels:
   - setup
 milestone: m-0
@@ -41,3 +43,13 @@ Zu beachten: Die Lizenz für den eigenen Code ist getrennt von den Lizenzen der 
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Entscheidung des Entwicklers einholen: Lizenz für den eigenen Code (Open-Source-Lizenz oder alle Rechte vorbehalten), Rechteinhaber-Angabe ohne Klarnamen, Ort des Hinweises zu den Lexikon-Daten, Geltungsbereich (Code, Dokumente, eigene Testdaten).
+2. Lizenzdatei im Projektwurzelverzeichnis mit dem unveränderten Standardtext anlegen, damit GitHub sie erkennt.
+3. Hinweis zu den Fremddaten (Kelly-Liste, ELELex, siehe doc-6) in eigener Datei neben der Lizenzdatei, nicht im Lizenztext selbst.
+4. doc-3 E19 Punkt 6 und „Bewusst vertagt“ aktualisieren, Entscheidung mit Begründung festhalten.
+5. Diff auf private Angaben prüfen, nach dem Merge die Lizenzerkennung auf GitHub prüfen.
+<!-- SECTION:PLAN:END -->
