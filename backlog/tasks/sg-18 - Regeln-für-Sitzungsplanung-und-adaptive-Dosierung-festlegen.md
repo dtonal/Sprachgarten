@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-02T18:36:07Z'
-updated_date: '2026-12-03T17:43:22Z'
+updated_date: '2026-12-03T17:47:50Z'
 labels:
   - konzept
   - lernlogik
@@ -159,6 +159,8 @@ Belege:
 - K12: Noch kein PR. Zur Einstufung low-risk: Alle geänderten Dateien liegen unter backlog/ (nicht config.yml, nicht doc-5), kein Code, keine Tests gelöscht, und das Review enthält keinen Hinweis mit Entscheidungsbedarf. Ein PR mit Label low-risk wäre nach K12 zulässig.
 
 REVIEW-ERGEBNIS: BESTANDEN
+
+2026-12-03 (nach Claude-Review auf PR #24): doc-2 #9 an doc-8 S4.1 angeglichen (Trefferquote über die letzten auswertbaren Antworten statt über die letzten Sitzungen), damit doc-2 als Vorgabe für SG-25 eindeutig ist.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
