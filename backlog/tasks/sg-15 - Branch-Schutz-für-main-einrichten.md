@@ -1,11 +1,11 @@
 ---
 id: SG-15
 title: Branch-Schutz für main einrichten
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-02T09:47:12Z'
-updated_date: '2026-12-03T09:58:14Z'
+updated_date: '2026-12-03T10:26:04Z'
 labels:
   - setup
   - workflow
@@ -26,9 +26,9 @@ Branch-Schutzregel bzw. Ruleset für main anlegen: keine direkten Pushes, Merge 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Direkte Pushes auf main sind blockiert
-- [ ] #2 CI- und Claude-Review-Job sind als erforderliche Prüfungen eingetragen
-- [ ] #3 Ein PR mit rotem Check kann nicht gemergt werden
+- [x] #1 CI- und Claude-Review-Job sind als erforderliche Prüfungen eingetragen
+- [x] #2 Ein PR mit rotem Check kann nicht gemergt werden
+- [x] #3 Direkte Pushes auf main sind ohne Bypass blockiert; Bypass nur für Backlog-Pflege und PRs, die claude-review.yml ändern
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -52,7 +52,42 @@ Ist-Zustand (2026-12-03): Repo öffentlich, nur Squash-Merge, Branch wird nach M
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-2026-12-02 (aus SG-12): Die CLAUDE.md erlaubt Backlog-Pflege ohne Umsetzung (Tasks anlegen, planen) als direkten Commit auf `main` im Hauptordner, damit Task-IDs nicht in parallelen Branches doppelt vergeben werden. Das kollidiert mit AC #1 (keine direkten Pushes). Vor der Umsetzung entscheiden: (a) der Repo-Besitzer steht im Ruleset auf der Bypass-Liste, oder (b) auch Backlog-Pflege läuft über kleine PRs. Ergebnis in der CLAUDE.md (Abschnitt „Arbeitsablauf pro Task“) nachziehen.
+2026-12-02 (aus SG-12): Die CLAUDE.md erlaubt Backlog-Pflege ohne Umsetzung (Tasks anlegen, planen) als direkten Commit auf `main` im Hauptordner, damit Task-IDs nicht in parallelen Branches doppelt vergeben werden. Das kollidiert mit dem AC „keine direkten Pushes“. Vor der Umsetzung entscheiden: (a) der Repo-Besitzer steht im Ruleset auf der Bypass-Liste, oder (b) auch Backlog-Pflege läuft über kleine PRs. Ergebnis in der CLAUDE.md (Abschnitt „Arbeitsablauf pro Task“) nachziehen.
 
-2026-12-03: Entscheidung des Entwicklers zum Konflikt mit der Backlog-Pflege: Variante (a). Der Repo-Besitzer steht im Ruleset auf der Bypass-Liste, Backlog-Pflege ohne Umsetzung wird weiter direkt auf `main` committet und gepusht. Alle anderen Änderungen laufen über PRs mit grünen Pflicht-Checks. Bei der Umsetzung den Abschnitt „Arbeitsablauf pro Task“ in der CLAUDE.md entsprechend ergänzen. Reihenfolge: SG-15 erst nach SG-14, weil AC #2 den Claude-Review-Job als Pflicht-Check verlangt.
+2026-12-03: Entscheidung des Entwicklers zum Konflikt mit der Backlog-Pflege: Variante (a). Der Repo-Besitzer steht im Ruleset auf der Bypass-Liste, Backlog-Pflege ohne Umsetzung wird weiter direkt auf `main` committet und gepusht. Alle anderen Änderungen laufen über PRs mit grünen Pflicht-Checks. Bei der Umsetzung den Abschnitt „Arbeitsablauf pro Task“ in der CLAUDE.md entsprechend ergänzen. Reihenfolge: SG-15 erst nach SG-14, weil das AC zu den Pflicht-Checks den Claude-Review-Job als Pflicht-Check verlangt.
+
+2026-12-03: Entscheidungen des Entwicklers vor der Umsetzung:
+- AC „Direkte Pushes“ umformuliert (jetzt #3): Mit Bypass-Variante (a) sind direkte Pushes nur ohne Bypass blockiert. Claude Code arbeitet mit dem Admin-Login des Entwicklers und verzichtet per Regel in der CLAUDE.md auf `gh pr merge --admin` und auf andere direkte Pushes als Backlog-Pflege; `.claude/settings.json` verbietet `gh pr merge --admin` zusätzlich.
+- Ein PR muss vor dem Merge nicht auf dem neuesten main stehen (strict = false), sonst müsste nach jedem Backlog-Push jeder offene PR aktualisiert werden, und CI und Claude-Review liefen erneut.
+- GitGuardian Security Checks ist kein Pflicht-Check (externer Dienst).
+- Nachweis für AC #2 mit Test-PR, Ruleset durch Claude Code per `gh api` angelegt.
+
+Umsetzung:
+- Ruleset `main-schutz` (ID 28647671) per `POST repos/{owner}/{repo}/rulesets` angelegt, aktiv für `~DEFAULT_BRANCH`. Regeln: `deletion`, `non_fast_forward`, `pull_request` (0 Approvals, nur squash), `required_status_checks` mit `Build, Tests, Lint` und `Claude Review`, beide an GitHub Actions gebunden (integration_id 15368), strict false. Bypass: RepositoryRole Admin (actor_id 5), Modus `always`. Die Definition lässt sich mit `gh api repos/{owner}/{repo}/rulesets/28647671` abrufen; sie liegt bewusst nicht als Datei im Repo.
+- CLAUDE.md: neuer Punkt „Branch-Schutz“ unter Grundregeln, Hinweis zu `claude-review.yml`-PRs auf Bypass angepasst, Verbot von `gh pr merge --admin` im Abschnitt Secrets.
+- `.claude/settings.json`: deny für `gh pr merge --admin` (zwei Muster für Position der Option). Wie die anderen Bash-Regeln nur Zusatzschutz.
+
+Nachweise:
+- AC #3: `gh api repos/{owner}/{repo}/rules/branches/main` listet für main die Regeln `pull_request`, `non_fast_forward` und `deletion`; Bypass hat nur die Admin-Rolle. Ein abgelehnter Push wurde nicht praktisch getestet, weil es kein Konto ohne Admin-Recht gibt.
+- AC #1: Dieselbe Abfrage listet `required_status_checks` mit `Build, Tests, Lint` und `Claude Review` (integration_id 15368).
+- AC #2: Test-PR #16 (absichtlicher Formatierungsfehler in MainActivity.kt). `Build, Tests, Lint` wurde rot, `mergeStateStatus` = BLOCKED, `gh pr merge 16 --squash` ohne `--admin` lieferte „the base branch policy prohibits the merge“. Danach wurde der Claude-Review-Lauf abgebrochen und PR #16 ohne Merge geschlossen, der Branch ist gelöscht.
+
+Definition of Done (dieser Task hat keine eigenen DoD-Einträge, Projekt-DoD sinngemäß):
+- Build, Unit-Tests, spotlessCheck, lint: Es gibt keine Code-Änderung (nur CLAUDE.md, `.claude/settings.json` und Task-Datei); die CI prüft im PR. Die Hook-Tests sind lokal grün.
+- UI-Änderungen: entfällt.
+- Datenschutz: Diff ohne private Daten; Ruleset-ID und Rollen-ID sind keine Secrets.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+`main` ist durch das GitHub-Ruleset `main-schutz` (ID 28647671) geschützt:
+- Merge nur per PR und Squash
+- Pflicht-Checks `Build, Tests, Lint` und `Claude Review`, beide aus GitHub Actions; ein PR muss nicht auf dem neuesten `main` stehen
+- Kein Force-Push, `main` lässt sich nicht löschen
+- Die Admin-Rolle darf die Regeln umgehen. Laut CLAUDE.md nur für Backlog-Pflege auf `main` und für PRs, die `claude-review.yml` ändern.
+
+CLAUDE.md und `.claude/settings.json` legen fest, dass Claude Code nie `gh pr merge --admin` nutzt.
+
+Nachweis per Test-PR #16 mit rotem CI: Der Merge ohne Bypass wurde abgelehnt („base branch policy prohibits the merge“); der PR ist geschlossen. Einen abgelehnten direkten Push konnten wir nicht praktisch testen, weil es kein Konto ohne Admin-Recht gibt; die aktiven Regeln sind per API belegt.
+<!-- SECTION:FINAL_SUMMARY:END -->
