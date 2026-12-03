@@ -11,7 +11,7 @@ tags:
 
 *Ergebnis von SG-11 · Grundlage: doc-1 (8.1), doc-2 (#4–#6), doc-3 (E10–E12) · Status: entschieden als Startstand (02.12.2026), wird nach den ersten Wochen Nutzung nachjustiert*
 
-Dieses Dokument legt fest, was nach einer einzelnen Antwort mit einem Lexikon-Eintrag passiert und wie die Übungen der Stufen 1–4 bewertet werden. Umgesetzt wird es in SG-23 (`core.learner`), die sprachspezifischen Teile in SG-19 (`lang.api`). Die Zusammenstellung ganzer Sitzungen (Zeitbudget, Mischung, Wiederholung innerhalb einer Sitzung, Dosierung) regelt SG-18.
+Dieses Dokument legt fest, was nach einer einzelnen Antwort mit einem Lexikon-Eintrag passiert und wie die Übungen der Stufen 1–4 bewertet werden. Umgesetzt wird es in SG-23 (`core.learner`), die sprachspezifischen Teile in SG-19 (`lang.api`). Die Zusammenstellung ganzer Sitzungen (Zeitbudget, Mischung, Wiederholung innerhalb einer Sitzung, Dosierung) regelt SG-18 in doc-8 „Regeln für Sitzungsplanung und Dosierung“.
 
 Alle Zahlen sind Startwerte. Sie stehen als benannte Konfiguration in R11 und lassen sich ohne Änderung der Logik anpassen.
 
@@ -62,8 +62,8 @@ Nach jeder Antwort zeigt die App das Ergebnis. Bei „fast richtig“, „falsch
 - Die Bewertung hängt nur vom Ergebnis ab, nicht von der Stufe. Es gibt einen FSRS-Stand pro Eintrag (doc-3 E11).
 - Easy entsteht im MVP nur über „kenne ich schon“.
 - **Antwortzeit fließt nicht ein.** Auf dem Handy wird man oft unterbrochen, die Zeit sagt dann wenig über das Wissen aus. Sie wird aber im Antwortprotokoll gespeichert (R12), damit nach der ersten Nutzungsphase geprüft werden kann, ob z. B. sehr schnelle richtige Antworten als Easy zählen sollten.
-- Bei „anderes passendes Wort“ bleibt der Eintrag fällig. Ob er in derselben Sitzung noch einmal kommt, regelt SG-18.
-- Lernschritte innerhalb eines Tages (FSRS learning steps) und die Wiederholung falscher Einträge in derselben Sitzung regeln SG-22 und SG-18. Jede Antwort, auch eine Wiederholung in derselben Sitzung, wird nach R2 und R3 verarbeitet.
+- Bei „anderes passendes Wort“ bleibt der Eintrag fällig. Er kommt in derselben Sitzung einmal noch einmal (doc-8 S5.3).
+- Die Wiederholung falscher Einträge in derselben Sitzung regelt doc-8 S5; eigene FSRS-Lernschritte innerhalb eines Tages gibt es nicht zusätzlich (doc-8 S5.5). Jede Antwort, auch eine Wiederholung in derselben Sitzung, wird nach R2 und R3 verarbeitet.
 
 **Hinweis zum ersten Kontakt:** Ein neuer Eintrag beginnt direkt mit der Übung aus Stufe 1, ohne vorherige Einführung. Wer die Bedeutung nicht kennt, rät; bei falscher Wahl zeigt die App die Lösung, und das ist die eigentliche Einführung. Ein zufällig richtig geratener Eintrag (Wahrscheinlichkeit 1:4) steigt auf Stufe 2. Das ist vertretbar, weil er dort und spätestens auf Stufe 3 erneut geprüft wird. Zeigt das Antwortprotokoll, dass das zu viele Fehlstarts erzeugt, wird eine Einführungskarte ergänzt.
 

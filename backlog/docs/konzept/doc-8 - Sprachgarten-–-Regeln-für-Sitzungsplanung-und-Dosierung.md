@@ -1,0 +1,214 @@
+---
+id: doc-8
+title: Sprachgarten – Regeln für Sitzungsplanung und Dosierung
+type: specification
+created_date: '2026-12-03T16:00:00Z'
+tags:
+  - konzept
+  - lernlogik
+---
+# Sprachgarten – Regeln für Sitzungsplanung und Dosierung
+
+*Ergebnis von SG-18 · Grundlage: doc-1 (9), doc-2 (#8–#10), doc-3 (E10–E12), doc-4 · Status: entschieden als Startstand (03.12.2026), wird nach den ersten Wochen Nutzung nachjustiert*
+
+Dieses Dokument legt fest, wie aus einem Zeitbudget eine Sitzung wird: welche Einträge in welcher Reihenfolge drankommen, wie viele neue Wörter dazukommen und was bei Fehlern, Überlast und Abbruch passiert. Umgesetzt wird es in SG-25 (`core.session`). Was nach einer einzelnen Antwort mit einem Eintrag passiert (Leiterstufe, FSRS-Bewertung, Status), regelt doc-4. Jede Antwort in einer Sitzung, auch eine Wiederholung in derselben Sitzung, wird nach doc-4 R2 und R3 verarbeitet.
+
+Grundprinzip aus doc-1: Der Lernende wählt nur die Dauer, die App entscheidet, was dran ist. Alle Zahlen sind Startwerte. Sie stehen als benannte Konfiguration in S9 und lassen sich ohne Änderung der Logik anpassen.
+
+**Begriffe:**
+
+- **Übung:** eine Aufgabe zu einem Eintrag auf seiner aktuellen Leiterstufe (doc-4).
+- **Fällig:** FSRS-Fälligkeitszeitpunkt ist erreicht (Zeitpunkt ≤ jetzt).
+- **Neues Wort:** Eintrag mit Status „unbekannt“ (doc-4 R5). Gemeint sind Wörter und feste Wendungen.
+- **Abrufwahrscheinlichkeit:** die von FSRS für den aktuellen Zeitpunkt berechnete Wahrscheinlichkeit, den Eintrag noch zu können (retrievability).
+- **Lerntag:** Kalendertag in Ortszeit, der um 04:00 Uhr beginnt (`dayStartHour`). Eine Sitzung kurz nach Mitternacht zählt so noch zum Vortag.
+
+---
+
+## S1 – Zeitbudget und Länge der Sitzung
+
+- Beim Start wählt der Lernende eine Dauer: **5, 10 oder 20 Minuten** (`sessionBudgetsMinutes`).
+- Die App **plant** die Sitzung vorab mit geschätzten Dauern je Übung, Feedback eingeschlossen:
+  - Stufe 1 und 2: 8 Sekunden (`estimatedSecondsChoice`)
+  - Stufe 3 und 4: 15 Sekunden (`estimatedSecondsTyping`)
+- Ein Anteil von 15 % des Budgets bleibt in der Planung frei für Wiederholungen in derselben Sitzung (S5) (`plannedReserveShare`).
+- **Beendet** wird die Sitzung nach der echten Uhr: Ist die aktive Zeit abgelaufen, beginnt keine neue Übung mehr. Die laufende Übung wird noch beantwortet, ihr Ergebnis gezeigt.
+- **Aktive Zeit** zählt nur, solange die App im Vordergrund ist. Zeit im Hintergrund zählt nicht (Abbruch nach langer Pause: S6).
+- Ist die geplante Liste leer, bevor die Zeit abgelaufen ist, greift S7.
+
+**Begründung:** Der Vorab-Plan wird gebraucht, um die Zahl neuer Wörter (S4) und die Auswahl fälliger Wiederholungen (S3) zu bemessen. Die echte Uhr sorgt dafür, dass die Sitzung so lange dauert, wie der Lernende gewählt hat, auch wenn die Schätzwerte noch nicht stimmen. Die Schätzwerte werden nach den ersten Wochen anhand der Antwortzeiten im Antwortprotokoll (doc-4 R12) geeicht (Entscheidung des Entwicklers).
+
+## S2 – Zusammensetzung und Reihenfolge
+
+### S2.1 Was eingeplant wird
+
+1. **Fällige Wiederholungen**, sortiert nach Abrufwahrscheinlichkeit aufsteigend (größtes Vergessensrisiko zuerst). Wie viele, regelt S3.
+2. **Neue Wörter** in der Reihenfolge des Häufigkeitsrangs (doc-2 #8), häufigste zuerst. Wie viele, regelt S4.
+
+Einträge mit Status „ignoriert“ (doc-4 R5) und im Lexikon als veraltet markierte Einträge werden nie als neue Wörter eingeplant; ignorierte auch nie als Wiederholung. Jeder Eintrag erscheint mit der Übung seiner aktuellen Leiterstufe.
+
+### S2.2 Mischung
+
+- Die neuen Wörter werden **gleichmäßig in die ersten zwei Drittel** der geplanten Liste eingestreut (`newWordsSpreadShare`), die Wiederholungen füllen die Plätze dazwischen und das letzte Drittel.
+- **Derselbe Eintrag kommt nie zweimal direkt hintereinander.** Zwischen zwei Übungen desselben Eintrags liegen mindestens 3 andere Übungen (`relearnGapMin`), soweit genug andere Übungen in der Sitzung sind. Ist die Liste zu kurz dafür, kommt der Eintrag so spät wie möglich wieder.
+
+**Begründung:** Ein neues Wort braucht in der ersten Sitzung mehrere Kontakte mit Abstand (S5.2). Am Ende der Sitzung fehlt dafür die Zeit, deshalb kommen neue Wörter nicht nach allen Wiederholungen (abweichend von der Reihenfolge in doc-1 9), sondern eingestreut. Die Wiederholungen mit dem größten Vergessensrisiko stehen vorn, damit sie auch bei einem frühen Abbruch drankommen (Entscheidung des Entwicklers).
+
+## S3 – Mehr fällige Wiederholungen als Budget (Überlast)
+
+- Eingeplant werden fällige Wiederholungen in der Reihenfolge aus S2.1, bis die geschätzte Dauer das Budget abzüglich der Reserve (S1) füllt. Der Rest bleibt fällig und kommt in einer späteren Sitzung, wieder nach Abrufwahrscheinlichkeit sortiert. Es gibt keine Strafe und keine Anzeige eines „Rückstands“.
+- **Neue Wörter entfallen**, wenn die fälligen Wiederholungen mindestens 80 % des Budgets füllen würden (`newWordsBlockedDueShare`). Sonst bekommen neue Wörter höchstens den Platz, der nach den Wiederholungen bleibt.
+
+**Begründung:** Nach einer Pause von mehreren Tagen ist es wichtiger, das schon Gelernte zu halten, als neue Wörter aufzunehmen, die die Last weiter erhöhen. Die Sortierung nach Abrufwahrscheinlichkeit rettet zuerst, was am ehesten verloren geht. Die Nutzung wird voraussichtlich unregelmäßig sein, die Regel wird also oft greifen. Ob 80 % passen, wird anhand der Sitzungsdaten (S8) nach den ersten Wochen geprüft (Entscheidung des Entwicklers).
+
+## S4 – Dosierung neuer Wörter
+
+### S4.1 Eingangsgröße: Trefferquote
+
+- Die Trefferquote wird über die **letzten 100 auswertbaren Antworten** berechnet (`accuracyWindowAnswers`), über Sitzungsgrenzen hinweg.
+- **Auswertbar** ist jede Antwort außer:
+  - dem Erstkontakt mit einem Eintrag (Stufe 1 bei Status „unbekannt“; dort wird oft geraten, doc-4 R3),
+  - „kenne ich schon“,
+  - „anderes passendes Wort“.
+  Der zweite und dritte Kontakt mit einem neuen Wort in derselben Sitzung (S5.2) ist auswertbar. Er zeigt gerade, ob die neuen Wörter zu viele werden.
+- **Treffer** sind „richtig“ und „fast richtig“, Fehler ist „falsch“.
+
+**Begründung:** Ein festes Fenster aus Antworten ist ruhiger als „die letzten N Sitzungen“, weil Sitzungen unterschiedlich lang sind. „Fast richtig“ zählt wie auf der Leiter (doc-4 R2) als Treffer: Das Wort wurde abgerufen (Entscheidung des Entwicklers).
+
+### S4.2 Regler
+
+Der Lerner hat einen gespeicherten Wert **neue Wörter pro 10 Minuten** (`newWordsPer10Min`), Startwert **5** für die erste Sitzung (`newWordsPer10MinStart`). Beim Planen einer Sitzung wird er einmal angepasst:
+
+| Trefferquote | Änderung |
+|---|---|
+| ≥ 90 % (`accuracyRaiseThreshold`) | +1 |
+| 80 % bis unter 90 % | unverändert |
+| < 80 % (`accuracyLowerThreshold`) | −1 |
+
+- Grenzen: mindestens **0** (`newWordsPer10MinMin`), höchstens **10** (`newWordsPer10MinMax`).
+- Angepasst wird nur, wenn es mindestens 20 auswertbare Antworten gibt (`accuracyMinAnswers`) **und** seit der letzten Anpassung mindestens 20 neue auswertbare Antworten dazugekommen sind (`minAnswersBetweenAdjustments`). Sonst bleibt der Wert. So schwankt der Regler am Anfang nicht nach wenigen Antworten, und mehrere Sitzungen kurz hintereinander verstellen ihn nicht mehrfach anhand derselben Daten.
+- Der Wert wird in der Lerner-DB gespeichert (SG-21).
+
+**Begründung:** Ein Regler mit Gedächtnis ändert die Menge in kleinen Schritten und bleibt stehen, solange die Quote im Zielband von 80–90 % liegt, also in der Zone „fast schon gekonnt“ (doc-2 1). Eine direkte Formel von der Quote auf die Menge würde bei jeder schwankenden Quote springen (Entscheidung des Entwicklers).
+
+### S4.3 Zahl neuer Wörter in einer Sitzung
+
+Die Zahl neuer Wörter einer Sitzung ist das Minimum aus:
+
+1. `newWordsPer10Min` × Budget in Minuten ÷ 10, kaufmännisch gerundet (bei 5 Minuten und Wert 5: 3),
+2. dem restlichen **Tageslimit**: höchstens **20** neue Wörter pro Lerntag (`maxNewWordsPerDay`), über alle Sitzungen des Tages,
+3. dem Platz, den S3 nach den Wiederholungen lässt (geschätzte Dauer eines neuen Worts: alle Kontakte aus S5.2, also 8 + 8 + 15 Sekunden),
+4. der Zahl noch unbekannter Einträge im Lexikon.
+
+Als neues Wort des Tages zählt jeder Eintrag, der seinen Erstkontakt hatte, außer er wurde mit „kenne ich schon“ beantwortet.
+
+### S4.4 „kenne ich schon“
+
+- Ein mit „kenne ich schon“ beantwortetes neues Wort **zählt nicht** gegen die Zahl neuer Wörter der Sitzung und nicht gegen das Tageslimit. Sein Platz wird sofort mit dem nächsten unbekannten Eintrag nach Häufigkeitsrang gefüllt.
+- Das geht höchstens **15-mal pro Sitzung** (`maxKnownAlreadyPerSession`). Danach wird ein Platz nicht mehr nachgefüllt.
+- Wie bisher kommt ein solcher Eintrag nicht noch einmal in derselben Sitzung (doc-4 R4).
+
+**Begründung:** Gerade am Anfang kennen Anfänger viele der häufigsten Wörter (*hola*, *tack*). Sie sollen keinen Platz für wirklich neue Wörter kosten. Die Obergrenze verhindert, dass eine Sitzung nur aus Durchklicken besteht (Entscheidung des Entwicklers).
+
+## S5 – Ein Eintrag kommt in derselben Sitzung noch einmal
+
+Eine Wiederholung in derselben Sitzung wird nicht vorab geplant, sondern nach der Antwort in die laufende Liste eingefügt: nach 3 bis 5 anderen Übungen (`relearnGapMin`, `relearnGapMax`; zufällig in diesem Bereich, damit die Position nichts verrät). Sie zeigt die Übung der dann aktuellen Stufe.
+
+### S5.1 Nach „falsch“
+
+- Ein falsch beantworteter Eintrag kommt noch einmal, auf der neuen, niedrigeren Stufe (doc-4 R2).
+- Höchstens **2 Wiederholungen nach „falsch“ pro Eintrag und Sitzung** (`maxRepeatsAfterWrong`). Ist er danach noch immer falsch, kommt er laut FSRS (Again) in einer späteren Sitzung.
+- Eine richtige oder fast richtige Antwort auf die Wiederholung beendet die Wiederholungen für diesen Eintrag in dieser Sitzung; neue Wörter folgen S5.2.
+
+### S5.2 Neue Wörter
+
+- Ein neues Wort bekommt in seiner ersten Sitzung **bis zu 3 Kontakte** (`maxContactsNewWord`), Wiederholungen nach „falsch“ eingeschlossen. Bei richtigen Antworten steigt es so von Stufe 1 über 2 auf 3.
+- Nach jedem Kontakt, der nicht der letzte ist, wird der nächste nach S5 eingefügt, gleich ob die Antwort richtig, fast richtig oder falsch war.
+- Ausnahme: „kenne ich schon“ beendet die Kontakte (S4.4).
+
+### S5.3 Nach „anderes passendes Wort“
+
+- Der Eintrag kommt **einmal** auf derselben Stufe noch einmal (`maxRepeatsAfterSynonym`). Der Lernende hat gerade gesehen, welches Wort gesucht war, und kann es jetzt abrufen.
+
+### S5.4 Nach „richtig“ und „fast richtig“
+
+- Keine weitere Wiederholung in dieser Sitzung, außer bei neuen Wörtern (S5.2).
+
+### S5.5 Zusammenspiel mit FSRS (an SG-22)
+
+Jede Antwort, auch die zweite oder dritte zum selben Eintrag am selben Tag, geht als normale Bewertung an FSRS (doc-4 R3). Die FSRS-Umsetzung in SG-22 muss deshalb Wiederholungen am selben Tag verarbeiten können (ab FSRS-5 über die Kurzzeit-Stabilität). **Eigene Lernschritte (learning steps) innerhalb eines Tages gibt es nicht zusätzlich**: Die Wiederholung in derselben Sitzung übernimmt diese Rolle, gesteuert von diesem Dokument, nicht von FSRS.
+
+**Begründung:** Ein Fehler, der sofort korrigiert und kurz darauf noch einmal abgefragt wird, bleibt besser hängen, als wenn er erst Tage später wiederkommt. Die Obergrenzen verhindern, dass ein einzelnes schwieriges Wort die Sitzung verstopft. Drei Kontakte in der ersten Sitzung bringen ein neues Wort bis zum aktiven Abrufen (Stufe 3), bevor FSRS übernimmt (Entscheidung des Entwicklers).
+
+## S6 – Ende und Abbruch einer Sitzung
+
+- **Jede Antwort wird sofort gespeichert**: Lernstand, FSRS-Stand und Antwortprotokoll (SG-21, SG-23). Bereits gegebene Antworten gehen bei einem Abbruch nie verloren.
+- Eine Sitzung endet,
+  - wenn die aktive Zeit abgelaufen ist (S1) oder es nichts mehr zu üben gibt (S7) – regulär,
+  - wenn der Lernende sie beendet,
+  - wenn die App länger als **10 Minuten** im Hintergrund ist (`backgroundTimeoutMinutes`) oder vom System beendet wurde.
+- Noch ausstehende Wiederholungen derselben Sitzung (S5) und nicht mehr erreichte geplante Übungen **entfallen**. Ein Eintrag mit „Again“ ist laut FSRS ohnehin bald wieder fällig, ein noch nicht gezeigtes neues Wort bleibt „unbekannt“.
+- Eine beendete Sitzung wird **nicht fortgesetzt**. Die nächste Sitzung wird mit dem dann aktuellen Stand neu geplant.
+- Alle Antworten einer abgebrochenen Sitzung zählen für Trefferquote (S4.1) und Tageslimit (S4.3) wie in einer regulären Sitzung.
+
+**Begründung:** Auf dem Handy wird man oft unterbrochen. Sofortiges Speichern macht einen Abbruch folgenlos, und ein Neuplanen statt Fortsetzen hält die Logik einfach, weil sich die Fälligkeiten in der Zwischenzeit ändern (Entscheidung des Entwicklers).
+
+## S7 – Budget übrig, aber nichts mehr geplant
+
+Ist die geplante Liste samt ausstehender Wiederholungen (S5) leer und die aktive Zeit noch nicht abgelaufen:
+
+1. Die App **zieht Einträge vor**, die noch nicht fällig sind: Einträge im Status „im Training“ oder „sitzt“ mit der niedrigsten Abrufwahrscheinlichkeit zuerst. Ausgenommen sind Einträge, die am selben Lerntag schon beantwortet wurden.
+2. Gibt es auch die nicht mehr, endet die Sitzung mit dem Hinweis „Fertig für heute“.
+
+Weitere neue Wörter kommen in dieser Phase nicht dazu; ihre Zahl ist mit S4.3 für die Sitzung festgelegt. Vorgezogene Wiederholungen werden normal nach doc-4 bewertet; FSRS berücksichtigt den kürzeren Abstand selbst.
+
+**Begründung:** Wer sich Zeit genommen hat, soll sie nutzen können. Vorgezogen wird, was am ehesten verloren geht. Einträge vom selben Tag auszunehmen verhindert, dass dieselben Wörter mehrmals am Tag drankommen (Entscheidung des Entwicklers).
+
+## S8 – Sitzungsdaten zum Nachjustieren (an SG-21)
+
+Damit sich diese Regeln wie die aus doc-4 anhand echter Daten anpassen lassen, speichert die Lerner-DB zusätzlich zum Antwortprotokoll (doc-4 R12):
+
+- **pro Sitzung:** Start, Ende, gewähltes Budget, aktive Zeit, Grund des Endes (regulär, vom Lernenden beendet, Zeitüberschreitung im Hintergrund), Zahl der eingeplanten fälligen Wiederholungen und der dabei nicht eingeplanten fälligen Einträge, Zahl neuer Wörter, Wert von `newWordsPer10Min` vor und nach der Anpassung, `sessionRulesVersion`
+- **pro Antwort** zusätzlich zu doc-4 R12: Sitzungs-ID und **Anlass** der Übung: fällige Wiederholung, neues Wort (mit Nummer des Kontakts), Wiederholung nach „falsch“, Wiederholung nach „anderes passendes Wort“, vorgezogen (S7)
+
+Typische Auswertungen: geschätzte gegen tatsächliche Dauer je Stufe (S1), wie oft und wie stark die Überlast-Regel greift (S3), Verlauf von Trefferquote und `newWordsPer10Min` (S4), Erfolg beim zweiten und dritten Kontakt neuer Wörter (S5.2), Anteil abgebrochener Sitzungen (S6).
+
+## S9 – Konfiguration
+
+Alle Schwellwerte liegen an **einer** Stelle als benannte Konfiguration in `core.session` (z. B. eine Kotlin-`data class` mit diesen Startwerten), getrennt von der Konfiguration aus doc-4 R11 in `core.learner`. Die Logik liest nur diese Namen. Ein Wert `sessionRulesVersion` wird bei jeder Änderung erhöht und mit jeder Sitzung gespeichert (S8).
+
+| Name | Startwert | Regel |
+|---|---|---|
+| `sessionRulesVersion` | 1 | S8, S9 |
+| `sessionBudgetsMinutes` | 5, 10, 20 | S1 |
+| `estimatedSecondsChoice` | 8 | S1 (Stufe 1 und 2) |
+| `estimatedSecondsTyping` | 15 | S1 (Stufe 3 und 4) |
+| `plannedReserveShare` | 0,15 | S1 |
+| `dayStartHour` | 4 | Begriffe, S4.3, S7 |
+| `newWordsSpreadShare` | 0,67 | S2.2 |
+| `newWordsBlockedDueShare` | 0,8 | S3 |
+| `accuracyWindowAnswers` | 100 | S4.1 |
+| `accuracyMinAnswers` | 20 | S4.2 |
+| `minAnswersBetweenAdjustments` | 20 | S4.2 |
+| `nearMissCountsAsHit` | true | S4.1 |
+| `accuracyRaiseThreshold` | 0,90 | S4.2 |
+| `accuracyLowerThreshold` | 0,80 | S4.2 |
+| `newWordsPer10MinStart` | 5 | S4.2 |
+| `newWordsPer10MinMin` | 0 | S4.2 |
+| `newWordsPer10MinMax` | 10 | S4.2 |
+| `newWordsAdjustStep` | 1 | S4.2 |
+| `maxNewWordsPerDay` | 20 | S4.3 |
+| `maxKnownAlreadyPerSession` | 15 | S4.4 |
+| `relearnGapMin` | 3 | S2.2, S5 |
+| `relearnGapMax` | 5 | S5 |
+| `maxRepeatsAfterWrong` | 2 | S5.1 |
+| `maxContactsNewWord` | 3 | S4.3, S5.2 |
+| `maxRepeatsAfterSynonym` | 1 | S5.3 |
+| `backgroundTimeoutMinutes` | 10 | S6 |
+
+## S10 – Bewusst nicht im MVP
+
+- **Vorschau der künftigen Wiederholungslast:** Neue Wörter könnten zusätzlich begrenzt werden, wenn FSRS für die nächsten Tage mehr Wiederholungen vorhersagt, als ins übliche Budget passen. Erst sinnvoll, wenn die Sitzungsdaten (S8) zeigen, dass Tageslimit und Überlast-Regel nicht reichen.
+- **Fortsetzen einer abgebrochenen Sitzung** (S6).
+- **Weitere Bausteine aus doc-1 9** (kurzer Text mit den neuen Wörtern, kurzes Gespräch): nach dem MVP (doc-2 5).
+- **Tagesform** (Tempo, Tageszeit) als Eingangsgröße der Dosierung (doc-1 5): Entscheidung nach Auswertung der Sitzungsdaten.

@@ -46,7 +46,7 @@ Die erste Version ist ein **adaptives Vokabeltraining für Spanisch und Schwedis
    4. Im Kontext: Lückensatz
 7. **Audio per Text-to-Speech** für Wörter und Beispielsätze.
 8. **Automatische Wortauswahl:** Neue Wörter kommen nach Häufigkeit ins Training, keine manuelle Pflege. Kein Einstufungstest; Start bei den häufigsten Wörtern.
-9. **Adaptive Dosierung:** Die Zahl neuer Wörter pro Sitzung richtet sich nach der Trefferquote der letzten Sitzungen.
+9. **Adaptive Dosierung:** Die Zahl neuer Wörter pro Sitzung richtet sich nach der aktuellen Trefferquote. Gemessen wird sie über die letzten auswertbaren Antworten, nicht über eine feste Zahl von Sitzungen (Regeln in doc-8 S4).
 10. **Sitzung nach Zeitbudget:** Der Lernende wählt eine Dauer (z. B. 10/20 Minuten). Die App mischt fällige Wiederholungen und neue Wörter.
 11. **Fortschrittsanzeige:** einfache Übersicht, wie viele Wörter im Training sind und wie viele sitzen.
 12. **Ein Profil pro Gerät**, alle Lerndaten lokal.
