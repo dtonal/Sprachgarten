@@ -1,10 +1,11 @@
 ---
 id: SG-18
 title: Regeln für Sitzungsplanung und adaptive Dosierung festlegen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-02T18:36:07Z'
-updated_date: '2026-12-03T15:05:13Z'
+updated_date: '2026-12-03T17:36:07Z'
 labels:
   - konzept
   - lernlogik
@@ -52,3 +53,13 @@ Die Regeln sollen wie die aus SG-11 nach den ersten Wochen echter Nutzung nachju
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Entscheidungen des Entwicklers zu Zeitbudget, Mischung, Überlast, Dosierung, Wiederholung in der Sitzung, Abbruch und Restbudget festhalten (Fragedialog am 03.12.2026)
+2. Regeldokument doc-8 im Stil von doc-4 schreiben: Regeln mit Begründung, Konfigurationstabelle, Bezug zum Antwortprotokoll
+3. doc-8 mit SG-18 und SG-25 verknüpfen, Querverweise in doc-4 (R3) ergänzen
+4. Hinweis zu Wiederholungen am selben Tag für SG-22 festhalten
+5. Review mit projektmanager, PR (low-risk, nur Backlog-Dokumente)
+<!-- SECTION:PLAN:END -->
