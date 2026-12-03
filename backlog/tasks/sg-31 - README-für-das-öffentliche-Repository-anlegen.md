@@ -62,7 +62,7 @@ Rahmen aus dem Projekt: Die App ist für den Eigengebrauch von zwei Personen und
 2026-12-03 Umsetzung:
 - README.md im Wurzelordner auf Deutsch angelegt: Zweck, Stand, Voraussetzungen und Befehle, Verteilung und Beiträge, Dokumentation, Lizenz.
 - Fakten aus dem Repo geprüft: minSdk 35 (app/build.gradle.kts), Daemon-JVM über Toolchain (gradle/gradle-daemon-jvm.properties), Hilt und ArchitectureTest vorhanden, Lexikon-Tests wie in ci.yml. Links auf doc-2 und doc-3 zeigen auf vorhandene Dateien.
-- Lizenz: Zunächst als offen beschrieben, weil SG-30 beim Start noch nicht gemergt war. Nach dem lokalen Review korrigiert: SG-30 ist Done, die README verweist auf LICENSE und NOTICE (Apache-2.0, doc-3 E19 Bedingung 6) und für Fremdinhalte auf THIRD_PARTY_NOTICES.md. Lizenzdateien selbst bleiben unverändert.
+- Lizenz: Zunächst irrtümlich als offen beschrieben (veralteter Stand; SG-30 war beim Abzweigen schon gemergt). Nach dem lokalen Review korrigiert: SG-30 ist Done, die README verweist auf LICENSE und NOTICE (Apache-2.0, doc-3 E19 Bedingung 6) und für Fremdinhalte auf THIRD_PARTY_NOTICES.md. Lizenzdateien selbst bleiben unverändert.
 - Abweichung vom Plan: keine.
 - Auto-Merge: Der PR ist nach doc-5 K12 low-risk (nur README.md im Wurzelordner und diese Task-Datei, kein Code). Er ist das Testobjekt für SG-16.1.
 
