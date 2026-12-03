@@ -178,6 +178,7 @@ Weitere Regeln aus dem öffentlichen Repo:
   - Repo-Secret `CLAUDE_CODE_OAUTH_TOKEN` auf GitHub, erzeugt mit `claude setup-token` und vom Entwickler per Hand hinterlegt. Lokal liegt es nirgends.
   - Nur `.github/workflows/claude-review.yml` nutzt es. Weitere Workflows mit Secrets müssen genauso auf den Repo-Besitzer beschränkt sein.
   - Läuft das Token ab oder wird es widerrufen, schlägt der Review-Job fehl; dann neu erzeugen und das Secret ersetzen.
+  - Das Token ist eine Zeile. Das Terminal bricht es bei `claude setup-token` nur optisch um; ein mitkopierter Umbruch landet im Secret, und Claude bricht im Job ohne sichtbare Fehlermeldung ab (SG-14.1). Vor `gh secret set` die Umbrüche entfernen, z. B. in PowerShell mit `(Get-Clipboard -Raw) -replace '\s','' | Set-Clipboard`.
 - Sicherung: Keystore und Passwörter liegen zusätzlich in einer Passwortmanager-Datenbank, die regelmäßig auf einen getrennten Datenträger kopiert wird. Geht der Schlüssel verloren, lassen sich keine Updates mehr über die installierte App installieren.
 - Die Verwaltung von Keys für KI und Cloud-Sprachausgabe nach dem MVP wird mit E16 in doc-3 entschieden.
 
