@@ -1,19 +1,19 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample data extraction rules file; uncomment and customize as necessary.
-   See https://developer.android.com/about/versions/12/backup-restore#xml-changes
-   for details.
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Auto Backup rules for Android 12 and later (doc-3 E9).
+   Only the learner database is backed up: it holds all learning progress (SG-21).
+   The lexicon database comes with the app and is not backed up.
+   Room uses write-ahead logging, so the -wal file belongs to the database; the -shm file is
+   rebuilt by SQLite. Keep the file names in sync with LearnerDatabase.FILE_NAME.
+   The older variant for Android 11 and earlier is res/xml/backup_rules.xml.
 -->
 <data-extraction-rules>
     <cloud-backup>
-        <!-- TODO: Use <include> and <exclude> to control what is backed up.
-        <include .../>
-        <exclude .../>
-        -->
+        <include domain="database" path="learner.db" />
+        <include domain="database" path="learner.db-wal" />
     </cloud-backup>
-    <!--
     <device-transfer>
-        <include .../>
-        <exclude .../>
+        <include domain="database" path="learner.db" />
+        <include domain="database" path="learner.db-wal" />
     </device-transfer>
-    -->
 </data-extraction-rules>

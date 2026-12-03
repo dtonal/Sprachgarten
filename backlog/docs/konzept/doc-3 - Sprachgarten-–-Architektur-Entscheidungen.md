@@ -3,14 +3,14 @@ id: doc-3
 title: Sprachgarten – Architektur-Entscheidungen
 type: specification
 created_date: '2026-12-01T19:06:15Z'
-updated_date: '2026-12-03T16:00:00Z'
+updated_date: '2026-12-03T19:00:00Z'
 tags:
   - konzept
   - architektur
 ---
 # Sprachgarten – Architektur-Entscheidungen
 
-*Ergebnis von SG-2 · Grundlage: doc-1 (Konzeptentwurf), doc-2 (Vision & MVP) · Status: entschieden (Stand 01.12.2026, E19 ergänzt am 02.12.2026, Verweis auf doc-6 und Lizenz in E19 am 03.12.2026)*
+*Ergebnis von SG-2 · Grundlage: doc-1 (Konzeptentwurf), doc-2 (Vision & MVP) · Status: entschieden (Stand 01.12.2026, E19 ergänzt am 02.12.2026, Verweis auf doc-6 und Lizenz in E19 am 03.12.2026, Antwortprotokoll und Sitzungsdaten in E7/E11 am 03.12.2026)*
 
 Jede Entscheidung folgt dem Muster „Wir nehmen X, weil Y“. Bewusst vertagte Punkte stehen am Ende.
 
@@ -109,7 +109,7 @@ Ursprünglich waren Lemmatisierung, Besonderheiten und Metadaten vorgesehen. Lem
 **Entscheidung:** Zwei getrennte Room-Datenbanken:
 
 - **Lexikon-DB:** schreibgeschützt, wird mit der App ausgeliefert, enthält Einträge beider Sprachen.
-- **Lerner-DB:** veränderlich, enthält Lernstand, Wiederholungsdaten und Sitzungsverlauf.
+- **Lerner-DB:** veränderlich, enthält Lernstand, Wiederholungsdaten, das Antwortprotokoll und die Sitzungsdaten (E11).
 
 Verbunden sind beide ausschließlich über eine **stabile Eintrags-ID** (Wort oder feste Wendung). Die Lerner-DB speichert keine Lexikon-Inhalte, nur IDs.
 
@@ -120,6 +120,7 @@ Verbunden sind beide ausschließlich über eine **stabile Eintrags-ID** (Wort od
 - Die Lexikon-DB trägt eine Versionsnummer. Bei neuer Version wird sie vollständig ersetzt; eine Migration ist nicht nötig, weil sie keine Nutzerdaten enthält.
 - Die Lerner-DB wird mit echten Room-Migrationen gepflegt, nie destruktiv.
 - Verweist die Lerner-DB auf eine ID, die im neuen Lexikon fehlt oder als veraltet markiert ist, wird der Eintrag beim Training übersprungen, aber nicht gelöscht.
+- Umsetzung (SG-21): Room-Datenbank `learner.db` in `core.data.learner`. Ihr Schema wird nach `app/schemas/` exportiert und versioniert. Ein Migrationstest baut jede exportierte Version nach, öffnet sie mit den aktuellen Migrationen und prüft das Ergebnis gegen das aktuelle Schema; ein weiterer Test verbietet `fallbackToDestructiveMigration`. Sie ist im Auto Backup enthalten (E9).
 
 ## E8 – Auslieferung des Lexikons
 
@@ -152,6 +153,16 @@ Verbunden sind beide ausschließlich über eine **stabile Eintrags-ID** (Wort od
 - der Status (*unbekannt → im Training → sitzt*, sowie *ignoriert*)
 
 Rezeptives und produktives Wissen werden im MVP nicht getrennt geführt; die Stufe bildet es grob ab (Stufen 1–2 verstehen, 3–4 benutzen).
+
+Zusätzlich speichert die Lerner-DB (ergänzt mit SG-21):
+
+- ein **Antwortprotokoll** mit jeder einzelnen Antwort, auch Wiederholungen in derselben Sitzung: Zeitpunkt, Eintrags-ID, Sitzungs-ID, Stufe der Übung (bei Stufe 4 die Nummer des Satzes), rohe Eingabe, Ergebnisklasse samt Kategorien bei „fast richtig“, Antwortzeit, FSRS-Bewertung, Stufe vorher und nachher, Stabilität nachher, `rulesVersion` und Anlass der Übung (doc-4 R12, doc-8 S8). Es wird nur ergänzt, nie geändert. Lernstand und Protokolleintrag einer Antwort werden in einer Transaktion geschrieben.
+- **Sitzungsdaten** pro Sitzung (Start, Ende, Budget, aktive Zeit, Grund des Endes, eingeplante und nicht eingeplante fällige Einträge, Zahl neuer Wörter, Reglerwert vorher und nachher, `sessionRulesVersion`, doc-8 S8)
+- den Regler **neue Wörter pro 10 Minuten** mit Zeitpunkt und Stand (letzte berücksichtigte Antwort) der letzten Anpassung (doc-8 S4.2)
+
+Der Status „unbekannt“ wird nicht gespeichert: Ein Eintrag ohne Lernstand ist unbekannt.
+
+**Begründung für das Antwortprotokoll:** Die FSRS-Parameter sollen optimiert werden, sobald genug eigene Daten vorliegen (E10), und die Regeln aus doc-4 und doc-8 sollen nach den ersten Wochen anhand echter Antworten nachjustiert werden. Beides braucht jede einzelne Antwort; was nicht von Anfang an protokolliert wird, lässt sich später nicht nachholen.
 
 **Begründung:** Ein Stand pro Eintrag hält Modell und Sitzungsplanung einfach. Eine Trennung nach rezeptiv/produktiv wird erst mit Stufe 5 und Gesprächen relevant und lässt sich dann ergänzen.
 

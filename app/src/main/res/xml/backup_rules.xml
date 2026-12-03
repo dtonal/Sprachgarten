@@ -1,13 +1,10 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample backup rules file; uncomment and customize as necessary.
-   See https://developer.android.com/guide/topics/data/autobackup
-   for details.
-   Note: This file is ignored for devices older than API 31
-   See https://developer.android.com/about/versions/12/backup-restore
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Auto Backup rules for Android 11 and earlier (doc-3 E9). minSdk is 35, so this variant is not
+   used today; it mirrors res/xml/data_extraction_rules.xml so both variants stay in step.
+   Only the learner database is backed up, the lexicon database is not.
 -->
 <full-backup-content>
-    <!--
-   <include domain="sharedpref" path="."/>
-   <exclude domain="sharedpref" path="device.xml"/>
--->
+    <include domain="database" path="learner.db" />
+    <include domain="database" path="learner.db-wal" />
 </full-backup-content>
