@@ -31,7 +31,7 @@ You MUST read the overview resource to understand the complete workflow. The inf
 
 # Sprachgarten
 
-Android-App zum Vokabellernen (Spanisch `es-ES`, Schwedisch `sv-SE`) für den Eigengebrauch, Installation per APK. Vision und MVP: doc-2, Architektur mit Begründungen: doc-3 (beide unter `backlog/docs/konzept/`, bei Bedarf lesen).
+Android-App zum Vokabellernen (Spanisch `es-ES`, Schwedisch `sv-SE`) für den Eigengebrauch. Das MVP enthält nur Spanisch, Schwedisch folgt danach (doc-2 Abschnitt 7). Installation per APK. Vision und MVP: doc-2, Architektur mit Begründungen: doc-3 (beide unter `backlog/docs/konzept/`, bei Bedarf lesen).
 
 ## Befehle
 
@@ -71,7 +71,7 @@ Claude-Review: `.github/workflows/claude-review.yml` prüft jeden PR nach doc-5,
   - Geprüft durch `ArchitectureTest` (Konsist, prüft Imports im Quellcode); ein Verstoß lässt `testDebugUnitTest` fehlschlagen. Sprachmodule nicht per voll qualifiziertem Namen ohne Import referenzieren, das erkennt der Test nicht.
 - Fachlogik (`core.model`, `core.learner`, `core.srs`, `core.session`) bleibt frei von Android- und UI-Abhängigkeiten und wird mit JVM-Unit-Tests getestet.
 - Zwei Room-Datenbanken: Lexikon-DB (schreibgeschützt, aus Asset, wird bei Updates komplett ersetzt) und Lerner-DB (nur echte Migrationen, nie destruktiv). Verbunden ausschließlich über stabile Eintrags-IDs; die Lerner-DB speichert keine Lexikon-Inhalte.
-- Training und Fortschritt funktionieren immer offline. Im MVP keine Internet-Berechtigung, kein Backend, kein KI-API-Key.
+- Training und Fortschritt funktionieren immer offline. Im MVP keine Internet-Berechtigung, kein Backend, kein KI-API-Key in der App. Einen KI-API-Key nutzt nur das Werkzeug für die Lexikon-Anreicherung unter `tools/` (doc-3 E15).
 - Sprachausgabe nur über die Schnittstelle in `core.audio`, KI-Funktionen nur über `core.ai`. Der Rest der App kennt keinen Anbieter.
 - Python-Werkzeuge für die Lexikon-Aufbereitung liegen unter `tools/` (Tests: `python -m unittest discover -s tools/lexicon`, braucht `tools/lexicon/requirements.txt`). Quelldaten und erzeugte Listen liegen privat außerhalb des Repos in `../Sprachgarten-lexikon/` (doc-6 Q5). Nach jeder Änderung daran wird die Sicherung in Google Drive aktualisiert, Ablauf in `tools/lexicon/README.md`, Abschnitt „Sicherung“ (SG-10.6).
 - Der Review-Subagent `projektmanager` liegt unter `.claude/agents/`, sein Bash-Wächter unter `.claude/hooks/` (Tests: `python -m unittest discover -s .claude/hooks`).
@@ -180,7 +180,7 @@ Weitere Regeln aus dem öffentlichen Repo:
 - Secrets liegen nie im Projektordner, auch nicht in ignorierten Dateien. Claude Code kann alles im Projektordner lesen.
 - Secrets legt nur der Entwickler per Hand ab. Claude Code erzeugt, liest, kopiert oder verschiebt keine Secrets und gibt keine Werte aus.
 - `.claude/settings.json` verbietet zusätzlich das Lesen typischer Secret-Dateien (Signierordner, `~/.gradle/gradle.properties`, `*.jks`, `*.keystore`, `*.kdbx`, `.env`). Das ist nur ein Zusatzschutz: Shell-Befehle können ihn umgehen. Dieselbe Datei gibt Gradle-Wrapper, Git-Lesebefehle sowie `git add` und `git commit` ohne Rückfrage frei; `git push` und destruktive Befehle fragen weiter nach. `gh pr merge --admin` (Bypass des Branch-Schutzes) ist verboten. Persönliche Zusatzfreigaben gehören in `.claude/settings.local.json`.
-- Im MVP gibt es zwei Secrets. Das erste ist der Release-Signierschlüssel:
+- Im MVP gibt es drei Secrets. Das erste ist der Release-Signierschlüssel:
   - Keystore: `%USERPROFILE%\.android-signing\sprachgarten-release.jks`
   - Pfad und Passwörter: `%USERPROFILE%\.gradle\gradle.properties` mit `SPRACHGARTEN_STORE_FILE`, `SPRACHGARTEN_STORE_PASSWORD`, `SPRACHGARTEN_KEY_ALIAS`, `SPRACHGARTEN_KEY_PASSWORD`. `app/build.gradle.kts` liest nur diese Namen.
   - Fehlen die Einträge, bleibt der Release-Build unsigniert; Debug-Build und Tests laufen ohne Secrets.
@@ -189,6 +189,10 @@ Weitere Regeln aus dem öffentlichen Repo:
   - Nur `.github/workflows/claude-review.yml` nutzt es. Weitere Workflows mit Secrets müssen genauso auf den Repo-Besitzer beschränkt sein.
   - Läuft das Token ab oder wird es widerrufen, schlägt der Review-Job fehl; dann neu erzeugen und das Secret ersetzen.
   - Das Token ist eine Zeile. Das Terminal bricht es bei `claude setup-token` nur optisch um; ein mitkopierter Umbruch landet im Secret, und Claude bricht im Job ohne sichtbare Fehlermeldung ab (SG-14.1). Vor `gh secret set` die Umbrüche entfernen, z. B. in PowerShell mit `(Get-Clipboard -Raw) -replace '\s','' | Set-Clipboard`.
+- Das dritte ist der API-Key für die Claude-API, nur für die Lexikon-Anreicherung (doc-3 E15):
+  - Der Entwickler meldet sich mit `ant auth login` an (Profil im Benutzerverzeichnis) oder setzt `ANTHROPIC_API_KEY` als Benutzer-Umgebungsvariable. Nie in einer Datei im Projektordner, nie in `local.properties`, nie in der CI.
+  - Nur das Anreicherungs-Skript unter `tools/lexicon/` nutzt ihn, über die Standard-Anmeldung des Anthropic-SDK. Claude Code startet das Skript, liest den Key aber nicht, gibt keine Umgebungsvariablen aus und prüft nur mit `ant auth status`, ob eine Anmeldung vorhanden ist.
+  - In der Anthropic-Console begrenzt ein Ausgabenlimit die Kosten. Wird der Key nicht mehr gebraucht oder ist er möglicherweise offengelegt, widerruft ihn der Entwickler dort.
 - Sicherung: Keystore und Passwörter liegen zusätzlich in einer Passwortmanager-Datenbank, die regelmäßig auf einen getrennten Datenträger kopiert wird. Geht der Schlüssel verloren, lassen sich keine Updates mehr über die installierte App installieren.
 - Die Verwaltung von Keys für KI und Cloud-Sprachausgabe nach dem MVP wird mit E16 in doc-3 entschieden.
 

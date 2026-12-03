@@ -4,7 +4,7 @@ title: Übungsleiter Stufen 1–4 als Trainingsbildschirme umsetzen
 status: To Do
 assignee: []
 created_date: '2026-12-02T18:38:06Z'
-updated_date: '2026-12-03T15:05:42Z'
+updated_date: '2026-12-03T18:42:35Z'
 labels:
   - app
   - ui
@@ -42,9 +42,9 @@ Falls der Umfang für einen PR zu groß ist, wird die Task bei der Planung in Te
 - [ ] #2 Stufe 1 bietet „kenne ich schon“ mit der Wirkung aus SG-11
 - [ ] #3 Nach jeder Antwort sieht der Lernende, ob sie richtig war, und bei falscher Antwort die richtige Lösung
 - [ ] #4 In Stufe 1, 2 und 4 kann das Wort bzw. der Satz vorgelesen werden; Stufe 2 spielt das Audio automatisch ab
-- [ ] #5 Sonderzeichen der Zielsprache (z. B. ñ, á, å, ä, ö) lassen sich in Stufe 3 und 4 eingeben
+- [ ] #5 Sonderzeichen der Zielsprache (im MVP Spanisch: ñ, á, é, í, ó, ú, ü) lassen sich in Stufe 3 und 4 eingeben
 - [ ] #6 ViewModels sind mit Unit-Tests abgedeckt
-- [ ] #7 Eine komplette Sitzung mit dem Testlexikon (SG-10.5) ist im Emulator in beiden Sprachen durchgespielt, mit Screenshot-Nachweis je Stufe
+- [ ] #7 Eine komplette Sitzung mit dem Testlexikon (SG-10.5) ist im Emulator auf Spanisch durchgespielt, mit Screenshot-Nachweis je Stufe
 <!-- AC:END -->
 
 ## Definition of Done
@@ -56,3 +56,9 @@ Falls der Umfang für einen PR zu groß ist, wird die Task bei der Planung in Te
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-03 (aus SG-10.4, doc-2 Abschnitt 7): Das MVP enthält nur Spanisch, Schwedisch folgt nach dem MVP mit SG-33. Task darauf angepasst. Die Bildschirme bleiben sprachunabhängig, durchgespielt wird im MVP nur Spanisch.
+<!-- SECTION:NOTES:END -->

@@ -1,6 +1,6 @@
 # Sprachgarten
 
-Android-App zum Vokabellernen für Spanisch (`es-ES`) und Schwedisch (`sv-SE`). Sie entsteht für den Eigengebrauch von zwei Personen und funktioniert offline: Training und Lernfortschritt brauchen kein Internet, keinen Server und kein Konto.
+Android-App zum Vokabellernen für Spanisch (`es-ES`) und Schwedisch (`sv-SE`). Die erste Version enthält nur Spanisch, Schwedisch folgt danach. Sie entsteht für den Eigengebrauch von zwei Personen und funktioniert offline: Training und Lernfortschritt brauchen kein Internet, keinen Server und kein Konto.
 
 ## Stand
 

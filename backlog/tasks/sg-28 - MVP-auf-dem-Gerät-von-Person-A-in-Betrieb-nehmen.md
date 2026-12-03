@@ -1,10 +1,10 @@
 ---
 id: SG-28
-title: MVP auf den Geräten von Person A und Person B in Betrieb nehmen
+title: MVP auf dem Gerät von Person A in Betrieb nehmen
 status: To Do
 assignee: []
 created_date: '2026-12-02T18:38:09Z'
-updated_date: '2026-12-03T15:05:43Z'
+updated_date: '2026-12-03T18:42:37Z'
 labels:
   - release
 milestone: m-1
@@ -24,7 +24,7 @@ ordinal: 29000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Das MVP ist erst erreicht, wenn beide Personen auf ihren eigenen Geräten damit lernen. Die App wird ohne Play Store als signierte Release-APK von Hand installiert (doc-2, SG-3). Die APK enthält das Lexikon und wird deshalb nirgends veröffentlicht, weder als GitHub-Release noch als Actions-Artefakt (doc-3 E19).
+Das MVP ist erst erreicht, wenn Person A auf dem eigenen Gerät damit lernt. Das MVP enthält nur Spanisch (doc-2 Abschnitt 7); das Gerät von Person B folgt mit Schwedisch (SG-33). Die App wird ohne Play Store als signierte Release-APK von Hand installiert (doc-2, SG-3). Die APK enthält das Lexikon und wird deshalb nirgends veröffentlicht, weder als GitHub-Release noch als Actions-Artefakt (doc-3 E19).
 
 Zwei Zusagen aus der Architektur lassen sich erst mit echten Geräten belegen: Der Lernfortschritt übersteht ein App-Update, auch mit einer neuen Lexikon-Version (E7), und die App funktioniert vollständig offline (E18). Die Rückmeldungen der ersten Nutzung sind die Grundlage, um die Regeln aus SG-11 und SG-18 nachzujustieren.
 <!-- SECTION:DESCRIPTION:END -->
@@ -32,10 +32,10 @@ Zwei Zusagen aus der Architektur lassen sich erst mit echten Geräten belegen: D
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 Eine signierte Release-APK mit dem echten Lexikon (SG-10) ist lokal gebaut und nicht veröffentlicht
-- [ ] #2 Die APK ist auf beiden Geräten installiert, und je Person wurde eine vollständige Sitzung ohne Netzverbindung durchlaufen
+- [ ] #2 Die APK ist auf dem Gerät von Person A installiert, und eine vollständige Sitzung wurde ohne Netzverbindung durchlaufen
 - [ ] #3 Ein Update über die installierte App mit geänderter Lexikon-Version ist getestet: Der Lernstand bleibt erhalten
 - [ ] #4 Das Manifest der Release-APK enthält keine Internet-Berechtigung
-- [ ] #5 Die Rückmeldungen von Person A und Person B nach der ersten Nutzungswoche sind als Folge-Tasks erfasst
+- [ ] #5 Die Rückmeldungen von Person A nach der ersten Nutzungswoche sind als Folge-Tasks erfasst
 <!-- AC:END -->
 
 ## Definition of Done
@@ -52,4 +52,6 @@ Zwei Zusagen aus der Architektur lassen sich erst mit echten Geräten belegen: D
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-03 (Projekt-Review nach Abschluss m-0): Abhängigkeit zu SG-32 ergänzt. Die Lizenzen der Lexikon-Quellen verlangen eine Quellenangabe, sobald die APK auf die Geräte kommt (doc-6 Q5).
+
+2026-12-03 (aus SG-10.4, doc-2 Abschnitt 7): Das MVP enthält nur Spanisch, Schwedisch folgt nach dem MVP mit SG-33. Task darauf angepasst.
 <!-- SECTION:NOTES:END -->
