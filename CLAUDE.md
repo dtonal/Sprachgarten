@@ -93,7 +93,13 @@ Jeder Task läuft auf einem eigenen Branch in einem eigenen Git-Worktree und end
 - Worktree: Geschwisterordner außerhalb des Projekts, `../Sprachgarten-worktrees/<branch>`. Nie im Projektordner, sonst sehen Gradle, Android Studio und Backlog.md die Dateien doppelt.
 - Der Hauptordner bleibt immer auf `main`. Dort wird nur Backlog-Pflege ohne Umsetzung (Tasks anlegen, planen, starten) direkt committet und sofort gepusht. Ein ungepushter Commit auf `main` landet sonst im nächsten abgezweigten Task-Branch und mit dessen Squash-Merge unter falschem Titel auf GitHub.
 - Commit-Nachricht: `SG-<nr>: <Titel>`, Details als Aufzählung im Body. Die aktualisierte Task-Datei aus `backlog/` wird mit der Umsetzung zusammen committet.
-- Gemergt wird nur per Squash-Merge, nur durch den Entwickler. Claude Code merged nicht. Merge = Task Done. Das gilt bis SG-16: Danach werden PRs mit dem Label `low-risk` nach grünem CI und Claude-Review automatisch gemergt (`gh pr merge --auto`).
+- Gemergt wird nur per Squash-Merge. Merge = Task Done. Claude Code merged nie direkt. Ein PR ohne Label `low-risk` wird nur durch den Entwickler gemergt. Ein PR mit Label `low-risk` wird nach grünem CI und bestandenem Claude-Review von GitHub automatisch gemergt (Auto-Merge, SG-16; Regeln unten).
+- Auto-Merge mit `low-risk` (SG-16):
+  - `low-risk` ist ein PR nur, wenn er die Regeln aus doc-5 K12 erfüllt. Kurz: Er ändert nur Backlog-Dateien und Dokumente (nie `backlog/config.yml` oder doc-5), getesteten App-Code unter `app/src/main/`, `app/src/test/` und `app/src/androidTest/` (ohne `AndroidManifest.xml`) oder getesteten Tool-Code unter `tools/` (ohne `requirements*.txt`). Nie `low-risk` sind `CLAUDE.md`, `.claude/`, `.github/`, Gradle- und Build-Dateien, Abhängigkeiten, Lizenzdateien und PRs, die Tests löschen oder lockern.
+  - Claude Code entscheidet nach dieser Regel selbst und setzt das Label nur, wenn auch das lokale Review keine Hinweise mit Entscheidungsbedarf enthält (doc-5 K12). Im Zweifel kein Label.
+  - Das Label wird beim Erstellen des PRs gesetzt (`gh pr create --label low-risk`). Der Claude-Review startet nicht neu, wenn ein Label nachträglich dazukommt. Kommt das Label erst später dazu, wird `gh pr merge --auto` erst nach dem nächsten Push aufgerufen, wenn der Claude-Review mit Label erneut bestanden hat; sonst merged GitHub mit einem Review ohne die `low-risk`-Regeln.
+  - Danach `gh pr merge <nr> --auto --squash`. Der Befehl ist in `.claude/settings.json` nicht freigegeben und fragt den Entwickler jedes Mal; er wird nur mit Label `low-risk` aufgerufen. Wird das Label entfernt, auch `gh pr merge <nr> --disable-auto` ausführen.
+  - Ist ein Check rot, merged GitHub nicht. Die Sitzung behebt die Befunde im Branch und pusht; Auto-Merge bleibt aktiv und greift beim nächsten grünen Durchlauf.
 - Branch-Schutz (SG-15): Das Ruleset `main-schutz` auf GitHub verlangt für `main` einen PR mit Squash-Merge und die grünen Pflicht-Checks `Build, Tests, Lint` und `Claude Review` (beide aus GitHub Actions), sperrt Force-Pushes und das Löschen von `main`. Ein PR muss vor dem Merge nicht auf dem neuesten `main` stehen. Die Rolle Repository-Admin darf die Regeln umgehen (Bypass). Den Bypass nutzen nur zwei Fälle: Backlog-Pflege ohne Umsetzung als direkter Push auf `main` und PRs, die `claude-review.yml` ändern. Claude Code arbeitet mit dem Admin-Login des Entwicklers, hält sich aber selbst an die Regeln: kein `gh pr merge --admin`, keine anderen direkten Pushes auf `main`, keine Änderung am Ruleset ohne Auftrag. Läuft der Claude-Review-Job wegen seiner Bedingung nicht (z. B. ein PR aus einem fremden Fork), meldet GitHub den Check als übersprungen und damit als erfüllt; CI bleibt Pflicht, und gemergt wird nur durch den Entwickler.
 
 ### Ablauf
@@ -124,8 +130,9 @@ Jeder Task läuft auf einem eigenen Branch in einem eigenen Git-Worktree und end
    git push -u origin <branch>
    gh pr create --title "SG-<nr>: <Titel>" --body-file <datei>
    ```
-   Die Beschreibung folgt `.github/pull_request_template.md` und wird als Datei im Scratchpad übergeben, nicht im Repo.
+   Die Beschreibung folgt `.github/pull_request_template.md` und wird als Datei im Scratchpad übergeben, nicht im Repo. Bei einem `low-risk`-PR kommt `--label low-risk` dazu, danach `gh pr merge <nr> --auto --squash` (Grundregeln).
 6. **Review und Merge** durch den Entwickler (Squash). Änderungswünsche werden im selben Branch umgesetzt.
+   Bei einem `low-risk`-PR wartet die Sitzung im Hintergrund auf den Merge, z. B. mit `gh pr checks <nr> --watch --required` und danach `gh pr view <nr> --json state`. Ist der PR `MERGED`, räumt dieselbe Sitzung auf (Schritt 7). Wurde sie im Worktree gestartet, führt sie die Befehle mit `git -C <Hauptordner>` aus. Lässt sich der Ordner nur wegen der eigenen Sitzung nicht löschen, nennt sie dem Entwickler die restlichen Befehle. Bleibt ein Check rot, behebt sie die Befunde (Grundregeln).
 7. **Aufräumen** (im Hauptordner; eine Sitzung, die im Worktree gestartet wurde, vorher beenden, eine im Hauptordner gestartete Sitzung kehrt in den Hauptordner zurück):
    ```
    git worktree remove ../Sprachgarten-worktrees/<branch>

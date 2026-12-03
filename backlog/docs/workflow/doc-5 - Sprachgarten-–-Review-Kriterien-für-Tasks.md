@@ -9,7 +9,7 @@ tags:
 ---
 # Sprachgarten – Review-Kriterien für Tasks
 
-*Ergebnis von SG-13 · Grundlage: CLAUDE.md (Arbeitsablauf, Architekturregeln, Datenschutz), `backlog/config.yml` (Definition of Done), doc-3 E19 · Status: Startstand (02.12.2026)*
+*Ergebnis von SG-13 · Grundlage: CLAUDE.md (Arbeitsablauf, Architekturregeln, Datenschutz), `backlog/config.yml` (Definition of Done), doc-3 E19 · Status: Startstand (02.12.2026), K12 um das Label `low-risk` erweitert mit SG-16 (03.12.2026)*
 
 Dieses Dokument legt fest, was das Review eines Tasks prüft und welche Befunde einen Merge blockieren. Es ist die einzige Quelle für die Prüfkriterien. Zwei Stellen verweisen darauf und wiederholen die Kriterien nicht:
 
@@ -143,15 +143,30 @@ Das Repo ist öffentlich (doc-3 E19). Geprüft wird der gesamte Diff einschließ
 
 K11 kennt keine Hinweis-Stufe.
 
-### K12 – PR-Beschreibung
+### K12 – PR-Beschreibung und Label
 
-Gilt nur, wenn ein PR existiert.
+Gilt nur, wenn ein PR existiert. Die Labels zeigt `gh pr view <nr> --json labels`.
 
 - H: Die Beschreibung folgt nicht `.github/pull_request_template.md`, die Akzeptanzkriterien im PR weichen von der Task-Datei ab, oder „Prüfung“ nennt nicht, was ausgeführt wurde.
 
+**Label `low-risk`** (SG-16): Ein PR mit diesem Label wird nach grünen Pflicht-Checks ohne Blick des Entwicklers automatisch gemergt. Das Review ist dann die letzte Prüfung. Zusätzlich gilt:
+
+- B: Der Diff ändert eine Datei außerhalb der erlaubten Pfade. Erlaubt sind nur:
+  - `backlog/` außer `backlog/config.yml` und diesem Dokument (doc-5),
+  - `README.md` im Wurzelordner,
+  - `app/src/main/` außer `AndroidManifest.xml`, `app/src/test/`, `app/src/androidTest/`,
+  - `tools/` außer `requirements*.txt`.
+
+  Nie `low-risk` sind damit unter anderem `CLAUDE.md`, `.claude/`, `.github/`, `gradle/`, `gradlew*`, `*.gradle.kts`, `.editorconfig`, `.gitignore`, Lizenzdateien und Abhängigkeiten.
+- B: Der Diff ändert Code unter `app/src/main/` oder `tools/` (nicht nur Ressourcen oder Dokumentation), ohne dass Tests für die geänderte Logik im Diff stehen oder schon bestehen. Grundlage ist K4 mit grünem CI und K5 bzw. für Tool-Code dieselbe Frage sinngemäß.
+- B: Der Diff löscht oder lockert bestehende Tests, insbesondere `ArchitectureTest`.
+- B: Das Review enthält einen Hinweis unter K2, K7 oder K8 oder einen anderen Hinweis, nach dem der Entwickler vor dem Merge etwas prüfen oder entscheiden müsste. Bei `low-risk` ist niemand da, der diese Entscheidung trifft. Der Befund nennt die betroffenen Hinweise.
+
+Reine Informations-Hinweise ohne Entscheidungsbedarf (z. B. K1-Format, K3 bei alten Tasks ohne DoD-Punkte) blockieren auch bei `low-risk` nicht. Ohne das Label gelten diese zusätzlichen Regeln nicht.
+
 ## Ergebnis
 
-- **Bestanden**: kein blockierender Befund. Hinweise dürfen offen bleiben; der Entwickler entscheidet, ob sie vor dem Merge behoben werden.
+- **Bestanden**: kein blockierender Befund. Hinweise dürfen offen bleiben; der Entwickler entscheidet, ob sie vor dem Merge behoben werden. Bei einem PR mit Label `low-risk` gibt es nach K12 keine offenen Hinweise mit Entscheidungsbedarf.
 - **Blockiert**: mindestens ein blockierender Befund. Die umsetzende Sitzung behebt ihn im selben Branch; danach wird erneut geprüft.
 
 ## Ausgabeformat
@@ -167,7 +182,7 @@ Geprüft: <Branch oder PR>, Stand <Commit-Kurz-Hash>
 |---|---|
 | K1 Task-Bezug | ok / Hinweis / blockiert / entfällt |
 | … | … |
-| K12 PR-Beschreibung | … |
+| K12 PR-Beschreibung und Label | … |
 
 Blockierend:
 - K<n>: <Befund> (<Beleg>)
@@ -201,7 +216,7 @@ Nach Schritt 4 des Arbeitsablaufs (Task abgeschlossen und committet), vor Push u
 4. **Ergebnis**:
    - `BESTANDEN`: Task-Datei mit dem Review committen, dann Push und PR. Ob offene Hinweise vorher behoben werden, entscheidet der Entwickler.
    - `BLOCKIERT`: Befunde im selben Branch beheben, committen, Review erneut anstoßen.
-5. **Merge** wie bisher durch den Entwickler (Squash).
+5. **Merge** durch den Entwickler (Squash), bei einem PR mit Label `low-risk` automatisch nach grünen Pflicht-Checks (Ablauf in CLAUDE.md). Hat das lokale Review Hinweise mit Entscheidungsbedarf (K12), bekommt der PR das Label nicht.
 
 ### Ohne laufende Sitzung
 
@@ -221,4 +236,4 @@ Der Befehl ist auch nötig, wenn der Agent der laufenden Sitzung nicht bekannt i
 
 ### Ausblick
 
-Mit SG-14 läuft dieselbe Prüfung nach diesem Dokument automatisch als GitHub Action auf jedem PR und postet das Review dort. Ausnahme: PRs, die `.github/workflows/claude-review.yml` ändern, bekommen kein Review und einen roten Check (siehe CLAUDE.md). Ab SG-15/SG-16 entscheidet ihr Ergebnis über den Merge mit. Das lokale Review bleibt die Vorprüfung, damit ein PR nicht erst auf GitHub scheitert.
+Mit SG-14 läuft dieselbe Prüfung nach diesem Dokument automatisch als GitHub Action auf jedem PR und postet das Review dort. Ausnahme: PRs, die `.github/workflows/claude-review.yml` ändern, bekommen kein Review und einen roten Check (siehe CLAUDE.md). Seit SG-15 ist ihr Check Pflicht für den Merge, seit SG-16 merged GitHub PRs mit Label `low-risk` nach bestandenem Review und grünem CI automatisch. Der Workflow liest dieses Dokument aus dem PR-Branch; deshalb ist ein PR, der doc-5 ändert, nie `low-risk` (K12). Das lokale Review bleibt die Vorprüfung, damit ein PR nicht erst auf GitHub scheitert.
