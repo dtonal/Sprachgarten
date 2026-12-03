@@ -4,6 +4,7 @@ title: Ersteinrichtung, Sitzungsstart und Fortschrittsanzeige umsetzen
 status: To Do
 assignee: []
 created_date: '2026-12-02T18:38:07Z'
+updated_date: '2026-12-03T06:10:07Z'
 labels:
   - app
   - ui
@@ -36,3 +37,9 @@ Vor jeder Sitzung wählt der Lernende eine Dauer (z. B. 10 oder 20 Minuten, doc-
 - [ ] #5 ViewModels sind mit Unit-Tests abgedeckt
 - [ ] #6 Im Emulator geprüft: Ersteinrichtung, Sitzungsstart und Fortschrittsanzeige, mit Screenshot-Nachweis
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-03 (aus SG-10.1, doc-6): Die APK enthält das Lexikon unter CC BY-SA 4.0 (Quellen: FrequencyWords/OpenSubtitles, Kelly-Liste, Tatoeba). Die App braucht einen kurzen Quellen- und Lizenzhinweis, z. B. auf einem Info-Bildschirm (UI-Texte über strings.xml).
+<!-- SECTION:NOTES:END -->

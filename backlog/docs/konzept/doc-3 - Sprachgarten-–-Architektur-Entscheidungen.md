@@ -252,6 +252,8 @@ Sprachgarten/        Repository-Wurzel
    - Rohdaten, JSON und SQLite stehen in `.gitignore` und werden privat gesichert und versioniert (z. B. privates Zweit-Repo oder Cloud-Speicher, Entscheidung in SG-10).
    - CI und Unit-Tests laufen gegen ein kleines, selbst geschriebenes Testlexikon im Repo.
    - Die Entscheidung je Quelle fällt in SG-10.1.
+
+   **Ergebnis aus SG-10.1 (doc-6, 03.12.2026):** Alle gewählten Quellen (FrequencyWords, Kelly-Liste, Tatoeba) erlauben die Weitergabe. Die Lexikon-Daten liegen im öffentlichen Repo unter CC BY-SA 4.0 mit Quellenangabe; die private Ablage wird nicht gebraucht.
 3. **Keine öffentlichen Builds.** Die APK wird nicht als GitHub-Release oder Actions-Artefakt veröffentlicht, weil sie das Lexikon (und nach dem MVP evtl. Keys, siehe E16) enthält. Verteilung weiter nur per Hand auf die beiden Geräte.
 4. **GitHub Actions absichern.** Workflows aus Fork-PRs externer Personen laufen nur nach Freigabe (Repo-Einstellung `approval_policy = all_external_contributors`, gesetzt am 02.12.2026). Die Claude-Code-Action (SG-14) reagiert nur auf PRs und Kommentare des Repo-Besitzers, damit Fremde keine Läufe auf Kosten des Entwicklers auslösen oder Claude über Kommentare Anweisungen unterschieben können.
 5. **Rückweg möglich, aber nicht vollständig.** Das Repo kann jederzeit wieder privat gestellt werden; bis dahin erstellte Klone und Forks bleiben jedoch bestehen.
@@ -269,4 +271,4 @@ Sprachgarten/        Repository-Wurzel
 - Backend und KI-Anbieter nach dem MVP (E16)
 - Offline-Verhalten der Sprachausgabe nach dem Umstieg auf Cloud-TTS (E18)
 - ~~Regeln für Übungsleiter und Wiederholung (SG-11)~~ → entschieden in doc-4
-- Lizenz für den eigenen Code (E19)
+- Lizenz für den eigenen Code (E19) – die Lexikon-Daten stehen unabhängig davon unter CC BY-SA 4.0 (doc-6)

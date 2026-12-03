@@ -225,7 +225,7 @@ Der Lernende gibt nur ein Zeitbudget an (z. B. 20 Minuten). Die App stellt die S
 - **Spanisch: Spanien oder Lateinamerika als Standardvariante?** → Spanien, `es-ES` (doc-3 E14).
 - **Wie genau wird eine einzelne Übung bewertet (exakt, tolerant, LLM)?** → automatisch aus der Antwort, ohne Selbsteinschätzung (doc-3 E12); regelbasiert und offline, Regeln in doc-4 (SG-11). Ein LLM als Prüfer zur Laufzeit ist bewusst erst nach dem MVP vorgesehen (doc-4 R14).
 - **Welche Gewichtung zwischen den Übungsarten im Sitzungsplaner?** → Im MVP gibt es nur die Übungsleiter (doc-2); Mischung aus Wiederholungen und neuen Wörtern siehe SG-18.
-- **Datenquellen für Lexikon und Texte: Lizenzen und Verfügbarkeit prüfen** → Lexikon in SG-10.1 (unter den Bedingungen von doc-3 E19); Textquellen erst nach dem MVP.
+- **Datenquellen für Lexikon und Texte: Lizenzen und Verfügbarkeit prüfen** → Lexikon entschieden in doc-6 (SG-10.1); Textquellen erst nach dem MVP.
 
 ## 13. MVP
 
