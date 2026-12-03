@@ -1,0 +1,107 @@
+{
+  "formatVersion": 1,
+  "language": "sv",
+  "variant": "sv-SE",
+  "note": "Hand-written example for doc-7 (SG-10.2). Ranks and levels are illustrative, not taken from a source.",
+  "entries": [
+    {
+      "id": "sv-000001",
+      "status": "enriched",
+      "kind": "word",
+      "lemma": "prata",
+      "pos": "verb",
+      "rank": 210,
+      "meanings": ["sprechen", "reden"],
+      "examples": [
+        {
+          "text": "Vi [[pratade]] länge i går.",
+          "translation": "Wir haben gestern lange geredet."
+        }
+      ],
+      "level": "A1"
+    },
+    {
+      "id": "sv-000002",
+      "status": "enriched",
+      "kind": "word",
+      "lemma": "hus",
+      "pos": "noun",
+      "rank": 330,
+      "gender": ["neuter"],
+      "meanings": ["das Haus"],
+      "examples": [
+        {
+          "text": "Vårt [[hus]] är gammalt.",
+          "translation": "Unser Haus ist alt."
+        },
+        {
+          "text": "[[Huset]] ligger nära sjön.",
+          "translation": "Das Haus liegt in der Nähe des Sees."
+        }
+      ],
+      "level": "A1",
+      "tags": ["wohnen"]
+    },
+    {
+      "id": "sv-000003",
+      "status": "enriched",
+      "kind": "word",
+      "lemma": "tack",
+      "pos": "interjection",
+      "rank": 95,
+      "meanings": ["danke"],
+      "examples": [
+        {
+          "text": "[[Tack]] för hjälpen!",
+          "translation": "Danke für die Hilfe!"
+        }
+      ],
+      "level": "A1",
+      "tags": ["höflichkeit"]
+    },
+    {
+      "id": "sv-000004",
+      "status": "enriched",
+      "kind": "phrase",
+      "lemma": "hur mår du?",
+      "rank": 150,
+      "meanings": ["wie geht es dir?"],
+      "examples": [],
+      "level": "A1",
+      "tags": ["begrüßung"]
+    },
+    {
+      "id": "sv-000005",
+      "status": "enriched",
+      "kind": "phrase",
+      "lemma": "ha ont i",
+      "rank": 1320,
+      "meanings": ["Schmerzen haben in", "weh tun"],
+      "examples": [
+        {
+          "text": "Jag [[har ont i]] huvudet.",
+          "translation": "Ich habe Kopfschmerzen."
+        }
+      ],
+      "level": "A2",
+      "tags": ["gesundheit"]
+    },
+    {
+      "id": "sv-000006",
+      "status": "raw",
+      "kind": "word",
+      "lemma": "bil",
+      "pos": "noun",
+      "rank": 405,
+      "gender": ["common"]
+    },
+    {
+      "id": "sv-000007",
+      "status": "deprecated",
+      "replacedBy": "sv-000005",
+      "kind": "phrase",
+      "lemma": "ha ont",
+      "rank": 1400
+    }
+  ]
+}
