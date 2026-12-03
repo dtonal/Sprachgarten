@@ -173,7 +173,14 @@ Sprachgarten-lexikon/
 
 `enrich_batch.py` schickt viele Pakete auf einmal über die Message-Batches-API der Claude-API (doc-3 E15). Die Batch-API kostet die Hälfte der normalen Preise und liefert die Ergebnisse meist innerhalb einer Stunde, spätestens nach 24 Stunden. Modell, Denkaufwand und Preise für die Kostenschätzung stehen in `lexicon_tools/batch.py`.
 
-**Anmeldung:** Das Skript nutzt die Standard-Anmeldung des Anthropic-SDK. Der Entwickler meldet sich mit `ant auth login` an oder setzt `ANTHROPIC_API_KEY` als Benutzer-Umgebungsvariable, nie in einer Datei im Projektordner (CLAUDE.md, Abschnitt „Secrets“). Ein Ausgabenlimit in der Anthropic-Console begrenzt die Kosten.
+**Wer was ausführt:** `submit` und `collect` brauchen den API-Key und laufen nur beim Entwickler, in einem eigenen Terminal außerhalb von Claude Code (CLAUDE.md, Abschnitt „Secrets“). Der Key gilt nur für diese Terminal-Sitzung, z. B. in PowerShell:
+
+```powershell
+$env:ANTHROPIC_API_KEY = "<Key aus dem Passwortmanager>"
+python tools/lexicon/enrich_batch.py submit --data-dir ../Sprachgarten-lexikon --language es --kind enrich
+```
+
+Mit dem Schließen des Fensters ist der Key weg. Alle anderen Befehle, auch `submit --dry-run`, brauchen keinen Key; sie kann Claude Code ausführen. Ein Ausgabenlimit in der Anthropic-Console begrenzt die Kosten.
 
 ```
 python tools/lexicon/enrich_batch.py prepare --data-dir ../Sprachgarten-lexikon --language es --count 10

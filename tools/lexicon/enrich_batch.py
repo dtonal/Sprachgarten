@@ -10,9 +10,9 @@ Usage:
     python tools/lexicon/enrich_batch.py status  --data-dir <folder> --language es
 
 The folder may also be given in the environment variable SPRACHGARTEN_LEXICON_DIR.
-`submit` and `collect` call the API with the default credentials of the Anthropic SDK
-(`ant auth login` or ANTHROPIC_API_KEY, never a file in the project folder; CLAUDE.md,
-section "Secrets"). All other commands, and `submit --dry-run`, work offline.
+`submit` and `collect` call the API with ANTHROPIC_API_KEY. Only the developer runs them, in
+a terminal outside Claude Code with the key set for that terminal session only (CLAUDE.md,
+section "Secrets"). All other commands, and `submit --dry-run`, work offline without a key.
 See tools/lexicon/README.md, section "Anreicherung über die Batch-API".
 """
 

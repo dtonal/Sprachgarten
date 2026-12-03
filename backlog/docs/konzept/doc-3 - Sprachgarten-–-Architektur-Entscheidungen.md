@@ -211,7 +211,7 @@ Der Status „unbekannt“ wird nicht gespeichert: Ein Eintrag ohne Lernstand is
 
 **Folgerungen:**
 
-- Der API-Key ist ein Secret nach den Regeln aus SG-3: Er liegt nie im Projektordner, der Entwickler legt ihn selbst ab (Anmeldung mit `ant auth login` oder Benutzer-Umgebungsvariable), Claude Code liest ihn nicht. Nur das Anreicherungs-Skript nutzt ihn. App und CI kommen weiter ohne KI-Key aus; die Regeln für KI-Keys in der App nach dem MVP bleiben bei E16.
+- Der API-Key ist ein Secret nach den Regeln aus SG-3. Claude Code bekommt keinen Zugriff darauf: Eine dauerhafte Umgebungsvariable oder ein Anmeldeprofil wäre für Claude Code lesbar, weil es mit den Rechten des Entwicklers arbeitet. Deshalb führt nur der Entwickler die Befehle mit API-Zugriff (`submit`, `collect`) in einem eigenen Terminal aus und setzt den Key nur für diese Terminal-Sitzung. Alles andere (Pakete vorbereiten, Ergebnisse prüfen und übernehmen) erledigt Claude Code ohne Key. Einzelheiten in der CLAUDE.md, Abschnitt „Secrets“. App und CI kommen weiter ohne KI-Key aus; die Regeln für KI-Keys in der App nach dem MVP bleiben bei E16.
 - An die API gehen nur Einträge der Wortlisten (Lemma, Wortart, Rang) und die Arbeitsanweisung, keine personenbezogenen Daten.
 - Ein Ausgabenlimit in der Anthropic-Console begrenzt die Kosten.
 - Damit das Lexikon wiederholbar entsteht (SG-10, AC #3), liegen Arbeitsanweisung, Paketaufteilung, Prüfregeln und das Skript im Repository. Die Ergebnisse werden als JSON im Austauschformat versioniert (Ablageort nach E19, private Ablage).
