@@ -153,7 +153,7 @@ Gilt nur, wenn ein PR existiert. Die Labels zeigt `gh pr view <nr> --json labels
 
 - B: Der Diff ändert eine Datei außerhalb der erlaubten Pfade. Erlaubt sind nur:
   - `backlog/` außer `backlog/config.yml` und diesem Dokument (doc-5),
-  - `README.md` und weitere `*.md` unter `tools/`,
+  - `README.md` im Wurzelordner,
   - `app/src/main/` außer `AndroidManifest.xml`, `app/src/test/`, `app/src/androidTest/`,
   - `tools/` außer `requirements*.txt`.
 

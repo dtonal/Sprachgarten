@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-02T09:47:19Z'
-updated_date: '2026-12-03T14:33:22Z'
+updated_date: '2026-12-03T14:35:03Z'
 labels:
   - workflow
 milestone: m-0
@@ -78,6 +78,38 @@ Schritte:
 - Dieser PR ist nicht low-risk (CLAUDE.md, doc-5, .github/), Merge durch den Entwickler.
 
 DoD: #1–#4 entfallen, der Diff ändert nur Markdown-Dokumente, die PR-Vorlage und die Task-Datei, keinen Code und keine UI. #6: Diff auf private Daten geprüft, keine gefunden.
+
+### Review SG-16 (Projektmanager, 2026-12-03)
+
+Geprüft: Branch `sg-16-auto-merge`, Stand 25d6d19
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | Hinweis |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | entfällt |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | Hinweis |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K2: AC #2 (Auto-Merge aktiv) und AC #4 (Label `low-risk` existiert) sind nur über die Notizen mit Befehl belegt. Mit den lesenden Befehlen des Reviewers (kein `gh api`, kein `gh label list`) ließ sich die Repo-Einstellung nicht unabhängig prüfen. AC #1, #3 und #5 sind durch Notizen bzw. Diff (CLAUDE.md Grundregeln, doc-5 K12) erfüllt.
+- K7: doc-5 K12, erlaubte Pfade: „`README.md` und weitere `*.md` unter `tools/`“ ist mehrdeutig. Im Repo gibt es kein `README.md` im Wurzelordner, nur `tools/lexicon/README.md`; gemeint ist vermutlich das künftige Wurzel-README (SG-31). Zudem ist `*.md` unter `tools/` schon von „`tools/` außer `requirements*.txt`“ abgedeckt. Klarer wäre „`README.md` im Wurzelordner“.
+- K7: CLAUDE.md fasst die Pfadregel als „getesteten App-Code unter `app/src/` (ohne `AndroidManifest.xml`)“ zusammen, doc-5 K12 erlaubt nur `app/src/main/`, `app/src/test/` und `app/src/androidTest/`. Andere Source-Sets (z. B. `app/src/debug/`) wären nach CLAUDE.md erlaubt, nach doc-5 blockiert. Maßgeblich ist doc-5; die Kurzfassung sollte dazu passen.
+- K7: CLAUDE.md Grundregeln: „Ein später gesetztes Label wirkt deshalb erst mit dem nächsten Push.“ Nicht ausdrücklich geregelt ist, dass `gh pr merge --auto` bei nachträglich gesetztem Label erst nach diesem Push aufgerufen werden darf. Sonst merged GitHub auf Basis eines Reviews, das die `low-risk`-Regeln aus K12 nicht angewendet hat, weil der vorhandene Claude-Review-Check schon grün ist. Ein Satz dazu würde die Lücke schließen.
+
+REVIEW-ERGEBNIS: BESTANDEN
+
+Nach dem Review behoben (2026-12-03): K7-Hinweise umgesetzt. doc-5 K12 erlaubt jetzt eindeutig README.md im Wurzelordner (Dokumente unter tools/ deckt die tools-Regel ab). Die Kurzfassung in CLAUDE.md nennt dieselben App-Pfade wie doc-5 (app/src/main/, app/src/test/, app/src/androidTest/). CLAUDE.md regelt, dass bei nachträglich gesetztem Label gh pr merge --auto erst nach dem nächsten Push und erneut bestandenem Review aufgerufen wird. K2-Hinweis: Repo-Einstellung und Label sind mit den gh-api-Ausgaben in den Notizen belegt; der Reviewer kann sie mit seinen lesenden Befehlen nicht abrufen.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
