@@ -4,7 +4,7 @@ title: Lexikon-Datenbank in der App bereitstellen
 status: To Do
 assignee: []
 created_date: '2026-12-02T18:36:51Z'
-updated_date: '2026-12-03T15:05:26Z'
+updated_date: '2026-12-03T19:02:15Z'
 labels:
   - app
   - daten
@@ -46,3 +46,9 @@ Room übernimmt eine Asset-Datenbank nur beim ersten Anlegen. Wie eine neue Lexi
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-03 (aus SG-23): core.model enthält jetzt das Lexikon-Domänenmodell LexiconEntry, ExampleSentence und EntryKind nach doc-7 F2/F6. Die Lernregeln in core.learner arbeiten auf diesem Typ; die Lexikon-DB bildet ihre Tabellen darauf ab (Beispielsätze mit Markierung [[…]], deprecated als Flag).
+<!-- SECTION:NOTES:END -->
