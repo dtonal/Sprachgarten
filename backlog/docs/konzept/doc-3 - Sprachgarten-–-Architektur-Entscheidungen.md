@@ -10,7 +10,7 @@ tags:
 ---
 # Sprachgarten – Architektur-Entscheidungen
 
-*Ergebnis von SG-2 · Grundlage: doc-1 (Konzeptentwurf), doc-2 (Vision & MVP) · Status: entschieden (Stand 01.12.2026, E19 ergänzt am 02.12.2026, Verweis auf doc-6 am 03.12.2026)*
+*Ergebnis von SG-2 · Grundlage: doc-1 (Konzeptentwurf), doc-2 (Vision & MVP) · Status: entschieden (Stand 01.12.2026, E19 ergänzt am 02.12.2026, Verweis auf doc-6 und Lizenz in E19 am 03.12.2026)*
 
 Jede Entscheidung folgt dem Muster „Wir nehmen X, weil Y“. Bewusst vertagte Punkte stehen am Ende.
 
@@ -255,7 +255,12 @@ Sprachgarten/        Repository-Wurzel
 3. **Keine öffentlichen Builds.** Die APK wird nicht als GitHub-Release oder Actions-Artefakt veröffentlicht, weil sie das Lexikon (und nach dem MVP evtl. Keys, siehe E16) enthält. Verteilung weiter nur per Hand auf die beiden Geräte.
 4. **GitHub Actions absichern.** Workflows aus Fork-PRs externer Personen laufen nur nach Freigabe (Repo-Einstellung `approval_policy = all_external_contributors`, gesetzt am 02.12.2026). Die Claude-Code-Action (SG-14) reagiert nur auf PRs und Kommentare des Repo-Besitzers, damit Fremde keine Läufe auf Kosten des Entwicklers auslösen oder Claude über Kommentare Anweisungen unterschieben können.
 5. **Rückweg möglich, aber nicht vollständig.** Das Repo kann jederzeit wieder privat gestellt werden; bis dahin erstellte Klone und Forks bleiben jedoch bestehen.
-6. **Keine Lizenzdatei vorerst.** Ohne LICENSE darf der Code angesehen, aber nicht weiterverwendet werden. Ob eine Open-Source-Lizenz hinzukommt, ist bewusst offen.
+6. **Apache License 2.0 für den eigenen Inhalt** (entschieden am 03.12.2026, SG-30). Ursprünglich gab es bewusst keine Lizenzdatei (Code nur ansehen, nicht weiterverwenden). Jetzt gilt:
+   - Das ganze Repository steht unter Apache-2.0: Code, Dokumente, Backlog und selbst erstellte Testdaten. `LICENSE` enthält den unveränderten Standardtext, damit GitHub die Lizenz erkennt.
+   - Rechteinhaber ist das Handle `dtonal`, kein Klarname (Bedingung 1). Es steht in `NOTICE`.
+   - Fremde Inhalte fallen nicht darunter. `THIRD_PARTY_NOTICES.md` nennt sie: die Lexikon-Daten mit ihren eigenen Lizenzen (Kelly-Liste, ELELex, doc-6), die selbst nicht im Repo liegen, sowie Gradle Wrapper und Standard-Icons.
+   - Begründung: Eine Standardlizenz macht klar, was mit dem öffentlichen Code erlaubt ist, statt es offen zu lassen. Apache-2.0 verlangt im Lizenztext keinen Namen, enthält eine Patentklausel und ist im Android-Umfeld üblich (AndroidX, Gradle); mit den Abhängigkeiten gibt es keine Konflikte. Eine Copyleft-Lizenz (GPL) brächte für ein Eigengebrauchsprojekt keinen Vorteil, „alle Rechte vorbehalten“ keinen Schutz, den das Projekt braucht.
+   - Die Lizenzen der Lexikon-Daten bleiben getrennt. Gelangen abgeleitete Daten später doch ins Repo, stehen sie unter der Lizenz ihrer Quelle (z. B. CC BY-NC-SA 4.0 für das spanische Lexikon), nicht unter Apache-2.0.
 7. **PRs und Merges eingeschränkt** (gesetzt am 02.12.2026 nach SG-12). Fremde Konten dürfen Issues und Kommentare schreiben, aber keine PRs mehr anlegen:
    - PRs dürfen nur Collaborators anlegen (`pull_request_creation_policy = collaborators_only`). Einziger Collaborator ist der Entwickler; Claude Code pusht mit dessen Konto. Fremder Code und fremde PR-Texte gelangen so gar nicht erst in Review-Läufe (zweite Schutzschicht zu Bedingung 4).
    - Nur Squash-Merge ist erlaubt, Commit-Titel ist der PR-Titel (`allow_merge_commit = false`, `allow_rebase_merge = false`, `squash_merge_commit_title = PR_TITLE`). Das setzt die Merge-Regel aus CLAUDE.md technisch durch.
@@ -269,4 +274,4 @@ Sprachgarten/        Repository-Wurzel
 - Backend und KI-Anbieter nach dem MVP (E16)
 - Offline-Verhalten der Sprachausgabe nach dem Umstieg auf Cloud-TTS (E18)
 - ~~Regeln für Übungsleiter und Wiederholung (SG-11)~~ → entschieden in doc-4
-- Lizenz für den eigenen Code (E19)
+- ~~Lizenz für den eigenen Code (E19)~~ → entschieden in E19, Bedingung 6 (Apache-2.0)
