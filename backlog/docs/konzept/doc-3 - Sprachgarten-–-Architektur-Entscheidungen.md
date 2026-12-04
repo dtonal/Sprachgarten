@@ -10,7 +10,7 @@ tags:
 ---
 # Sprachgarten – Architektur-Entscheidungen
 
-*Ergebnis von SG-2 · Grundlage: doc-1 (Konzeptentwurf), doc-2 (Vision & MVP) · Status: entschieden (Stand 01.12.2026, E19 ergänzt am 02.12.2026, Verweis auf doc-6 und Lizenz in E19 am 03.12.2026, Antwortprotokoll und Sitzungsdaten in E7/E11 am 03.12.2026)*
+*Ergebnis von SG-2 · Grundlage: doc-1 (Konzeptentwurf), doc-2 (Vision & MVP) · Status: entschieden (Stand 01.12.2026, E19 ergänzt am 02.12.2026, Verweis auf doc-6 und Lizenz in E19 am 03.12.2026, Antwortprotokoll und Sitzungsdaten in E7/E11 am 03.12.2026, E15 geändert am 03.12.2026, Startpaket in E15 und Folgerung in E16 am 04.12.2026)*
 
 Jede Entscheidung folgt dem Muster „Wir nehmen X, weil Y“. Bewusst vertagte Punkte stehen am Ende.
 
@@ -20,6 +20,7 @@ Jede Entscheidung folgt dem Muster „Wir nehmen X, weil Y“. Bewusst vertagte 
 
 - Android, Installation per APK, kein Play Store
 - MVP rein lokal: kein LLM und kein Backend zur Laufzeit, kein Konto, kein Sync
+- MVP nur mit Spanisch, Schwedisch folgt danach (doc-2 Abschnitt 7, seit 03.12.2026); die Architektur bleibt mehrsprachig
 - Ein Profil pro Gerät
 
 ---
@@ -204,16 +205,20 @@ Der Status „unbekannt“ wird nicht gespeichert: Ein Eintrag ohne Lernstand is
 
 ## E15 – KI für die Lexikon-Aufbereitung (MVP)
 
-**Entscheidung:** Die einmalige KI-Anreicherung des Lexikons (Übersetzungen, Beispielsätze, Markierung des Zielworts, feste Wendungen) erledigt Claude direkt über Claude Code, in überschaubaren Paketen. Es gibt dafür keinen eigenen API-Zugang und kein Skript, das eine KI-API aufruft.
+**Entscheidung (geändert am 03.12.2026, SG-10.4):** Die einmalige KI-Anreicherung des Lexikons (Übersetzungen, Genus, Hinweise, Beispielsätze mit Markierung des Zielworts) läuft über die **Claude-API mit der Message-Batches-API**. Ein Python-Skript unter `tools/lexicon/` schickt die Pakete mit der Arbeitsanweisung als Prompt ab, holt die Ergebnisse und gibt sie an dieselbe Prüfung und Übernahme weiter, die auch für das Probepaket galt (`enrich.py check` und `merge`). Modell ist das jeweils aktuelle Opus-Modell (derzeit Claude Opus 5.5). Eine zweite Prüfrunde über die API sieht jedes Paket auf falsche Übersetzungen, falsches Genus und unnatürliche Sätze durch.
 
-**Begründung:** Claude Code ist ohnehin im Einsatz, also kein zusätzlicher Key, kein Abo und keine Secret-Verwaltung. Die Aufbereitung läuft einmalig und außerhalb der App, da lohnt eine eigene API-Anbindung nicht.
+**Begründung:** Das Probepaket in Claude Code (je 50 Einträge Spanisch und Schwedisch) hat gezeigt, dass Werkzeug und Arbeitsanweisung tragen. Der volle Umfang von rund 43 Paketen je Sprache würde aber viele Sitzungen und das Claude-Abo des Entwicklers belasten. Die Batch-API kostet die Hälfte der normalen API-Preise; die Schätzung für das spanische Lexikon einschließlich zweiter Prüfrunde liegt bei etwa 10–20 $. Das ist die in der ursprünglichen Fassung vorgesehene Rückfallebene. Seit dem 04.12.2026 wird im MVP nur das Startpaket von ca. 300 Einträgen angereichert (doc-6 Q4); die Kosten sinken entsprechend. Weil weder der Entwickler noch Person A die Ergebnisse sprachlich prüfen können, wird das stärkste Modell genutzt statt eines günstigeren.
 
 **Folgerungen:**
 
-- Im MVP gibt es nirgends einen KI-API-Key – weder in der App noch in den Tools (relevant für SG-3).
-- Damit das Lexikon trotzdem wiederholbar entsteht (SG-10, AC #3), werden die Arbeitsanweisungen (Prompts), die Aufteilung in Pakete und die Prüfregeln im Repository abgelegt. Die Ergebnisse werden als JSON im Austauschformat versioniert (Ablageort nach E19).
+- Der API-Key ist ein Secret nach den Regeln aus SG-3. Claude Code bekommt keinen Zugriff darauf: Eine dauerhafte Umgebungsvariable oder ein Anmeldeprofil wäre für Claude Code lesbar, weil es mit den Rechten des Entwicklers arbeitet. Deshalb führt nur der Entwickler die Befehle mit API-Zugriff (`submit`, `collect`) in einem eigenen Terminal aus und setzt den Key nur für diese Terminal-Sitzung. Alles andere (Pakete vorbereiten, Ergebnisse prüfen und übernehmen) erledigt Claude Code ohne Key. Einzelheiten in der CLAUDE.md, Abschnitt „Secrets“. App und CI kommen weiter ohne KI-Key aus; die Regeln für KI-Keys in der App nach dem MVP bleiben bei E16.
+- An die API gehen nur Einträge der Wortlisten (Lemma, Wortart, Rang) und die Arbeitsanweisung, keine personenbezogenen Daten.
+- Ein Ausgabenlimit in der Anthropic-Console begrenzt die Kosten.
+- Damit das Lexikon wiederholbar entsteht (SG-10, AC #3), liegen Arbeitsanweisung, Paketaufteilung, Prüfregeln und das Skript im Repository. Die Ergebnisse werden als JSON im Austauschformat versioniert (Ablageort nach E19, private Ablage).
 - Die Qualitätsprüfung bleibt wie in SG-10.4 beschrieben: automatische Plausibilitätsprüfungen plus eine Stichprobe, die gegen ein Wörterbuch geprüft wird.
-- **Rückfallebene:** Zeigt sich in SG-10.4, dass der Umfang über Claude Code nicht sinnvoll machbar ist (Nutzungslimits, Zeitaufwand), wird nach Rücksprache mit Person A auf die API gewechselt. Dann gelten die Key-Regeln aus SG-3.
+- Im MVP wird nur das Startpaket des spanischen Lexikons angereichert, ca. 300 Einträge (doc-2 Abschnitt 7, doc-6 Q4). Weitere Pakete laufen über denselben Weg, sobald sie anstehen.
+
+**Ursprüngliche Fassung (01.12.2026):** Die Anreicherung sollte Claude direkt über Claude Code erledigen, ohne API-Zugang und ohne Skript, das eine KI-API aufruft; im MVP sollte es nirgends einen KI-API-Key geben. Rückfallebene war der Wechsel auf die API, falls der Umfang über Claude Code nicht sinnvoll machbar ist.
 
 ## E16 – KI-Funktionen und Backend nach dem MVP
 
@@ -227,7 +232,7 @@ Der Status „unbekannt“ wird nicht gespeichert: Ein Eintrag ohne Lernstand is
 2. **Schlanker Weiterleitungsdienst** (eine einzelne Cloud-Funktion): hält den Key, kaum Wartung.
 3. **Eigenes Backend:** lohnt erst, wenn es mehr als Weiterleitung leisten soll, z. B. die nächtliche Textquellen-Pipeline aus doc-1. Auch diese könnte alternativ als geplanter Job (z. B. GitHub Actions) laufen.
 
-**Folgerung:** SG-3 (API-Keys) betrifft im MVP nur die Grundhygiene (Secret-Dateien in `.gitignore`); die Frage Backend/Proxy wird auf diese spätere Entscheidung verschoben.
+**Folgerung:** SG-3 (API-Keys) betrifft im MVP die Grundhygiene (Secret-Dateien in `.gitignore`) und den Key für die Lexikon-Aufbereitung außerhalb der App (E15); die Frage Backend/Proxy für KI in der App wird auf diese spätere Entscheidung verschoben.
 
 **Hinweis aus E19:** Weg 1 setzt voraus, dass der Key nur in der lokal gebauten APK steckt und nie im öffentlichen Repository oder in einem öffentlichen Build-Artefakt.
 

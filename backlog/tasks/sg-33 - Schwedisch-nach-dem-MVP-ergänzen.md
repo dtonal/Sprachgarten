@@ -32,7 +32,7 @@ Wenn der Umfang beim Planen zu groß ist, wird der Task in Teilaufgaben zerlegt 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Das schwedische Lexikon ist mit dem Werkzeug aus SG-10.4 angereichert und geprüft, einschließlich Stichprobe gegen ein Wörterbuch
+- [ ] #1 Das Startpaket des schwedischen Lexikons (ca. 300 häufigste Einträge inkl. Probepaket, doc-6 Q4) ist mit dem Werkzeug aus SG-10.4 angereichert und geprüft, einschließlich Stichprobe gegen ein Wörterbuch
 - [ ] #2 finnas ist per Kuration ergänzt; die Ränge von finna und dess sind geprüft
 - [ ] #3 Die App-Datei des Lexikons enthält Spanisch und Schwedisch (Werkzeug aus SG-10.5)
 - [ ] #4 Eine Stimme für sv-SE ist auf dem Gerät von Person B geprüft (wie SG-17)

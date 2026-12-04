@@ -1,10 +1,10 @@
 ---
 id: SG-17
-title: System-Stimmen für Spanisch und Schwedisch auf den Zielgeräten prüfen
+title: System-Stimme für Spanisch auf dem Gerät von Person A prüfen
 status: To Do
 assignee: []
 created_date: '2026-12-02T18:36:05Z'
-updated_date: '2026-12-03T15:05:13Z'
+updated_date: '2026-12-03T18:42:33Z'
 labels:
   - audio
   - konzept
@@ -29,10 +29,9 @@ Person A nutzt das Spanische, Person B das Schwedische (Android 15, je ein eigen
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 Auf dem Gerät von Person A ist eine Stimme für es-ES installiert und funktioniert ohne Netzverbindung
-- [ ] #2 Auf dem Gerät von Person B ist eine Stimme für sv-SE installiert und funktioniert ohne Netzverbindung
-- [ ] #3 Je Sprache wurde eine Probeliste aus häufigen Wörtern, festen Wendungen und kurzen Sätzen angehört; Person A (es) und Person B (sv) haben die Verständlichkeit beurteilt
-- [ ] #4 Ergebnis ist in den Task-Notizen festgehalten: TTS-Engine, Stimme, Offline-Fähigkeit, Beurteilung, auffällige Fehlaussprachen
-- [ ] #5 Ist eine Stimme unbrauchbar, ist eine Alternative benannt (z. B. andere TTS-Engine) und die Folge für doc-3 E13 mit dem Entwickler entschieden
+- [ ] #2 Eine Probeliste aus häufigen Wörtern, festen Wendungen und kurzen Sätzen wurde angehört; Person A hat die Verständlichkeit beurteilt
+- [ ] #3 Ergebnis ist in den Task-Notizen festgehalten: TTS-Engine, Stimme, Offline-Fähigkeit, Beurteilung, auffällige Fehlaussprachen
+- [ ] #4 Ist die Stimme unbrauchbar, ist eine Alternative benannt (z. B. andere TTS-Engine) und die Folge für doc-3 E13 mit dem Entwickler entschieden
 <!-- AC:END -->
 
 ## Definition of Done
@@ -44,3 +43,9 @@ Person A nutzt das Spanische, Person B das Schwedische (Android 15, je ein eigen
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-03 (aus SG-10.4, doc-2 Abschnitt 7): Das MVP enthält nur Spanisch, Schwedisch folgt nach dem MVP mit SG-33. Task darauf angepasst. Die Prüfung der sv-SE-Stimme auf dem Gerät von Person B gehört zu SG-33.
+<!-- SECTION:NOTES:END -->

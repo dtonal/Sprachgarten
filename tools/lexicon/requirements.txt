@@ -1,2 +1,3 @@
 # Python packages for the lexicon tools (tools/lexicon/README.md).
 jsonschema==4.26.0
+anthropic==2.17.0

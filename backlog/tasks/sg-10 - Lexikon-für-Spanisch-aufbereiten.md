@@ -1,10 +1,10 @@
 ---
 id: SG-10
-title: Lexikon für Spanisch und Schwedisch aufbereiten
+title: Lexikon für Spanisch aufbereiten
 status: To Do
 assignee: []
 created_date: '2026-12-01T18:59:55Z'
-updated_date: '2026-12-03T15:05:11Z'
+updated_date: '2026-12-03T18:42:32Z'
 labels:
   - lexikon
   - daten
@@ -27,13 +27,15 @@ Das MVP von Sprachgarten ist ein adaptives Vokabeltraining für Person A (Spanis
 
 Das Lexikon ist die Grundlage für die automatische Wortauswahl nach Häufigkeit und für die Übungsleiter (Stufe 1 Erkennen, 2 Hörverstehen, 3 Abrufen durch Tippen, 4 Lückensatz). Die Datenaufbereitung (SG-10.1, SG-10.3, SG-10.4) kann weitgehend parallel zur App-Entwicklung laufen. Zwei Schnittstellen verbinden beide Seiten: das Austauschformat (SG-10.2), das die Übungsregeln aus SG-11 bedienen muss, und die SQLite-Datei im Room-Schema der Lexikon-DB (doc-3 E8, SG-20), die SG-10.5 erzeugt.
 
+Seit dem 04.12.2026 wird nicht der ganze Grundwortschatz auf einmal angereichert, sondern in Stufen (doc-6 Q4): Im MVP enthält das Lexikon das Startpaket mit den ca. 300 häufigsten Wörtern, weitere Pakete folgen, wenn das MVP sich bewährt hat.
+
 Diese Task fasst die Teilaufgaben zusammen: Quellen klären, Austauschformat festlegen, Rohlisten erstellen, anreichern und prüfen, Lexikon-Datei für die App bauen.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 Alle Teilaufgaben sind abgeschlossen
-- [ ] #2 Für Spanisch und Schwedisch liegt je eine geprüfte Lexikon-Datei im festgelegten Austauschformat vor, im Repository oder – falls eine Quellenlizenz die Weitergabe nicht erlaubt – in der privaten Ablage nach doc-3 E19
+- [ ] #2 Für Spanisch liegt eine geprüfte Lexikon-Datei mit dem angereicherten Startpaket (doc-6 Q4) im festgelegten Austauschformat vor, im Repository oder – falls eine Quellenlizenz die Weitergabe nicht erlaubt – in der privaten Ablage nach doc-3 E19
 - [ ] #3 Der Weg von den Quelldaten zum fertigen Lexikon ist dokumentiert und wiederholbar
 - [ ] #4 Liegen Lexikon-Daten nicht im Repo, gibt es ein selbst geschriebenes Testlexikon im Repo, gegen das CI und Unit-Tests laufen
 <!-- AC:END -->
@@ -60,4 +62,6 @@ Diese Task fasst die Teilaufgaben zusammen: Quellen klären, Austauschformat fes
 Aus SG-10.1 (doc-6, Q5): Quellenangaben für die Kelly-Liste (CC BY 4.0 bzw. CC BY-SA 3.0) und ELELex (CC BY-NC-SA 4.0) pflegen, z. B. in einer Lizenzdatei neben den privaten Daten und in der App. Außerdem den Ort der privaten Sicherung der Lexikon-Daten festlegen (z. B. privates Zweit-Repo oder Cloud-Speicher).
 
 2026-12-03 (Projekt-Review nach Abschluss m-0): Die beiden offenen Punkte aus SG-10.1 haben jetzt eigene Tasks: Ort der privaten Sicherung in SG-10.6 (Teilaufgabe), Quellenangaben in der App in SG-32 (eigener App-Task, weil er von SG-27 abhängt). In die Lizenzdatei neben den privaten Daten kommen sie mit SG-10.6.
+
+2026-12-03 (aus SG-10.4, doc-2 Abschnitt 7): Das MVP enthält nur Spanisch, Schwedisch folgt nach dem MVP mit SG-33. Task darauf angepasst. Schwedische Rohliste und Probepaket bleiben in der privaten Ablage.
 <!-- SECTION:NOTES:END -->

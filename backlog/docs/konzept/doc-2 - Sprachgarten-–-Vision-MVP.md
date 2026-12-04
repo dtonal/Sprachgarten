@@ -3,14 +3,14 @@ id: doc-2
 title: Sprachgarten – Vision & MVP
 type: specification
 created_date: '2026-12-01T18:52:05Z'
-updated_date: '2026-12-02T17:00:17Z'
+updated_date: '2026-12-03T19:00:00Z'
 tags:
   - konzept
   - mvp
 ---
 # Sprachgarten – Vision & MVP
 
-*Stand: 01.12.2026 · Ergebnis von SG-1 · Grundlage: doc-1 (Konzeptentwurf) · Status: entschieden*
+*Stand: 01.12.2026, MVP-Umfang geändert am 03.12.2026 (Abschnitt 7), Lexikon-Umfang am 04.12.2026 · Ergebnis von SG-1 · Grundlage: doc-1 (Konzeptentwurf) · Status: entschieden*
 
 ---
 
@@ -27,14 +27,15 @@ Sprachgarten ist eine KI-gestützte Android-App zum Sprachenlernen, die sich lau
 | Person A | Spanisch | nahezu Anfänger | alltagstauglicher Grundwortschatz, später Zeitungstexte lesen und Gespräche führen |
 | Person B | Schwedisch | nahezu Anfängerin | alltagstauglicher Grundwortschatz, später Zeitungstexte lesen und Gespräche führen |
 
+- Das MVP richtet sich zuerst an Person A (Spanisch). Schwedisch für Person B folgt direkt nach dem MVP (Abschnitt 7).
 - Werkzeug für den Eigengebrauch, kein marktreifes Produkt.
 - Jede Person nutzt die App auf ihrem eigenen Android-Handy.
 
 ## 3. MVP: Funktionen
 
-Die erste Version ist ein **adaptives Vokabeltraining für Spanisch und Schwedisch**.
+Die erste Version ist ein **adaptives Vokabeltraining für Spanisch**. Schwedisch folgt nach dem MVP (Abschnitt 7).
 
-1. **Beide Sprachen von Anfang an.** Der Kern ist sprachunabhängig, Spanisch und Schwedisch sind je ein Sprachmodul.
+1. **Spanisch zuerst, weitere Sprachen vorbereitet.** Der Kern ist sprachunabhängig, Spanisch und Schwedisch sind je ein Sprachmodul. Ausgeliefert und geprüft wird im MVP nur Spanisch.
 2. **Lexikon pro Sprache:** Grundwortschatz nach Häufigkeit mit Wortart, Genus (*el/la*, *en/ett*), Übersetzung, Beispielsätzen und festen Wendungen.
 3. **Lexikon wird vorab aufbereitet** (Häufigkeitsliste plus einmalige LLM-Anreicherung) und mit der App ausgeliefert. Das MVP braucht **zur Laufzeit kein LLM und kein Backend**.
 4. **Lernermodell pro Lemma:** Status (*unbekannt → im Training → sitzt*), Stufe auf der Übungsleiter, Wiederholungsdaten.
@@ -55,13 +56,17 @@ Die erste Version ist ein **adaptives Vokabeltraining für Spanisch und Schwedis
 
 - **Keine Konten, kein Cloud-Sync:** Daten bleiben auf dem Gerät.
 - **Kein Play Store:** Installation per APK auf den eigenen Geräten.
-- **Keine weiteren Sprachen und kein iOS:** nur Spanisch und Schwedisch, nur Android.
+- **Keine weiteren Sprachen und kein iOS:** nur Spanisch, nur Android. Schwedisch ist die erste Sprache nach dem MVP.
 - **Keine Gamification:** keine Streaks, Punkte oder Ranglisten (für später vorgesehen).
 - **Kein Sprechen:** Antworten werden getippt, keine Spracherkennung.
 
 ## 5. Nach dem MVP (geplant)
 
-Reihenfolge noch offen:
+Als Erstes nach dem MVP:
+
+- Schwedisch für Person B: Startpaket des Lexikons aufbereiten (doc-6 Q4), Stimme prüfen, Sprachwahl in der App (Abschnitt 7)
+
+Danach, Reihenfolge noch offen:
 
 - Lesen: generierte Mini-Geschichten aus dem eigenen Wortschatz, Antippen zum Nachschlagen
 - Echte Artikel über die Textquellen-Pipeline (braucht ein Backend)
@@ -74,4 +79,25 @@ Reihenfolge noch offen:
 ## 6. Folgen für andere Tasks
 
 - **SG-2 (Architektur):** Für das MVP genügt eine rein lokale App (z. B. Room als Datenbank). Ein Backend wird erst mit Textpipeline oder Gesprächen nötig, sollte aber in der Architektur vorgesehen sein.
-- **SG-3 (API-Keys):** Zur Laufzeit wird im MVP kein KI-Key gebraucht. Ein Key wird nur für die einmalige Lexikon-Aufbereitung benötigt, und die läuft außerhalb der App.
+- **SG-3 (API-Keys):** Zur Laufzeit wird im MVP kein KI-Key gebraucht. Ein Key wird nur für die einmalige Lexikon-Aufbereitung benötigt, und die läuft außerhalb der App (seit 03.12.2026 über die Batch-API, doc-3 E15).
+
+## 7. Änderung am 03.12.2026: MVP nur mit Spanisch
+
+**Entscheidung des Entwicklers (in SG-10.4):** Das MVP enthält nur Spanisch für Person A. Schwedisch für Person B folgt direkt nach dem MVP.
+
+**Begründung:** Die Lexikon-Anreicherung läuft über die kostenpflichtige Claude-API (doc-3 E15). Mit nur einer Sprache halbieren sich die Kosten der Anreicherung, und auch die übrigen sprachbezogenen Prüfungen (Stimme, Emulator-Durchläufe, Inbetriebnahme) fallen nur einmal an. Spanisch kommt zuerst, weil Person A damit lernt und die Probe für Spanisch schon geprüft ist.
+
+**Was bleibt:**
+
+- Die Architektur bleibt mehrsprachig: Kern, Sprachschnittstelle und das Sprachmodul Schwedisch (SG-19) bleiben im Code und in den Tests. Neue Kernfunktionen dürfen nichts Spanisch-Spezifisches voraussetzen.
+- Die schwedische Rohliste (SG-10.3), die Kuration und das schon angereicherte erste Paket (50 Einträge) bleiben in der privaten Ablage erhalten.
+- Das Testlexikon für CI und Tests (SG-10.5) darf weiter beide Sprachen enthalten, damit der Kern sprachunabhängig geprüft bleibt.
+
+**Was sich im MVP ändert:**
+
+- Lexikon: Nur das spanische Lexikon wird angereichert und geprüft (SG-10, SG-10.7), und zwar zunächst nur das Startpaket mit den ca. 300 häufigsten Wörtern. Weitere Pakete folgen, wenn das MVP sich bewährt hat und die Wörter knapp werden (Entscheidung vom 04.12.2026, doc-6 Q4).
+- Sprachausgabe: Nur die Stimme für `es-ES` wird auf dem Gerät von Person A geprüft (SG-17, SG-24).
+- App: Das MVP startet ohne Sprachwahl direkt mit Spanisch. Die Sprachwahl kommt mit Schwedisch (SG-27).
+- Inbetriebnahme: nur auf dem Gerät von Person A (SG-28).
+- Alle Folgearbeiten für Schwedisch sammelt ein eigener Task nach dem MVP.
+

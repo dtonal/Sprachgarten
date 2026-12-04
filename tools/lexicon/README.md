@@ -9,12 +9,13 @@ Werkzeuge für die Lexikon-Aufbereitung außerhalb der App (SG-10). Das Austausc
 | `backup.py`, `LIZENZEN.md` | Sicherung der privaten Ablage mit Lizenzangaben (SG-10.6) |
 | `build_raw.py` | baut die Rohlisten (SG-10.3) |
 | `lexicon_tools/` | Einlesen der Quellen, Filter, Ranking, ID-Vergabe, Prüfung |
+| `enrich.py`, `enrich_batch.py`, `enrichment/` | Anreicherung in Paketen, über die Batch-API, mit Arbeitsanweisungen für Anreicherung und Prüfung (SG-10.4) |
 | `curation/es.tsv`, `curation/sv.tsv` | kuratierte Streichungen, Hinweise und Ergänzungen pro Sprache |
 | `tests/` | Unit-Tests mit selbst geschriebenen Testdaten |
 
 ## Einrichtung
 
-Python 3.10 oder neuer. Für die Prüfung gegen das JSON Schema wird `jsonschema` gebraucht, am besten in einer virtuellen Umgebung außerhalb des Repos:
+Python 3.10 oder neuer. Für die Prüfung gegen das JSON Schema wird `jsonschema` gebraucht, für die Batch-API `anthropic`, am besten in einer virtuellen Umgebung außerhalb des Repos:
 
 ```
 python -m venv <ordner>
@@ -136,6 +137,70 @@ Liegt schon eine Datei `lexicon/<sprache>.json` vor, liest `build_raw.py` sie zu
 - Neue Einträge bekommen die nächste freie Nummer. Ein veralteter Eintrag wird nicht wieder aktiv, sondern bekommt eine neue ID.
 
 Beim ersten Bau werden die IDs in Rangfolge vergeben. Sie sagen trotzdem nichts über die Häufigkeit aus.
+
+## Anreicherung
+
+Die Rohlisten bekommen Übersetzungen, Genus, Hinweise und Beispielsätze in Paketen (SG-10.4). Grundlage ist die Arbeitsanweisung `enrichment/anweisung.md`. Seit dem 03.12.2026 läuft die Anreicherung über die Batch-API der Claude-API (doc-3 E15, Abschnitt „Anreicherung über die Batch-API“ unten); das Probepaket entstand noch in Claude Code. `enrich.py` schneidet einzelne Pakete, prüft das Ergebnis und übernimmt es:
+
+```
+python tools/lexicon/enrich.py next   --data-dir ../Sprachgarten-lexikon --language es        # nächstes Paket
+python tools/lexicon/enrich.py check  --data-dir ../Sprachgarten-lexikon --language es --package 1
+python tools/lexicon/enrich.py merge  --data-dir ../Sprachgarten-lexikon --language es --package 1
+python tools/lexicon/enrich.py status --data-dir ../Sprachgarten-lexikon --language es        # Stand und Gesamtprüfung
+```
+
+Ablauf je Paket:
+
+1. `next` schreibt `enrichment/<sprache>/package-NNN.input.json` in die private Ablage: die 50 häufigsten Einträge im Stand `raw`, nach Rang und ID. Solange ein Paket nicht übernommen ist, legt `next` kein neues an.
+2. Claude liest die Arbeitsanweisung und schreibt `package-NNN.output.json` mit denselben Einträgen im Stand `enriched` (oder `deprecated`) und einen Bericht `package-NNN.notes.md`.
+3. `check` prüft das Ergebnis. **Fehler** (verhindern die Übernahme): Schema und Pflichtfelder für `enriched`, NFC (P5), jeder Eintrag des Pakets genau einmal, keine fremden Einträge, `id`, `kind`, `lemma`, `rank` und `level` unverändert, keine `synonyms` im Paket, `replacedBy` zeigt auf einen aktiven Eintrag (P4). **Warnungen** (werden einzeln angesehen): geänderte Wortart oder geändertes Genus, Nomen ohne deutschen Artikel in der Hauptbedeutung, Satz länger als 10 Wörter, Klammern in der Übersetzung, Markierung ohne Lücke, markierte Form passt nicht zum Lemma (meist unregelmäßige Formen), Wort mit mehreren markierten Wörtern, Wendung nicht ganz markiert, `otherForms` wiederholt die markierte Form.
+4. `merge` prüft erneut, schreibt die Einträge in `lexicon/<sprache>.json`, prüft die ganze Datei gegen das Schema und vermerkt das Paket in `enrichment/<sprache>/log.tsv`.
+5. Sicherung aktualisieren (Abschnitt „Sicherung“).
+
+`status` führt die Gesamtprüfung über alle angereicherten Einträge aus: P7 (Hauptbedeutung plus Hinweis eindeutig) und P8 (fehlende Synonyme). Synonyme im Sinn von doc-4 R7.3 sind nach der Entscheidung in SG-10.4 nur Einträge derselben Wortart mit gleicher Hauptbedeutung, die nicht durch zwei verschiedene Hinweise unterschieden sind (*coche*/*auto*: ja; *ser*/*estar* mit Hinweisen: nein). Eine gemeinsame Nebenbedeutung (*por*/*para* „für“) oder ein deutsches Wort für verschiedene Wortarten (*ser*/*su* „sein“) macht keine Synonyme. Synonyme werden erst nach allen Paketen gesetzt, weil sie über Paketgrenzen reichen.
+
+Die Paketdateien und das Protokoll liegen in der privaten Ablage, weil sie Lexikon-Inhalte enthalten:
+
+```
+Sprachgarten-lexikon/
+  enrichment/
+    es/, sv/
+      package-001.input.json, package-001.output.json, package-001.notes.md
+      log.tsv           übernommene Pakete mit Datum und Zahl der Warnungen
+```
+
+## Anreicherung über die Batch-API
+
+`enrich_batch.py` schickt viele Pakete auf einmal über die Message-Batches-API der Claude-API (doc-3 E15). Die Batch-API kostet die Hälfte der normalen Preise und liefert die Ergebnisse meist innerhalb einer Stunde, spätestens nach 24 Stunden. Modell, Denkaufwand und Preise für die Kostenschätzung stehen in `lexicon_tools/batch.py`.
+
+**Wer was ausführt:** `submit` und `collect` brauchen den API-Key und laufen nur beim Entwickler, in einem eigenen Terminal außerhalb von Claude Code (CLAUDE.md, Abschnitt „Secrets“). Der Key gilt nur für diese Terminal-Sitzung, z. B. in PowerShell:
+
+```powershell
+$env:ANTHROPIC_API_KEY = "<Key aus dem Passwortmanager>"
+python tools/lexicon/enrich_batch.py submit --data-dir ../Sprachgarten-lexikon --language es --kind enrich
+```
+
+Mit dem Schließen des Fensters ist der Key weg. Alle anderen Befehle, auch `submit --dry-run`, brauchen keinen Key; sie kann Claude Code ausführen. Ein Ausgabenlimit in der Anthropic-Console begrenzt die Kosten.
+
+```
+python tools/lexicon/enrich_batch.py prepare --data-dir ../Sprachgarten-lexikon --language es --count 10
+python tools/lexicon/enrich_batch.py submit  --data-dir ../Sprachgarten-lexikon --language es --kind enrich
+python tools/lexicon/enrich_batch.py collect --data-dir ../Sprachgarten-lexikon --language es
+python tools/lexicon/enrich_batch.py submit  --data-dir ../Sprachgarten-lexikon --language es --kind review
+python tools/lexicon/enrich_batch.py collect --data-dir ../Sprachgarten-lexikon --language es
+python tools/lexicon/enrich_batch.py merge   --data-dir ../Sprachgarten-lexikon --language es
+python tools/lexicon/enrich_batch.py status  --data-dir ../Sprachgarten-lexikon --language es
+```
+
+1. `prepare` schneidet die nächsten Pakete (je 50 Einträge im Stand `raw`, nach Rang), ohne Einträge, die schon in einem offenen Paket stehen. `--count` legt fest, wie viele. Angereichert wird in Stufen (doc-6 Q4): im MVP nur das Startpaket mit den ca. 300 häufigsten Einträgen, also etwa 6 Pakete einschließlich des Probepakets.
+2. `submit --kind enrich` schickt alle offenen Pakete als einen Batch ab. Der Prompt besteht aus Arbeitsanweisung, doc-7, der Beispieldatei der Sprache und `enrichment/api-ausgabe.md`; dieser Teil ist für alle Pakete gleich und wird zwischengespeichert (Prompt-Caching). `--limit` begrenzt die Zahl der Pakete, `--dry-run` schreibt die Anfragen nur nach `enrichment/<sprache>/dry-run-enrich.json` und schickt nichts.
+3. `collect` holt fertige Batches ab. Jede Antwort wird als `package-NNN.enrich.response.md` gespeichert und mit denselben Regeln geprüft wie in `enrich.py check`. Nur ein Ergebnis ohne Fehler wird `package-NNN.output.json`, der Bericht des Modells `package-NNN.notes.md`. Scheitert ein Paket (Prüffehler, ungültiges JSON, Ablehnung, Abbruch), bleibt es offen und geht mit dem nächsten `submit` erneut raus. Ist ein Batch noch nicht fertig, meldet `collect` das und kann später wiederholt werden.
+4. `submit --kind review` schickt die angereicherten Pakete in die zweite Prüfrunde nach `enrichment/pruefung.md`. Das Modell gibt nur Korrekturen zurück, jeweils als vollständigen Eintrag mit Begründung.
+5. `collect` übernimmt die Korrekturen in `package-NNN.output.json`, wenn das korrigierte Paket die Prüfung besteht, sonst keine. Ergebnis und Begründungen stehen in `package-NNN.review.json` und am Ende von `package-NNN.notes.md`.
+6. `merge` übernimmt alle geprüften Pakete in `lexicon/<sprache>.json`, wie `enrich.py merge`. Ein Paket, das schon vor der Prüfrunde übernommen war (das Probepaket), wird mit den Korrekturen erneut übernommen.
+7. Sicherung aktualisieren (Abschnitt „Sicherung“).
+
+`status` zeigt den Stand jedes Pakets (`open`, `enriching`, `enriched`, `reviewing`, `reviewed`, `merged`) und die geschätzten Kosten aller abgeholten Batches. Die Batch-IDs und Ergebnisse je Paket stehen in `enrichment/<sprache>/batches.json`. Abgerechnet wird nach der Anthropic-Console, nicht nach der Schätzung.
 
 ## Tests
 

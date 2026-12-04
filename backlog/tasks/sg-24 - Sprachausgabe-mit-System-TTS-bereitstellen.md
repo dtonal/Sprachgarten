@@ -4,7 +4,7 @@ title: Sprachausgabe mit System-TTS bereitstellen
 status: To Do
 assignee: []
 created_date: '2026-12-02T18:37:32Z'
-updated_date: '2026-12-03T15:05:41Z'
+updated_date: '2026-12-03T18:42:34Z'
 labels:
   - app
   - audio
@@ -34,7 +34,7 @@ Die App funktioniert im MVP vollständig offline und hat keine Internet-Berechti
 - [ ] #3 Die Ausgabe funktioniert ohne Netzverbindung; das Manifest enthält keine Internet-Berechtigung
 - [ ] #4 Fehlt die Stimme auf dem Gerät, zeigt die App einen verständlichen Hinweis statt abzustürzen, und das Training ohne Audio bleibt möglich
 - [ ] #5 Außerhalb von core.audio und di greift kein Code auf die Android-TTS zu
-- [ ] #6 Im Emulator geprüft: Wort und Satz werden in beiden Sprachen vorgelesen
+- [ ] #6 Im Emulator geprüft: Wort und Satz werden auf Spanisch vorgelesen
 <!-- AC:END -->
 
 ## Definition of Done
@@ -46,3 +46,9 @@ Die App funktioniert im MVP vollständig offline und hat keine Internet-Berechti
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-03 (aus SG-10.4, doc-2 Abschnitt 7): Das MVP enthält nur Spanisch, Schwedisch folgt nach dem MVP mit SG-33. Task darauf angepasst. AC #2 bleibt: Die Stimme richtet sich weiter nach dem Sprachmodul, geprüft wird im MVP nur Spanisch.
+<!-- SECTION:NOTES:END -->
