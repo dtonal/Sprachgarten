@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-02T18:37:30Z'
-updated_date: '2026-12-03T19:02:06Z'
+updated_date: '2026-12-04T05:59:16Z'
 labels:
   - app
   - lernlogik
@@ -128,6 +128,46 @@ Belege zu den übrigen Kriterien:
 REVIEW-ERGEBNIS: BESTANDEN
 
 Nach dem Review: R6.3 wörtlich umgesetzt. Akzent- und Tippfehler im selben Wort werden jetzt beide protokolliert (TYPO und DIACRITIC); mit diacriticIsNearMiss = false ist auch diese Kombination falsch. ExampleSentence lehnt Sätze mit mehr als einer Markierung ab (doc-7 F6). Hinweis zu SG-20 auf main als Notiz ergänzt.
+
+### Review SG-23 (Projektmanager, 2026-12-04)
+
+Geprüft: Branch sg-23-lernregeln, Stand 17ed04d (Nachprüfung nach dem Review zu 8d7822e)
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | Hinweis |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K5 (informativ, kein Entscheidungsbedarf): Die neue Prüfung in `ExampleSentence` sucht eine zweite Markierung erst ab dem ersten `]]` (`LexiconEntry.kt` Z. 61). Eine verschachtelte Markierung wie `[[a [[b]] c]]` oder ein loses `]]` nach der Markierung wird dadurch nicht abgelehnt. Reiner Formatfehler-Randfall; die Aufbereitung prüft das Format (doc-7 F8), der in doc-7 F6 verlangte Fall „zwei Markierungen“ ist abgedeckt und getestet (`ExampleSentenceTest.kt`, `sentence with two markings is rejected`).
+
+Belege zu den übrigen Kriterien:
+- Erledigte Hinweise aus dem Review zu 8d7822e: K7 aufgelöst, `AnswerGrader.tolerance` misst den Abstand weiter nach Akzentfaltung und protokolliert bei zusätzlichem Akzentunterschied `TYPO` und `DIACRITIC`; mit `diacriticIsNearMiss = false` ist die Kombination falsch (`AnswerGrader.kt` Z. 171-180). Das entspricht doc-4 R6.3 („Alle Kategorien werden protokolliert“, „Kategorien dürfen zusammentreffen“, Abstand nach Akzentfaltung) und R11 (`diacriticIsNearMiss` false = Akzentfehler zählen als falsch). Die Erkennung `damerauLevenshtein(given, expected) > distance` ist stichhaltig, weil die Faltung zeichenweise wirkt und den Abstand nie vergrößert; ein ganz fehlender Akzentbuchstabe (`habl` für *hablé*) bleibt nur `TYPO`. Tests: `typo and accent error together log both categories` (Abruf und Lückensatz) und `typo with an accent error is wrong when accent errors are` (`AnswerGraderTest.kt` Z. 113-126). Der K5-Hinweis zu zwei Markierungen ist umgesetzt. Der K10-Hinweis ist erledigt: Notiz in SG-20 auf `main` (Commit b7ffa41). Die Entscheidungsnotiz in der Task-Datei ist an die Umsetzung angeglichen (17ed04d).
+- K1: Branch `sg-23-lernregeln`, drei Commits im Format `SG-23: <Titel>` mit Aufzählung im Body.
+- K2: AC #1-#5 abgehakt und erfüllt, Belege wie im Review zu 8d7822e; die Änderung an R6.3 macht AC #1 jetzt wörtlich erfüllt.
+- K3: DoD #1-3, #5, #6 abgehakt; #4 in den Notizen als „entfällt: keine UI-Änderung“ begründet.
+- K4: eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain`: BUILD SUCCESSFUL (66 von 67 Tasks up-to-date aus einem Lauf desselben Quellstands; seit a9a3c79 ändert sich nur die Task-Datei). Keine Änderung an `.claude/hooks/`.
+- K6: Diff nur in `core.learner`, `core.model`, `di` und Tests; keine Imports aus `lang.es`/`lang.sv` oder Android im neuen Code, keine UI-Texte, Versionen, Manifest- oder Build-Änderungen.
+- K8: Nachbesserungen betreffen nur die Review-Hinweise.
+- K9: Status Done, Assignee @claude, Plan, Notizen mit Entscheidungen und Nachtrag „Nach dem Review“, Final Summary; Task-Datei im Diff; `git status` sauber.
+- K10: keine `TODO`/`FIXME` unter `app/src`.
+- K11: keine Namen, Pfade, Secrets oder Fremddaten im Diff und in den Commit-Nachrichten (nur GitHub-noreply-Adresse als Autor).
+- K12: noch kein PR (`gh pr list --head sg-23-lernregeln` leer). Bewertung für `low-risk`: alle geänderten Dateien liegen in erlaubten Pfaden (`app/src/main` ohne Manifest, `app/src/test`, `backlog/tasks`); neue Logik ist getestet, CI-Lauf lokal grün; kein Test gelöscht oder gelockert (der Test `typo after folding counts once` wurde durch strengere Erwartungen ersetzt und um einen Test ergänzt). Es bleibt kein Hinweis unter K2, K7 oder K8 und kein Hinweis mit Entscheidungsbedarf; der K5-Hinweis ist rein informativ. Der PR darf nach doc-5 K12 das Label `low-risk` bekommen.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
