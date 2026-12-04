@@ -37,6 +37,15 @@
       "Read(~/**/*.kdbx)",
       "Read(**/.env)",
       "Read(**/.env.*)"
+    ],
+    "ask": [
+      "Bash(rm *)",
+      "Bash(rmdir *)",
+      "Bash(git clean *)",
+      "Bash(git worktree remove *)",
+      "PowerShell(Remove-Item *)",
+      "PowerShell(git clean *)",
+      "PowerShell(git worktree remove *)"
     ]
   }
 }
