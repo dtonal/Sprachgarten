@@ -2,7 +2,8 @@
 <!--
    Auto Backup rules for Android 12 and later (doc-3 E9).
    Only the learner database is backed up: it holds all learning progress (SG-21).
-   The lexicon database comes with the app and is not backed up.
+   The lexicon database (lexicon.db, LexiconDatabase.FILE_NAME) comes with the app and is not
+   backed up: these rules only include files, so everything not listed here stays out.
    Room uses write-ahead logging, so the -wal file belongs to the database; the -shm file is
    rebuilt by SQLite. Keep the file names in sync with LearnerDatabase.FILE_NAME.
    The older variant for Android 11 and earlier is res/xml/backup_rules.xml.

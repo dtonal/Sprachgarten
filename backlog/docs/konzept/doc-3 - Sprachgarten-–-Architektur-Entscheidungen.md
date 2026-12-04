@@ -122,6 +122,8 @@ Verbunden sind beide ausschließlich über eine **stabile Eintrags-ID** (Wort od
 - Die Lerner-DB wird mit echten Room-Migrationen gepflegt, nie destruktiv.
 - Verweist die Lerner-DB auf eine ID, die im neuen Lexikon fehlt oder als veraltet markiert ist, wird der Eintrag beim Training übersprungen, aber nicht gelöscht.
 - Umsetzung (SG-21): Room-Datenbank `learner.db` in `core.data.learner`. Ihr Schema wird nach `app/schemas/` exportiert und versioniert. Ein Migrationstest baut jede exportierte Version nach, öffnet sie mit den aktuellen Migrationen und prüft das Ergebnis gegen das aktuelle Schema; ein weiterer Test verbietet `fallbackToDestructiveMigration`. Sie ist im Auto Backup enthalten (E9).
+- Umsetzung (SG-20): Room-Datenbank `lexicon.db` in `core.data.lexicon`, Zugriff nur lesend über `LexiconRepository`. Sie enthält nur aktive Einträge (Stand `enriched`); veraltete stehen als ID mit `replacedBy` in einer eigenen Tabelle, Einträge im Stand `raw` fehlen (doc-7 F3, F4). Übersprungen wird über das Repository: Es liefert zu Lerner-IDs nur aktive Einträge.
+- Austausch (Entscheidung des Entwicklers, SG-20): Nach jedem App-Update, auch nach `adb install -r` derselben Version, löscht die App die installierte Lexikon-Datei vor dem Öffnen, und Room kopiert das Asset neu. Eine Markierungsdatei `lexicon.db.installation` hält Versionscode und Installationszeit fest. Es gibt keinen Versionsvergleich und keine Migrationen der Lexikon-DB; die Lexikon-Version steht in der Tabelle `lexicon_info`.
 
 ## E8 – Auslieferung des Lexikons
 
@@ -131,11 +133,15 @@ Verbunden sind beide ausschließlich über eine **stabile Eintrags-ID** (Wort od
 
 **Folgerung:** Das Skript muss das Room-Schema der Lexikon-DB exakt treffen. Das exportierte Room-Schema (JSON) dient als Vertrag zwischen App und Skript, ein Test prüft die Übereinstimmung.
 
+**Vertrag (SG-20):** Asset `app/src/main/assets/lexicon/lexicon.db`. Das Schema ist nach `app/schemas/de.dtonal.sprachgarten.core.data.lexicon.LexiconDatabase/` exportiert (Tabellen `entry`, `example`, `deprecated_entry`, `lexicon_info`). Die Spalten enthalten die Werte des Austauschformats (`word`, `noun`, `masculine`), Listen als JSON-Arrays von Texten (`[]` wenn leer), Beispielsätze mit ihrer Position ab 0. `PRAGMA user_version` entspricht der Room-Schemaversion. Ändert sich das Schema, muss das Tool aus SG-10.5 im selben PR angepasst werden.
+
 **Ergänzung durch E19:** Ob das JSON im öffentlichen Repository liegt oder nur privat versioniert wird, hängt von den Lizenzen der Quellen ab (siehe E19).
 
 ## E9 – Datensicherung
 
 **Entscheidung:** Android Auto Backup für die Lerner-DB. Die Lexikon-DB wird vom Backup ausgeschlossen. Ein manueller Export/Import kommt erst nach dem MVP.
+
+**Umsetzung (SG-21, SG-20):** Die Backup-Regeln nehmen nur `learner.db` und `learner.db-wal` auf. Alles andere, auch `lexicon.db` und deren Markierungsdatei, bleibt draußen. Ein Test prüft das.
 
 **Begründung:** Auto Backup läuft ohne eigenen Code über das Google-Konto und deckt den Handywechsel ab. Das Lexikon kommt ohnehin mit der App und muss nicht gesichert werden. Ein eigener Export lohnt erst, wenn Auto Backup nicht reicht.
 
