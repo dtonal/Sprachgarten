@@ -124,7 +124,7 @@ Jeder Task läuft auf einem eigenen Branch in einem eigenen Git-Worktree und end
    Ignorierte Dateien fehlen im neuen Worktree und werden deshalb kopiert. Danach arbeitet die Sitzung, die den Worktree angelegt hat, direkt darin weiter: Befehle im Worktree-Ordner ausführen, Dateien über ihre Pfade im Worktree ändern, den Hauptordner nicht anfassen. Eine neue Sitzung im Worktree-Ordner ist nur nötig, wenn Claude Code Dateien des Branches beim Start laden muss (z. B. einen im Branch neu angelegten Subagenten unter `.claude/agents/`).
 3. **Umsetzen und prüfen**: Build, Tests, Lint; UI-Änderungen zusätzlich im Emulator.
 4. **Task abschließen** (im Branch): Akzeptanzkriterien abhaken, DoD-Punkte abhaken oder in den Notizen als „entfällt“ begründen, Abschlusszusammenfassung schreiben, Status Done. So landet der fertige Task mit dem Merge auf `main`.
-   Danach committen und den Subagenten `projektmanager` mit der Task-Nummer aufrufen. Er prüft den Branch nach doc-5 (Review-Kriterien und Anleitung, `backlog/docs/workflow/`) und hängt das Review an die Notizen des Tasks. Bei „BLOCKIERT“ die Befunde beheben und erneut prüfen lassen; das Review mit der Task-Datei committen.
+   Danach committen und den Subagenten `projektmanager` mit der Task-Nummer und dem absoluten Pfad des Worktrees aufrufen; er führt seine Befehle mit `cd <worktree> && ` im Worktree aus (SG-35). Er prüft den Branch nach doc-5 (Review-Kriterien und Anleitung, `backlog/docs/workflow/`) und hängt das Review an die Notizen des Tasks. Bei „BLOCKIERT“ die Befunde beheben und erneut prüfen lassen; das Review mit der Task-Datei committen.
 5. **Commit, Push, PR**:
    ```
    git push -u origin <branch>

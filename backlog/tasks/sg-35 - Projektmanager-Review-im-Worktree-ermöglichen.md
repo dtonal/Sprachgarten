@@ -1,11 +1,11 @@
 ---
 id: SG-35
 title: Projektmanager-Review im Worktree ermöglichen
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-04T06:41:35Z'
-updated_date: '2026-12-04T18:28:06Z'
+updated_date: '2026-12-04T18:30:23Z'
 labels:
   - workflow
 dependencies: []
@@ -26,10 +26,10 @@ Da jeder Task im Worktree läuft (CLAUDE.md, Arbeitsablauf), betrifft das jedes 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Der Projektmanager kann für einen Worktree-Branch git status, git diff und die Tests (Gradle, Lexikon-Werkzeuge, Hooks) im Worktree ausführen
-- [ ] #2 Das Review landet in der Task-Datei im Worktree, nicht auf main; der Hauptordner bleibt unverändert
-- [ ] #3 Der Wächter blockiert weiter schreibende Git-Befehle und Änderungen außerhalb der Task-Notizen; die Hook-Tests decken die neuen Fälle ab
-- [ ] #4 CLAUDE.md und die Anleitung des Projektmanagers beschreiben, wie er für einen Worktree aufgerufen wird
+- [x] #1 Der Projektmanager kann für einen Worktree-Branch git status, git diff und die Tests (Gradle, Lexikon-Werkzeuge, Hooks) im Worktree ausführen
+- [x] #2 Das Review landet in der Task-Datei im Worktree, nicht auf main; der Hauptordner bleibt unverändert
+- [x] #3 Der Wächter blockiert weiter schreibende Git-Befehle und Änderungen außerhalb der Task-Notizen; die Hook-Tests decken die neuen Fälle ab
+- [x] #4 CLAUDE.md und die Anleitung des Projektmanagers beschreiben, wie er für einen Worktree aufgerufen wird
 <!-- AC:END -->
 
 ## Definition of Done
@@ -38,8 +38,8 @@ Da jeder Task im Worktree läuft (CLAUDE.md, Arbeitsablauf), betrifft das jedes 
 - [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
 - [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
 - [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
-- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
-- [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
+- [x] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [x] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -52,3 +52,24 @@ Da jeder Task im Worktree läuft (CLAUDE.md, Arbeitsablauf), betrifft das jedes 
 5. Anleitung des Projektmanagers, doc-5 (Ablauf und Grenzen) und CLAUDE.md Schritt 4: Aufruf mit Task-Nummer und Worktree-Pfad, alle Befehle mit cd-Präfix, Dateien über Worktree-Pfade lesen.
 6. Probelauf: Projektmanager prüft SG-35 selbst im Worktree; Review muss im Worktree landen, main unverändert bleiben.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-04 Umsetzung:
+- Wächter: Ein vorangestelltes `cd <ziel> && ` ist erlaubt, wenn das Ziel ein verknüpfter Git-Worktree ist (`.git` ist eine Datei) und direkt in einem Ordner `Sprachgarten-worktrees` liegt. Relative, absolute und Git-Bash-Pfade (`/d/...`) werden aufgelöst. Danach muss genau ein erlaubter Befehl folgen; jede weitere Verkettung oder Umleitung bleibt blockiert.
+- Das wirksame Arbeitsverzeichnis kommt aus dem `cd`-Ziel, sonst aus `cwd` der Hook-Eingabe. `backlog task edit <nr> --append-notes` ist nur in einem verknüpften Worktree erlaubt. Im Hauptordner (`.git` ist ein Ordner) wird es blockiert, damit kein Review mehr auf `main` landet. Startet eine Sitzung direkt im Worktree, funktioniert das Schreiben weiterhin ohne Präfix.
+- Neu erlaubt: `python -m unittest discover -s tools/lexicon` für die Tests der Lexikon-Werkzeuge (K4).
+- Hook-Tests mit eigenen Temp-Ordnern für Hauptordner, Worktree, Worktree außerhalb des Worktree-Ordners und Ordner ohne `.git`. Damit hängen sie nicht davon ab, wo sie laufen (CI läuft im Haupt-Checkout).
+- Zusätzlich von Hand geprüft: Hook über stdin mit `cwd` im echten Hauptordner. `git status` ist erlaubt, `--append-notes` blockiert, mit `cd` auf den Worktree (Git-Bash- und relativer Pfad) erlaubt, `cd` auf den Hauptordner blockiert.
+- Hinweis: Agent und Hook werden aus dem Ordner geladen, in dem die Sitzung startet (`$CLAUDE_PROJECT_DIR`). Die neue Fassung wirkt in Sitzungen im Hauptordner erst nach dem Merge.
+
+DoD #1-#3 (Gradle-Build, Unit-Tests, spotlessCheck, lint) entfallen: Es ändert sich kein Kotlin-, Gradle- oder Android-Code, nur `.claude/`, CLAUDE.md und doc-5. Die geänderten Hook-Tests laufen lokal grün (7 Tests), die CI führt sie ebenfalls aus.
+DoD #4 entfällt: keine UI-Änderung.
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Der Projektmanager prüft und schreibt jetzt im Worktree des Task-Branches. Sein Bash-Wächter erlaubt genau ein vorangestelltes `cd <worktree> && `, aber nur auf einen verknüpften Git-Worktree unter `Sprachgarten-worktrees`. Das Review per `--append-notes` lässt er nur noch in einem Worktree zu, nie im Hauptordner auf `main`. Die Tests der Lexikon-Werkzeuge sind als Prüfbefehl erlaubt. Schreibende Git-Befehle, Verkettung und Umleitung bleiben gesperrt. Neue Hook-Tests decken erlaubte und blockierte Ziele, Pfadformen und das Schreiben im Hauptordner ab. Die Anleitung des Agenten, doc-5 und CLAUDE.md (Schritt 4) beschreiben den Aufruf mit Task-Nummer und Worktree-Pfad.
+<!-- SECTION:FINAL_SUMMARY:END -->
