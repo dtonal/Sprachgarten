@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-02T18:36:51Z'
-updated_date: '2026-12-04T19:05:47Z'
+updated_date: '2026-12-04T19:07:37Z'
 labels:
   - app
   - daten
@@ -81,6 +81,47 @@ Das echte Asset liefert SG-10.5; die Tests bauen die Asset-Datei selbst.
 - Backup: Die Regeln waren schon Include-only. Ein neuer Test belegt, dass nur learner.db gesichert wird.
 - doc-3 E7, E8 und E9 sind um Umsetzung, Austauschregel und Vertrag für SG-10.5 ergänzt.
 - DoD #4 entfällt: keine UI-Änderung, nichts im Emulator Sichtbares.
+
+### Review SG-20 (Projektmanager, 2026-12-04)
+
+Geprüft: Branch sg-20-lexikon-db, Stand c024706
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | Hinweis |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+
+Belege:
+- K1: Branch `sg-20-lexikon-db`, ein Commit `c024706 SG-20: Lexikon-Datenbank in der App bereitstellen` ab Merge-Base f283a29 (Backlog-Start auf main).
+- K2: #1 `LexiconDatabase.open` nutzt `createFromInputStream` auf Asset `lexicon/lexicon.db`, `LexiconDao` nur mit SELECT, geprüft durch `LexiconDatabaseRulesTest` (keine Insert/Update/Delete/RawQuery/execSQL, jede @Query beginnt mit SELECT). #2 `app/schemas/de.dtonal.sprachgarten.core.data.lexicon.LexiconDatabase/1.json` im Diff, Test prüft Existenz und Version. #3 `LexiconReplacementTest`: Austausch nach App-Update (Version 2, keine Reste aus Version 1 inkl. Beispielsätze), Lerner-DB per SHA-256 byte-gleich und Lernstand gleich. #4 `progress for deprecated and missing entries is skipped, not deleted`. #5 `LexiconRepository.entriesByRank` und `entry`, Tests in `LexiconRepositoryTest`. #6 Backup-Regeln include-only mit `learner.db`, Test schliesst `lexicon.db` aus. Das echte Asset folgt laut Plan und Notizen mit SG-10.5 (dort AC #4 und #6).
+- K3: DoD #1-3, #5, #6 abgehakt; #4 in den Notizen als entfällt begründet (keine UI-Änderung).
+- K4: Eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain`: BUILD SUCCESSFUL, Exit 0. Lint 0 Fehler, 15 Warnungen, alle in Dateien ausserhalb des Diffs (Manifest, libs.versions.toml, Theme.kt, colors.xml). Neue Testklassen: LexiconRepositoryTest 10, LexiconReplacementTest 6, LexiconDatabaseRulesTest 5 Tests, keine Fehler.
+- K5: In `core.model` nur drei neue Datenfelder an `LexiconEntry` (level, tags, usageNote) ohne Logik; Abbildung in `LexiconRepositoryTest` getestet.
+- K6: `core.data.lexicon` importiert nur `core.model`, kein `lang.es`/`lang.sv`; DI in `di/LexiconDatabaseModule`. Lexikon-DB getrennt von `learner.db`, Verbindung nur über IDs. Keine Build- oder Versionsänderung, keine UI-Texte, keine Berechtigung. Bezeichner und Kommentare englisch, Backlog und doc-3 deutsch.
+- K7: doc-3 E7/E8/E9 im Branch um Umsetzung, Austauschregel (Entscheidung des Entwicklers laut Plan) und Vertrag ergänzt; Felder entsprechen doc-7 F2 (level, tags, usageNote), raw-Einträge ausgeschlossen nach doc-7 F3, veraltete nach F4. Der in E8 genannte Abgleichtest Schema gegen Tool ist SG-10.5 AC #4.
+- K9: Task-Datei im Diff, Status Done, Assignee @claude, Plan, Notizen mit Entscheidungen, Final Summary vorhanden.
+- K10: Offener Punkt (echtes Asset, Schema-Abgleich) ist SG-10.5 zugeordnet und dort in den Notizen übergeben.
+- K11: Diff und Commit-Nachricht ohne Namen, Pfade mit Benutzernamen, Secrets oder Fremddaten; Testdaten selbst geschrieben.
+
+Blockierend:
+- keine
+
+Hinweise:
+- K8: Der Branch hängt Notizen an die Task-Datei von SG-10.5 an (Vertragsübergabe aus SG-20). Direkt zugehörig und sinnvoll, in den Notizen von SG-20 aber nicht erwähnt (backlog/tasks/sg-10.5 - Lexikon-Datei-für-die-App-aus-dem-Austauschformat-bauen.md, Abschnitt Implementation Notes). Reiner Informations-Hinweis ohne Entscheidungsbedarf.
+
+REVIEW-ERGEBNIS: BESTANDEN
+
+Nachtrag zum Review (K8): Die Übergabe des Vertrags an SG-10.5 steht in den Notizen von SG-10.5 (Asset-Pfad, user_version, lexicon_info, nur enriched-Einträge).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
