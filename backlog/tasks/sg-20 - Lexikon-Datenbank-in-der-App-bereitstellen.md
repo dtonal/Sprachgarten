@@ -1,10 +1,11 @@
 ---
 id: SG-20
 title: Lexikon-Datenbank in der App bereitstellen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-02T18:36:51Z'
-updated_date: '2026-12-03T19:02:15Z'
+updated_date: '2026-12-04T18:56:06Z'
 labels:
   - app
   - daten
@@ -46,6 +47,26 @@ Room übernimmt eine Asset-Datenbank nur beim ersten Anlegen. Wie eine neue Lexi
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Entscheidungen des Entwicklers (04.12.2026):
+- Austausch: Bei jedem App-Update (geänderte lastUpdateTime/versionCode des Pakets, auch bei `adb install -r`) wird lexicon.db gelöscht und von Room neu aus dem Asset kopiert. Eine Markierungsdatei neben der DB hält fest, für welche Installation kopiert wurde. Kein Versionsvergleich; die Lexikon-Version steht trotzdem in der DB (Tabelle lexicon_info).
+- Veraltete Einträge: eigene Tabelle deprecated_entry(id, language, replaced_by). Die Eintragstabelle enthält nur aktive (enriched) Einträge mit Pflichtspalten; raw-Einträge kommen nicht hinein (doc-7 F3).
+
+Umsetzung in `core.data.lexicon`:
+1. Room-Entities nur mit einfachen Spalten (Vertrag für SG-10.5): `entry` (Felder aus doc-7 F2, Werte wie im Austauschformat, z. B. `word`, `noun`, `masculine`; Listen als JSON-Arrays in TEXT-Spalten; Index language+rank), `example` (entry_id, position, text, translation, other_forms), `deprecated_entry`, `lexicon_info` (eine Zeile mit version).
+2. LexiconDatabase (Version 1, Schema-Export nach app/schemas), Öffnen per createFromInputStream aus dem Asset `lexicon/lexicon.db`; LexiconInstaller ersetzt die Datei bei neuer Installation.
+3. LexiconDao nur mit SELECT-Abfragen; Mapper auf LexiconEntry (Modell um level, tags, usageNote ergänzt).
+4. LexiconRepository: Version, Einträge einer Sprache nach Rang (mit limit/offset), Eintrag per ID, Einträge zu ID-Liste (fehlende und veraltete übersprungen), veraltete IDs mit replacedBy.
+5. DI-Modul `di/LexiconDatabaseModule`.
+6. Backup: Regeln sind schon Include-only (nur learner.db); Kommentar und Test, dass lexicon.db nicht gesichert wird.
+7. Tests (Robolectric): Repository-Abfragen und Abbildung, Austausch bei App-Update (neue Version ersetzt alte vollständig, learner.db byte-gleich), fehlende/veraltete IDs werden übersprungen ohne Löschung in der Lerner-DB, DAO schreibt nicht, Schema exportiert, Backup-Regeln.
+8. doc-3 E7/E8/E9 um Umsetzungshinweise ergänzen (Vertrag für SG-10.5: user_version, Spaltenwerte, Asset-Pfad).
+
+Das echte Asset liefert SG-10.5; die Tests bauen die Asset-Datei selbst.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
