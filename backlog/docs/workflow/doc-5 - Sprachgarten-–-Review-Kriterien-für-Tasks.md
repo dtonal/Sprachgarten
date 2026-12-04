@@ -9,7 +9,7 @@ tags:
 ---
 # Sprachgarten – Review-Kriterien für Tasks
 
-*Ergebnis von SG-13 · Grundlage: CLAUDE.md (Arbeitsablauf, Architekturregeln, Datenschutz), `backlog/config.yml` (Definition of Done), doc-3 E19 · Status: Startstand (02.12.2026), K12 um das Label `low-risk` erweitert mit SG-16 (03.12.2026)*
+*Ergebnis von SG-13 · Grundlage: CLAUDE.md (Arbeitsablauf, Architekturregeln, Datenschutz), `backlog/config.yml` (Definition of Done), doc-3 E19 · Status: Startstand (02.12.2026), K12 um das Label `low-risk` erweitert mit SG-16 (03.12.2026), K6 an doc-3 E15 angeglichen (04.12.2026)*
 
 Dieses Dokument legt fest, was das Review eines Tasks prüft und welche Befunde einen Merge blockieren. Es ist die einzige Quelle für die Prüfkriterien. Zwei Stellen verweisen darauf und wiederholen die Kriterien nicht:
 
@@ -89,7 +89,7 @@ Der Diff hält die Architekturregeln und Konventionen aus CLAUDE.md ein, insbeso
 - Fachlogik ohne Android- und UI-Abhängigkeiten;
 - UI-Texte nur in `strings.xml`, Versionen nur in `gradle/libs.versions.toml`;
 - Lexikon-DB und Lerner-DB getrennt, Lerner-DB nur mit echten Migrationen;
-- keine Internet-Berechtigung, kein Backend, kein KI-Key im MVP;
+- keine Internet-Berechtigung, kein Backend, kein KI-Key in der App im MVP (ein Key für die Lexikon-Aufbereitung unter `tools/` ist nach doc-3 E15 erlaubt und nur beim Entwickler);
 - Sprachausgabe nur über `core.audio`, KI nur über `core.ai`.
 
 - B: Eine dieser Regeln ist verletzt.
