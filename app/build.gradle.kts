@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -19,6 +21,22 @@ val hasReleaseSigning =
         releaseKeyAlias,
         releaseKeyPassword,
     ).all { !it.isNullOrBlank() }
+
+// Lexicon asset lexicon/lexicon.db (doc-3 E8, SG-10.5). The repo holds the one built from the test
+// lexicon. The real lexicon stays in the private folder (doc-6 Q5); local.properties may name its
+// asset folder, written by tools/lexicon/build_db.py --data-dir, which then replaces the test lexicon.
+val localProperties =
+    Properties().apply {
+        providers
+            .fileContents(rootProject.layout.projectDirectory.file("local.properties"))
+            .asText.orNull
+            ?.let { load(it.reader()) }
+    }
+val lexiconAssets: File =
+    localProperties.getProperty("sprachgarten.lexiconAssets")?.let { file(it) } ?: file("testlexicon-assets")
+check(lexiconAssets.resolve("lexicon/lexicon.db").isFile) {
+    "No lexicon/lexicon.db in $lexiconAssets (sprachgarten.lexiconAssets, see tools/lexicon/README.md)"
+}
 
 android {
     namespace = "de.dtonal.sprachgarten"
@@ -67,6 +85,12 @@ android {
     testOptions {
         // Robolectric needs Android resources and the manifest in JVM unit tests (learner DB tests).
         unitTests.isIncludeAndroidResources = true
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.sources.assets?.addStaticSourceDirectory(lexiconAssets.path)
     }
 }
 

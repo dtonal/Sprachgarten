@@ -49,6 +49,7 @@ Im Emulator prüfen (AVD `Pixel_8_API_35`, passt zu minSdk 35):
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell am start -W -n de.dtonal.sprachgarten/.MainActivity
 adb exec-out screencap -p > screen.png   # Screenshot als Nachweis, nicht ins Repo
+./gradlew connectedDebugAndroidTest     # Instrumented-Tests, z. B. Lexikon-Asset der APK
 ```
 
 UI-Änderungen gelten erst als fertig, wenn sie im Emulator gelaufen sind, nicht schon nach grünem Build.
@@ -74,6 +75,12 @@ Claude-Review: `.github/workflows/claude-review.yml` prüft jeden PR nach doc-5,
 - Training und Fortschritt funktionieren immer offline. Im MVP keine Internet-Berechtigung, kein Backend, kein KI-API-Key in der App. Einen KI-API-Key nutzt nur das Werkzeug für die Lexikon-Anreicherung unter `tools/` (doc-3 E15).
 - Sprachausgabe nur über die Schnittstelle in `core.audio`, KI-Funktionen nur über `core.ai`. Der Rest der App kennt keinen Anbieter.
 - Python-Werkzeuge für die Lexikon-Aufbereitung liegen unter `tools/` (Tests: `python -m unittest discover -s tools/lexicon`, braucht `tools/lexicon/requirements.txt`). Quelldaten und erzeugte Listen liegen privat außerhalb des Repos in `../Sprachgarten-lexikon/` (doc-6 Q5). Nach jeder Änderung daran wird die Sicherung in Google Drive aktualisiert, Ablauf in `tools/lexicon/README.md`, Abschnitt „Sicherung“ (SG-10.6).
+- Die App bekommt das Lexikon als SQLite-Asset `lexicon/lexicon.db` (doc-3 E8), gebaut von `tools/lexicon/build_db.py` (SG-10.5, Ablauf in `tools/lexicon/README.md`):
+  ```
+  python tools/lexicon/build_db.py --test-lexicon --version <n>                       # Testlexikon -> app/testlexicon-assets/ (im Repo)
+  python tools/lexicon/build_db.py --data-dir ../Sprachgarten-lexikon --version <n>   # echtes Lexikon -> private Ablage
+  ```
+  Ins Repo kommt nur die Datei aus dem Testlexikon. Das echte Lexikon nimmt der Build, wenn `sprachgarten.lexiconAssets` in `local.properties` auf den Ordner `app-assets` der privaten Ablage zeigt (absoluter Pfad). Ändert sich das Room-Schema der Lexikon-DB, wird das Tool im selben PR angepasst und das Testlexikon neu gebaut.
 - Der Review-Subagent `projektmanager` liegt unter `.claude/agents/`, sein Bash-Wächter unter `.claude/hooks/` (Tests: `python -m unittest discover -s .claude/hooks`).
 
 ## Konventionen

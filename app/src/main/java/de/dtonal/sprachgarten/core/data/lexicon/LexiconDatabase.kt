@@ -26,6 +26,7 @@ import java.util.concurrent.Callable
         EntryEntity::class,
         ExampleEntity::class,
         DeprecatedEntryEntity::class,
+        LexiconSourceEntity::class,
         LexiconInfoEntity::class,
     ],
     version = LexiconDatabase.VERSION,
@@ -36,7 +37,7 @@ internal abstract class LexiconDatabase : RoomDatabase() {
 
     companion object {
         /** Schema version. Raise it with every schema change; the tool must build the new schema. */
-        const val VERSION = 1
+        const val VERSION = 2
 
         /** File name in the app's database folder; the backup rules leave it out. */
         const val FILE_NAME = "lexicon.db"

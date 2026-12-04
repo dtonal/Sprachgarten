@@ -1,0 +1,588 @@
+{
+  "formatVersion": 1,
+  "language": "es",
+  "variant": "es-ES",
+  "note": "Self-written test lexicon for CI, unit tests and the debug app (SG-10.5). Ranks and levels are illustrative, not taken from a source.",
+  "sources": [
+    {
+      "name": "Sprachgarten-Testlexikon",
+      "license": "Apache-2.0",
+      "citation": "Selbst geschrieben für die Tests von Sprachgarten."
+    }
+  ],
+  "entries": [
+    {
+      "id": "es-000001",
+      "status": "enriched",
+      "kind": "word",
+      "lemma": "hablar",
+      "pos": "verb",
+      "rank": 48,
+      "meanings": [
+        "sprechen",
+        "reden"
+      ],
+      "examples": [
+        {
+          "text": "Ayer [[hablé]] con mi madre.",
+          "translation": "Gestern habe ich mit meiner Mutter gesprochen."
+        },
+        {
+          "text": "Mañana [[hablo]] con el jefe.",
+          "translation": "Morgen spreche ich mit dem Chef.",
+          "otherForms": [
+            "hablaré"
+          ]
+        }
+      ],
+      "level": "A1"
+    },
+    {
+      "id": "es-000002",
+      "status": "enriched",
+      "kind": "word",
+      "lemma": "agua",
+      "pos": "noun",
+      "rank": 312,
+      "gender": [
+        "feminine"
+      ],
+      "articles": [
+        "el",
+        "un"
+      ],
+      "meanings": [
+        "das Wasser"
+      ],
+      "examples": [
+        {
+          "text": "El [[agua]] está muy fría.",
+          "translation": "Das Wasser ist sehr kalt."
+        }
+      ],
+      "level": "A1",
+      "tags": [
+        "essen-trinken"
+      ]
+    },
+    {
+      "id": "es-000003",
+      "status": "enriched",
+      "kind": "word",
+      "lemma": "estudiante",
+      "pos": "noun",
+      "rank": 640,
+      "gender": [
+        "masculine",
+        "feminine"
+      ],
+      "meanings": [
+        "der Student",
+        "die Studentin",
+        "der Schüler",
+        "die Schülerin"
+      ],
+      "examples": [
+        {
+          "text": "Mi hermana es [[estudiante]] de medicina.",
+          "translation": "Meine Schwester ist Medizinstudentin."
+        }
+      ],
+      "level": "A1"
+    },
+    {
+      "id": "es-000004",
+      "status": "enriched",
+      "kind": "word",
+      "lemma": "coche",
+      "pos": "noun",
+      "rank": 455,
+      "gender": [
+        "masculine"
+      ],
+      "meanings": [
+        "das Auto",
+        "der Wagen"
+      ],
+      "synonyms": [
+        "es-000005"
+      ],
+      "examples": [
+        {
+          "text": "Vamos al trabajo en [[coche]].",
+          "translation": "Wir fahren mit dem Auto zur Arbeit."
+        }
+      ],
+      "level": "A1",
+      "tags": [
+        "verkehr"
+      ],
+      "usageNote": "In Lateinamerika meist: el carro"
+    },
+    {
+      "id": "es-000005",
+      "status": "enriched",
+      "kind": "word",
+      "lemma": "auto",
+      "pos": "noun",
+      "rank": 1730,
+      "gender": [
+        "masculine"
+      ],
+      "meanings": [
+        "das Auto"
+      ],
+      "hint": "kurzes Wort, seltener als coche",
+      "synonyms": [
+        "es-000004"
+      ],
+      "examples": [
+        {
+          "text": "Mi [[auto]] es rojo.",
+          "translation": "Mein Auto ist rot."
+        }
+      ],
+      "tags": [
+        "verkehr"
+      ]
+    },
+    {
+      "id": "es-000006",
+      "status": "enriched",
+      "kind": "word",
+      "lemma": "vídeo",
+      "pos": "noun",
+      "rank": 1904,
+      "gender": [
+        "masculine"
+      ],
+      "meanings": [
+        "das Video"
+      ],
+      "alternatives": [
+        "video"
+      ],
+      "examples": [
+        {
+          "text": "Esta noche vemos un [[vídeo]] en casa.",
+          "translation": "Heute Abend schauen wir zu Hause ein Video."
+        }
+      ]
+    },
+    {
+      "id": "es-000007",
+      "status": "enriched",
+      "kind": "phrase",
+      "lemma": "¿qué tal?",
+      "rank": 120,
+      "meanings": [
+        "wie geht's?"
+      ],
+      "examples": [],
+      "level": "A1",
+      "tags": [
+        "begrüßung"
+      ]
+    },
+    {
+      "id": "es-000008",
+      "status": "enriched",
+      "kind": "phrase",
+      "lemma": "tener ganas de",
+      "rank": 860,
+      "meanings": [
+        "Lust haben zu",
+        "Lust haben auf"
+      ],
+      "examples": [
+        {
+          "text": "Hoy [[tengo ganas de]] ir a la playa.",
+          "translation": "Heute habe ich Lust, an den Strand zu gehen."
+        }
+      ],
+      "level": "A2"
+    },
+    {
+      "id": "es-000009",
+      "status": "raw",
+      "kind": "word",
+      "lemma": "ordenador",
+      "pos": "noun",
+      "rank": 1210,
+      "level": "A1"
+    },
+    {
+      "id": "es-000010",
+      "status": "deprecated",
+      "replacedBy": "es-000004",
+      "kind": "word",
+      "lemma": "carro",
+      "pos": "noun",
+      "rank": 1450
+    },
+    {
+      "id": "es-000011",
+      "status": "enriched",
+      "kind": "word",
+      "lemma": "ser",
+      "pos": "verb",
+      "rank": 2,
+      "meanings": [
+        "sein"
+      ],
+      "hint": "dauerhaft, Eigenschaft",
+      "examples": [
+        {
+          "text": "Mi padre [[es]] médico.",
+          "translation": "Mein Vater ist Arzt."
+        }
+      ],
+      "level": "A1"
+    },
+    {
+      "id": "es-000012",
+      "status": "enriched",
+      "kind": "word",
+      "lemma": "estar",
+      "pos": "verb",
+      "rank": 8,
+      "meanings": [
+        "sein"
+      ],
+      "hint": "vorübergehend, Ort",
+      "examples": [
+        {
+          "text": "Hoy [[estoy]] muy cansado.",
+          "translation": "Heute bin ich sehr müde."
+        }
+      ],
+      "level": "A1"
+    },
+    {
+      "id": "es-000013",
+      "status": "enriched",
+      "kind": "word",
+      "lemma": "casa",
+      "pos": "noun",
+      "rank": 95,
+      "gender": [
+        "feminine"
+      ],
+      "meanings": [
+        "das Haus",
+        "das Zuhause"
+      ],
+      "examples": [
+        {
+          "text": "Nuestra [[casa]] tiene un jardín.",
+          "translation": "Unser Haus hat einen Garten."
+        },
+        {
+          "text": "Esta tarde estoy en [[casa]].",
+          "translation": "Heute Nachmittag bin ich zu Hause."
+        }
+      ],
+      "level": "A1",
+      "tags": [
+        "wohnen"
+      ]
+    },
+    {
+      "id": "es-000014",
+      "status": "enriched",
+      "kind": "word",
+      "lemma": "día",
+      "pos": "noun",
+      "rank": 60,
+      "gender": [
+        "masculine"
+      ],
+      "meanings": [
+        "der Tag"
+      ],
+      "examples": [
+        {
+          "text": "Hace un [[día]] precioso.",
+          "translation": "Es ist ein wunderschöner Tag."
+        }
+      ],
+      "level": "A1",
+      "tags": [
+        "zeit"
+      ]
+    },
+    {
+      "id": "es-000015",
+      "status": "enriched",
+      "kind": "word",
+      "lemma": "gafas",
+      "pos": "noun",
+      "rank": 1620,
+      "gender": [
+        "feminine"
+      ],
+      "articles": [
+        "las",
+        "unas"
+      ],
+      "meanings": [
+        "die Brille"
+      ],
+      "examples": [
+        {
+          "text": "No encuentro mis [[gafas]].",
+          "translation": "Ich finde meine Brille nicht."
+        }
+      ],
+      "level": "A2"
+    },
+    {
+      "id": "es-000016",
+      "status": "enriched",
+      "kind": "word",
+      "lemma": "libro",
+      "pos": "noun",
+      "rank": 400,
+      "gender": [
+        "masculine"
+      ],
+      "meanings": [
+        "das Buch"
+      ],
+      "examples": [
+        {
+          "text": "Estoy leyendo un [[libro]] muy bueno.",
+          "translation": "Ich lese gerade ein sehr gutes Buch."
+        }
+      ],
+      "level": "A1"
+    },
+    {
+      "id": "es-000017",
+      "status": "enriched",
+      "kind": "word",
+      "lemma": "grande",
+      "pos": "adjective",
+      "rank": 110,
+      "meanings": [
+        "groß"
+      ],
+      "examples": [
+        {
+          "text": "Madrid es una ciudad [[grande]].",
+          "translation": "Madrid ist eine große Stadt."
+        }
+      ],
+      "level": "A1"
+    },
+    {
+      "id": "es-000018",
+      "status": "enriched",
+      "kind": "word",
+      "lemma": "comer",
+      "pos": "verb",
+      "rank": 230,
+      "meanings": [
+        "essen"
+      ],
+      "examples": [
+        {
+          "text": "Los domingos [[comemos]] con mis abuelos.",
+          "translation": "Sonntags essen wir bei meinen Großeltern."
+        }
+      ],
+      "level": "A1",
+      "tags": [
+        "essen-trinken"
+      ]
+    },
+    {
+      "id": "es-000019",
+      "status": "enriched",
+      "kind": "word",
+      "lemma": "bien",
+      "pos": "adverb",
+      "rank": 70,
+      "meanings": [
+        "gut"
+      ],
+      "hint": "Adverb",
+      "examples": [
+        {
+          "text": "Hablas muy [[bien]] español.",
+          "translation": "Du sprichst sehr gut Spanisch."
+        }
+      ],
+      "level": "A1"
+    },
+    {
+      "id": "es-000020",
+      "status": "enriched",
+      "kind": "word",
+      "lemma": "pero",
+      "pos": "conjunction",
+      "rank": 30,
+      "meanings": [
+        "aber"
+      ],
+      "examples": [
+        {
+          "text": "Es caro, [[pero]] es muy bonito.",
+          "translation": "Es ist teuer, aber sehr schön."
+        }
+      ],
+      "level": "A1"
+    },
+    {
+      "id": "es-000021",
+      "status": "enriched",
+      "kind": "word",
+      "lemma": "en",
+      "pos": "preposition",
+      "rank": 4,
+      "meanings": [
+        "in",
+        "an",
+        "auf"
+      ],
+      "examples": [
+        {
+          "text": "Vivo [[en]] Sevilla.",
+          "translation": "Ich wohne in Sevilla."
+        }
+      ],
+      "level": "A1"
+    },
+    {
+      "id": "es-000022",
+      "status": "enriched",
+      "kind": "word",
+      "lemma": "tres",
+      "pos": "numeral",
+      "rank": 180,
+      "meanings": [
+        "drei"
+      ],
+      "examples": [
+        {
+          "text": "Tengo [[tres]] hermanos.",
+          "translation": "Ich habe drei Geschwister."
+        }
+      ],
+      "level": "A1",
+      "tags": [
+        "zahlen"
+      ]
+    },
+    {
+      "id": "es-000023",
+      "status": "enriched",
+      "kind": "word",
+      "lemma": "gracias",
+      "pos": "interjection",
+      "rank": 140,
+      "meanings": [
+        "danke"
+      ],
+      "examples": [
+        {
+          "text": "Muchas [[gracias]] por todo.",
+          "translation": "Vielen Dank für alles."
+        }
+      ],
+      "level": "A1",
+      "tags": [
+        "höflichkeit"
+      ]
+    },
+    {
+      "id": "es-000024",
+      "status": "enriched",
+      "kind": "word",
+      "lemma": "vale",
+      "pos": "interjection",
+      "rank": 150,
+      "meanings": [
+        "okay",
+        "in Ordnung"
+      ],
+      "examples": [
+        {
+          "text": "[[Vale]], nos vemos a las ocho.",
+          "translation": "Okay, wir sehen uns um acht."
+        }
+      ],
+      "level": "A1",
+      "usageNote": "Typisch für Spanien"
+    },
+    {
+      "id": "es-000025",
+      "status": "enriched",
+      "kind": "phrase",
+      "lemma": "por favor",
+      "rank": 90,
+      "meanings": [
+        "bitte"
+      ],
+      "examples": [
+        {
+          "text": "Un café, [[por favor]].",
+          "translation": "Einen Kaffee, bitte."
+        }
+      ],
+      "level": "A1",
+      "tags": [
+        "höflichkeit"
+      ]
+    },
+    {
+      "id": "es-000026",
+      "status": "enriched",
+      "kind": "phrase",
+      "lemma": "buenos días",
+      "rank": 130,
+      "meanings": [
+        "guten Morgen",
+        "guten Tag"
+      ],
+      "examples": [],
+      "level": "A1",
+      "tags": [
+        "begrüßung"
+      ]
+    },
+    {
+      "id": "es-000027",
+      "status": "enriched",
+      "kind": "phrase",
+      "lemma": "de nada",
+      "rank": 300,
+      "meanings": [
+        "gern geschehen",
+        "keine Ursache"
+      ],
+      "examples": [],
+      "level": "A1",
+      "tags": [
+        "höflichkeit"
+      ]
+    },
+    {
+      "id": "es-000028",
+      "status": "enriched",
+      "kind": "phrase",
+      "lemma": "a veces",
+      "rank": 520,
+      "meanings": [
+        "manchmal"
+      ],
+      "examples": [
+        {
+          "text": "[[A veces]] voy al trabajo en bici.",
+          "translation": "Manchmal fahre ich mit dem Rad zur Arbeit."
+        }
+      ],
+      "level": "A1"
+    }
+  ]
+}

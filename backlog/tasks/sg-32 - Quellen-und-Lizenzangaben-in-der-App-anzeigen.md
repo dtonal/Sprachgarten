@@ -4,6 +4,7 @@ title: Quellen- und Lizenzangaben in der App anzeigen
 status: To Do
 assignee: []
 created_date: '2026-12-03T15:04:35Z'
+updated_date: '2026-12-04T19:44:03Z'
 labels:
   - app
   - lizenz
@@ -52,3 +53,9 @@ Gamification oder weitere Menüs gehören nicht dazu (doc-2, Nicht-Ziele). Es ge
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Aus SG-10.5 (04.12.2026): Die Quellenangaben stehen in der Tabelle lexicon_source der Lexikon-DB (Sprache, Position, Name, Lizenz, URL, Zitat; Schema-Version 2). Ein DAO zum Lesen fehlt noch. Im Testlexikon hat Spanisch eine Quelle, Schwedisch bewusst keine.
+<!-- SECTION:NOTES:END -->
