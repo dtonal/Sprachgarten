@@ -1,11 +1,11 @@
 ---
 id: SG-36
 title: Löschbefehle nur nach Rückfrage ausführen
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-04T18:38:43Z'
-updated_date: '2026-12-04T18:38:51Z'
+updated_date: '2026-12-04T18:41:31Z'
 labels:
   - workflow
 dependencies: []
@@ -22,9 +22,9 @@ Ziel: Löschbefehle fragen immer den Entwickler, über `ask`-Regeln in `.claude/
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 In .claude/settings.json fragen rm, rmdir, Remove-Item, del und git clean immer nach, auch in verketteten Befehlen
-- [ ] #2 Geprüft ist, dass die Regeln greifen (Probelauf), und wie sie sich im Auto-Modus verhalten
-- [ ] #3 CLAUDE.md nennt die Regel und ihre Grenzen
+- [x] #1 In .claude/settings.json fragen rm, rmdir, Remove-Item, del und git clean immer nach, auch in verketteten Befehlen
+- [x] #2 Geprüft ist, dass die Regeln greifen (Probelauf), und wie sie sich im Auto-Modus verhalten
+- [x] #3 CLAUDE.md nennt die Regel und ihre Grenzen
 <!-- AC:END -->
 
 ## Definition of Done
@@ -33,8 +33,8 @@ Ziel: Löschbefehle fragen immer den Entwickler, über `ask`-Regeln in `.claude/
 - [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
 - [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
 - [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
-- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
-- [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
+- [x] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [x] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -45,3 +45,21 @@ Ziel: Löschbefehle fragen immer den Entwickler, über `ask`-Regeln in `.claude/
 3. CLAUDE.md: Regel und Grenzen nennen (an einer Stelle, die nicht mit SG-35 kollidiert).
 4. Review durch den Projektmanager, PR (nicht low-risk).
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-04 Umsetzung:
+- `.claude/settings.json`, neuer Block `ask`: `Bash(rm *)`, `Bash(rmdir *)`, `Bash(git clean *)`, `Bash(git worktree remove * --force*)`, `PowerShell(Remove-Item *)`, `PowerShell(git clean *)`, `PowerShell(git worktree remove * --force*)`. Beim PowerShell-Werkzeug löst Claude Code Aliase auf, `Remove-Item` deckt also auch `rm`, `del`, `rd` und `rmdir` ab. Ein `del` für die Bash entfällt, das gibt es in Git Bash nicht. `git worktree remove` ohne `--force` fragt nicht nach, weil es einen Worktree mit Änderungen ohnehin nicht löscht (Schritt 7 im Ablauf).
+- Laut Doku (permissions, permission-modes) gelten `ask`-Regeln vor `allow` und in jedem Modus, auch im Auto-Modus. Sie greifen auf jeden Teil eines verketteten Befehls, auch in `$(...)`. Die Sandbox läuft nur unter macOS, Linux und WSL2, unter nativem Windows nicht.
+- Probelauf headless (`claude -p … --allowedTools "Bash(rm *)"`, Testdatei im Ordner der Sitzung): Im Worktree mit der neuen Regel wurde `rm` trotz Freigabe abgelehnt (1 Ablehnung, Datei blieb). Im Hauptordner ohne die Regel wurde gelöscht. Damit ist belegt, dass die Regel greift und Vorrang vor `allow` hat. Ein interaktiver Probelauf im Auto-Modus ist erst nach dem Merge möglich, weil Sitzungen ihre Einstellungen beim Start aus ihrem Ordner laden.
+- CLAUDE.md, Abschnitt Secrets: Regel, Grenzen (nur Befehlstext, keine Sandbox unter Windows) und die Arbeitsregel, in Löschbefehlen nur ausgeschriebene Pfade ohne Variablen zu verwenden. Der Eintrag steht am Ende des Abschnitts, damit er nicht mit dem geänderten Satz aus SG-35 kollidiert.
+
+DoD #1-#4 entfallen: kein Kotlin-, Gradle- oder UI-Code geändert, nur `.claude/settings.json` und CLAUDE.md.
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Löschbefehle fragen jetzt immer den Entwickler, auch im Auto-Modus: `ask`-Regeln in `.claude/settings.json` für `rm`, `rmdir`, `git clean` und `git worktree remove --force` (Bash) sowie `Remove-Item` mit seinen Aliasen (PowerShell). Ein Probelauf belegt, dass die Regel Vorrang vor einer Freigabe hat. CLAUDE.md nennt die Regel und ihre Grenzen: Löschen über Skripte erkennt sie nicht, und unter nativem Windows gibt es keine Sandbox.
+<!-- SECTION:FINAL_SUMMARY:END -->
