@@ -79,7 +79,7 @@ Umsetzung (core.learner, alles JVM-testbar, ohne Android):
 Entscheidungen im Rahmen von doc-4:
 - Lexikon-Domänenmodell LexiconEntry/ExampleSentence/EntryKind in core.model nach doc-7 F2/F6 angelegt, weil die Regeln Lexikon-Daten brauchen und SG-20 noch offen ist. SG-20 bildet seine Tabellen auf diesen Typ ab.
 - Ähnlich aussehende Kandidaten werden nie zum Auffüllen genutzt, damit R9 „bis zu einen“ auch beim Auffüllen gilt.
-- Tippfehler und Akzentfehler im selben Wort werden nur als TYPO protokolliert (Abstand nach Akzentfaltung, R6.3).
+- Tippfehler und Akzentfehler im selben Wort: Der Abstand wird nach Akzentfaltung gemessen, protokolliert werden beide Kategorien (R6.3, nach dem Review angepasst, siehe unten).
 - Ein Wort, das zugleich akzeptierte Antwort des gesuchten Eintrags ist (Homonym), führt in Schritt 3 nie zu „falsch“.
 - In Stufe 4 zählt ein Synonym als anderer Eintrag und damit als falsch (R8.2: Schritt 2 entfällt).
 - Stufe 2 ohne Sprachausgabe (R2): Die Oberfläche (SG-26) zeigt die Übung aus Stufe 1 und meldet exerciseStage = 2; die Logik hier braucht dafür nichts Eigenes.
