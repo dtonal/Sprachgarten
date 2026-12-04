@@ -42,10 +42,10 @@
       "Bash(rm *)",
       "Bash(rmdir *)",
       "Bash(git clean *)",
-      "Bash(git worktree remove * --force*)",
+      "Bash(git worktree remove *)",
       "PowerShell(Remove-Item *)",
       "PowerShell(git clean *)",
-      "PowerShell(git worktree remove * --force*)"
+      "PowerShell(git worktree remove *)"
     ]
   }
 }

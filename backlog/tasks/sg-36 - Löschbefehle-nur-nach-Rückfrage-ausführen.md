@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-04T18:38:43Z'
-updated_date: '2026-12-04T18:41:31Z'
+updated_date: '2026-12-04T18:46:00Z'
 labels:
   - workflow
 dependencies: []
@@ -56,6 +56,38 @@ Ziel: Löschbefehle fragen immer den Entwickler, über `ask`-Regeln in `.claude/
 - CLAUDE.md, Abschnitt Secrets: Regel, Grenzen (nur Befehlstext, keine Sandbox unter Windows) und die Arbeitsregel, in Löschbefehlen nur ausgeschriebene Pfade ohne Variablen zu verwenden. Der Eintrag steht am Ende des Abschnitts, damit er nicht mit dem geänderten Satz aus SG-35 kollidiert.
 
 DoD #1-#4 entfallen: kein Kotlin-, Gradle- oder UI-Code geändert, nur `.claude/settings.json` und CLAUDE.md.
+
+### Review SG-36 (Projektmanager, 2026-12-04)
+
+Geprüft: Branch `sg-36-loeschen-rueckfrage`, Stand 2172033
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | Hinweis |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | entfällt |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | Hinweis |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K2: AC #1 und #2 sind teils über die Doku statt per Probelauf belegt. Getestet wurde nur `Bash(rm *)` headless; dass `PowerShell(Remove-Item *)` auch die Aliase `del`, `rd`, `rmdir` abdeckt, dass die Regeln in verketteten Befehlen greifen und wie sie sich im Auto-Modus verhalten, stützt sich auf die Doku (Implementation Notes, Punkte 1 bis 3). `del` hat bewusst keine Bash-Regel (in Git Bash nicht vorhanden). Abweichung ist begründet; der Entwickler entscheidet, ob das genügt.
+- K2: Die Regel `Bash(git worktree remove * --force*)` (`.claude/settings.json` Zeile 45, ebenso Zeile 48 für PowerShell) verlangt Text zwischen `remove` und `--force`. Die übliche Reihenfolge `git worktree remove --force <pfad>` und die Kurzform `-f` passen dem Muster nach vermutlich nicht und würden ohne Rückfrage laufen. CLAUDE.md (Abschnitt Secrets, neuer Punkt) nennt `git worktree remove … --force` ohne diese Einschränkung. Nicht Teil von AC #1, aber Teil der dokumentierten Regel; nicht per Probelauf belegt, daher nur Hinweis.
+- K10: Der interaktive Probelauf im Auto-Modus ist laut Implementation Notes (Punkt 3) erst nach dem Merge möglich; ein Folge-Task oder Vermerk dafür fehlt.
+- K4 entfällt: Der Diff ändert nur `.claude/settings.json`, `CLAUDE.md` und die Task-Datei, keine Code-, Build- oder Hook-Dateien (`git diff 0dcef89..HEAD --stat`). K12 entfällt: kein PR vorhanden (`gh pr list --head sg-36-loeschen-rueckfrage --state all` ohne Ausgabe). Nach Plan Schritt 4 und CLAUDE.md (`.claude/` ist nie `low-risk`) bekommt der PR kein Label `low-risk`.
+
+REVIEW-ERGEBNIS: BESTANDEN
+
+2026-12-04 Nach dem Review: Hinweis K2 umgesetzt. Das Muster `git worktree remove * --force*` ließ `git worktree remove --force <pfad>` und `-f` durch. Jetzt fragt jedes `git worktree remove` nach (Bash und PowerShell), CLAUDE.md entsprechend angepasst. Probelauf headless mit `--force` vor einem nicht vorhandenen Pfad und Freigabe per `--allowedTools`: abgelehnt (1 Ablehnung). Hinweis K10: Den interaktiven Probelauf im Auto-Modus macht die nächste Sitzung nach dem Merge (im PR vermerkt); ein eigener Task lohnt dafür nicht.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
