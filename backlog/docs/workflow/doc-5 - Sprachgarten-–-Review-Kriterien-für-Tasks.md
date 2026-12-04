@@ -211,7 +211,7 @@ Nach Schritt 4 des Arbeitsablaufs (Task abgeschlossen und committet), vor Push u
 ### Ablauf
 
 1. **Task abschließen und committen**: Akzeptanzkriterien abhaken, nicht zutreffende DoD-Punkte in den Notizen als „entfällt“ begründen, Abschlusszusammenfassung schreiben, Status `Done`.
-2. **Review anstoßen**: In der Sitzung, die im Worktree arbeitet, z. B. „Lass den Projektmanager SG-17 prüfen.“ Claude ruft den Subagenten `projektmanager` mit der Task-Nummer auf.
+2. **Review anstoßen**: In der Sitzung, die im Worktree arbeitet, z. B. „Lass den Projektmanager SG-17 prüfen.“ Claude ruft den Subagenten `projektmanager` mit der Task-Nummer und dem absoluten Pfad des Worktrees auf. Die Bash des Subagenten startet im Ordner, in dem die Sitzung gestartet wurde, oft im Hauptordner auf `main`. Deshalb stellt er jedem Shell-Befehl `cd <worktree> && ` voran und schreibt das Review so in die Task-Datei im Worktree (SG-35).
 3. **Prüfung**: Der Agent liest Task-Datei und Diff gegen `main`, führt bei Code-Änderungen Build, Tests, Stil- und Lint-Prüfung aus und bewertet K1–K12. Das Review hängt er an die Implementation Notes des Tasks und gibt es zurück.
 4. **Ergebnis**:
    - `BESTANDEN`: Task-Datei mit dem Review committen, dann Push und PR. Ob offene Hinweise vorher behoben werden, entscheidet der Entwickler.
@@ -230,8 +230,8 @@ Der Befehl ist auch nötig, wenn der Agent der laufenden Sitzung nicht bekannt i
 
 ### Was der Agent darf
 
-- Lesen (Read, Grep, Glob) und einzelne lesende Shell-Befehle. Der Hook `.claude/hooks/projektmanager_bash_guard.py` blockiert alles andere, auch Verkettung und Umleitung.
-- Einzige Schreibaktion: `backlog task edit <nr> --append-notes` für das Review.
+- Lesen (Read, Grep, Glob) und einzelne lesende Shell-Befehle. Der Hook `.claude/hooks/projektmanager_bash_guard.py` blockiert alles andere, auch Verkettung und Umleitung. Erlaubt ist nur ein vorangestelltes `cd <worktree> && `, dessen Ziel ein verknüpfter Worktree unter `Sprachgarten-worktrees` ist.
+- Einzige Schreibaktion: `backlog task edit <nr> --append-notes` für das Review, und nur in einem Worktree. Im Hauptordner blockiert der Hook sie, damit kein Review auf `main` landet.
 - Kein Code ändern, kein Push, kein Merge.
 
 ### Ausblick
