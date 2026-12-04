@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-04T06:41:35Z'
-updated_date: '2026-12-04T18:30:23Z'
+updated_date: '2026-12-04T18:34:05Z'
 labels:
   - workflow
 dependencies: []
@@ -66,6 +66,9 @@ Da jeder Task im Worktree läuft (CLAUDE.md, Arbeitsablauf), betrifft das jedes 
 
 DoD #1-#3 (Gradle-Build, Unit-Tests, spotlessCheck, lint) entfallen: Es ändert sich kein Kotlin-, Gradle- oder Android-Code, nur `.claude/`, CLAUDE.md und doc-5. Die geänderten Hook-Tests laufen lokal grün (7 Tests), die CI führt sie ebenfalls aus.
 DoD #4 entfällt: keine UI-Änderung.
+
+2026-12-04 Probelauf (Plan-Schritt 6): Erster Review-Lauf headless im Worktree (`claude -p --agent projektmanager`). Die lesenden Befehle mit `cd`-Präfix liefen durch den neuen Wächter. `python -m unittest …`, `gh pr list` und `backlog task edit … --append-notes` lehnte aber schon die Rechteprüfung von Claude Code ab, weil `.claude/settings.json` sie nicht freigab; im headless Lauf gibt es keine Rückfrage. Ergebnis BLOCKIERT (K4), Review nicht abgelegt.
+Behebung nach Entscheidung des Entwicklers: `.claude/settings.json` gibt diese Befehle eng gefasst frei (`backlog task edit * --append-notes *`, die beiden Testläufe, `gh pr view/diff/checks/list`). CLAUDE.md (Abschnitt Secrets) nennt die Freigaben. Danach erneutes Review.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
