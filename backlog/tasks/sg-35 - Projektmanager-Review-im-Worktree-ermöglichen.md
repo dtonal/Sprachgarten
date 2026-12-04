@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-04T06:41:35Z'
-updated_date: '2026-12-04T18:34:05Z'
+updated_date: '2026-12-04T18:35:02Z'
 labels:
   - workflow
 dependencies: []
@@ -69,6 +69,41 @@ DoD #4 entfällt: keine UI-Änderung.
 
 2026-12-04 Probelauf (Plan-Schritt 6): Erster Review-Lauf headless im Worktree (`claude -p --agent projektmanager`). Die lesenden Befehle mit `cd`-Präfix liefen durch den neuen Wächter. `python -m unittest …`, `gh pr list` und `backlog task edit … --append-notes` lehnte aber schon die Rechteprüfung von Claude Code ab, weil `.claude/settings.json` sie nicht freigab; im headless Lauf gibt es keine Rückfrage. Ergebnis BLOCKIERT (K4), Review nicht abgelegt.
 Behebung nach Entscheidung des Entwicklers: `.claude/settings.json` gibt diese Befehle eng gefasst frei (`backlog task edit * --append-notes *`, die beiden Testläufe, `gh pr view/diff/checks/list`). CLAUDE.md (Abschnitt Secrets) nennt die Freigaben. Danach erneutes Review.
+
+### Review SG-35 (Projektmanager, 2026-12-04)
+
+Geprüft: Branch `sg-35-projektmanager-worktree`, Stand 2157542
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | Hinweis |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K8: Die Freigabe `Bash(backlog task edit * --append-notes *)` in `.claude/settings.json` gilt für alle Sitzungen, nicht nur für den `projektmanager`, und das Muster passt auch auf Aufrufe mit weiteren Optionen vor `--append-notes` (z. B. `-s Done` oder `--final-summary`). Für den Subagenten begrenzt der Wächter das weiter auf genau fünf Argumente; für die Hauptsitzung fragen solche Aufrufe nun nicht mehr nach. CLAUDE.md (Abschnitt Secrets) beschreibt die Freigabe als „für den projektmanager“. Die Änderung ist in den Notizen genannt und vom Entwickler entschieden; ob das Muster enger gefasst werden soll, entscheidet der Entwickler (`.claude/settings.json` Zeile 18, CLAUDE.md Abschnitt Secrets).
+
+Belege:
+- K1: Branch `sg-35-projektmanager-worktree`, Commits e663d95 und 2157542 im Format `SG-35: …`, nur diese zwei Commits ab Merge-Basis 04897da.
+- K2: #1 Wächter erlaubt `cd <worktree> && ` mit git, Gradle-Aufgaben, Hook- und Lexikon-Tests (`projektmanager_bash_guard.py` `is_allowed`, `PYTHON_TEST_COMMANDS`); in diesem Lauf liefen `git status`, `git diff`, `backlog task view` und die Hook-Tests mit cd-Präfix. #2 `is_allowed_backlog` verlangt `is_linked_worktree(workdir)`; dieses Review wird im Worktree abgelegt. #3 `BLOCKED_IN_WORKTREE` deckt Verkettung nach dem Präfix, `git commit`, Umleitung, Hauptordner, fremde Ordner, Unterordner und `..` ab. #4 CLAUDE.md Schritt 4, `.claude/agents/projektmanager.md` Abschnitt Arbeitsverzeichnis, doc-5 Ablauf Schritt 2.
+- K3: DoD #5 und #6 abgehakt, #1–#4 in den Notizen als entfällt begründet (kein Kotlin-, Gradle- oder UI-Code).
+- K4: `python -m unittest discover -s .claude/hooks` im Worktree: 7 Tests, OK. Kein Code unter `app/`, `gradle/` oder `tools/lexicon/` geändert, Gradle-Lauf und Lexikon-Tests entfallen.
+- K11: Keine Namen, E-Mail-Adressen oder Benutzerpfade im Diff; Beispielpfad im Agenten mit Auslassung `D:/…/`. Keine Secrets, kein Workflow geändert.
+- K12: Kein PR vorhanden (`gh pr list --head sg-35-projektmanager-worktree` ohne Ergebnis). Hinweis für später: Der Diff ändert `CLAUDE.md` und `.claude/`, der PR ist daher nie `low-risk`.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
