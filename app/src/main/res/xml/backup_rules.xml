@@ -2,7 +2,7 @@
 <!--
    Auto Backup rules for Android 11 and earlier (doc-3 E9). minSdk is 35, so this variant is not
    used today; it mirrors res/xml/data_extraction_rules.xml so both variants stay in step.
-   Only the learner database is backed up, the lexicon database is not.
+   Only the learner database is backed up, the lexicon database (lexicon.db) is not.
 -->
 <full-backup-content>
     <include domain="database" path="learner.db" />

@@ -18,7 +18,11 @@ enum class EntryKind {
  * @property meanings German meanings, the first is the main meaning
  * @property alternatives further spellings of the lemma that count as correct (doc-4 R7.1)
  * @property synonyms ids of entries with overlapping meaning (doc-4 R7.3)
- * @property deprecated never scheduled and never used as distractor (doc-7 F4)
+ * @property level CEFR level `A1` … `C2`, if known
+ * @property tags topics, lowercase with hyphens (`essen-trinken`)
+ * @property usageNote additional information for display, e.g. about the language variant
+ * @property deprecated never scheduled and never used as distractor (doc-7 F4). Entries read from
+ *   the lexicon database are always active; it keeps deprecated ids in a table of their own.
  */
 data class LexiconEntry(
     val id: String,
@@ -33,6 +37,9 @@ data class LexiconEntry(
     val alternatives: List<String> = emptyList(),
     val synonyms: Set<String> = emptySet(),
     val examples: List<ExampleSentence> = emptyList(),
+    val level: String? = null,
+    val tags: List<String> = emptyList(),
+    val usageNote: String? = null,
     val deprecated: Boolean = false,
 ) {
     /** Main meaning: option text in stages 1 and 2, task in stage 3 (doc-4 R13.2). */
