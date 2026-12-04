@@ -1,0 +1,330 @@
+{
+  "formatVersion": 1,
+  "language": "sv",
+  "variant": "sv-SE",
+  "note": "Self-written test lexicon for CI, unit tests and the debug app (SG-10.5). Ranks and levels are illustrative, not taken from a source. Deliberately without sources.",
+  "entries": [
+    {
+      "id": "sv-000001",
+      "status": "enriched",
+      "kind": "word",
+      "lemma": "prata",
+      "pos": "verb",
+      "rank": 210,
+      "meanings": [
+        "sprechen",
+        "reden"
+      ],
+      "examples": [
+        {
+          "text": "Vi [[pratade]] länge i går.",
+          "translation": "Wir haben gestern lange geredet."
+        }
+      ],
+      "level": "A1"
+    },
+    {
+      "id": "sv-000002",
+      "status": "enriched",
+      "kind": "word",
+      "lemma": "hus",
+      "pos": "noun",
+      "rank": 330,
+      "gender": [
+        "neuter"
+      ],
+      "meanings": [
+        "das Haus"
+      ],
+      "examples": [
+        {
+          "text": "Vårt [[hus]] är gammalt.",
+          "translation": "Unser Haus ist alt."
+        },
+        {
+          "text": "[[Huset]] ligger nära sjön.",
+          "translation": "Das Haus liegt in der Nähe des Sees."
+        }
+      ],
+      "level": "A1",
+      "tags": [
+        "wohnen"
+      ]
+    },
+    {
+      "id": "sv-000003",
+      "status": "enriched",
+      "kind": "word",
+      "lemma": "tack",
+      "pos": "interjection",
+      "rank": 95,
+      "meanings": [
+        "danke"
+      ],
+      "examples": [
+        {
+          "text": "[[Tack]] för hjälpen!",
+          "translation": "Danke für die Hilfe!"
+        }
+      ],
+      "level": "A1",
+      "tags": [
+        "höflichkeit"
+      ]
+    },
+    {
+      "id": "sv-000004",
+      "status": "enriched",
+      "kind": "phrase",
+      "lemma": "hur mår du?",
+      "rank": 150,
+      "meanings": [
+        "wie geht es dir?"
+      ],
+      "examples": [],
+      "level": "A1",
+      "tags": [
+        "begrüßung"
+      ]
+    },
+    {
+      "id": "sv-000005",
+      "status": "enriched",
+      "kind": "phrase",
+      "lemma": "ha ont i",
+      "rank": 1320,
+      "meanings": [
+        "Schmerzen haben in",
+        "weh tun"
+      ],
+      "examples": [
+        {
+          "text": "Jag [[har ont i]] huvudet.",
+          "translation": "Ich habe Kopfschmerzen."
+        }
+      ],
+      "level": "A2",
+      "tags": [
+        "gesundheit"
+      ]
+    },
+    {
+      "id": "sv-000006",
+      "status": "raw",
+      "kind": "word",
+      "lemma": "bil",
+      "pos": "noun",
+      "rank": 405,
+      "gender": [
+        "common"
+      ]
+    },
+    {
+      "id": "sv-000007",
+      "status": "deprecated",
+      "replacedBy": "sv-000005",
+      "kind": "phrase",
+      "lemma": "ha ont",
+      "rank": 1400
+    },
+    {
+      "id": "sv-000008",
+      "status": "enriched",
+      "kind": "word",
+      "lemma": "bok",
+      "pos": "noun",
+      "rank": 520,
+      "gender": [
+        "common"
+      ],
+      "meanings": [
+        "das Buch"
+      ],
+      "examples": [
+        {
+          "text": "Jag läser en bra [[bok]].",
+          "translation": "Ich lese ein gutes Buch."
+        },
+        {
+          "text": "[[Boken]] ligger på bordet.",
+          "translation": "Das Buch liegt auf dem Tisch."
+        }
+      ],
+      "level": "A1"
+    },
+    {
+      "id": "sv-000009",
+      "status": "enriched",
+      "kind": "word",
+      "lemma": "äpple",
+      "pos": "noun",
+      "rank": 1100,
+      "gender": [
+        "neuter"
+      ],
+      "meanings": [
+        "der Apfel"
+      ],
+      "examples": [
+        {
+          "text": "Hon äter ett [[äpple]] varje dag.",
+          "translation": "Sie isst jeden Tag einen Apfel."
+        }
+      ],
+      "level": "A1",
+      "tags": [
+        "essen-trinken"
+      ]
+    },
+    {
+      "id": "sv-000010",
+      "status": "enriched",
+      "kind": "word",
+      "lemma": "stor",
+      "pos": "adjective",
+      "rank": 120,
+      "meanings": [
+        "groß"
+      ],
+      "examples": [
+        {
+          "text": "Stockholm är en [[stor]] stad.",
+          "translation": "Stockholm ist eine große Stadt."
+        }
+      ],
+      "level": "A1"
+    },
+    {
+      "id": "sv-000011",
+      "status": "enriched",
+      "kind": "word",
+      "lemma": "äta",
+      "pos": "verb",
+      "rank": 300,
+      "meanings": [
+        "essen"
+      ],
+      "examples": [
+        {
+          "text": "Vi [[äter]] middag klockan sex.",
+          "translation": "Wir essen um sechs Uhr zu Abend."
+        }
+      ],
+      "level": "A1",
+      "tags": [
+        "essen-trinken"
+      ]
+    },
+    {
+      "id": "sv-000012",
+      "status": "enriched",
+      "kind": "word",
+      "lemma": "tycka om",
+      "pos": "verb",
+      "rank": 260,
+      "meanings": [
+        "mögen",
+        "gern haben"
+      ],
+      "examples": [
+        {
+          "text": "Jag [[tycker om]] kaffe.",
+          "translation": "Ich mag Kaffee."
+        }
+      ],
+      "level": "A1"
+    },
+    {
+      "id": "sv-000013",
+      "status": "enriched",
+      "kind": "word",
+      "lemma": "och",
+      "pos": "conjunction",
+      "rank": 1,
+      "meanings": [
+        "und"
+      ],
+      "examples": [
+        {
+          "text": "Jag har en bror [[och]] en syster.",
+          "translation": "Ich habe einen Bruder und eine Schwester."
+        }
+      ],
+      "level": "A1"
+    },
+    {
+      "id": "sv-000014",
+      "status": "enriched",
+      "kind": "word",
+      "lemma": "hej",
+      "pos": "interjection",
+      "rank": 160,
+      "meanings": [
+        "hallo"
+      ],
+      "examples": [
+        {
+          "text": "[[Hej]], vad heter du?",
+          "translation": "Hallo, wie heißt du?"
+        }
+      ],
+      "level": "A1",
+      "tags": [
+        "begrüßung"
+      ]
+    },
+    {
+      "id": "sv-000015",
+      "status": "enriched",
+      "kind": "word",
+      "lemma": "tre",
+      "pos": "numeral",
+      "rank": 200,
+      "meanings": [
+        "drei"
+      ],
+      "examples": [
+        {
+          "text": "Vi har [[tre]] barn.",
+          "translation": "Wir haben drei Kinder."
+        }
+      ],
+      "level": "A1",
+      "tags": [
+        "zahlen"
+      ]
+    },
+    {
+      "id": "sv-000016",
+      "status": "enriched",
+      "kind": "phrase",
+      "lemma": "god morgon",
+      "rank": 400,
+      "meanings": [
+        "guten Morgen"
+      ],
+      "examples": [],
+      "level": "A1",
+      "tags": [
+        "begrüßung"
+      ]
+    },
+    {
+      "id": "sv-000017",
+      "status": "enriched",
+      "kind": "phrase",
+      "lemma": "till exempel",
+      "rank": 180,
+      "meanings": [
+        "zum Beispiel"
+      ],
+      "examples": [
+        {
+          "text": "Jag gillar frukt, [[till exempel]] äpplen.",
+          "translation": "Ich mag Obst, zum Beispiel Äpfel."
+        }
+      ],
+      "level": "A1"
+    }
+  ]
+}

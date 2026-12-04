@@ -61,6 +61,24 @@ internal data class DeprecatedEntryEntity(
     @ColumnInfo(name = "replaced_by") val replacedBy: String?,
 )
 
+/**
+ * Source of the lexicon data of one language with its license (doc-7 F1 `sources`, doc-6). The
+ * licenses require attribution, which the app shows from these rows (SG-32). [position] keeps the
+ * order of the exchange format from 0.
+ */
+@Entity(
+    tableName = "lexicon_source",
+    primaryKeys = ["language", "position"],
+)
+internal data class LexiconSourceEntity(
+    @ColumnInfo(name = "language") val language: String,
+    @ColumnInfo(name = "position") val position: Int,
+    @ColumnInfo(name = "name") val name: String,
+    @ColumnInfo(name = "license") val license: String,
+    @ColumnInfo(name = "url") val url: String?,
+    @ColumnInfo(name = "citation") val citation: String?,
+)
+
 /** Metadata of the lexicon file, exactly one row with [id] = [SINGLE_ROW_ID]. */
 @Entity(tableName = "lexicon_info")
 internal data class LexiconInfoEntity(

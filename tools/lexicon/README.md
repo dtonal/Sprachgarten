@@ -10,6 +10,8 @@ Werkzeuge für die Lexikon-Aufbereitung außerhalb der App (SG-10). Das Austausc
 | `build_raw.py` | baut die Rohlisten (SG-10.3) |
 | `lexicon_tools/` | Einlesen der Quellen, Filter, Ranking, ID-Vergabe, Prüfung |
 | `enrich.py`, `enrich_batch.py`, `enrichment/` | Anreicherung in Paketen, über die Batch-API, mit Arbeitsanweisungen für Anreicherung und Prüfung (SG-10.4) |
+| `build_db.py` | baut die Lexikon-Datei der App aus dem Austauschformat (SG-10.5) |
+| `testlexicon/` | selbst geschriebenes Testlexikon für CI, Tests und Debug-Builds (SG-10.5) |
 | `curation/es.tsv`, `curation/sv.tsv` | kuratierte Streichungen, Hinweise und Ergänzungen pro Sprache |
 | `tests/` | Unit-Tests mit selbst geschriebenen Testdaten |
 
@@ -35,6 +37,8 @@ Sprachgarten-lexikon/
   lexicon/
     es.json, sv.json    Rohlisten im Austauschformat
     es.report.txt, sv.report.txt   Bericht des letzten Laufs
+  app-assets/
+    lexicon/lexicon.db  Lexikon-Datei der App, von build_db.py geschrieben
   LIZENZEN.md           Lizenzen aller Daten, von backup.py aus dem Repo kopiert
   backups/              Sicherungsarchive, wird selbst nicht mitgesichert
 ```
@@ -201,6 +205,48 @@ python tools/lexicon/enrich_batch.py status  --data-dir ../Sprachgarten-lexikon 
 7. Sicherung aktualisieren (Abschnitt „Sicherung“).
 
 `status` zeigt den Stand jedes Pakets (`open`, `enriching`, `enriched`, `reviewing`, `reviewed`, `merged`) und die geschätzten Kosten aller abgeholten Batches. Die Batch-IDs und Ergebnisse je Paket stehen in `enrichment/<sprache>/batches.json`. Abgerechnet wird nach der Anthropic-Console, nicht nach der Schätzung.
+
+## Lexikon-Datei für die App bauen
+
+Die App liest kein JSON, sondern bekommt das Lexikon als fertige SQLite-Datei in den Assets (doc-3 E8). `build_db.py` baut sie aus den Dateien im Austauschformat, beide Sprachen in eine Datei:
+
+```
+python tools/lexicon/build_db.py --data-dir ../Sprachgarten-lexikon --version <n>   # echtes Lexikon
+python tools/lexicon/build_db.py --test-lexicon --version <n>                       # Testlexikon im Repo
+```
+
+| | liest | schreibt |
+|---|---|---|
+| `--data-dir` | `lexicon/es.json`, `lexicon/sv.json` der privaten Ablage, soweit vorhanden | `app-assets/lexicon/lexicon.db` in der privaten Ablage |
+| `--test-lexicon` | `tools/lexicon/testlexicon/es.json`, `sv.json` | `app/testlexicon-assets/lexicon/lexicon.db` im Repo |
+
+**Ablauf:**
+
+1. **Prüfen.** Jede Datei wird gegen das Schema ihrer Formatversion geprüft (eine unbekannte Version bricht ab, doc-7 F7) und gegen die Regeln aus doc-7 F8: P1, P3, P4 und P5 sind Fehler, P6 und P9 Warnungen. P2 prüft gegen die vorige Zieldatei: Keine ihrer IDs darf fehlen, und eine veraltete ID darf nicht wieder aktiv werden. Bei einem Fehler bricht das Tool mit allen gefundenen Fehlern ab und schreibt nichts; eine vorhandene Zieldatei bleibt unverändert.
+2. **Version.** `--version` ist die Lexikon-Version (doc-3 E7) und Pflicht. Sie muss größer sein als die Version der vorhandenen Zieldatei. Jede Datei, die auf ein Gerät kommt, bekommt so eine eigene Nummer.
+3. **Tabellen anlegen.** Das Tool liest das exportierte Room-Schema mit der höchsten Version aus `app/schemas/de.dtonal.sprachgarten.core.data.lexicon.LexiconDatabase/` und führt dessen `CREATE`-Anweisungen und `setupQueries` aus. `PRAGMA user_version` wird die Schemaversion. Passen die Spalten des Schemas nicht zu den Spalten, die das Tool füllt (`ROW_COLUMNS` in `lexicon_tools/database.py`), bricht es ab: Dann muss das Tool im selben PR wie die Schemaänderung angepasst werden.
+4. **Füllen.**
+   - In `entry` kommen nur `enriched`-Einträge, `raw`-Einträge werden übersprungen und gezählt (doc-7 F3).
+   - Veraltete Einträge kommen nur als ID mit `replacedBy` in `deprecated_entry`.
+   - Listen werden als JSON-Arrays gespeichert (`[]` wenn leer), Beispielsätze mit ihrer Position ab 0, `sources` je Sprache in `lexicon_source` (für SG-32).
+   - Synonyme, die auf einen noch nicht angereicherten Eintrag zeigen, fehlen in der App-Datei; das Tool meldet sie als Warnung.
+5. **Schreiben.** Die Datei entsteht als `.tmp` daneben und ersetzt die Zieldatei erst, wenn alles geschrieben ist. Sie hat kein `-wal` oder `-journal`, wie Room es für eine mitgelieferte Datenbank erwartet.
+
+**In die App bringen:** Ins Repo kommt nur die Datei aus dem Testlexikon. Ein frischer Klon, jeder Worktree und die CI bauen damit eine lauffähige App mit wenigen Testwörtern. Für das echte Lexikon trägt der Entwickler den Asset-Ordner der privaten Ablage mit absolutem Pfad in `local.properties` ein:
+
+```
+sprachgarten.lexiconAssets=D\:/…/Sprachgarten-lexikon/app-assets
+```
+
+Dann nimmt der Build (Debug und Release) diese Datei statt des Testlexikons. `local.properties` wird nicht committet und beim Anlegen eines Worktrees mitkopiert, deshalb der absolute Pfad. Fehlt die Datei unter dem Pfad, bricht der Build mit einer Meldung ab. Nach jedem Bau des echten Lexikons die Sicherung aktualisieren (Abschnitt „Sicherung“), `app-assets/` wird mitgesichert.
+
+**Testlexikon:** `testlexicon/` enthält selbst geschriebene Einträge beider Sprachen (Stand `enriched`, `raw` und `deprecated`, feste Wendungen mit und ohne Lückensatz, Artikel-Ausnahme, zwei Genera, Synonyme, Hinweise). Ränge und Niveaustufen sind ausgedacht. Die spanische Datei hat eine Quellenangabe, die schwedische bewusst keine (SG-32). Nach einer Änderung am Testlexikon oder am Room-Schema die Datei mit höherer `--version` neu bauen und mitcommitten; ein Test prüft, dass sie zum Testlexikon passt.
+
+**Tests des Vertrags (doc-3 E8):**
+
+- `tests/test_database.py` gleicht die erzeugte Datei mit dem exportierten Room-Schema ab (Tabellen, Spalten, Typen, `NOT NULL`, Schlüssel, Indizes, Schemaversion, Identity-Hash).
+- `TestLexiconAssetTest` (Unit-Test der App) öffnet die Datei aus `app/testlexicon-assets/` mit Room. Room prüft dabei den Identity-Hash gegen das kompilierte Schema.
+- `LexiconAssetInstrumentedTest` öffnet im Emulator das Asset der APK, auch wenn es das echte Lexikon ist: `./gradlew connectedDebugAndroidTest`.
 
 ## Tests
 
