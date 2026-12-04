@@ -1,0 +1,65 @@
+package de.dtonal.sprachgarten.core.learner
+
+import de.dtonal.sprachgarten.core.data.learner.LearningProgressRepository
+import de.dtonal.sprachgarten.core.model.AnswerRecord
+import de.dtonal.sprachgarten.core.model.EntryProgress
+import de.dtonal.sprachgarten.core.model.ExerciseOccasion
+import java.time.Instant
+import javax.inject.Inject
+
+/** One graded answer as the exercise screens report it. */
+data class GivenAnswer(
+    val entryId: String,
+    /** Final stage of the entry, from [ExerciseRules.finalStage]. */
+    val finalStage: Int,
+    /** Stage the exercise was graded as; stage 2 without speech output is shown like stage 1 (R2). */
+    val exerciseStage: Int,
+    /** Stage 4 only: index of the sentence in the entry's examples. */
+    val sentenceIndex: Int?,
+    /** Raw typed input or the chosen option as shown. */
+    val input: String,
+    val grade: Grade,
+    val responseTimeMillis: Long,
+    val answeredAt: Instant,
+    val sessionId: Long?,
+    val occasion: ExerciseOccasion,
+    val newWordContact: Int?,
+)
+
+/**
+ * Processes one answer: applies the ladder rules and stores the new progress together with the
+ * answer log entry in one transaction (doc-4 R12, doc-8 S6).
+ */
+class AnswerRecorder
+    @Inject
+    constructor(
+        private val progressRepository: LearningProgressRepository,
+        private val policy: LadderPolicy,
+        private val rules: LadderRules,
+    ) {
+        /** Returns the stored log entry and the new progress of the entry. */
+        suspend fun record(answer: GivenAnswer): Pair<AnswerRecord, EntryProgress> {
+            val before = progressRepository.progress(answer.entryId)
+            val update = policy.apply(answer.entryId, before, answer.grade.result, answer.finalStage, answer.answeredAt)
+            val record =
+                AnswerRecord(
+                    entryId = answer.entryId,
+                    sessionId = answer.sessionId,
+                    answeredAt = answer.answeredAt,
+                    exerciseStage = answer.exerciseStage,
+                    sentenceIndex = answer.sentenceIndex,
+                    input = answer.input,
+                    result = answer.grade.result,
+                    nearMissCategories = answer.grade.nearMissCategories,
+                    responseTimeMillis = answer.responseTimeMillis,
+                    rating = update.rating,
+                    stageBefore = before?.stage,
+                    stageAfter = update.progress.stage,
+                    stabilityAfter = update.progress.card.stability,
+                    rulesVersion = rules.rulesVersion,
+                    occasion = answer.occasion,
+                    newWordContact = answer.newWordContact,
+                )
+            return progressRepository.recordAnswer(update.progress, record) to update.progress
+        }
+    }
