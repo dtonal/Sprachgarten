@@ -22,7 +22,7 @@ Lizenzangaben wurden am 03.12.2026 auf den Seiten der Anbieter geprüft. Dieses 
 | Beispielsätze | keine Fremdquelle, vollständig per LLM (doc-3 E15) | entfällt | `es-ES` mit *vosotros*, `sv-SE`, vom LLM vorgegeben | private Ablage |
 | Übersetzungen, Tags, feste Wendungen | per LLM (doc-3 E15) | entfällt | wie oben | private Ablage |
 
-**Umfang:** ca. 2000 Einträge pro Sprache aus der Häufigkeitsquelle, etwa Niveau A1–A2.
+**Umfang:** Rohliste mit ca. 2000 Einträgen pro Sprache aus der Häufigkeitsquelle, etwa Niveau A1–A2; angereichert wird in Stufen, im MVP das Startpaket mit ca. 300 Wörtern (Q4).
 
 ## Entscheidungen
 
@@ -84,12 +84,12 @@ Lizenzangaben wurden am 03.12.2026 auf den Seiten der Anbieter geprüft. Dieses 
 
 ### Q4 – Umfang: ca. 2000 Einträge pro Sprache
 
-**Entscheidung (Entwickler):** Der Grundwortschatz im MVP umfasst pro Sprache etwa 2000 Einträge aus der Häufigkeitsquelle.
+**Entscheidung (Entwickler):** Die Rohliste des Grundwortschatzes umfasst pro Sprache etwa 2000 Einträge aus der Häufigkeitsquelle. Angereichert und in die App übernommen wird sie in Stufen (unten, seit 04.12.2026).
 
 **Begründung:**
 
 - Etwa Niveau A1–A2, deckt den Alltagswortschatz ab, den beide Personen als Anfänger brauchen (doc-2).
-- Bleibt in SG-10.4 in vertretbaren Paketen anreicherbar und stichprobenartig prüfbar.
+- Bleibt in vertretbaren Paketen anreicherbar und stichprobenartig prüfbar (Werkzeug aus SG-10.4, Ausführung in Stufen: SG-10.7, SG-34).
 - Ein Ausbau ist später ohne Verlust möglich: Die Lexikon-DB wird bei Updates ersetzt, der Lernstand hängt an stabilen IDs (doc-3 E7).
 
 **Schnittregel (Entscheidung des Entwicklers, SG-10.3):**
@@ -105,7 +105,7 @@ Einzelheiten: `tools/lexicon/README.md`.
 
 1. Pilotpaket: 50 Einträge je Sprache, in SG-10.4 angereichert.
 2. Startpaket für das MVP: ca. 300 Wörter je Sprache (die häufigsten, inkl. Pilotpaket).
-3. Weitere Pakete erst, wenn das MVP sich bewährt hat und die vorhandenen Wörter knapp werden.
+3. Weitere Pakete erst, wenn das MVP sich bewährt hat und die vorhandenen Wörter knapp werden (SG-34).
 
 Die Paketgrößen sind Richtwerte, keine harten Grenzen.
 

@@ -64,7 +64,7 @@ Die erste Version ist ein **adaptives Vokabeltraining für Spanisch**. Schwedisc
 
 Als Erstes nach dem MVP:
 
-- Schwedisch für Person B: Lexikon fertig aufbereiten, Stimme prüfen, Sprachwahl in der App (Abschnitt 7)
+- Schwedisch für Person B: Startpaket des Lexikons aufbereiten (doc-6 Q4), Stimme prüfen, Sprachwahl in der App (Abschnitt 7)
 
 Danach, Reihenfolge noch offen:
 
