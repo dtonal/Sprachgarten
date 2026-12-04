@@ -1,6 +1,6 @@
 # Arbeitsanweisung: Lexikon-Einträge anreichern (SG-10.4)
 
-Diese Anweisung ist der Prompt für die Anreicherung der Rohlisten. Claude arbeitet sie in Claude Code Paket für Paket ab (doc-3 E15). Wer ein Paket anreichert, liest diese Datei vollständig, dazu doc-7 (Austauschformat) und die Beispiele unter `tools/lexicon/examples/`. Den Ablauf mit den Befehlen beschreibt `tools/lexicon/README.md`, Abschnitt „Anreicherung“.
+Diese Anweisung ist der Prompt für die Anreicherung der Rohlisten. Das Probepaket hat Claude in Claude Code danach angereichert, alle weiteren Pakete gehen mit ihr über die Batch-API (`enrich_batch.py`, doc-3 E15). Wer ein Paket anreichert, liest diese Datei vollständig, dazu doc-7 (Austauschformat) und die Beispiele unter `tools/lexicon/examples/`. Den Ablauf mit den Befehlen beschreibt `tools/lexicon/README.md`, Abschnitt „Anreicherung“.
 
 ## Aufgabe
 

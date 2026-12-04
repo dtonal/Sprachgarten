@@ -14,7 +14,7 @@ Für jeden Eintrag im Stand `enriched`:
 6. **Markierung:** Steht in `[[…]]` genau die Form des Zielworts, die im Satz steht, nach doc-7 F6 (bei Nomen ohne Artikel, bei Wendungen die ganze Wendung)?
 7. **Lücke:** Führt die deutsche Übersetzung eindeutig zur markierten Form? Passen weitere Formen in die Lücke, die in `otherForms` fehlen, oder steht dort eine, die nicht passt?
 8. **Übersetzung:** Gibt sie den Satz richtig und natürlich wieder?
-9. **Veraltete Einträge:** Ist ein Eintrag zu Recht oder zu Unrecht `deprecated`?
+9. **Veraltete Einträge:** Ist ein Eintrag zu Unrecht `deprecated`, oder müsste ein angereicherter Eintrag `deprecated` sein? Den Status änderst du nicht (siehe unten); nenne solche Einträge mit Begründung in der Zusammenfassung.
 
 ## Was du nicht änderst
 

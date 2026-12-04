@@ -9,7 +9,7 @@ tags:
 ---
 # Sprachgarten – Datenquellen für das Lexikon
 
-*Ergebnis von SG-10.1 · Grundlage: doc-1 (Abschnitt 6), doc-2, doc-3 (E14, E15, E19) · Status: entschieden (03.12.2026)*
+*Ergebnis von SG-10.1 · Grundlage: doc-1 (Abschnitt 6), doc-2, doc-3 (E14, E15, E19) · Status: entschieden (03.12.2026, Anreicherung in Stufen in Q4 am 04.12.2026)*
 
 Lizenzangaben wurden am 03.12.2026 auf den Seiten der Anbieter geprüft. Dieses Dokument ist keine Rechtsberatung. Vor dem ersten Download in SG-10.3 die Lizenzangabe der Quelle noch einmal prüfen.
 
@@ -100,6 +100,22 @@ Lizenzangaben wurden am 03.12.2026 auf den Seiten der Anbieter geprüft. Dieses 
 - Artikel werden entfernt, weil die App sie aus dem Genus ableitet. Pronomen, Präpositionen und Konjunktionen bleiben.
 
 Einzelheiten: `tools/lexicon/README.md`.
+
+**Anreicherung in Stufen (Entscheidung des Entwicklers, 04.12.2026, SG-10.4):** Die Rohliste behält ihren Umfang von etwa 2000 Einträgen. Angereichert wird sie aber nicht auf einmal, sondern in Stufen nach Häufigkeitsrang:
+
+1. Pilotpaket: 50 Einträge je Sprache, in SG-10.4 angereichert.
+2. Startpaket für das MVP: ca. 300 Wörter je Sprache (die häufigsten, inkl. Pilotpaket).
+3. Weitere Pakete erst, wenn das MVP sich bewährt hat und die vorhandenen Wörter knapp werden.
+
+Die Paketgrößen sind Richtwerte, keine harten Grenzen.
+
+**Begründung:** Das MVP soll erst zeigen, ob Übungsleiter und Datenformat passen. Ein großer Schwung vorab wäre eine Wette darauf und bei Formatänderungen verloren.
+
+**Folgerungen:**
+
+- Die App-Datei des Lexikons enthält nur angereicherte Einträge; Einträge im Stand `raw` überspringt das Werkzeug aus SG-10.5 (doc-7 F3). Ein Lexikon mit 300 angereicherten Einträgen ist deshalb ohne Sonderfall vollständig nutzbar.
+- Ein späteres Paket ersetzt die Lexikon-DB wie jedes Update; der Lernstand bleibt über die stabilen IDs erhalten (doc-3 E7).
+- Im MVP gibt es das Startpaket nur für Spanisch (doc-2 Abschnitt 7). Schwedisch bekommt sein Startpaket mit SG-33.
 
 ### Q5 – Ablage: private Ablage
 

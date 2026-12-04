@@ -1,10 +1,10 @@
 ---
 id: SG-27
-title: Ersteinrichtung, Sitzungsstart und Fortschrittsanzeige umsetzen
+title: Sitzungsstart und Fortschrittsanzeige umsetzen
 status: To Do
 assignee: []
 created_date: '2026-12-02T18:38:07Z'
-updated_date: '2026-12-03T18:42:36Z'
+updated_date: '2026-12-04T06:28:51Z'
 labels:
   - app
   - ui
@@ -36,7 +36,7 @@ Vor jeder Sitzung wählt der Lernende eine Dauer (z. B. 10 oder 20 Minuten, doc-
 - [ ] #3 Die Fortschrittsanzeige zeigt die Zahl der Wörter im Training und der Wörter, die sitzen, für die Lernsprache
 - [ ] #4 Es gibt keine Gamification-Elemente (Streaks, Punkte, Ranglisten)
 - [ ] #5 ViewModels sind mit Unit-Tests abgedeckt
-- [ ] #6 Im Emulator geprüft: Ersteinrichtung, Sitzungsstart und Fortschrittsanzeige, mit Screenshot-Nachweis
+- [ ] #6 Im Emulator geprüft: Sitzungsstart und Fortschrittsanzeige, mit Screenshot-Nachweis
 - [ ] #7 Der Sitzungsstart führt in die Trainingsbildschirme aus SG-26; nach Ablauf des Zeitbudgets oder Abbruch kehrt der Lernende zum Startbildschirm zurück, und die Fortschrittsanzeige ist aktualisiert
 <!-- AC:END -->
 

@@ -27,13 +27,15 @@ Das MVP von Sprachgarten ist ein adaptives Vokabeltraining für Person A (Spanis
 
 Das Lexikon ist die Grundlage für die automatische Wortauswahl nach Häufigkeit und für die Übungsleiter (Stufe 1 Erkennen, 2 Hörverstehen, 3 Abrufen durch Tippen, 4 Lückensatz). Die Datenaufbereitung (SG-10.1, SG-10.3, SG-10.4) kann weitgehend parallel zur App-Entwicklung laufen. Zwei Schnittstellen verbinden beide Seiten: das Austauschformat (SG-10.2), das die Übungsregeln aus SG-11 bedienen muss, und die SQLite-Datei im Room-Schema der Lexikon-DB (doc-3 E8, SG-20), die SG-10.5 erzeugt.
 
+Seit dem 04.12.2026 wird nicht der ganze Grundwortschatz auf einmal angereichert, sondern in Stufen (doc-6 Q4): Im MVP enthält das Lexikon das Startpaket mit den ca. 300 häufigsten Wörtern, weitere Pakete folgen, wenn das MVP sich bewährt hat.
+
 Diese Task fasst die Teilaufgaben zusammen: Quellen klären, Austauschformat festlegen, Rohlisten erstellen, anreichern und prüfen, Lexikon-Datei für die App bauen.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 Alle Teilaufgaben sind abgeschlossen
-- [ ] #2 Für Spanisch liegt eine geprüfte Lexikon-Datei im festgelegten Austauschformat vor, im Repository oder – falls eine Quellenlizenz die Weitergabe nicht erlaubt – in der privaten Ablage nach doc-3 E19
+- [ ] #2 Für Spanisch liegt eine geprüfte Lexikon-Datei mit dem angereicherten Startpaket (doc-6 Q4) im festgelegten Austauschformat vor, im Repository oder – falls eine Quellenlizenz die Weitergabe nicht erlaubt – in der privaten Ablage nach doc-3 E19
 - [ ] #3 Der Weg von den Quelldaten zum fertigen Lexikon ist dokumentiert und wiederholbar
 - [ ] #4 Liegen Lexikon-Daten nicht im Repo, gibt es ein selbst geschriebenes Testlexikon im Repo, gegen das CI und Unit-Tests laufen
 <!-- AC:END -->

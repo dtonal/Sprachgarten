@@ -10,7 +10,7 @@ tags:
 ---
 # Sprachgarten – Architektur-Entscheidungen
 
-*Ergebnis von SG-2 · Grundlage: doc-1 (Konzeptentwurf), doc-2 (Vision & MVP) · Status: entschieden (Stand 01.12.2026, E19 ergänzt am 02.12.2026, Verweis auf doc-6 und Lizenz in E19 am 03.12.2026, Antwortprotokoll und Sitzungsdaten in E7/E11 am 03.12.2026, E15 geändert am 03.12.2026)*
+*Ergebnis von SG-2 · Grundlage: doc-1 (Konzeptentwurf), doc-2 (Vision & MVP) · Status: entschieden (Stand 01.12.2026, E19 ergänzt am 02.12.2026, Verweis auf doc-6 und Lizenz in E19 am 03.12.2026, Antwortprotokoll und Sitzungsdaten in E7/E11 am 03.12.2026, E15 geändert am 03.12.2026, Startpaket in E15 und Folgerung in E16 am 04.12.2026)*
 
 Jede Entscheidung folgt dem Muster „Wir nehmen X, weil Y“. Bewusst vertagte Punkte stehen am Ende.
 
@@ -207,7 +207,7 @@ Der Status „unbekannt“ wird nicht gespeichert: Ein Eintrag ohne Lernstand is
 
 **Entscheidung (geändert am 03.12.2026, SG-10.4):** Die einmalige KI-Anreicherung des Lexikons (Übersetzungen, Genus, Hinweise, Beispielsätze mit Markierung des Zielworts) läuft über die **Claude-API mit der Message-Batches-API**. Ein Python-Skript unter `tools/lexicon/` schickt die Pakete mit der Arbeitsanweisung als Prompt ab, holt die Ergebnisse und gibt sie an dieselbe Prüfung und Übernahme weiter, die auch für das Probepaket galt (`enrich.py check` und `merge`). Modell ist das jeweils aktuelle Opus-Modell (derzeit Claude Opus 5.5). Eine zweite Prüfrunde über die API sieht jedes Paket auf falsche Übersetzungen, falsches Genus und unnatürliche Sätze durch.
 
-**Begründung:** Das Probepaket in Claude Code (je 50 Einträge Spanisch und Schwedisch) hat gezeigt, dass Werkzeug und Arbeitsanweisung tragen. Der volle Umfang von rund 43 Paketen je Sprache würde aber viele Sitzungen und das Claude-Abo des Entwicklers belasten. Die Batch-API kostet die Hälfte der normalen API-Preise; die Schätzung für das spanische Lexikon einschließlich zweiter Prüfrunde liegt bei etwa 10–20 $. Das ist die in der ursprünglichen Fassung vorgesehene Rückfallebene. Weil weder der Entwickler noch Person A die Ergebnisse sprachlich prüfen können, wird das stärkste Modell genutzt statt eines günstigeren.
+**Begründung:** Das Probepaket in Claude Code (je 50 Einträge Spanisch und Schwedisch) hat gezeigt, dass Werkzeug und Arbeitsanweisung tragen. Der volle Umfang von rund 43 Paketen je Sprache würde aber viele Sitzungen und das Claude-Abo des Entwicklers belasten. Die Batch-API kostet die Hälfte der normalen API-Preise; die Schätzung für das spanische Lexikon einschließlich zweiter Prüfrunde liegt bei etwa 10–20 $. Das ist die in der ursprünglichen Fassung vorgesehene Rückfallebene. Seit dem 04.12.2026 wird im MVP nur das Startpaket von ca. 300 Einträgen angereichert (doc-6 Q4); die Kosten sinken entsprechend. Weil weder der Entwickler noch Person A die Ergebnisse sprachlich prüfen können, wird das stärkste Modell genutzt statt eines günstigeren.
 
 **Folgerungen:**
 
@@ -216,7 +216,7 @@ Der Status „unbekannt“ wird nicht gespeichert: Ein Eintrag ohne Lernstand is
 - Ein Ausgabenlimit in der Anthropic-Console begrenzt die Kosten.
 - Damit das Lexikon wiederholbar entsteht (SG-10, AC #3), liegen Arbeitsanweisung, Paketaufteilung, Prüfregeln und das Skript im Repository. Die Ergebnisse werden als JSON im Austauschformat versioniert (Ablageort nach E19, private Ablage).
 - Die Qualitätsprüfung bleibt wie in SG-10.4 beschrieben: automatische Plausibilitätsprüfungen plus eine Stichprobe, die gegen ein Wörterbuch geprüft wird.
-- Im MVP wird nur das spanische Lexikon angereichert (doc-2 Abschnitt 7).
+- Im MVP wird nur das Startpaket des spanischen Lexikons angereichert, ca. 300 Einträge (doc-2 Abschnitt 7, doc-6 Q4). Weitere Pakete laufen über denselben Weg, sobald sie anstehen.
 
 **Ursprüngliche Fassung (01.12.2026):** Die Anreicherung sollte Claude direkt über Claude Code erledigen, ohne API-Zugang und ohne Skript, das eine KI-API aufruft; im MVP sollte es nirgends einen KI-API-Key geben. Rückfallebene war der Wechsel auf die API, falls der Umfang über Claude Code nicht sinnvoll machbar ist.
 
@@ -232,7 +232,7 @@ Der Status „unbekannt“ wird nicht gespeichert: Ein Eintrag ohne Lernstand is
 2. **Schlanker Weiterleitungsdienst** (eine einzelne Cloud-Funktion): hält den Key, kaum Wartung.
 3. **Eigenes Backend:** lohnt erst, wenn es mehr als Weiterleitung leisten soll, z. B. die nächtliche Textquellen-Pipeline aus doc-1. Auch diese könnte alternativ als geplanter Job (z. B. GitHub Actions) laufen.
 
-**Folgerung:** SG-3 (API-Keys) betrifft im MVP nur die Grundhygiene (Secret-Dateien in `.gitignore`); die Frage Backend/Proxy wird auf diese spätere Entscheidung verschoben.
+**Folgerung:** SG-3 (API-Keys) betrifft im MVP die Grundhygiene (Secret-Dateien in `.gitignore`) und den Key für die Lexikon-Aufbereitung außerhalb der App (E15); die Frage Backend/Proxy für KI in der App wird auf diese spätere Entscheidung verschoben.
 
 **Hinweis aus E19:** Weg 1 setzt voraus, dass der Key nur in der lokal gebauten APK steckt und nie im öffentlichen Repository oder in einem öffentlichen Build-Artefakt.
 

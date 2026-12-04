@@ -1,7 +1,7 @@
 """Packages, checks and merging for the LLM enrichment of the lexicon (SG-10.4).
 
-The enrichment itself is done by Claude in Claude Code following
-tools/lexicon/enrichment/anweisung.md (doc-3 E15). This module only cuts the raw list into
+The enrichment itself follows tools/lexicon/enrichment/anweisung.md: the trial package was
+enriched in Claude Code, all further packages go through the Batch API (enrich_batch.py, doc-3 E15). This module only cuts the raw list into
 packages, checks what comes back and merges it into the lexicon file. Packages are lexicon
 documents in the exchange format (doc-7), so the schema applies to them unchanged.
 """

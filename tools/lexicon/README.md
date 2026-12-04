@@ -192,7 +192,7 @@ python tools/lexicon/enrich_batch.py merge   --data-dir ../Sprachgarten-lexikon 
 python tools/lexicon/enrich_batch.py status  --data-dir ../Sprachgarten-lexikon --language es
 ```
 
-1. `prepare` schneidet die nächsten Pakete (je 50 Einträge im Stand `raw`, nach Rang), ohne Einträge, die schon in einem offenen Paket stehen.
+1. `prepare` schneidet die nächsten Pakete (je 50 Einträge im Stand `raw`, nach Rang), ohne Einträge, die schon in einem offenen Paket stehen. `--count` legt fest, wie viele. Angereichert wird in Stufen (doc-6 Q4): im MVP nur das Startpaket mit den ca. 300 häufigsten Einträgen, also etwa 6 Pakete einschließlich des Probepakets.
 2. `submit --kind enrich` schickt alle offenen Pakete als einen Batch ab. Der Prompt besteht aus Arbeitsanweisung, doc-7, der Beispieldatei der Sprache und `enrichment/api-ausgabe.md`; dieser Teil ist für alle Pakete gleich und wird zwischengespeichert (Prompt-Caching). `--limit` begrenzt die Zahl der Pakete, `--dry-run` schreibt die Anfragen nur nach `enrichment/<sprache>/dry-run-enrich.json` und schickt nichts.
 3. `collect` holt fertige Batches ab. Jede Antwort wird als `package-NNN.enrich.response.md` gespeichert und mit denselben Regeln geprüft wie in `enrich.py check`. Nur ein Ergebnis ohne Fehler wird `package-NNN.output.json`, der Bericht des Modells `package-NNN.notes.md`. Scheitert ein Paket (Prüffehler, ungültiges JSON, Ablehnung, Abbruch), bleibt es offen und geht mit dem nächsten `submit` erneut raus. Ist ein Batch noch nicht fertig, meldet `collect` das und kann später wiederholt werden.
 4. `submit --kind review` schickt die angereicherten Pakete in die zweite Prüfrunde nach `enrichment/pruefung.md`. Das Modell gibt nur Korrekturen zurück, jeweils als vollständigen Eintrag mit Begründung.

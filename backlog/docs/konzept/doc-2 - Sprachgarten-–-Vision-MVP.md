@@ -10,7 +10,7 @@ tags:
 ---
 # Sprachgarten – Vision & MVP
 
-*Stand: 01.12.2026, MVP-Umfang geändert am 03.12.2026 (Abschnitt 7) · Ergebnis von SG-1 · Grundlage: doc-1 (Konzeptentwurf) · Status: entschieden*
+*Stand: 01.12.2026, MVP-Umfang geändert am 03.12.2026 (Abschnitt 7), Lexikon-Umfang am 04.12.2026 · Ergebnis von SG-1 · Grundlage: doc-1 (Konzeptentwurf) · Status: entschieden*
 
 ---
 
@@ -95,7 +95,7 @@ Danach, Reihenfolge noch offen:
 
 **Was sich im MVP ändert:**
 
-- Lexikon: Nur das spanische Lexikon wird fertig angereichert und geprüft (SG-10, SG-10.4).
+- Lexikon: Nur das spanische Lexikon wird angereichert und geprüft (SG-10, SG-10.7), und zwar zunächst nur das Startpaket mit den ca. 300 häufigsten Wörtern. Weitere Pakete folgen, wenn das MVP sich bewährt hat und die Wörter knapp werden (Entscheidung vom 04.12.2026, doc-6 Q4).
 - Sprachausgabe: Nur die Stimme für `es-ES` wird auf dem Gerät von Person A geprüft (SG-17, SG-24).
 - App: Das MVP startet ohne Sprachwahl direkt mit Spanisch. Die Sprachwahl kommt mit Schwedisch (SG-27).
 - Inbetriebnahme: nur auf dem Gerät von Person A (SG-28).
