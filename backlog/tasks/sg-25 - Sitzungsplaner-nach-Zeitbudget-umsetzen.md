@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-02T18:38:05Z'
-updated_date: '2026-12-05T16:10:09Z'
+updated_date: '2026-12-05T16:15:31Z'
 labels:
   - app
   - lernlogik
@@ -81,6 +81,48 @@ Umsetzung in `core.session`:
 
 Prüfung: assembleDebug, testDebugUnitTest (inkl. ArchitectureTest), spotlessCheck und lint grün. 45 neue JVM-Tests in `core.session`.
 DoD #4 entfällt: keine UI-Änderung.
+
+### Review SG-25 (Projektmanager, 2026-12-05)
+
+Geprüft: Branch sg-25-sitzungsplaner, Stand 7f0e331
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | Hinweis |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt (noch kein PR) |
+
+Belege zu ok:
+- K1: Branch `sg-25-sitzungsplaner`, ein Commit `7f0e331 SG-25: Sitzungsplaner nach Zeitbudget umsetzen` mit Aufzählung im Body; Basis e29138d (Backlog: SG-25 starten), keine fremden Commits.
+- K2: #1 alle Werte aus doc-8 S9 in `SessionRules.kt`, Regeln S1 bis S8 in `SessionPlanner`, `TrainingSession`, `NewWordDosageController`, `ActiveTimeTracker`, `LearningDay`, `SessionStarter`. #2 `SessionStarter.planningInput` nimmt nur aktive Einträge der Sprache aus `LexiconRepository.entriesByRank`, filtert IGNORED; Test `ignored and deprecated entries are never planned`. #3 Regler mit Fenster 100, Mindestzahl 20, Abstand 20, Grenzen 0..10; Tests in `NewWordDosageControllerTest`. #4 Tests vorhanden: erste Sitzung, normaler Tag, Rückstau nach Pause, schwache/starke Quote, abgebrochene Sitzung (`SessionPlannerTest`, `NewWordDosageControllerTest`, `SessionStarterTest`, `TrainingSessionTest`). #5 Schwellwerte nur in `SessionRules`, Logik liest sie über `rules.*`.
+- K3: DoD #1-#3, #5, #6 abgehakt; #4 in den Notizen als entfällt begründet (keine UI-Änderung).
+- K4: Eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` -> BUILD SUCCESSFUL (testDebugUnitTest UP-TO-DATE aus einem grünen Lauf mit identischen Eingaben).
+- K5: Neue Logik in `core.session` vollständig mit JVM-Tests abgedeckt, inkl. Randfälle (genau 80/90 %, genau 10 min Hintergrund, Liste zu kurz für Abstand, Tageslimit überschritten, Regler 0).
+- K6: `core.session` importiert nur `core.model`, `core.srs` und die reinen Repository-Interfaces aus `core.data` (ohne Android-Imports, wie `core.learner.AnswerRecorder`); keine Imports aus `lang.es`/`lang.sv`; Hilt-Modul `di/SessionModule.kt`; keine UI-Texte, keine Versionen, keine Berechtigungen. Alle Abhängigkeiten von `SessionStarter` sind in `di` gebunden.
+- K8: Diff enthält nur `core.session`, `di/SessionModule.kt`, Tests und die Task-Datei.
+- K9: Status Done, Assignee @claude, Plan, Notizen mit Abweichungen und Final Summary vorhanden, Task-Datei im Diff.
+- K10: Offener Punkt (Hilt-Graph wird erst mit Injektion geprüft) nennt SG-26/SG-27; keine TODO/FIXME.
+- K11: Keine Namen, Pfade, Secrets oder Fremddaten; Zeitzone `Europe/Berlin` in Tests ist eine Standard-Zeitzonen-ID, kein Personenbezug.
+
+Blockierend:
+- keine
+
+Hinweise:
+- K7 (Entscheidungsbedarf): Das Vorziehen nimmt zuerst fällige Einträge, die wegen Überlast nicht eingeplant waren (Anlass DUE), danach erst nicht fällige (`SessionPlanner.plan`, Feld `pullForward`; Test `backlog after a pause plans the riskiest reviews and no new words`). doc-8 S7 nennt nur nicht fällige Einträge, doc-8 S3 sagt, der Rest kommt in einer späteren Sitzung. Die Abweichung ist in den Notizen begründet, doc-8 wurde aber nicht angepasst. Der Entwickler entscheidet, ob doc-8 S3/S7 im Branch nachgezogen wird oder das Verhalten an den Wortlaut angeglichen wird.
+- K7 (Information): doc-8 S4.2 lässt offen, ob eine Auswertung im Zielband 80-90 % als Anpassung gilt. Die Umsetzung zählt sie mit (`NewWordDosageController.adjust` setzt `lastAdjustmentAnswerId` auch ohne Änderung; in den Notizen begründet). Passt zur Begründung in S4.2; eine Klarstellung in doc-8 wäre sinnvoll.
+
+REVIEW-ERGEBNIS: BESTANDEN
+
+Entscheidung des Entwicklers zum Review-Hinweis K7 (05.12.2026): Das Verhalten beim Vorziehen bleibt. doc-8 wurde im Branch nachgezogen: In S3 und S7 kommen fällige Einträge, die wegen Überlast nicht eingeplant waren, bei übriger Zeit zuerst. S4.2 stellt klar, dass eine Auswertung im Zielband als Anpassung zählt. sessionRulesVersion bleibt 1, weil noch keine Sitzung mit den Regeln gespeichert wurde.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
