@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-05T20:13:00Z'
-updated_date: '2026-12-05T20:13:37Z'
+updated_date: '2026-12-05T20:14:14Z'
 labels:
   - workflow
 dependencies: []
@@ -46,6 +46,43 @@ CLAUDE.md: Schritt 7 um einen Unterpunkt für „Filename too long“ ergänzen,
 <!-- SECTION:NOTES:BEGIN -->
 DoD #1–#4 entfallen: Der Task ändert nur CLAUDE.md, keinen Code und keine UI.
 Der Befehl stammt aus dem Aufräumen von SG-27 (05.12.2026), dort erfolgreich ausgeführt. Remove-Item fällt unter die ask-Regeln aus SG-36 und fragt den Entwickler. Der Pfad ist ausgeschrieben, nur <branch> ist Platzhalter; er enthält keinen Benutzernamen.
+
+### Review SG-43 (Projektmanager, 2026-12-05)
+
+Geprüft: Branch sg-43-worktree-lange-pfade, Stand 3754caa
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | entfällt |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K6: Der neue Befehl in CLAUDE.md Schritt 7 nennt einen absoluten Pfad mit Laufwerk (`D:\workspace\android\Sprachgarten-worktrees\<branch>`), der Rest von CLAUDE.md beschreibt Worktrees relativ (`../Sprachgarten-worktrees/<branch>`). Das Präfix `\?\` verlangt einen absoluten Pfad, der Pfad enthält keinen Benutzernamen, und AC #2 fordert ausdrücklich einen ausgeschriebenen Pfad. Reine Information, keine Entscheidung nötig (CLAUDE.md, Diff-Hunk @@ -153 +153).
+
+Belege:
+- K1: Branch sg-43-worktree-lange-pfade, ein Commit 3754caa „SG-43: Stolperfalle: Worktree-Ordner mit zu langen Pfaden löschen“.
+- K2: AC #1 erfüllt durch neuen Absatz in Schritt 7 (nach Unterpunkt 3) und neuen Stolperfallen-Eintrag „Filename too long“. AC #2 erfüllt: `Remove-Item -LiteralPath` mit ausgeschriebenem Pfad ohne Variablen, nur `<branch>` als Platzhalter; `.claude/settings.json` Zeile 46 enthält die ask-Regel `PowerShell(Remove-Item *)` aus SG-36.
+- K3: DoD #5 und #6 abgehakt, #1 bis #4 in den Notizen als „entfällt“ begründet (nur CLAUDE.md geändert).
+- K4/K5: Diff enthält nur CLAUDE.md und die Task-Datei, keine Code-, Build- oder Hook-Dateien.
+- K8: Merge-Basis c035591 entspricht origin/main; keine fremden Commits.
+- K9: Status Done, Assignee @claude, Plan, Notizen und Final Summary vorhanden, Task-Datei im Diff; Arbeitsbaum sauber (git status).
+- K11: Kein Klarname, keine E-Mail, kein Benutzername im Pfad, keine Secrets, kein an den Reviewer gerichteter Text.
+- K12: Noch kein PR (gh pr list --head ohne Ergebnis). Ein PR, der CLAUDE.md ändert, darf nach K12 kein Label low-risk bekommen.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
