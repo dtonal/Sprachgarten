@@ -1,17 +1,17 @@
 ---
 id: SG-32
 title: Quellen- und Lizenzangaben in der App anzeigen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-03T15:04:35Z'
-updated_date: '2026-12-04T19:44:03Z'
+updated_date: '2026-12-05T18:27:10Z'
 labels:
   - app
   - lizenz
 milestone: m-1
 dependencies:
   - SG-10.5
-  - SG-27
 documentation:
   - backlog/docs/konzept/doc-6 - Sprachgarten-–-Datenquellen-für-das-Lexikon.md
   - >-
@@ -54,8 +54,20 @@ Gamification oder weitere Menüs gehören nicht dazu (doc-2, Nicht-Ziele). Es ge
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Lexikon-Quellen: Modell `LexiconSource` in core.model, DAO-Abfrage auf `lexicon_source`, `LexiconRepository.sources()` (nach Sprache und Position), Repository-Test mit Robolectric.
+2. Bibliothekslizenzen: Gradle-Plugin AboutLibraries (Android-Variante, 14.2.1, passt zu Compose 1.10/AGP 9) erzeugt beim Build `res/raw/aboutlibraries.json` aus den echten Abhängigkeiten, gelesen über `aboutlibraries-core`. Kein UI-Modul der Bibliothek, eigene Compose-Liste. Die portierte FSRS-Referenz (py-fsrs, MIT) kommt als eigene Bibliotheksdefinition in die Plugin-Konfiguration, damit sie in derselben Liste erscheint.
+3. Bildschirm „Quellen und Lizenzen“ (core.ui.licenses): ViewModel mit StateFlow, Lexikon-Quellen je Sprache mit Name, Lizenz, Link, Zitat, Hinweis bei fehlenden Quellen; Bibliotheken mit Lizenzname und aufklappbarem Lizenztext. Texte in strings.xml, ViewModel-Unit-Tests.
+4. Einstieg vom vorläufigen Startbildschirm (Textbutton), Navigation per Zustand in MainActivity mit Zurück-Geste. SG-27 übernimmt den Einstieg in den endgültigen Startbildschirm.
+5. Build, Tests, Spotless, Lint, Emulator mit Screenshot.
+<!-- SECTION:PLAN:END -->
+
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 Aus SG-10.5 (04.12.2026): Die Quellenangaben stehen in der Tabelle lexicon_source der Lexikon-DB (Sprache, Position, Name, Lizenz, URL, Zitat; Schema-Version 2). Ein DAO zum Lesen fehlt noch. Im Testlexikon hat Spanisch eine Quelle, Schwedisch bewusst keine.
+
+Start ohne SG-27 (05.12.2026): Von SG-27 wird nur der Startbildschirm gebraucht. Der Einstieg kommt vorerst auf den vorläufigen Startbildschirm, SG-27 übernimmt ihn (Hinweis dort). Deshalb Abhängigkeit zu SG-27 entfernt.
 <!-- SECTION:NOTES:END -->

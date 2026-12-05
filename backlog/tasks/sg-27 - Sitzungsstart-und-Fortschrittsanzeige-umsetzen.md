@@ -4,7 +4,7 @@ title: Sitzungsstart und Fortschrittsanzeige umsetzen
 status: To Do
 assignee: []
 created_date: '2026-12-02T18:38:07Z'
-updated_date: '2026-12-04T06:28:51Z'
+updated_date: '2026-12-05T18:27:11Z'
 labels:
   - app
   - ui
@@ -56,4 +56,6 @@ Vor jeder Sitzung wählt der Lernende eine Dauer (z. B. 10 oder 20 Minuten, doc-
 2026-12-03 (Projekt-Review nach Abschluss m-0): Bisher hing weder SG-26 von SG-27 ab noch umgekehrt, sodass kein Task den Weg Startbildschirm → Sitzung → zurück verbunden hat. Abhängigkeit zu SG-26 und AC #7 ergänzt. SG-26 braucht für seinen Emulator-Nachweis nur einen vorläufigen Einstieg, den dieser Task durch den echten Startbildschirm ersetzt.
 
 2026-12-03 (aus SG-10.4, doc-2 Abschnitt 7): Das MVP enthält nur Spanisch, Schwedisch folgt nach dem MVP mit SG-33. Task darauf angepasst. Die Sprachwahl beim ersten Start entfällt im MVP und kommt mit SG-33.
+
+Aus SG-32 (05.12.2026): Der vorläufige Startbildschirm hat einen Einstieg zu „Quellen und Lizenzen“ (Lizenzpflicht, doc-6). Der neue Startbildschirm muss ihn behalten.
 <!-- SECTION:NOTES:END -->
