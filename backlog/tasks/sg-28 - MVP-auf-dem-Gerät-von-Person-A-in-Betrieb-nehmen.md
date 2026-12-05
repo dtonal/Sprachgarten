@@ -4,7 +4,7 @@ title: MVP auf dem Gerät von Person A in Betrieb nehmen
 status: To Do
 assignee: []
 created_date: '2026-12-02T18:38:09Z'
-updated_date: '2026-12-03T18:42:37Z'
+updated_date: '2026-12-05T19:47:12Z'
 labels:
   - release
 milestone: m-1
@@ -13,6 +13,7 @@ dependencies:
   - SG-26
   - SG-27
   - SG-32
+  - SG-42
 documentation:
   - backlog/docs/konzept/doc-2 - Sprachgarten-–-Vision-MVP.md
   - backlog/docs/konzept/doc-3 - Sprachgarten-–-Architektur-Entscheidungen.md
@@ -54,4 +55,6 @@ Zwei Zusagen aus der Architektur lassen sich erst mit echten Geräten belegen: D
 2026-12-03 (Projekt-Review nach Abschluss m-0): Abhängigkeit zu SG-32 ergänzt. Die Lizenzen der Lexikon-Quellen verlangen eine Quellenangabe, sobald die APK auf die Geräte kommt (doc-6 Q5).
 
 2026-12-03 (aus SG-10.4, doc-2 Abschnitt 7): Das MVP enthält nur Spanisch, Schwedisch folgt nach dem MVP mit SG-33. Task darauf angepasst.
+
+2026-12-05: Abhängigkeit zu SG-42 ergänzt. Die App soll schon bei der Inbetriebnahme im Garten-Stil gestaltet sein.
 <!-- SECTION:NOTES:END -->
