@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import dagger.hilt.android.AndroidEntryPoint
 import de.dtonal.sprachgarten.core.ui.licenses.LicensesScreen
 import de.dtonal.sprachgarten.core.ui.licenses.LicensesViewModel
+import de.dtonal.sprachgarten.core.ui.start.StartActions
 import de.dtonal.sprachgarten.core.ui.start.StartScreen
 import de.dtonal.sprachgarten.core.ui.start.StartViewModel
 import de.dtonal.sprachgarten.core.ui.training.TrainingActions
@@ -33,14 +34,19 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             SprachgartenTheme {
-                // Few screens, so flags are enough until the session start (SG-27) needs more.
+                // Three screens, so the training state and one flag are enough for the navigation.
                 var showLicenses by rememberSaveable { mutableStateOf(false) }
                 val training by trainingViewModel.state.collectAsState()
                 when {
                     training != TrainingUiState.Idle -> {
                         val viewModel = trainingViewModel
+                        // Back on the start screen the progress includes the session just ended.
+                        val close = {
+                            viewModel.close()
+                            startViewModel.refreshProgress()
+                        }
                         BackHandler {
-                            if (training is TrainingUiState.Finished) viewModel.close() else viewModel.end()
+                            if (training is TrainingUiState.Finished) close() else viewModel.end()
                         }
                         TrainingScreen(
                             state = training,
@@ -52,7 +58,7 @@ class MainActivity : ComponentActivity() {
                                     onNext = viewModel::next,
                                     onReadAloud = viewModel::readAloud,
                                     onEnd = viewModel::end,
-                                    onClose = viewModel::close,
+                                    onClose = close,
                                 ),
                         )
                     }
@@ -71,11 +77,12 @@ class MainActivity : ComponentActivity() {
                         val state by startViewModel.state.collectAsState()
                         StartScreen(
                             state = state,
-                            onSpeakWord = startViewModel::speakWord,
-                            onSpeakSentence = startViewModel::speakSentence,
-                            trainingBudgetMinutes = PRELIMINARY_BUDGET_MINUTES,
-                            onStartTraining = { trainingViewModel.start(PRELIMINARY_BUDGET_MINUTES) },
-                            onShowLicenses = { showLicenses = true },
+                            actions =
+                                StartActions(
+                                    onSelectBudget = startViewModel::selectBudget,
+                                    onStartSession = { trainingViewModel.start(state.selectedBudgetMinutes) },
+                                    onShowLicenses = { showLicenses = true },
+                                ),
                         )
                     }
                 }
@@ -92,10 +99,5 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         trainingViewModel.onBackground()
         super.onStop()
-    }
-
-    private companion object {
-        /** Until SG-27 lets the learner choose the duration, the training starts with the shortest one. */
-        const val PRELIMINARY_BUDGET_MINUTES = 5
     }
 }

@@ -60,6 +60,12 @@ interface SessionRepository {
 
     /** The most recently started session, or null if there was none. */
     suspend fun latest(): SessionRecord?
+
+    /**
+     * Sessions without a recorded end, oldest first: the running one, or one whose app process was
+     * killed before its end was recorded (doc-8 S6).
+     */
+    suspend fun unfinished(): List<SessionRecord>
 }
 
 /** Stored new-word controller (doc-8 S4.2). */

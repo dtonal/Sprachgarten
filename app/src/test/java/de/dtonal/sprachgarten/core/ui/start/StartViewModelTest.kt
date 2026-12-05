@@ -1,12 +1,17 @@
 package de.dtonal.sprachgarten.core.ui.start
 
 import de.dtonal.sprachgarten.core.audio.SpeechAvailability
-import de.dtonal.sprachgarten.core.model.EntryKind
-import de.dtonal.sprachgarten.core.model.ExampleSentence
-import de.dtonal.sprachgarten.core.model.Gender
-import de.dtonal.sprachgarten.core.model.LexiconEntry
-import de.dtonal.sprachgarten.core.model.PartOfSpeech
+import de.dtonal.sprachgarten.core.model.EntryProgress
+import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.session.FakeLexicon
+import de.dtonal.sprachgarten.core.session.FakeProgress
+import de.dtonal.sprachgarten.core.session.LearningProgress
+import de.dtonal.sprachgarten.core.session.NOW
+import de.dtonal.sprachgarten.core.session.ProgressOverview
+import de.dtonal.sprachgarten.core.session.SessionRules
+import de.dtonal.sprachgarten.core.session.esId
+import de.dtonal.sprachgarten.core.session.lexiconEntry
+import de.dtonal.sprachgarten.core.srs.FsrsCard
 import de.dtonal.sprachgarten.core.ui.FakeSpeechOutput
 import de.dtonal.sprachgarten.lang.api.LanguageModules
 import de.dtonal.sprachgarten.lang.es.SpanishLanguageModule
@@ -18,8 +23,6 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.util.Locale
@@ -28,6 +31,8 @@ import java.util.Locale
 internal class StartViewModelTest {
     private val speech = FakeSpeechOutput()
     private val spanish = Locale.forLanguageTag("es-ES")
+    private val progress = FakeProgress()
+    private val lexicon = FakeLexicon((1..5).map { lexiconEntry(esId(it), rank = it) } + lexiconEntry("sv-000001", 1))
 
     @Before
     fun setMain() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -36,13 +41,59 @@ internal class StartViewModelTest {
     fun resetMain() = Dispatchers.resetMain()
 
     @Test
-    fun `shows the most frequent entry with an example sentence`() =
+    fun `offers the session budgets and starts with 10 minutes`() =
         runTest {
-            val state = viewModel(entry("es-000001", rank = 1), noun("es-000002", rank = 2)).state.value
+            val state = viewModel().state.value
 
-            assertEquals("la casa", state.word)
-            assertEquals("Mi casa es pequeña.", state.sentence)
             assertEquals(spanish, state.locale)
+            assertEquals(listOf(5, 10, 20), state.budgetsMinutes)
+            assertEquals(10, state.selectedBudgetMinutes)
+        }
+
+    @Test
+    fun `without 10 minutes on offer the shortest budget is chosen`() =
+        runTest {
+            val state = viewModel(SessionRules(sessionBudgetsMinutes = listOf(30, 15))).state.value
+
+            assertEquals(listOf(15, 30), state.budgetsMinutes)
+            assertEquals(15, state.selectedBudgetMinutes)
+        }
+
+    @Test
+    fun `the learner chooses another budget`() =
+        runTest {
+            val viewModel = viewModel()
+
+            viewModel.selectBudget(20)
+            assertEquals(20, viewModel.state.value.selectedBudgetMinutes)
+
+            viewModel.selectBudget(7)
+            assertEquals(20, viewModel.state.value.selectedBudgetMinutes)
+        }
+
+    @Test
+    fun `shows the progress in the language taught`() =
+        runTest {
+            store(esId(1), LearningStatus.IN_TRAINING)
+            store(esId(2), LearningStatus.MASTERED)
+            store("sv-000001", LearningStatus.MASTERED)
+
+            val state = viewModel().state.value
+
+            assertEquals(LearningProgress(inTraining = 1, mastered = 1), state.progress)
+        }
+
+    @Test
+    fun `refreshing counts the progress of the session just ended`() =
+        runTest {
+            val viewModel = viewModel()
+            assertEquals(LearningProgress(inTraining = 0, mastered = 0), viewModel.state.value.progress)
+
+            store(esId(1), LearningStatus.IN_TRAINING)
+            store(esId(2), LearningStatus.IN_TRAINING)
+            viewModel.refreshProgress()
+
+            assertEquals(LearningProgress(inTraining = 2, mastered = 0), viewModel.state.value.progress)
         }
 
     @Test
@@ -50,72 +101,24 @@ internal class StartViewModelTest {
         runTest {
             speech.availability = SpeechAvailability.MISSING_DATA
 
-            val state = viewModel(noun("es-000001", rank = 1)).state.value
+            val state = viewModel().state.value
 
             assertEquals(listOf(spanish), speech.checked)
             assertEquals(SpeechAvailability.MISSING_DATA, state.speech)
         }
 
-    @Test
-    fun `speaks word and sentence in the language taught`() =
-        runTest {
-            val viewModel = viewModel(noun("es-000001", rank = 1))
+    private fun viewModel(rules: SessionRules = SessionRules.DEFAULT) =
+        StartViewModel(
+            overview = ProgressOverview(progress, lexicon),
+            speech = speech,
+            rules = rules,
+            languageModules = LanguageModules(setOf(SpanishLanguageModule)),
+        )
 
-            viewModel.speakWord()
-            viewModel.speakSentence()
-
-            assertEquals(listOf("la casa" to spanish, "Mi casa es pequeña." to spanish), speech.spoken)
-        }
-
-    @Test
-    fun `a failed output updates the hint`() =
-        runTest {
-            val viewModel = viewModel(noun("es-000001", rank = 1))
-            speech.availability = SpeechAvailability.UNAVAILABLE
-
-            viewModel.speakWord()
-
-            assertEquals(SpeechAvailability.UNAVAILABLE, viewModel.state.value.speech)
-        }
-
-    @Test
-    fun `without a sample nothing is spoken`() =
-        runTest {
-            val viewModel = viewModel(entry("es-000001", rank = 1))
-
-            viewModel.speakWord()
-            viewModel.speakSentence()
-
-            assertNull(viewModel.state.value.word)
-            assertTrue(speech.spoken.isEmpty())
-        }
-
-    private fun viewModel(vararg entries: LexiconEntry) =
-        StartViewModel(speech, FakeLexicon(entries.toList()), LanguageModules(setOf(SpanishLanguageModule)))
-
-    private fun entry(
-        id: String,
-        rank: Int,
-    ) = LexiconEntry(
-        id = id,
-        kind = EntryKind.WORD,
-        lemma = "de",
-        partOfSpeech = null,
-        rank = rank,
-        meanings = listOf("von"),
-    )
-
-    private fun noun(
-        id: String,
-        rank: Int,
-    ) = LexiconEntry(
-        id = id,
-        kind = EntryKind.WORD,
-        lemma = "casa",
-        partOfSpeech = PartOfSpeech.NOUN,
-        rank = rank,
-        genders = listOf(Gender.FEMININE),
-        meanings = listOf("Haus"),
-        examples = listOf(ExampleSentence("Mi [[casa]] es pequeña.", "Mein Haus ist klein.")),
-    )
+    private fun store(
+        entryId: String,
+        status: LearningStatus,
+    ) {
+        progress.stored[entryId] = EntryProgress(entryId, stage = 2, status = status, card = FsrsCard.new(NOW))
+    }
 }
