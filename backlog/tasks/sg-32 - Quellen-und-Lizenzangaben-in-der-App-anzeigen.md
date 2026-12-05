@@ -1,11 +1,11 @@
 ---
 id: SG-32
 title: Quellen- und Lizenzangaben in der App anzeigen
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-03T15:04:35Z'
-updated_date: '2026-12-05T18:27:10Z'
+updated_date: '2026-12-05T18:44:45Z'
 labels:
   - app
   - lizenz
@@ -35,23 +35,23 @@ Gamification oder weitere Menüs gehören nicht dazu (doc-2, Nicht-Ziele). Es ge
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Vom Startbildschirm aus ist ein Bereich mit Quellen- und Lizenzangaben erreichbar
-- [ ] #2 Die Angaben zu den Lexikon-Quellen werden aus den Daten der Lexikon-DB gelesen (Feld sources nach doc-7), nicht im Code wiederholt
-- [ ] #3 Für jede Lexikon-Quelle sind Name, Lizenz, Link und Zitat nach doc-6 sichtbar
-- [ ] #4 Die Lizenzen der eingebundenen Bibliotheken werden angezeigt und bleiben bei neuen Abhängigkeiten ohne Handarbeit aktuell
-- [ ] #5 Ist die Lexikon-DB ohne Quellenangaben (z. B. Testlexikon), zeigt der Bereich das ohne Fehler an
-- [ ] #6 UI-Texte stehen in strings.xml; ViewModel mit Unit-Tests abgedeckt
-- [ ] #7 Im Emulator geprüft, mit Screenshot-Nachweis
+- [x] #1 Vom Startbildschirm aus ist ein Bereich mit Quellen- und Lizenzangaben erreichbar
+- [x] #2 Die Angaben zu den Lexikon-Quellen werden aus den Daten der Lexikon-DB gelesen (Feld sources nach doc-7), nicht im Code wiederholt
+- [x] #3 Für jede Lexikon-Quelle sind Name, Lizenz, Link und Zitat nach doc-6 sichtbar
+- [x] #4 Die Lizenzen der eingebundenen Bibliotheken werden angezeigt und bleiben bei neuen Abhängigkeiten ohne Handarbeit aktuell
+- [x] #5 Ist die Lexikon-DB ohne Quellenangaben (z. B. Testlexikon), zeigt der Bereich das ohne Fehler an
+- [x] #6 UI-Texte stehen in strings.xml; ViewModel mit Unit-Tests abgedeckt
+- [x] #7 Im Emulator geprüft, mit Screenshot-Nachweis
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 `./gradlew assembleDebug` baut fehlerfrei
-- [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
-- [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
-- [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
-- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
-- [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
+- [x] #1 `./gradlew assembleDebug` baut fehlerfrei
+- [x] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
+- [x] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
+- [x] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
+- [x] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [x] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -70,4 +70,24 @@ Gamification oder weitere Menüs gehören nicht dazu (doc-2, Nicht-Ziele). Es ge
 Aus SG-10.5 (04.12.2026): Die Quellenangaben stehen in der Tabelle lexicon_source der Lexikon-DB (Sprache, Position, Name, Lizenz, URL, Zitat; Schema-Version 2). Ein DAO zum Lesen fehlt noch. Im Testlexikon hat Spanisch eine Quelle, Schwedisch bewusst keine.
 
 Start ohne SG-27 (05.12.2026): Von SG-27 wird nur der Startbildschirm gebraucht. Der Einstieg kommt vorerst auf den vorläufigen Startbildschirm, SG-27 übernimmt ihn (Hinweis dort). Deshalb Abhängigkeit zu SG-27 entfernt.
+
+Umsetzung (05.12.2026):
+- Lexikon-Quellen: `LexiconDao.sources()` liest `lexicon_source`, `LexiconRepository.sources()` liefert `LexiconSource` (core.model) nach Sprache und Position. Nichts davon steht im Code.
+- Bibliothekslizenzen: Gradle-Plugin AboutLibraries `com.mikepenz.aboutlibraries.plugin.android` 14.2.1 schreibt bei jedem Build `res/raw/aboutlibraries.json` aus den aufgelösten Abhängigkeiten, gelesen mit `aboutlibraries-core` (`AboutLibrariesLicenseRepository`). Neue Abhängigkeiten erscheinen ohne Handarbeit. Das UI-Modul der Bibliothek wird nicht genutzt (eigene Compose-Liste, Texte in strings.xml).
+- Version 14.2.1 statt 15.x: 15.x verlangt Kotlin 2.4 und Compose 1.12, das Projekt hat Kotlin 2.2.10 und Compose 1.10 (BOM 2026.02.01). Lint meldet die neuere Version als Hinweis.
+- Die Lizenztexte holt das Plugin beim Build von SPDX. Mit `offlineMode = true` fehlten sie (nur Lizenzname), deshalb Standardmodus. Der Build braucht ohnehin Netz für die Abhängigkeiten.
+- py-fsrs (portierter Code, MIT) steht als eigene Definition in `app/aboutlibraries/` und erscheint in derselben Liste, Hinweis in THIRD_PARTY_NOTICES.md.
+- Bildschirm `core.ui.licenses` (LicensesViewModel, LicensesScreen): Abschnitt Wortschatz mit Name, Lizenz, Link und Quellenangabe je Sprache, Hinweis „Das installierte Lexikon nennt keine Quellen.“ ohne Quellen; Abschnitt Programmbibliotheken mit Version und Lizenzname, ein Tipp klappt Website, Lizenzlink und Lizenztext auf. Links öffnen den Browser, die App braucht keine Internet-Berechtigung.
+- Einstieg: Textbutton „Quellen und Lizenzen“ auf dem vorläufigen Startbildschirm, Navigation per Zustand in MainActivity mit Zurück-Geste. SG-27 übernimmt den Einstieg (Hinweis dort).
+- Sprachnamen kommen wie beim Sprachausgabe-Hinweis aus `Locale.getDefault()`; im englischen Emulator steht deshalb „Spanish“, auf deutschen Geräten „Spanisch“.
+- Tests: LexiconRepositoryTest (Reihenfolge, alle Felder, Lexikon ohne Quellen), TestLexiconAssetTest liest die Quellen jetzt über das Repository, LibraryLicensesTest (Plugin-JSON, Robolectric, weil der Parser Android-Klassen braucht), LicensesViewModelTest (Gruppierung, ohne Quellen, Laden, Auf- und Zuklappen).
+- Emulator (Pixel_8_API_35, Testlexikon): Einstieg, Quellen des Testlexikons, Bibliotheksliste, aufgeklappte Lizenztexte (Apache-2.0, py-fsrs MIT) und Zurück geprüft, Screenshots außerhalb des Repos.
+
+DoD: alle Punkte erfüllt; `assembleDebug`, `testDebugUnitTest`, `spotlessCheck` und `lint` laufen fehlerfrei.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Neuer Bildschirm „Quellen und Lizenzen“, erreichbar vom vorläufigen Startbildschirm. Er zeigt die Quellen der Lexikon-Daten aus der Tabelle `lexicon_source` der Lexikon-DB (Name, Lizenz, Link, Quellenangabe je Sprache, Hinweis bei fehlenden Quellen) und die Lizenzen aller eingebundenen Bibliotheken. Diese erzeugt das Gradle-Plugin AboutLibraries bei jedem Build aus den Abhängigkeiten; die portierte FSRS-Referenz (py-fsrs, MIT) ist als eigener Eintrag ergänzt. ViewModel, Datenzugriff und Parser sind mit Unit-Tests abgedeckt, der Bildschirm ist im Emulator geprüft. SG-27 übernimmt den Einstieg in den endgültigen Startbildschirm.
+<!-- SECTION:FINAL_SUMMARY:END -->

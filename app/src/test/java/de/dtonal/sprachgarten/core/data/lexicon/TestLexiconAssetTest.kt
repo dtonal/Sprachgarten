@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import de.dtonal.sprachgarten.core.model.EntryKind
 import de.dtonal.sprachgarten.core.model.ExampleSentence
 import de.dtonal.sprachgarten.core.model.Gender
+import de.dtonal.sprachgarten.core.model.LexiconSource
 import de.dtonal.sprachgarten.core.model.PartOfSpeech
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -105,19 +106,20 @@ internal class TestLexiconAssetTest {
         }
 
     @Test
-    fun `sources are stored per language`() {
-        val sources =
-            database.openHelper.readableDatabase
-                .query("SELECT language, position, name, license FROM lexicon_source ORDER BY language, position")
-                .use { cursor ->
-                    buildList {
-                        while (cursor.moveToNext()) {
-                            add(List(cursor.columnCount) { cursor.getString(it) })
-                        }
-                    }
-                }
-
-        // The Swedish test lexicon has no sources on purpose (SG-32: display without sources).
-        assertEquals(listOf(listOf("es", "0", "Sprachgarten-Testlexikon", "Apache-2.0")), sources)
-    }
+    fun `sources are stored per language`() =
+        runTest {
+            // The Swedish test lexicon has no sources on purpose (SG-32: display without sources).
+            assertEquals(
+                listOf(
+                    LexiconSource(
+                        language = "es",
+                        name = "Sprachgarten-Testlexikon",
+                        license = "Apache-2.0",
+                        url = null,
+                        citation = "Selbst geschrieben für die Tests von Sprachgarten.",
+                    ),
+                ),
+                repository.sources(),
+            )
+        }
 }

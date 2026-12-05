@@ -1,0 +1,16 @@
+{
+  "uniqueId": "open-spaced-repetition:py-fsrs",
+  "name": "py-fsrs",
+  "artifactVersion": "6.3.4",
+  "description": "Reference implementation of the FSRS-6 scheduler, ported to Kotlin for the review planning.",
+  "website": "https://github.com/open-spaced-repetition/py-fsrs",
+  "developers": [
+    {
+      "name": "Open Spaced Repetition",
+      "organisationUrl": "https://github.com/open-spaced-repetition"
+    }
+  ],
+  "licenses": [
+    "py-fsrs-mit"
+  ]
+}

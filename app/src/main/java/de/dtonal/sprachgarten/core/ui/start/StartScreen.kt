@@ -8,6 +8,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,6 +27,7 @@ fun StartScreen(
     state: StartUiState,
     onSpeakWord: () -> Unit,
     onSpeakSentence: () -> Unit,
+    onShowLicenses: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val canSpeak = state.speech?.canSpeak != false
@@ -56,6 +58,10 @@ fun StartScreen(
                 }
             }
             SpeechHint(availability = state.speech, locale = state.locale)
+            // The lexicon licenses require naming the sources (doc-6); SG-27 keeps this entry.
+            TextButton(onClick = onShowLicenses) {
+                Text(stringResource(R.string.show_licenses))
+            }
         }
     }
 }
@@ -74,6 +80,7 @@ private fun StartScreenPreview() {
                 ),
             onSpeakWord = {},
             onSpeakSentence = {},
+            onShowLicenses = {},
         )
     }
 }

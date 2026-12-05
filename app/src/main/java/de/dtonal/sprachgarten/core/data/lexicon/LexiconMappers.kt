@@ -4,6 +4,7 @@ import de.dtonal.sprachgarten.core.model.EntryKind
 import de.dtonal.sprachgarten.core.model.ExampleSentence
 import de.dtonal.sprachgarten.core.model.Gender
 import de.dtonal.sprachgarten.core.model.LexiconEntry
+import de.dtonal.sprachgarten.core.model.LexiconSource
 import de.dtonal.sprachgarten.core.model.PartOfSpeech
 import org.json.JSONArray
 import java.util.Locale
@@ -29,6 +30,15 @@ internal fun EntryWithExamples.toModel(): LexiconEntry =
         level = entry.level,
         tags = jsonList(entry.tags),
         usageNote = entry.usageNote,
+    )
+
+internal fun LexiconSourceEntity.toModel(): LexiconSource =
+    LexiconSource(
+        language = language,
+        name = name,
+        license = license,
+        url = url,
+        citation = citation,
     )
 
 internal fun ExampleEntity.toModel(): ExampleSentence =

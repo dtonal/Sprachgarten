@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
     alias(libs.plugins.room)
+    alias(libs.plugins.aboutlibraries)
 }
 
 // Release signing secrets live outside the project in ~/.gradle/gradle.properties (see CLAUDE.md).
@@ -100,6 +101,17 @@ room {
     schemaDirectory("$projectDir/schemas")
 }
 
+// Licenses of the bundled libraries for the sources and licenses screen (SG-32). The plugin collects
+// them from the resolved dependencies on every build into res/raw/aboutlibraries.json, so new
+// dependencies show up without manual work. app/aboutlibraries/ adds what is not a dependency: the
+// ported py-fsrs code (THIRD_PARTY_NOTICES.md). The plugin fetches the license texts from SPDX
+// while building; offlineMode would leave them out.
+aboutLibraries {
+    collect {
+        configPath = file("aboutlibraries")
+    }
+}
+
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
@@ -113,6 +125,7 @@ dependencies {
     ksp(libs.hilt.compiler)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
+    implementation(libs.aboutlibraries.core)
     ksp(libs.androidx.room.compiler)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

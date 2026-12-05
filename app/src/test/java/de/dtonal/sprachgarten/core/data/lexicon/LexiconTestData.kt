@@ -24,6 +24,7 @@ internal class LexiconFile(
         entries: List<EntryEntity>,
         examples: List<ExampleEntity> = emptyList(),
         deprecated: List<DeprecatedEntryEntity> = emptyList(),
+        sources: List<LexiconSourceEntity> = emptyList(),
     ): Callable<InputStream> {
         context.deleteDatabase(name)
         val database =
@@ -37,6 +38,7 @@ internal class LexiconFile(
         entries.forEach { db.insert("entry", SQLiteDatabase.CONFLICT_ABORT, it.toValues()) }
         examples.forEach { db.insert("example", SQLiteDatabase.CONFLICT_ABORT, it.toValues()) }
         deprecated.forEach { db.insert("deprecated_entry", SQLiteDatabase.CONFLICT_ABORT, it.toValues()) }
+        sources.forEach { db.insert("lexicon_source", SQLiteDatabase.CONFLICT_ABORT, it.toValues()) }
         database.close()
         val file: File = context.getDatabasePath(name)
         return Callable { FileInputStream(file) }
@@ -75,6 +77,16 @@ internal class LexiconFile(
             "id" to id,
             "language" to language,
             "replaced_by" to replacedBy,
+        )
+
+    private fun LexiconSourceEntity.toValues() =
+        values(
+            "language" to language,
+            "position" to position,
+            "name" to name,
+            "license" to license,
+            "url" to url,
+            "citation" to citation,
         )
 
     private fun values(vararg pairs: Pair<String, Any?>) =

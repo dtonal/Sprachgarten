@@ -31,6 +31,7 @@ Die FSRS-Wiederholungsplanung unter `app/src/main/java/de/dtonal/sprachgarten/co
 
 - Quelle: <https://github.com/open-spaced-repetition/py-fsrs>, Version v6.3.4 (Commit `cb8b14e`), umgesetzte Algorithmus-Version FSRS-6
 - Lizenz: MIT
+- In der App: unter „Quellen und Lizenzen“ als eigener Eintrag aus `app/aboutlibraries/` (SG-32). Bei einer neuen Vorlage-Version dort Version und Lizenztext anpassen.
 
 ```
 MIT License
