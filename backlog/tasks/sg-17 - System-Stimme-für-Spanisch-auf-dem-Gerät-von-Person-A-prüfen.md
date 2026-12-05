@@ -1,11 +1,11 @@
 ---
 id: SG-17
 title: System-Stimme für Spanisch auf dem Gerät von Person A prüfen
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-02T18:36:05Z'
-updated_date: '2026-12-05T16:23:16Z'
+updated_date: '2026-12-05T16:35:48Z'
 labels:
   - audio
   - konzept
@@ -29,10 +29,10 @@ Person A nutzt das Spanische, Person B das Schwedische (Android 15, je ein eigen
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Auf dem Gerät von Person A ist eine Stimme für es-ES installiert und funktioniert ohne Netzverbindung
-- [ ] #2 Eine Probeliste aus häufigen Wörtern, festen Wendungen und kurzen Sätzen wurde angehört; Person A hat die Verständlichkeit beurteilt
-- [ ] #3 Ergebnis ist in den Task-Notizen festgehalten: TTS-Engine, Stimme, Offline-Fähigkeit, Beurteilung, auffällige Fehlaussprachen
-- [ ] #4 Ist die Stimme unbrauchbar, ist eine Alternative benannt (z. B. andere TTS-Engine) und die Folge für doc-3 E13 mit dem Entwickler entschieden
+- [x] #1 Auf dem Gerät von Person A ist eine Stimme für es-ES installiert und funktioniert ohne Netzverbindung
+- [x] #2 Eine Probeliste aus häufigen Wörtern, festen Wendungen und kurzen Sätzen wurde angehört; Person A hat die Verständlichkeit beurteilt
+- [x] #3 Ergebnis ist in den Task-Notizen festgehalten: TTS-Engine, Stimme, Offline-Fähigkeit, Beurteilung, auffällige Fehlaussprachen
+- [x] #4 Ist die Stimme unbrauchbar, ist eine Alternative benannt (z. B. andere TTS-Engine) und die Folge für doc-3 E13 mit dem Entwickler entschieden
 <!-- AC:END -->
 
 ## Definition of Done
@@ -41,8 +41,8 @@ Person A nutzt das Spanische, Person B das Schwedische (Android 15, je ein eigen
 - [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
 - [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
 - [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
-- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
-- [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
+- [x] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [x] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -80,4 +80,27 @@ Worauf achten: Wird c/z als [θ] gesprochen (europäisch) oder als [s] (lateinam
 4. Probeliste in eine Notiz-App kopieren und mit der Bedienungshilfe „Vorlesen“ (Select to Speak) abspielen. Die Bedienungshilfe nutzt die System-TTS, also dieselbe Stimme wie später die App. Hinweis: Vorlesen nimmt die Systemsprache; ist das Gerät auf Deutsch, in den TTS-Einstellungen die Sprache auf Spanisch (Spanien) stellen oder die Notiz-App mit Spanisch-Markierung nutzen. Alternativ in den TTS-Einstellungen bei „Spanisch (Spanien)“ über „Beispiel anhören“ prüfen, ob die Stimme offline überhaupt spricht.
 5. Person A beurteilt: verständlich und natürlich genug zum Lernen? Auffällige Fehlaussprachen mit Nummer aus der Liste notieren.
 6. Optional per USB-Debugging: `adb shell settings get secure tts_default_synth` und `adb shell settings get secure tts_default_locale` liefern Engine und Standardsprache.
+
+## Ergebnis der Prüfung (2026-12-05)
+
+- Gerät: Gerät von Person A (Android 15)
+- TTS-Engine: „Spracherkennung und Synthese von Google“ (bevorzugtes Modul)
+- Stimme: Spanisch, Variante Spanien (es-ES); c/z wird europäisch als [θ] gesprochen
+- Offline: Probeliste im Flugmodus ohne WLAN vollständig vorgelesen
+- Beurteilung durch Person A: gut verständlich, brauchbar zum Lernen
+- Zahlen und Uhrzeit werden spanisch gelesen
+- Auffällige Fehlaussprachen: keine
+- Abgespielt über die Bedienungshilfe „Vorlesen“, die dieselbe System-TTS nutzt wie später die App
+
+Folge: doc-3 E13 bleibt unverändert, das MVP nutzt System-TTS mit der Google-Engine. Für SG-24 relevant: Die App sollte beim Start prüfen, ob die Sprache es-ES verfügbar ist (`isLanguageAvailable`), und sonst auf die Installation der Sprachdaten hinweisen.
+
+## DoD
+- #1 bis #4 entfallen: Spike ohne Code- oder UI-Änderung, nur die Task-Datei ändert sich.
+- AK #4 entfällt: Die Stimme ist brauchbar, eine Alternative ist nicht nötig.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Die System-Sprachausgabe für Spanisch auf dem Gerät von Person A ist geprüft und brauchbar. Engine: Spracherkennung und Synthese von Google, Stimme Spanisch (Spanien, es-ES), funktioniert im Flugmodus. Person A hat eine Probeliste aus 27 Wörtern, 8 Wendungen und 10 Sätzen angehört und als gut verständlich beurteilt; Fehlaussprachen sind nicht aufgefallen. doc-3 E13 bleibt unverändert. Probeliste und Prüfanleitung stehen in den Notizen und dienen SG-33 als Vorlage für sv-SE.
+<!-- SECTION:FINAL_SUMMARY:END -->
