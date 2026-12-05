@@ -1,10 +1,11 @@
 ---
 id: SG-24
 title: Sprachausgabe mit System-TTS bereitstellen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-02T18:37:32Z'
-updated_date: '2026-12-03T18:42:34Z'
+updated_date: '2026-12-05T16:44:01Z'
 labels:
   - app
   - audio
@@ -46,6 +47,17 @@ Die App funktioniert im MVP vollständig offline und hat keine Internet-Berechti
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. `core.audio`: Schnittstelle `SpeechOutput` (Verfügbarkeit einer Locale prüfen, Text in einer Locale sprechen, stoppen) und Ergebnistyp `SpeechAvailability` (verfügbar, Sprachdaten fehlen, Sprache nicht unterstützt, keine Engine). Kein Anbieter in der Schnittstelle.
+2. `core.audio`: Implementierung `SystemSpeechOutput` mit `android.speech.tts.TextToSpeech` (Initialisierung asynchron abwarten, `isLanguageAvailable` auswerten, Fehler abfangen statt abzustürzen). Abbildung der TTS-Rückgabecodes als reine Funktion, mit JVM-Unit-Tests.
+3. `di`: Hilt-Modul bindet `SpeechOutput` an die System-TTS. Locale kommt aus `LanguageModule.locale` (es-ES/sv-SE).
+4. `ArchitectureTest`: neue Regel, dass `android.speech.tts` nur in `core.audio` und `di` importiert wird.
+5. Minimale UI, damit AK #6 prüfbar ist und SG-26 darauf aufsetzt: wiederverwendbarer Vorlese-Knopf und Hinweis bei fehlender Stimme in `core.ui`, ViewModel mit `StateFlow`; Startbildschirm zeigt ein Beispielwort und einen Beispielsatz aus dem Lexikon zum Vorlesen. Texte nur über `strings.xml`.
+6. Manifest ohne Internet-Berechtigung prüfen (zusammengeführtes Manifest), Emulator-Prüfung mit es-ES-Stimme und ohne Netz, Fall „Stimme fehlt“ prüfen.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
