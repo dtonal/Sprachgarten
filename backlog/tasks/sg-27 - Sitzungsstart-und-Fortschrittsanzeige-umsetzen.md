@@ -1,10 +1,11 @@
 ---
 id: SG-27
 title: Sitzungsstart und Fortschrittsanzeige umsetzen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-02T18:38:07Z'
-updated_date: '2026-12-05T19:26:29Z'
+updated_date: '2026-12-05T19:39:56Z'
 labels:
   - app
   - ui
@@ -49,6 +50,17 @@ Vor jeder Sitzung wählt der Lernende eine Dauer (z. B. 10 oder 20 Minuten, doc-
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. LearningLanguage bleibt die einzige Stelle für die Lernsprache.
+2. Fortschritt: Zählung der Lernstände je Status, beschränkt auf aktive Einträge der Lernsprache (Use-Case in core.session).
+3. SessionStarter schließt offene Sitzungen (ohne Ende) vor der Planung ab: Grund BACKGROUND_TIMEOUT (doc-8 S6: vom System beendet), Ende = letzte Antwort, sonst Start; aktive Zeit bleibt unbekannt.
+4. StartViewModel/StartScreen: Wahl der Dauer aus SessionRules.sessionBudgetsMinutes, Start, Fortschritt, Hinweis bei fehlender Stimme, Einstieg Quellen und Lizenzen. Vorläufiger Vorlese-Test entfällt.
+5. MainActivity: Start mit gewählter Dauer, nach Ende/Abbruch zurück zum Start, Fortschritt neu laden.
+6. Unit-Tests (StartViewModel, SessionStarter, Fortschritt), Emulator-Prüfung mit Screenshots.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
