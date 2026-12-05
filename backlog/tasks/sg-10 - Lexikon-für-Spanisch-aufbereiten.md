@@ -1,10 +1,10 @@
 ---
 id: SG-10
 title: Lexikon für Spanisch aufbereiten
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-01T18:59:55Z'
-updated_date: '2026-12-03T18:42:32Z'
+updated_date: '2026-12-05T19:41:42Z'
 labels:
   - lexikon
   - daten
@@ -34,20 +34,20 @@ Diese Task fasst die Teilaufgaben zusammen: Quellen klären, Austauschformat fes
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Alle Teilaufgaben sind abgeschlossen
-- [ ] #2 Für Spanisch liegt eine geprüfte Lexikon-Datei mit dem angereicherten Startpaket (doc-6 Q4) im festgelegten Austauschformat vor, im Repository oder – falls eine Quellenlizenz die Weitergabe nicht erlaubt – in der privaten Ablage nach doc-3 E19
-- [ ] #3 Der Weg von den Quelldaten zum fertigen Lexikon ist dokumentiert und wiederholbar
-- [ ] #4 Liegen Lexikon-Daten nicht im Repo, gibt es ein selbst geschriebenes Testlexikon im Repo, gegen das CI und Unit-Tests laufen
+- [x] #1 Alle Teilaufgaben sind abgeschlossen
+- [x] #2 Für Spanisch liegt eine geprüfte Lexikon-Datei mit dem angereicherten Startpaket (doc-6 Q4) im festgelegten Austauschformat vor, im Repository oder – falls eine Quellenlizenz die Weitergabe nicht erlaubt – in der privaten Ablage nach doc-3 E19
+- [x] #3 Der Weg von den Quelldaten zum fertigen Lexikon ist dokumentiert und wiederholbar
+- [x] #4 Liegen Lexikon-Daten nicht im Repo, gibt es ein selbst geschriebenes Testlexikon im Repo, gegen das CI und Unit-Tests laufen
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 `./gradlew assembleDebug` baut fehlerfrei
-- [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
-- [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
-- [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
-- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
-- [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
+- [x] #1 `./gradlew assembleDebug` baut fehlerfrei
+- [x] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
+- [x] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
+- [x] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
+- [x] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [x] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -64,4 +64,12 @@ Aus SG-10.1 (doc-6, Q5): Quellenangaben für die Kelly-Liste (CC BY 4.0 bzw. CC 
 2026-12-03 (Projekt-Review nach Abschluss m-0): Die beiden offenen Punkte aus SG-10.1 haben jetzt eigene Tasks: Ort der privaten Sicherung in SG-10.6 (Teilaufgabe), Quellenangaben in der App in SG-32 (eigener App-Task, weil er von SG-27 abhängt). In die Lizenzdatei neben den privaten Daten kommen sie mit SG-10.6.
 
 2026-12-03 (aus SG-10.4, doc-2 Abschnitt 7): Das MVP enthält nur Spanisch, Schwedisch folgt nach dem MVP mit SG-33. Task darauf angepasst. Schwedische Rohliste und Probepaket bleiben in der privaten Ablage.
+
+2026-12-05 Abschluss: Alle Teilaufgaben SG-10.1 bis SG-10.7 sind Done. AK #2: Startpaket (299 angereicherte Einträge, 1 veraltet) mit zweiter Prüfrunde und Stichprobe (2 % Fehlerquote) aus SG-10.7, Lexikon-Datei in der privaten Ablage, Sicherung in Google Drive aktuell. AK #3: Ablauf in tools/lexicon/README.md (Rohlisten, Kuration, Anreicherung inkl. Batch-API, Bau der App-Datei, Sicherung). AK #4: Testlexikon unter app/testlexicon-assets/lexicon/lexicon.db. DoD #1 bis #4 entfallen für diesen Sammel-Task: Er ändert selbst keinen Code; Build, Tests, Lint und Emulator-Prüfung liefen in den Teilaufgaben. DoD #6: Im Diff nur diese Task-Datei. Offen bleibt SG-39 (tatsächliche API-Kosten, Widerruf des Keys) als eigener Folge-Task, er gehört nicht zum Umfang von SG-10.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Spanisches Lexikon für das MVP ist aufbereitet: Quellen und Lizenzen geklärt (SG-10.1), Austauschformat festgelegt (SG-10.2), Rohlisten gebaut (SG-10.3), Anreicherungswerkzeug erstellt (SG-10.4), App-Datei und Testlexikon gebaut (SG-10.5), private Sicherung eingerichtet (SG-10.6) und das Startpaket mit ca. 300 Wörtern über die Batch-API angereichert und geprüft (SG-10.7). Der Weg von den Quelldaten zur App-Datei ist in tools/lexicon/README.md dokumentiert. Weitere Pakete folgen mit SG-34, Schwedisch mit SG-33.
+<!-- SECTION:FINAL_SUMMARY:END -->
