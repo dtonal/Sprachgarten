@@ -1,10 +1,11 @@
 ---
 id: SG-17
 title: System-Stimme für Spanisch auf dem Gerät von Person A prüfen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-02T18:36:05Z'
-updated_date: '2026-12-03T18:42:33Z'
+updated_date: '2026-12-05T16:22:46Z'
 labels:
   - audio
   - konzept
@@ -43,6 +44,16 @@ Person A nutzt das Spanische, Person B das Schwedische (Android 15, je ein eigen
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Probeliste es-ES zusammenstellen (häufige Wörter mit typischen Ausspracheproblemen, feste Wendungen, kurze Sätze) und mit Prüfanleitung in den Notizen ablegen.
+2. Prüfanleitung für das Gerät von Person A: TTS-Engine und es-ES-Stimme prüfen bzw. installieren, im Flugmodus über die Bedienungshilfe Vorlesen (Select to Speak) mit der Systemstimme anhören. Optional per adb Engine und Standard-Locale auslesen.
+3. Entwickler/Person A führen die Prüfung durch; Ergebnis (Engine, Stimme, Offline, Beurteilung, Fehlaussprachen) in den Notizen festhalten.
+4. Bei unbrauchbarer Stimme Alternative benennen und Folge für doc-3 E13 mit dem Entwickler entscheiden.
+5. Kein App-Code: Build-/Test-DoD-Punkte entfallen mit Begründung.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
