@@ -153,6 +153,11 @@ Jeder Task läuft auf einem eigenen Branch in einem eigenen Git-Worktree und end
    2. Hält ihn dann noch etwas fest, waren es Gradle- oder Kotlin-Daemon oder der adb-Server. `./gradlew --stop` beendet alle Gradle-Daemons des Rechners, `adb kill-server` trennt den Emulator für alle Sitzungen. Beides erst ausführen, wenn geklärt ist, dass keine andere Sitzung gerade baut oder den Emulator nutzt; im Zweifel den Entwickler fragen. Beide starten beim nächsten Build bzw. adb-Aufruf von selbst neu.
    3. Den leeren Ordner löschen und `git worktree prune` ausführen.
 
+   Meldet `git worktree remove` dagegen „Filename too long“, sind Pfade im `build`-Ordner länger, als Windows erlaubt. Git hat den Worktree dann meist schon abgemeldet (`git worktree list` prüfen). Den restlichen Ordner in PowerShell mit dem Präfix für lange Pfade und ausgeschriebenem Pfad löschen, danach `git worktree prune`:
+   ```
+   Remove-Item -LiteralPath "\\?\D:\workspace\android\Sprachgarten-worktrees\<branch>" -Recurse -Force
+   ```
+
 ### Backlog im Worktree
 
 - Der Backlog-MCP-Server ist an den Hauptordner gebunden. Seine Schreibzugriffe landen dort auf `main`, nicht im Task-Branch.
@@ -210,5 +215,6 @@ Weitere Regeln aus dem öffentlichen Repo:
 - Annotation-Processing (Hilt, später Room) über KSP, nicht kapt. KSP-Versionen hängen nicht mehr an der Kotlin-Version.
 - Die Gradle-Daemon-JVM ist in `gradle/gradle-daemon-jvm.properties` festgelegt und wird über die Toolchain geladen.
 - Lässt sich ein Worktree-Ordner nicht löschen („Device or resource busy“, „Permission denied“), hält ihn noch ein Prozess als Arbeitsverzeichnis offen: meist der adb-Server, ein Gradle- oder Kotlin-Daemon oder eine Claude-Code-Sitzung, die noch im Worktree läuft. Vorgehen in Schritt 7: zuerst die eigene Sitzung aus dem Worktree holen, Daemons und adb-Server nur beenden, wenn keine andere Sitzung sie gerade braucht. `git worktree remove` hat den Worktree in dem Fall meist schon abgemeldet.
+- „Filename too long“ beim Löschen eines Worktrees kommt von zu langen Pfaden im `build`-Ordner, nicht von einem Prozess. Vorgehen in Schritt 7.
 - `adb` muss im PATH liegen (`<Android-SDK>/platform-tools`), sonst funktionieren die Emulator-Befehle oben nicht.
 - In Windows PowerShell 5.1 gelten typografische Anführungszeichen („ “) als Stringgrenzen. `backlog`-Aufrufe mit deutschem Text deshalb über die Bash oder mit Text aus einer Datei ausführen, sonst wird das Argument zerlegt.
