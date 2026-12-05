@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-02T18:37:32Z'
-updated_date: '2026-12-05T16:57:21Z'
+updated_date: '2026-12-05T16:58:48Z'
 labels:
   - app
   - audio
@@ -87,6 +87,46 @@ Die App funktioniert im MVP vollständig offline und hat keine Internet-Berechti
 ## DoD
 
 - #1 bis #4: `assembleDebug`, `testDebugUnitTest`, `spotlessCheck` und `lint` grün (Lint nur mit den bekannten Warnungen aus `main`), UI im Emulator geprüft, Screenshots außerhalb des Repos.
+
+### Review SG-24 (Projektmanager, 2026-12-05)
+
+Geprüft: Branch sg-24-system-tts, Stand c76580e
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | Hinweis |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | Hinweis |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K2: AK #6 („Wort und Satz werden auf Spanisch vorgelesen“) ist nur indirekt belegt. Die Ausgabe wurde im Emulator nicht angehört, sondern über Log (Synthese mit `es-es-x-eee-local`, keine Fehler) und Audio-Dump (je ein Player mit `CONTENT_TYPE_SPEECH`) nachgewiesen; die Abweichung ist begründet (Task-Notizen, Abschnitt „Prüfung im Emulator“). Der Entwickler entscheidet, ob das als gleichwertig gilt oder ob er die Ausgabe vor dem Merge selbst anhört.
+- K10: Die Notizen nennen unter „Offen für Folge-Tasks“ zwei offene Punkte (Verfügbarkeit nach Installation der Stimme zur Laufzeit erneut prüfen; asynchrone Synthesefehler werden nicht ausgewertet), ohne dass ein Folge-Task existiert oder SG-26 sie aufnimmt (`backlog/tasks/sg-26 - …md` erwähnt SG-24 nur als Quelle der Sprachausgabe). Vorschlag: auf `main` als Folge-Task anlegen oder in SG-26 ergänzen.
+
+Belege und Einzelbefunde:
+- K1: Branch `sg-24-system-tts`, ein Commit `c76580e SG-24: Sprachausgabe mit System-TTS bereitstellen`.
+- K2: AK #1 `core/audio/SpeechOutput.kt` (Schnittstelle), `SystemSpeechOutput.kt` (Implementierung), `di/AudioModule.kt` (Bindung). AK #2 Locale aus `LanguageModule.locale` in `StartViewModel`. AK #3 Manifest im Diff unverändert, Notiz zum zusammengeführten Manifest, Stimmenwahl nur offline (`VoiceSelection.kt`). AK #4 `SpeechHint` mit Texten aus `strings.xml`, Knöpfe deaktiviert, `withEngine` fängt RuntimeException; Emulator-Notiz offline ohne Stimme. AK #5 neue Regel in `ArchitectureTest` (`android.speech.tts` nur in `core.audio` und `di`).
+- K4: Eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` im Worktree: BUILD SUCCESSFUL (Aufgaben aus dem Build-Cache bzw. up-to-date). Keine Änderungen unter `.claude/hooks/` oder `tools/lexicon/`.
+- K5: `core.audio` und `core.ui.start` gehören nicht zu den Fachlogik-Paketen, sind aber getestet: `VoiceSelectionTest`, `SpeechAvailabilityTest`, `StartViewModelTest`.
+- K6: `core` importiert nur `lang.api` (Grep); der Import von `lang.es.SpanishLanguageModule` in `StartViewModelTest` liegt im Testcode, wie bereits in `core.learner`-Tests üblich. UI-Texte nur in `strings.xml`, keine neuen Abhängigkeiten, kein Build-File geändert.
+- K7: Entspricht doc-3 E13 (System-TTS hinter `core.audio`), E14 (`es-ES`, andere Variante nur mit Hinweis), E16 (kein Anbieter außerhalb `core.audio`/`di`), E18 (offline, keine Internet-Berechtigung).
+- K8: Startbildschirm mit Beispielwort/-satz steht im Implementation Plan (Schritt 5) und dient AK #6.
+- K9: Status Done, Assignee, Plan, Notizen mit Abweichungen (Stimmenwahl wegen Netzwerk-Stimme, `by viewModels()` statt `hiltViewModel()`), Final Summary; Task-Datei im Diff. Arbeitsverzeichnis sauber.
+- K11: Diff und Commit-Nachricht ohne Namen, Pfade mit Benutzernamen, Secrets oder Fremddaten.
+- K12: Noch kein PR (`gh pr list --head sg-24-system-tts` leer). Zum Label `low-risk`: Die Pfade wären zulässig (nur `app/src/main/` ohne Manifest, `app/src/test/`, `backlog/tasks/`), Tests vorhanden, kein Test gelockert. Die Hinweise unter K2 und K10 verlangen aber eine Entscheidung des Entwicklers; nach doc-5 K12 bekommt der PR deshalb kein Label `low-risk`.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
