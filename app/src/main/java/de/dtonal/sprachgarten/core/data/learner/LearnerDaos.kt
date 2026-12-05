@@ -68,6 +68,9 @@ internal interface SessionDao {
 
     @Query("SELECT * FROM session ORDER BY id DESC LIMIT 1")
     suspend fun latest(): SessionEntity?
+
+    @Query("SELECT * FROM session WHERE ended_at IS NULL ORDER BY id")
+    suspend fun unfinished(): List<SessionEntity>
 }
 
 @Dao

@@ -5,7 +5,9 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.dtonal.sprachgarten.core.audio.SpeechAvailability
 import de.dtonal.sprachgarten.core.audio.SpeechOutput
-import de.dtonal.sprachgarten.core.data.lexicon.LexiconRepository
+import de.dtonal.sprachgarten.core.session.LearningProgress
+import de.dtonal.sprachgarten.core.session.ProgressOverview
+import de.dtonal.sprachgarten.core.session.SessionRules
 import de.dtonal.sprachgarten.core.ui.LearningLanguage
 import de.dtonal.sprachgarten.lang.api.LanguageModule
 import de.dtonal.sprachgarten.lang.api.LanguageModules
@@ -18,78 +20,75 @@ import java.util.Locale
 import javax.inject.Inject
 
 /**
- * What the start screen shows: a sample word and sentence from the lexicon to read aloud, and
- * whether speech output works for the language taught.
+ * What the start screen shows: the choice of the session duration (doc-2 #10), the progress in the
+ * language taught (doc-2 #11) and whether speech output works for it.
  *
- * @property word display form of the sample entry, null until loaded or if the lexicon has none
- * @property sentence example sentence of the sample entry without its marking
+ * @property budgetsMinutes durations offered, shortest first (doc-8 S1)
+ * @property selectedBudgetMinutes duration the next session starts with
+ * @property progress null until counted
  * @property speech null until checked
  */
 data class StartUiState(
     val locale: Locale,
-    val word: String? = null,
-    val sentence: String? = null,
+    val budgetsMinutes: List<Int>,
+    val selectedBudgetMinutes: Int,
+    val progress: LearningProgress? = null,
     val speech: SpeechAvailability? = null,
 )
 
 /**
- * Start screen until the session start follows (SG-27). Checks the speech output on start, so a
- * missing voice is pointed out before the training needs it (SG-24).
+ * Start screen of the app (SG-27). Checks the speech output on start, so a missing voice is pointed
+ * out before the training needs it (SG-24). The progress is counted on start and again through
+ * [refreshProgress] after each session.
  */
 @HiltViewModel
 class StartViewModel
     @Inject
     constructor(
-        private val speech: SpeechOutput,
-        private val lexicon: LexiconRepository,
+        private val overview: ProgressOverview,
+        speech: SpeechOutput,
+        rules: SessionRules,
         languageModules: LanguageModules,
     ) : ViewModel() {
         private val language: LanguageModule = languageModules[LearningLanguage.TAG]
-        private var wordSpeech: String? = null
 
-        private val mutableState = MutableStateFlow(StartUiState(locale = language.locale))
+        private val mutableState =
+            MutableStateFlow(
+                rules.sessionBudgetsMinutes.sorted().let { budgets ->
+                    StartUiState(
+                        locale = language.locale,
+                        budgetsMinutes = budgets,
+                        selectedBudgetMinutes = DEFAULT_BUDGET_MINUTES.takeIf { it in budgets } ?: budgets.first(),
+                    )
+                },
+            )
         val state: StateFlow<StartUiState> = mutableState.asStateFlow()
 
         init {
-            viewModelScope.launch { loadSample() }
+            refreshProgress()
             viewModelScope.launch {
                 val availability = speech.availability(language.locale)
                 mutableState.update { it.copy(speech = availability) }
             }
         }
 
-        fun speakWord() = speakText(wordSpeech)
-
-        fun speakSentence() = speakText(state.value.sentence)
-
-        override fun onCleared() {
-            speech.stop()
-        }
-
-        private suspend fun loadSample() {
-            val entry =
-                lexicon
-                    .entriesByRank(language.locale.language, limit = SAMPLE_CANDIDATES)
-                    .firstOrNull { it.examples.isNotEmpty() } ?: return
-            wordSpeech = language.speechText(entry.lemma, entry.partOfSpeech, entry.genders, entry.articles)
-            mutableState.update {
-                it.copy(
-                    word = language.displayForm(entry.lemma, entry.partOfSpeech, entry.genders, entry.articles),
-                    sentence = entry.examples.first().plainText,
-                )
+        /** Chooses the duration of the next session; durations not offered are ignored. */
+        fun selectBudget(minutes: Int) {
+            mutableState.update { state ->
+                if (minutes in state.budgetsMinutes) state.copy(selectedBudgetMinutes = minutes) else state
             }
         }
 
-        private fun speakText(text: String?) {
-            if (text == null) return
+        /** Counts the progress again, e.g. after a session. */
+        fun refreshProgress() {
             viewModelScope.launch {
-                val availability = speech.speak(text, language.locale)
-                mutableState.update { it.copy(speech = availability) }
+                val progress = overview.progress(language.locale.language)
+                mutableState.update { it.copy(progress = progress) }
             }
         }
 
         companion object {
-            /** Most frequent entries searched for one with an example sentence. */
-            internal const val SAMPLE_CANDIDATES = 50
+            /** Duration chosen until the learner picks another one (doc-2 #10). */
+            internal const val DEFAULT_BUDGET_MINUTES = 10
         }
     }

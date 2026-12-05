@@ -142,6 +142,8 @@ internal class FakeSessions : SessionRepository {
     override suspend fun get(id: Long) = stored.find { it.id == id }
 
     override suspend fun latest() = stored.lastOrNull()
+
+    override suspend fun unfinished() = stored.filter { it.endedAt == null }
 }
 
 internal class FakeDosage(

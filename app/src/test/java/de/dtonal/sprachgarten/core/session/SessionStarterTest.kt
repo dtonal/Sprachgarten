@@ -169,4 +169,26 @@ class SessionStarterTest {
 
             assertEquals(listOf(0, 5), sessions.stored.map { it.plannedNewWords })
         }
+
+    @Test
+    fun `sessions left without an end are closed before the next one is planned`() =
+        runTest {
+            val starter = starter()
+            // The app process was killed during both sessions (S6); only the first one has answers.
+            val killed = starter.start("es", budgetMinutes = 5, random = Random(1))
+            val lastAnswerAt = NOW.plusSeconds(90)
+            progress.log += answer(1, sessionId = killed.sessionId, answeredAt = NOW.plusSeconds(30))
+            progress.log += answer(2, sessionId = killed.sessionId, answeredAt = lastAnswerAt)
+            val later = Clock.fixed(NOW.plus(Duration.ofHours(2)), clock.zone)
+            val killedWithoutAnswers = starter(later).start("es", budgetMinutes = 5, random = Random(1))
+
+            val next = starter(later).start("es", budgetMinutes = 10, random = Random(1))
+
+            val first = sessions.get(killed.sessionId)!!
+            assertEquals(lastAnswerAt to SessionEndReason.BACKGROUND_TIMEOUT, first.endedAt to first.endReason)
+            assertNull(first.activeMillis)
+            val second = sessions.get(killedWithoutAnswers.sessionId)!!
+            assertEquals(second.startedAt to SessionEndReason.BACKGROUND_TIMEOUT, second.endedAt to second.endReason)
+            assertEquals(listOf(next.sessionId), sessions.unfinished().map { it.id })
+        }
 }

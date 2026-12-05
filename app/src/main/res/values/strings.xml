@@ -1,7 +1,13 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Sprachgarten</string>
-    <string name="speak_word">Wort vorlesen</string>
-    <string name="speak_sentence">Satz vorlesen</string>
+    <string name="start_progress_heading">Dein Fortschritt</string>
+    <string name="start_progress_in_training">Wörter im Training</string>
+    <string name="start_progress_mastered">Wörter, die sitzen</string>
+    <string name="start_progress_unknown">–</string>
+    <string name="start_budget_heading">Dauer der Sitzung</string>
+    <!-- The abbreviation is the same for one and many minutes. -->
+    <string name="start_budget_minutes" tools:ignore="PluralsCandidate">%1$d Min.</string>
+    <string name="start_session">Sitzung starten</string>
     <string name="speech_hint_other_variant">Für %1$s ist keine eigene Stimme installiert, deshalb klingt die Aussprache nach einer anderen Variante. Die passende Stimme lässt sich in den Android-Einstellungen unter Sprachausgabe installieren.</string>
     <string name="speech_hint_missing_data">Die Stimme für %1$s ist nicht installiert. Sie lässt sich in den Android-Einstellungen unter Sprachausgabe installieren. Bis dahin geht das Training ohne Ton weiter.</string>
     <string name="speech_hint_not_supported">Die Sprachausgabe des Geräts unterstützt %1$s nicht. In den Android-Einstellungen unter Sprachausgabe lässt sich eine andere Engine wählen. Bis dahin geht das Training ohne Ton weiter.</string>
@@ -22,10 +28,6 @@
     <string name="licenses_library_text_missing">Der Text der Lizenz %1$s liegt nicht vor.</string>
     <string name="licenses_show_text">Lizenztext anzeigen</string>
     <string name="licenses_hide_text">Lizenztext ausblenden</string>
-    <plurals name="training_start_preliminary">
-        <item quantity="one">Training starten (%1$d Minute)</item>
-        <item quantity="other">Training starten (%1$d Minuten)</item>
-    </plurals>
     <string name="training_starting">Die Sitzung wird geplant …</string>
     <string name="training_end">Beenden</string>
     <string name="training_stage_recognize">Erkennen</string>

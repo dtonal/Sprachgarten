@@ -59,6 +59,23 @@ internal class SessionRepositoryTest : LearnerDatabaseTest() {
         }
 
     @Test
+    fun `unfinished lists the sessions without an end, oldest first`() =
+        runTest {
+            val first = sessions.start(session())
+            val ended = sessions.start(session(T0.plusSeconds(3_600)))
+            sessions.update(
+                ended.copy(
+                    endedAt = T0.plusSeconds(4_000),
+                    activeMillis = 300_000,
+                    endReason = SessionEndReason.COMPLETED,
+                ),
+            )
+            val third = sessions.start(session(T0.plusSeconds(7_200)))
+
+            assertEquals(listOf(first, third), sessions.unfinished())
+        }
+
+    @Test
     fun `starting a stored session or updating an unknown one fails`() =
         runTest {
             val started = sessions.start(session())

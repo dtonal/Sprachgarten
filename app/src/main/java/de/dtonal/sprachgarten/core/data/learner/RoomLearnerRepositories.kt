@@ -90,6 +90,8 @@ internal class RoomSessionRepository
         override suspend fun get(id: Long): SessionRecord? = dao.get(id)?.toModel()
 
         override suspend fun latest(): SessionRecord? = dao.latest()?.toModel()
+
+        override suspend fun unfinished(): List<SessionRecord> = dao.unfinished().map { it.toModel() }
     }
 
 internal class RoomNewWordDosageRepository

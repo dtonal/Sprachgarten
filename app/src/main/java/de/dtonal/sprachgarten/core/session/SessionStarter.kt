@@ -20,7 +20,8 @@ import kotlin.random.Random
 /**
  * Starts and ends sessions (doc-8): collects the current learning state, adjusts the new-word
  * controller (S4.2), plans the session (S1–S4, S7) and records it (S8). A session that ended is
- * never resumed; the next one is planned anew from the current state (S6).
+ * never resumed; the next one is planned anew from the current state (S6). Call [start] only while
+ * no session of this app process runs: it closes every session without a recorded end.
  */
 class SessionStarter
     @Inject
@@ -46,6 +47,7 @@ class SessionStarter
             random: Random = Random.Default,
         ): TrainingSession {
             require(budgetMinutes in rules.sessionBudgetsMinutes) { "Budget $budgetMinutes is not offered." }
+            closeUnfinished()
             val now = clock.instant()
 
             val dosageBefore = dosageRepository.get()
@@ -84,6 +86,23 @@ class SessionStarter
             sessionRepository.update(
                 record.copy(endedAt = clock.instant(), activeMillis = activeMillis, endReason = session.endReason),
             )
+        }
+
+        /**
+         * Records an end for sessions whose app process was killed before (S6, S8). The system ending
+         * the app counts like a timeout in the background (S6). The session ended with its last
+         * stored answer, or at its start without one; its active time is unknown and stays empty.
+         */
+        private suspend fun closeUnfinished() {
+            for (record in sessionRepository.unfinished()) {
+                val lastAnswer = answerLog.forSession(record.id).maxOfOrNull { it.answeredAt }
+                sessionRepository.update(
+                    record.copy(
+                        endedAt = lastAnswer ?: record.startedAt,
+                        endReason = SessionEndReason.BACKGROUND_TIMEOUT,
+                    ),
+                )
+            }
         }
 
         private suspend fun planningInput(
