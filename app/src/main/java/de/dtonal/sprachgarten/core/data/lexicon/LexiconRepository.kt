@@ -1,6 +1,7 @@
 package de.dtonal.sprachgarten.core.data.lexicon
 
 import de.dtonal.sprachgarten.core.model.LexiconEntry
+import de.dtonal.sprachgarten.core.model.LexiconSource
 import javax.inject.Inject
 
 /**
@@ -34,6 +35,12 @@ interface LexiconRepository {
      * or null if there is none. Missing ids are left out, so they can be told apart.
      */
     suspend fun deprecated(ids: Collection<String>): Map<String, String?>
+
+    /**
+     * Sources of the lexicon data with their licenses (doc-7 F1), by language and in the order of
+     * the exchange format. Empty if the file names none, like the test lexicon for Swedish.
+     */
+    suspend fun sources(): List<LexiconSource>
 }
 
 internal class RoomLexiconRepository
@@ -61,6 +68,8 @@ internal class RoomLexiconRepository
 
         override suspend fun deprecated(ids: Collection<String>): Map<String, String?> =
             chunked(ids) { dao.deprecated(it) }.associate { it.id to it.replacedBy }
+
+        override suspend fun sources(): List<LexiconSource> = dao.sources().map { it.toModel() }
 
         // SQLite allows a limited number of bound parameters per statement.
         private suspend fun <T> chunked(

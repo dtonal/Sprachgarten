@@ -6,6 +6,7 @@ import de.dtonal.sprachgarten.core.model.EntryKind
 import de.dtonal.sprachgarten.core.model.ExampleSentence
 import de.dtonal.sprachgarten.core.model.Gender
 import de.dtonal.sprachgarten.core.model.LexiconEntry
+import de.dtonal.sprachgarten.core.model.LexiconSource
 import de.dtonal.sprachgarten.core.model.PartOfSpeech
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -78,6 +79,13 @@ internal class LexiconRepositoryTest {
                     listOf(
                         DeprecatedEntryEntity("es-000006", "es", replacedBy = "es-000004"),
                         DeprecatedEntryEntity("es-000007", "es", replacedBy = null),
+                    ),
+                sources =
+                    listOf(
+                        // Inserted out of order: language and position decide.
+                        LexiconSourceEntity("sv", 0, "Kelly", "CC BY 4.0", "https://example.org/kelly", null),
+                        LexiconSourceEntity("es", 1, "Zweite Quelle", "CC0", null, null),
+                        LexiconSourceEntity("es", 0, "ELELex", "CC BY-NC-SA 4.0", "https://example.org/elelex", "ELE"),
                     ),
             )
         database = LexiconDatabase.open(context, "lexicon-test.db", installation = "1", source = source)
@@ -184,6 +192,31 @@ internal class LexiconRepositoryTest {
             val deprecated = repository.deprecated(listOf("es-000006", "es-000007", "es-000001", "es-999999"))
 
             assertEquals(mapOf("es-000006" to "es-000004", "es-000007" to null), deprecated)
+        }
+
+    @Test
+    fun `sources come by language and position with all fields`() =
+        runTest {
+            assertEquals(
+                listOf(
+                    LexiconSource("es", "ELELex", "CC BY-NC-SA 4.0", "https://example.org/elelex", "ELE"),
+                    LexiconSource("es", "Zweite Quelle", "CC0"),
+                    LexiconSource("sv", "Kelly", "CC BY 4.0", "https://example.org/kelly"),
+                ),
+                repository.sources(),
+            )
+        }
+
+    @Test
+    fun `a lexicon without sources has none`() =
+        runTest {
+            val source = LexiconFile(context).build(name = "no-sources.db", version = 1, entries = emptyList())
+            val empty = LexiconDatabase.open(context, "lexicon-no-sources.db", installation = "1", source = source)
+            try {
+                assertEquals(emptyList<LexiconSource>(), RoomLexiconRepository(empty).sources())
+            } finally {
+                empty.close()
+            }
         }
 
     @Test

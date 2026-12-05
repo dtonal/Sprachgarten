@@ -32,4 +32,7 @@ internal interface LexiconDao {
 
     @Query("SELECT * FROM deprecated_entry WHERE id IN (:ids)")
     suspend fun deprecated(ids: List<String>): List<DeprecatedEntryEntity>
+
+    @Query("SELECT * FROM lexicon_source ORDER BY language, position")
+    suspend fun sources(): List<LexiconSourceEntity>
 }

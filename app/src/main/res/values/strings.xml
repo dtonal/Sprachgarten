@@ -6,4 +6,20 @@
     <string name="speech_hint_missing_data">Die Stimme für %1$s ist nicht installiert. Sie lässt sich in den Android-Einstellungen unter Sprachausgabe installieren. Bis dahin geht das Training ohne Ton weiter.</string>
     <string name="speech_hint_not_supported">Die Sprachausgabe des Geräts unterstützt %1$s nicht. In den Android-Einstellungen unter Sprachausgabe lässt sich eine andere Engine wählen. Bis dahin geht das Training ohne Ton weiter.</string>
     <string name="speech_hint_unavailable">Die Sprachausgabe des Geräts ist gerade nicht verfügbar. Das Training geht ohne Ton weiter.</string>
+    <string name="show_licenses">Quellen und Lizenzen</string>
+    <string name="navigate_back">Zurück</string>
+    <string name="licenses_title">Quellen und Lizenzen</string>
+    <string name="licenses_lexicon_heading">Wortschatz</string>
+    <string name="licenses_lexicon_intro">Die Wortlisten der App beruhen auf diesen Quellen. Ihre Lizenzen verlangen, dass sie genannt werden.</string>
+    <string name="licenses_lexicon_none">Das installierte Lexikon nennt keine Quellen.</string>
+    <string name="licenses_license">Lizenz: %1$s</string>
+    <string name="licenses_citation">Quellenangabe: %1$s</string>
+    <string name="licenses_libraries_heading">Programmbibliotheken</string>
+    <string name="licenses_libraries_intro">Die App enthält diese Bibliotheken und diesen übernommenen Code. Ein Tipp auf einen Eintrag zeigt den Lizenztext.</string>
+    <string name="licenses_libraries_none">Die Liste der Bibliotheken fehlt in dieser Version der App.</string>
+    <string name="licenses_library_version">%1$s %2$s</string>
+    <string name="licenses_library_license_unknown">Lizenz unbekannt</string>
+    <string name="licenses_library_text_missing">Der Text der Lizenz %1$s liegt nicht vor.</string>
+    <string name="licenses_show_text">Lizenztext anzeigen</string>
+    <string name="licenses_hide_text">Lizenztext ausblenden</string>
 </resources>

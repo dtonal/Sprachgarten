@@ -11,6 +11,7 @@ import de.dtonal.sprachgarten.core.model.EntryKind
 import de.dtonal.sprachgarten.core.model.EntryProgress
 import de.dtonal.sprachgarten.core.model.ExerciseOccasion
 import de.dtonal.sprachgarten.core.model.LexiconEntry
+import de.dtonal.sprachgarten.core.model.LexiconSource
 import de.dtonal.sprachgarten.core.model.NewWordDosage
 import de.dtonal.sprachgarten.core.model.SessionRecord
 import java.time.Instant
@@ -69,6 +70,7 @@ internal fun evaluableAnswers(
 
 internal class FakeLexicon(
     private val entries: List<LexiconEntry>,
+    private val sources: List<LexiconSource> = emptyList(),
 ) : LexiconRepository {
     override suspend fun version() = 1
 
@@ -89,6 +91,8 @@ internal class FakeLexicon(
 
     override suspend fun deprecated(ids: Collection<String>) =
         entries.filter { it.id in ids && it.deprecated }.associate { it.id to null }
+
+    override suspend fun sources() = sources
 }
 
 internal class FakeProgress : LearningProgressRepository {
