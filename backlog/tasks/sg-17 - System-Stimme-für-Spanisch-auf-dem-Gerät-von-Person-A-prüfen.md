@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-02T18:36:05Z'
-updated_date: '2026-12-05T16:22:46Z'
+updated_date: '2026-12-05T16:23:16Z'
 labels:
   - audio
   - konzept
@@ -59,4 +59,25 @@ Person A nutzt das Spanische, Person B das Schwedische (Android 15, je ein eigen
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-03 (aus SG-10.4, doc-2 Abschnitt 7): Das MVP enthält nur Spanisch, Schwedisch folgt nach dem MVP mit SG-33. Task darauf angepasst. Die Prüfung der sv-SE-Stimme auf dem Gerät von Person B gehört zu SG-33.
+
+## Prüfvorbereitung (2026-12-05)
+
+### Probeliste es-ES
+
+Die Liste deckt die für es-ES typischen Stolperstellen ab: ceceo (c/z), r/rr, ll, ñ, j/g vor e/i, gu/gü, stummes h, Betonung mit und ohne Akzent, Diphthonge/Hiate, Fragen und Ausrufe, *vosotros*-Formen, Uhrzeit und Zahlen.
+
+- Wörter: el coche, el ordenador, la ciudad, gracias, cerveza, zapato, el perro, pero, caro / carro, llamar, la calle, el año, mañana, jueves, la gente, el agua, guerra, pingüino, hoy, ahora, la tienda, el miércoles, la habitación, el hijo, vosotros, el examen, el aeropuerto
+- Feste Wendungen: ¿Qué tal?, ¿Cuánto cuesta?, por favor, de nada, tener ganas de, echar de menos, a lo mejor, ¡Que aproveche!
+- Kurze Sätze: Me llamo Ana y vivo en Madrid. / ¿Dónde está la estación de tren? / Quiero un café con leche, por favor. / Mañana vamos a la playa. / ¿Vosotros habláis inglés? / El niño come una manzana. / Hace mucho calor en verano. / No sé si él viene o no. / Son las tres y media. / Llegué ayer a las 10:30.
+
+Worauf achten: Wird c/z als [θ] gesprochen (europäisch) oder als [s] (lateinamerikanisch)? Klingen pero/perro und caro/carro verschieden? Liegt die Betonung richtig (miércoles, habitación)? Steigt die Stimme bei Fragen? Wird 10:30 sinnvoll gelesen?
+
+### Prüfanleitung für das Gerät von Person A
+
+1. Einstellungen > System > Sprachen > Sprachausgabe (Text-in-Sprache): bevorzugte Engine notieren (z. B. Sprachdienste von Google, Samsung TTS).
+2. Bei der Engine unter Einstellungen > Sprachdaten installieren: „Spanisch (Spanien)“ herunterladen, nicht nur Spanisch (USA/Mexiko). Bei mehreren Stimmen die gewählte notieren.
+3. Flugmodus einschalten, WLAN aus.
+4. Probeliste in eine Notiz-App kopieren und mit der Bedienungshilfe „Vorlesen“ (Select to Speak) abspielen. Die Bedienungshilfe nutzt die System-TTS, also dieselbe Stimme wie später die App. Hinweis: Vorlesen nimmt die Systemsprache; ist das Gerät auf Deutsch, in den TTS-Einstellungen die Sprache auf Spanisch (Spanien) stellen oder die Notiz-App mit Spanisch-Markierung nutzen. Alternativ in den TTS-Einstellungen bei „Spanisch (Spanien)“ über „Beispiel anhören“ prüfen, ob die Stimme offline überhaupt spricht.
+5. Person A beurteilt: verständlich und natürlich genug zum Lernen? Auffällige Fehlaussprachen mit Nummer aus der Liste notieren.
+6. Optional per USB-Debugging: `adb shell settings get secure tts_default_synth` und `adb shell settings get secure tts_default_locale` liefern Engine und Standardsprache.
 <!-- SECTION:NOTES:END -->
