@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -12,6 +13,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -27,6 +29,8 @@ fun StartScreen(
     state: StartUiState,
     onSpeakWord: () -> Unit,
     onSpeakSentence: () -> Unit,
+    trainingBudgetMinutes: Int,
+    onStartTraining: () -> Unit,
     onShowLicenses: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -58,6 +62,16 @@ fun StartScreen(
                 }
             }
             SpeechHint(availability = state.speech, locale = state.locale)
+            // Preliminary entry to the training (SG-26); SG-27 replaces it with the choice of duration.
+            Button(onClick = onStartTraining) {
+                Text(
+                    pluralStringResource(
+                        R.plurals.training_start_preliminary,
+                        trainingBudgetMinutes,
+                        trainingBudgetMinutes,
+                    ),
+                )
+            }
             // The lexicon licenses require naming the sources (doc-6); SG-27 keeps this entry.
             TextButton(onClick = onShowLicenses) {
                 Text(stringResource(R.string.show_licenses))
@@ -80,6 +94,8 @@ private fun StartScreenPreview() {
                 ),
             onSpeakWord = {},
             onSpeakSentence = {},
+            trainingBudgetMinutes = 5,
+            onStartTraining = {},
             onShowLicenses = {},
         )
     }

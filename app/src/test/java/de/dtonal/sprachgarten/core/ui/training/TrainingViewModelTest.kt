@@ -1,0 +1,407 @@
+package de.dtonal.sprachgarten.core.ui.training
+
+import de.dtonal.sprachgarten.core.audio.SpeechAvailability
+import de.dtonal.sprachgarten.core.learner.AnswerGrader
+import de.dtonal.sprachgarten.core.learner.AnswerRecorder
+import de.dtonal.sprachgarten.core.learner.DistractorPicker
+import de.dtonal.sprachgarten.core.learner.Es
+import de.dtonal.sprachgarten.core.learner.ExerciseRules
+import de.dtonal.sprachgarten.core.learner.LadderPolicy
+import de.dtonal.sprachgarten.core.learner.LadderRules
+import de.dtonal.sprachgarten.core.model.AnswerResult
+import de.dtonal.sprachgarten.core.model.EntryProgress
+import de.dtonal.sprachgarten.core.model.ExerciseOccasion
+import de.dtonal.sprachgarten.core.model.LearningStatus
+import de.dtonal.sprachgarten.core.model.LexiconEntry
+import de.dtonal.sprachgarten.core.model.NewWordDosage
+import de.dtonal.sprachgarten.core.model.SessionEndReason
+import de.dtonal.sprachgarten.core.session.ExerciseBuilder
+import de.dtonal.sprachgarten.core.session.ExerciseTask
+import de.dtonal.sprachgarten.core.session.FakeAnswerLog
+import de.dtonal.sprachgarten.core.session.FakeDosage
+import de.dtonal.sprachgarten.core.session.FakeLexicon
+import de.dtonal.sprachgarten.core.session.FakeProgress
+import de.dtonal.sprachgarten.core.session.FakeSessions
+import de.dtonal.sprachgarten.core.session.NOW
+import de.dtonal.sprachgarten.core.session.NewWordDosageController
+import de.dtonal.sprachgarten.core.session.SessionPlanner
+import de.dtonal.sprachgarten.core.session.SessionRules
+import de.dtonal.sprachgarten.core.session.SessionStarter
+import de.dtonal.sprachgarten.core.srs.FsrsCard
+import de.dtonal.sprachgarten.core.srs.FsrsScheduler
+import de.dtonal.sprachgarten.core.srs.FsrsState
+import de.dtonal.sprachgarten.core.ui.FakeSpeechOutput
+import de.dtonal.sprachgarten.lang.api.LanguageModules
+import de.dtonal.sprachgarten.lang.es.SpanishLanguageModule
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import java.time.Clock
+import java.time.Duration
+import java.time.Instant
+import java.time.ZoneId
+import java.util.Locale
+
+@OptIn(ExperimentalCoroutinesApi::class)
+internal class TrainingViewModelTest {
+    private val ladderRules = LadderRules.DEFAULT
+    private val sessionRules = SessionRules.DEFAULT
+    private val scheduler = FsrsScheduler(random = { 0.5 })
+    private val clock = MutableClock(NOW)
+    private val progress = FakeProgress()
+    private val sessions = FakeSessions()
+    private val dosage = FakeDosage()
+    private val speech = FakeSpeechOutput()
+    private val spanish = Locale.forLanguageTag("es-ES")
+
+    @Before
+    fun setMain() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
+    @After
+    fun resetMain() = Dispatchers.resetMain()
+
+    private fun viewModel(entries: List<LexiconEntry> = Es.all) =
+        TrainingViewModel(
+            starter =
+                SessionStarter(
+                    progressRepository = progress,
+                    answerLog = FakeAnswerLog(progress),
+                    lexicon = FakeLexicon(entries),
+                    dosageRepository = dosage,
+                    sessionRepository = sessions,
+                    controller = NewWordDosageController(sessionRules),
+                    planner = SessionPlanner(sessionRules),
+                    scheduler = scheduler,
+                    rules = sessionRules,
+                    clock = clock,
+                ),
+            builder =
+                ExerciseBuilder(
+                    ladderRules,
+                    ExerciseRules(ladderRules),
+                    DistractorPicker(ladderRules),
+                    AnswerGrader(ladderRules),
+                ),
+            recorder = AnswerRecorder(progress, LadderPolicy(ladderRules, scheduler), ladderRules),
+            progress = progress,
+            lexicon = FakeLexicon(entries),
+            speech = speech,
+            rules = sessionRules,
+            clock = clock,
+            languageModules = LanguageModules(setOf(SpanishLanguageModule)),
+        )
+
+    /** Only [entries] at [stage] are due, no new words are planned. */
+    private fun onlyDue(
+        stage: Int,
+        vararg entries: LexiconEntry,
+    ) {
+        dosage.value = NewWordDosage(newWordsPer10Min = 0, lastAdjustedAt = null, lastAdjustmentAnswerId = null)
+        entries.forEach {
+            progress.stored[it.id] =
+                EntryProgress(
+                    entryId = it.id,
+                    stage = stage,
+                    status = LearningStatus.IN_TRAINING,
+                    card =
+                        FsrsCard(
+                            state = FsrsState.REVIEW,
+                            step = null,
+                            stability = 10.0,
+                            difficulty = 5.0,
+                            due = NOW.minus(Duration.ofDays(1)),
+                            lastReview = NOW.minus(Duration.ofDays(11)),
+                        ),
+                )
+        }
+    }
+
+    private val TrainingViewModel.question: TrainingUiState.Question
+        get() = state.value as TrainingUiState.Question
+
+    @Test
+    fun `starts idle and shows the first new word on stage 1`() {
+        val viewModel = viewModel()
+        assertEquals(TrainingUiState.Idle, viewModel.state.value)
+
+        viewModel.start(5)
+
+        val task = viewModel.question.task as ExerciseTask.Choice
+        assertEquals(Es.casa.id, task.entry.id)
+        assertEquals(1, task.stage)
+        assertEquals(4, task.options.size)
+        assertTrue(task.offersKnownAlready)
+        assertEquals(listOf("ñ", "á", "é", "í", "ó", "ú", "ü"), viewModel.question.specialCharacters)
+        assertEquals(1, sessions.stored.size)
+        // Stage 1: the word is seen and heard (doc-2 #6).
+        assertEquals(listOf("la casa" to spanish), speech.spoken)
+    }
+
+    @Test
+    fun `a chosen option is stored at once and shown with its result`() {
+        val viewModel = viewModel()
+        viewModel.start(5)
+        clock.advance(Duration.ofSeconds(3))
+
+        viewModel.choose("das Haus")
+
+        val feedback = checkNotNull(viewModel.question.feedback)
+        assertEquals(AnswerResult.CORRECT, feedback.grade.result)
+        val logged = progress.log.single()
+        assertEquals(Es.casa.id, logged.entryId)
+        assertEquals(1, logged.exerciseStage)
+        assertEquals("das Haus", logged.input)
+        assertEquals(3_000, logged.responseTimeMillis)
+        assertEquals(sessions.stored.single().id, logged.sessionId)
+        assertEquals(ExerciseOccasion.NEW_WORD, logged.occasion)
+        assertEquals(1, logged.newWordContact)
+        assertEquals(2, progress.stored.getValue(Es.casa.id).stage)
+    }
+
+    @Test
+    fun `a wrong choice is shown as wrong and a second tap is ignored`() {
+        val viewModel = viewModel()
+        viewModel.start(5)
+        val task = viewModel.question.task as ExerciseTask.Choice
+        val wrong = task.options.first { it != task.correctOption }
+
+        viewModel.choose(wrong)
+        viewModel.choose(task.correctOption)
+
+        assertEquals(
+            AnswerResult.WRONG,
+            viewModel.question.feedback
+                ?.grade
+                ?.result,
+        )
+        assertEquals(wrong, viewModel.question.feedback?.input)
+        assertEquals(1, progress.log.size)
+    }
+
+    @Test
+    fun `next shows the next exercise without feedback`() {
+        val viewModel = viewModel()
+        viewModel.start(5)
+        viewModel.choose("das Haus")
+
+        viewModel.next()
+
+        assertNull(viewModel.question.feedback)
+        assertEquals(Es.perro.id, viewModel.question.task.entry.id)
+    }
+
+    @Test
+    fun `kenne ich schon is stored and the next exercise follows directly`() {
+        val viewModel = viewModel()
+        viewModel.start(5)
+
+        viewModel.knownAlready()
+
+        assertEquals(AnswerResult.KNOWN_ALREADY, progress.log.single().result)
+        assertEquals(3, progress.stored.getValue(Es.casa.id).stage)
+        assertNull(viewModel.question.feedback)
+        // The next unknown word by rank takes its place (doc-8 S4.4).
+        assertEquals(Es.coche.id, viewModel.question.task.entry.id)
+    }
+
+    @Test
+    fun `stage 2 is only heard and played automatically`() {
+        onlyDue(2, Es.casa)
+        val viewModel = viewModel()
+
+        viewModel.start(5)
+
+        val task = viewModel.question.task as ExerciseTask.Choice
+        assertEquals(2, task.stage)
+        assertTrue(task.audioOnly)
+        assertFalse(task.offersKnownAlready)
+        assertEquals(listOf("la casa" to spanish), speech.spoken)
+    }
+
+    @Test
+    fun `stage 2 without a voice is shown like stage 1 and graded as stage 2`() {
+        onlyDue(2, Es.casa)
+        speech.availability = SpeechAvailability.MISSING_DATA
+        val viewModel = viewModel()
+
+        viewModel.start(5)
+        viewModel.choose("das Haus")
+
+        val task = viewModel.question.task as ExerciseTask.Choice
+        assertFalse(task.audioOnly)
+        assertFalse(viewModel.question.canReadAloud)
+        assertEquals(SpeechAvailability.MISSING_DATA, viewModel.question.speech)
+        assertEquals(2, progress.log.single().exerciseStage)
+    }
+
+    @Test
+    fun `stage 2 is shown if the voice fails while the session runs`() {
+        onlyDue(2, Es.casa)
+        speech.speakResult = SpeechAvailability.UNAVAILABLE
+        val viewModel = viewModel()
+
+        viewModel.start(5)
+
+        assertEquals(SpeechAvailability.UNAVAILABLE, viewModel.question.speech)
+        assertFalse((viewModel.question.task as ExerciseTask.Choice).audioOnly)
+    }
+
+    @Test
+    fun `stage 3 grades the typed word and reads it aloud only after the answer`() {
+        onlyDue(3, Es.coche)
+        val viewModel = viewModel()
+        viewModel.start(5)
+        assertTrue(viewModel.question.task is ExerciseTask.Recall)
+        assertFalse(viewModel.question.canReadAloud)
+
+        viewModel.submit("el auto")
+
+        assertEquals(
+            AnswerResult.OTHER_MATCHING_WORD,
+            viewModel.question.feedback
+                ?.grade
+                ?.result,
+        )
+        assertEquals("el auto", progress.log.single().input)
+        viewModel.readAloud()
+        assertEquals(listOf("el coche" to spanish), speech.spoken)
+    }
+
+    @Test
+    fun `stage 4 reads the sentence aloud only after the answer`() {
+        onlyDue(4, Es.trabajar)
+        val viewModel = viewModel()
+        viewModel.start(5)
+        val task = viewModel.question.task as ExerciseTask.Gap
+        assertTrue(speech.spoken.isEmpty())
+        viewModel.readAloud()
+        assertTrue(speech.spoken.isEmpty())
+
+        viewModel.submit("trabja")
+
+        assertEquals(
+            AnswerResult.NEAR_MISS,
+            viewModel.question.feedback
+                ?.grade
+                ?.result,
+        )
+        assertEquals(task.sentenceIndex, progress.log.single().sentenceIndex)
+        assertEquals(listOf("Mi padre trabaja en un banco." to spanish), speech.spoken)
+    }
+
+    @Test
+    fun `nothing left to practise ends the session with fertig fuer heute`() {
+        onlyDue(3, Es.casa)
+        val viewModel = viewModel()
+        viewModel.start(5)
+        viewModel.submit("la casa")
+
+        viewModel.next()
+
+        val finished = viewModel.state.value as TrainingUiState.Finished
+        assertTrue(finished.finishedForToday)
+        assertEquals(SessionEndReason.COMPLETED, finished.reason)
+        assertEquals(1, finished.answered)
+        assertEquals(SessionEndReason.COMPLETED, sessions.stored.single().endReason)
+    }
+
+    @Test
+    fun `no new exercise starts once the time is up, the current one is answered first`() {
+        val viewModel = viewModel()
+        viewModel.start(5)
+        clock.advance(Duration.ofMinutes(6))
+
+        viewModel.choose("das Haus")
+        assertNotNull(viewModel.question.feedback)
+        viewModel.next()
+
+        val finished = viewModel.state.value as TrainingUiState.Finished
+        assertFalse(finished.finishedForToday)
+        assertEquals(SessionEndReason.COMPLETED, finished.reason)
+        assertEquals(360_000L, sessions.stored.single().activeMillis)
+    }
+
+    @Test
+    fun `the learner can end the session, the open exercise is dropped`() {
+        val viewModel = viewModel()
+        viewModel.start(5)
+        viewModel.choose("das Haus")
+        viewModel.next()
+
+        viewModel.end()
+
+        val finished = viewModel.state.value as TrainingUiState.Finished
+        assertEquals(SessionEndReason.ENDED_BY_LEARNER, finished.reason)
+        assertEquals(1, finished.answered)
+        assertEquals(1, progress.log.size)
+        assertNotNull(sessions.stored.single().endedAt)
+
+        viewModel.close()
+        assertEquals(TrainingUiState.Idle, viewModel.state.value)
+    }
+
+    @Test
+    fun `time in the background does not count`() {
+        val viewModel = viewModel()
+        viewModel.start(5)
+        clock.advance(Duration.ofMinutes(1))
+        viewModel.onBackground()
+        clock.advance(Duration.ofMinutes(9))
+        viewModel.onForeground()
+        clock.advance(Duration.ofMinutes(1))
+
+        viewModel.end()
+
+        assertEquals(120_000L, sessions.stored.single().activeMillis)
+        assertTrue(speech.stopped > 0)
+    }
+
+    @Test
+    fun `a long time in the background ends the session`() {
+        val viewModel = viewModel()
+        viewModel.start(5)
+        viewModel.onBackground()
+        clock.advance(Duration.ofMinutes(11))
+
+        viewModel.onForeground()
+
+        val finished = viewModel.state.value as TrainingUiState.Finished
+        assertEquals(SessionEndReason.BACKGROUND_TIMEOUT, finished.reason)
+        assertEquals(SessionEndReason.BACKGROUND_TIMEOUT, sessions.stored.single().endReason)
+    }
+
+    @Test
+    fun `foreground and background without a session change nothing`() {
+        val viewModel = viewModel()
+
+        viewModel.onBackground()
+        viewModel.onForeground()
+
+        assertEquals(TrainingUiState.Idle, viewModel.state.value)
+    }
+
+    private class MutableClock(
+        private var now: Instant,
+        private val zone: ZoneId = ZoneId.of("Europe/Berlin"),
+    ) : Clock() {
+        fun advance(duration: Duration) {
+            now = now.plus(duration)
+        }
+
+        override fun getZone(): ZoneId = zone
+
+        override fun withZone(zone: ZoneId): Clock = MutableClock(now, zone)
+
+        override fun instant(): Instant = now
+    }
+}

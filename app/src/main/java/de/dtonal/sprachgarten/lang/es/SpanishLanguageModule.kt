@@ -12,6 +12,8 @@ object SpanishLanguageModule : LanguageModule {
 
     override val recognizedArticles = setOf("el", "la", "los", "las", "un", "una", "unos", "unas")
 
+    override val specialCharacters = listOf("ñ", "á", "é", "í", "ó", "ú", "ü")
+
     private val accentFolding =
         mapOf(
             'á' to 'a',

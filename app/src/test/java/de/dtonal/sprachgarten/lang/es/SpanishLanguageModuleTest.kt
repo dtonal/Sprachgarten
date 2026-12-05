@@ -4,6 +4,7 @@ import de.dtonal.sprachgarten.core.model.Gender
 import de.dtonal.sprachgarten.core.model.PartOfSpeech
 import de.dtonal.sprachgarten.lang.api.ArticleSplit
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Test
 import java.util.Locale
 
@@ -14,6 +15,13 @@ class SpanishLanguageModuleTest {
     fun `language tag and locale are European Spanish`() {
         assertEquals("es-ES", module.languageTag)
         assertEquals(Locale.forLanguageTag("es-ES"), module.locale)
+    }
+
+    @Test
+    fun `offers the Spanish letters a German keyboard lacks`() {
+        assertEquals(listOf("ñ", "á", "é", "í", "ó", "ú", "ü"), module.specialCharacters)
+        // Every extra key is a letter whose absence only makes an answer almost correct (doc-4 R6.3).
+        module.specialCharacters.forEach { assertNotEquals(it, module.foldAccents(it)) }
     }
 
     @Test

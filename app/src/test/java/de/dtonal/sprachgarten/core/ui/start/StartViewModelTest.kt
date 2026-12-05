@@ -1,13 +1,13 @@
 package de.dtonal.sprachgarten.core.ui.start
 
 import de.dtonal.sprachgarten.core.audio.SpeechAvailability
-import de.dtonal.sprachgarten.core.audio.SpeechOutput
 import de.dtonal.sprachgarten.core.model.EntryKind
 import de.dtonal.sprachgarten.core.model.ExampleSentence
 import de.dtonal.sprachgarten.core.model.Gender
 import de.dtonal.sprachgarten.core.model.LexiconEntry
 import de.dtonal.sprachgarten.core.model.PartOfSpeech
 import de.dtonal.sprachgarten.core.session.FakeLexicon
+import de.dtonal.sprachgarten.core.ui.FakeSpeechOutput
 import de.dtonal.sprachgarten.lang.api.LanguageModules
 import de.dtonal.sprachgarten.lang.es.SpanishLanguageModule
 import kotlinx.coroutines.Dispatchers
@@ -118,25 +118,4 @@ internal class StartViewModelTest {
         meanings = listOf("Haus"),
         examples = listOf(ExampleSentence("Mi [[casa]] es pequeña.", "Mein Haus ist klein.")),
     )
-
-    private class FakeSpeechOutput : SpeechOutput {
-        var availability = SpeechAvailability.AVAILABLE
-        val checked = mutableListOf<Locale>()
-        val spoken = mutableListOf<Pair<String, Locale>>()
-
-        override suspend fun availability(locale: Locale): SpeechAvailability {
-            checked += locale
-            return availability
-        }
-
-        override suspend fun speak(
-            text: String,
-            locale: Locale,
-        ): SpeechAvailability {
-            if (availability.canSpeak) spoken += text to locale
-            return availability
-        }
-
-        override fun stop() = Unit
-    }
 }

@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import de.dtonal.sprachgarten.core.audio.SpeechAvailability
 import de.dtonal.sprachgarten.core.audio.SpeechOutput
 import de.dtonal.sprachgarten.core.data.lexicon.LexiconRepository
+import de.dtonal.sprachgarten.core.ui.LearningLanguage
 import de.dtonal.sprachgarten.lang.api.LanguageModule
 import de.dtonal.sprachgarten.lang.api.LanguageModules
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,7 +44,7 @@ class StartViewModel
         private val lexicon: LexiconRepository,
         languageModules: LanguageModules,
     ) : ViewModel() {
-        private val language: LanguageModule = languageModules[LANGUAGE_TAG]
+        private val language: LanguageModule = languageModules[LearningLanguage.TAG]
         private var wordSpeech: String? = null
 
         private val mutableState = MutableStateFlow(StartUiState(locale = language.locale))
@@ -88,9 +89,6 @@ class StartViewModel
         }
 
         companion object {
-            /** The MVP teaches Spanish only (doc-2 section 7); choosing the language follows later. */
-            const val LANGUAGE_TAG = "es-ES"
-
             /** Most frequent entries searched for one with an example sentence. */
             internal const val SAMPLE_CANDIDATES = 50
         }
