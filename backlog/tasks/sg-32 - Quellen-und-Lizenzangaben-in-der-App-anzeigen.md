@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-03T15:04:35Z'
-updated_date: '2026-12-05T18:44:45Z'
+updated_date: '2026-12-05T18:46:30Z'
 labels:
   - app
   - lizenz
@@ -84,6 +84,47 @@ Umsetzung (05.12.2026):
 - Emulator (Pixel_8_API_35, Testlexikon): Einstieg, Quellen des Testlexikons, Bibliotheksliste, aufgeklappte Lizenztexte (Apache-2.0, py-fsrs MIT) und Zurück geprüft, Screenshots außerhalb des Repos.
 
 DoD: alle Punkte erfüllt; `assembleDebug`, `testDebugUnitTest`, `spotlessCheck` und `lint` laufen fehlerfrei.
+
+### Review SG-32 (Projektmanager, 2026-12-05)
+
+Geprüft: Branch `sg-32-quellen-lizenzen`, Stand 77fc36d
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | Hinweis |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | Hinweis |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K4: `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` im Worktree: BUILD SUCCESSFUL. Gradle meldet dabei „Configuration debugCompileClasspath/debugRuntimeClasspath was resolved during configuration time“ (Build-Performance, kein Fehler); vermutlich durch das neue AboutLibraries-Plugin, gegen `main` nicht verglichen. Dazu die in den Notizen genannte Lint-Warnung zur neueren AboutLibraries-Version (15.x, bewusst nicht genutzt). Der Build holt die Lizenztexte von SPDX und braucht dafür Netz; das ist in `app/build.gradle.kts` und den Notizen begründet.
+- K8: Das neue Icon `app/src/main/res/drawable/ic_arrow_back.xml` stammt aus Material Symbols (Apache-2.0, Angabe im Dateikommentar). `THIRD_PARTY_NOTICES.md` listet in der Tabelle die übrigen fremden Icons (Zeile 26), dieses aber nicht, und die Notizen nennen es nicht. Reine Information; ein Eintrag in der Tabelle wäre konsistent.
+
+Belege zu den übrigen Kriterien:
+- K1: Branch `sg-32-quellen-lizenzen`, ein Commit `SG-32: Quellen- und Lizenzangaben in der App anzeigen` über dem Start-Commit d10fcf0.
+- K2: AC1 TextButton in `StartScreen.kt`, Navigation in `MainActivity.kt` mit BackHandler. AC2 `LexiconDao.sources()` liest `lexicon_source`, keine Quellen im Code (nur in der Preview). AC3 `LexiconSourceItem` zeigt Name, Lizenz, Link, Quellenangabe. AC4 AboutLibraries-Plugin erzeugt `res/raw/aboutlibraries.json` beim Build; py-fsrs als eigene Definition unter `app/aboutlibraries/`. AC5 `licenses_lexicon_none`, getestet in `LexiconRepositoryTest` und `LicensesViewModelTest`. AC6 alle Texte in `strings.xml`, ViewModel mit fünf Tests. AC7 Emulator-Nachweis in den Notizen.
+- K5: Keine neue Logik in `core.model/learner/srs/session` außer der Datenklasse `LexiconSource`; Repository, Parser und ViewModel sind getestet.
+- K6: `core` importiert keine Sprachmodule; Bindung in `di/LicensesModule.kt`; Versionen nur in `gradle/libs.versions.toml`; keine Internet-Berechtigung, Links öffnen den Browser; Lexikon-DB nur lesend.
+- K7: doc-6 (Zeile 139) verlangt die Quellenangaben in der App, doc-7 Feld `sources` wird genutzt; Gamification oder weitere Menüs kommen nicht dazu (doc-2).
+- K9: Status Done, Assignee, Plan, Notizen mit Abweichungen (Version 14.2.1, kein offlineMode) und Final Summary vorhanden; Task-Datei im Diff; Arbeitsbaum sauber.
+- K10: Übergabe des Einstiegs an SG-27 ist in SG-27 vermerkt (Notiz „Aus SG-32“).
+- K11: Keine Namen, Pfade oder Secrets im Diff; Test-URLs auf example.org; py-fsrs-Lizenztext vollständig mitgeliefert.
+- K12: Noch kein PR (`gh pr list --head sg-32-quellen-lizenzen` leer). Der Diff ändert Gradle-Dateien und Abhängigkeiten, ist also nicht `low-risk`.
+
+REVIEW-ERGEBNIS: BESTANDEN
+
+Nach dem Review: Hinweis K8 umgesetzt, das Icon ic_arrow_back steht jetzt in der Tabelle in THIRD_PARTY_NOTICES.md.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
