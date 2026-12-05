@@ -4,7 +4,7 @@ title: Sitzungsstart und Fortschrittsanzeige umsetzen
 status: To Do
 assignee: []
 created_date: '2026-12-02T18:38:07Z'
-updated_date: '2026-12-05T18:27:11Z'
+updated_date: '2026-12-05T19:26:29Z'
 labels:
   - app
   - ui
@@ -58,4 +58,6 @@ Vor jeder Sitzung wählt der Lernende eine Dauer (z. B. 10 oder 20 Minuten, doc-
 2026-12-03 (aus SG-10.4, doc-2 Abschnitt 7): Das MVP enthält nur Spanisch, Schwedisch folgt nach dem MVP mit SG-33. Task darauf angepasst. Die Sprachwahl beim ersten Start entfällt im MVP und kommt mit SG-33.
 
 Aus SG-32 (05.12.2026): Der vorläufige Startbildschirm hat einen Einstieg zu „Quellen und Lizenzen“ (Lizenzpflicht, doc-6). Der neue Startbildschirm muss ihn behalten.
+
+Aus SG-26 (05.12.2026): Wird der App-Prozess während einer Sitzung vom System beendet, bleibt der Sitzungsdatensatz ohne Ende (endedAt, activeMillis, endReason leer); die Antworten sind gespeichert (doc-8 S6). Der Sitzungsstart soll solche offenen Sitzungen abschließen, bevor er eine neue plant.
 <!-- SECTION:NOTES:END -->
