@@ -1,10 +1,11 @@
 ---
 id: SG-26
 title: Übungsleiter Stufen 1–4 als Trainingsbildschirme umsetzen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-02T18:38:06Z'
-updated_date: '2026-12-03T18:42:35Z'
+updated_date: '2026-12-05T18:59:56Z'
 labels:
   - app
   - ui
@@ -56,6 +57,19 @@ Falls der Umfang für einen PR zu groß ist, wird die Task bei der Planung in Te
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Ein PR für alle vier Stufen (Aufteilen nicht nötig, die Fachlogik steht seit SG-23/SG-25).
+
+1. lang.api: Sonderzeichen der Zielsprache ins LanguageModule (es: ñ á é í ó ú ü, sv: å ä ö é), mit Tests.
+2. core.session: ExerciseBuilder macht aus Exercise, Lexikon-Eintrag und Lernstand die anzuzeigende Aufgabe (Stufe aus dem Lernstand, begrenzt auf die Endstufe; Stufe 2 ohne Stimme wie Stufe 1, doc-4 R2; Ablenker R9; Lückensatz R8.1; „kenne ich schon“ nur beim ersten Kontakt, R4) und bewertet die Antwort über AnswerGrader. JVM-Tests.
+3. core.ui.training: TrainingViewModel (StateFlow) führt die Sitzung: SessionStarter, TrainingSession, AnswerRecorder, ActiveTimeTracker, Sprachausgabe über core.audio (Stufe 1 und 2 automatisch, Stufe 4 erst nach der Antwort), Feedback nach jeder Antwort, Ende nach Budget, Abbruch oder Hintergrund-Timeout (doc-8 S1, S6, S7). Unit-Tests mit Fakes.
+4. TrainingScreen in Compose: eine Frage auf einmal, Auswahl-, Hör- und Tippansicht, Sonderzeichen-Leiste, Feedback mit Lösung, Ende-Ansicht. Texte nur in strings.xml.
+5. Vorläufiger Einstieg auf dem Startbildschirm (ein Budget), den SG-27 durch die Dauerwahl ersetzt.
+6. Emulator: Sitzung mit dem Testlexikon durchspielen, Screenshots je Stufe (Stufe 3/4 über spätere Fälligkeit, z. B. Emulatorzeit vorstellen).
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
