@@ -3,14 +3,14 @@ id: doc-2
 title: Sprachgarten – Vision & MVP
 type: specification
 created_date: '2026-12-01T18:52:05Z'
-updated_date: '2026-12-03T19:00:00Z'
+updated_date: '2026-12-05T20:00:00Z'
 tags:
   - konzept
   - mvp
 ---
 # Sprachgarten – Vision & MVP
 
-*Stand: 01.12.2026, MVP-Umfang geändert am 03.12.2026 (Abschnitt 7), Lexikon-Umfang am 04.12.2026 · Ergebnis von SG-1 · Grundlage: doc-1 (Konzeptentwurf) · Status: entschieden*
+*Stand: 01.12.2026, MVP-Umfang geändert am 03.12.2026 (Abschnitt 7), Lexikon-Umfang am 04.12.2026, Ausbau nach dem MVP am 05.12.2026 (Abschnitte 5 und 8) · Ergebnis von SG-1 · Grundlage: doc-1 (Konzeptentwurf) · Status: entschieden*
 
 ---
 
@@ -27,7 +27,7 @@ Sprachgarten ist eine KI-gestützte Android-App zum Sprachenlernen, die sich lau
 | Person A | Spanisch | nahezu Anfänger | alltagstauglicher Grundwortschatz, später Zeitungstexte lesen und Gespräche führen |
 | Person B | Schwedisch | nahezu Anfängerin | alltagstauglicher Grundwortschatz, später Zeitungstexte lesen und Gespräche führen |
 
-- Das MVP richtet sich zuerst an Person A (Spanisch). Schwedisch für Person B folgt direkt nach dem MVP (Abschnitt 7).
+- Das MVP richtet sich zuerst an Person A (Spanisch). Schwedisch für Person B folgt später, nach dem Ausbau der App (Abschnitte 7 und 8).
 - Werkzeug für den Eigengebrauch, kein marktreifes Produkt.
 - Jede Person nutzt die App auf ihrem eigenen Android-Handy.
 
@@ -56,25 +56,25 @@ Die erste Version ist ein **adaptives Vokabeltraining für Spanisch**. Schwedisc
 
 - **Keine Konten, kein Cloud-Sync:** Daten bleiben auf dem Gerät.
 - **Kein Play Store:** Installation per APK auf den eigenen Geräten.
-- **Keine weiteren Sprachen und kein iOS:** nur Spanisch, nur Android. Schwedisch ist die erste Sprache nach dem MVP.
+- **Keine weiteren Sprachen und kein iOS:** nur Spanisch, nur Android. Schwedisch folgt später (Abschnitt 8).
 - **Keine Gamification:** keine Streaks, Punkte oder Ranglisten (für später vorgesehen).
 - **Kein Sprechen:** Antworten werden getippt, keine Spracherkennung.
 
 ## 5. Nach dem MVP (geplant)
 
-Als Erstes nach dem MVP:
+Als Erstes nach dem MVP (Abschnitt 8, Meilenstein m-2):
 
-- Schwedisch für Person B: Startpaket des Lexikons aufbereiten (doc-6 Q4), Stimme prüfen, Sprachwahl in der App (Abschnitt 7)
+- KI-generierte Inhalte, die zum Lernstand passen und vor bzw. zu Beginn einer Sitzung erzeugt werden, z. B. Mini-Geschichten aus dem eigenen Wortschatz mit Antippen zum Nachschlagen. Anbindung und Anbieter entscheidet SG-40 (doc-3 E16), die Regeln für die Inhalte SG-41.
 
 Danach, Reihenfolge noch offen:
 
-- Lesen: generierte Mini-Geschichten aus dem eigenen Wortschatz, Antippen zum Nachschlagen
 - Echte Artikel über die Textquellen-Pipeline (braucht ein Backend)
 - Gespräche und Mini-Rollenspiele mit dem LLM
 - Übungsleiter Stufe 5 (frei benutzen), Sprechen per Spracherkennung, Diktat, Minimalpaare
 - Grammatik als eigene Wissenseinheiten
 - Interessenprofil und themenbasierte Wortauswahl
 - Gamification (z. B. Tages-Streak)
+- Schwedisch für Person B: Startpaket des Lexikons aufbereiten (doc-6 Q4), Stimme prüfen, Sprachwahl in der App (SG-33). Kommt erst, wenn die App für Spanisch ausgebaut ist (Abschnitt 8).
 
 ## 6. Folgen für andere Tasks
 
@@ -83,7 +83,7 @@ Danach, Reihenfolge noch offen:
 
 ## 7. Änderung am 03.12.2026: MVP nur mit Spanisch
 
-**Entscheidung des Entwicklers (in SG-10.4):** Das MVP enthält nur Spanisch für Person A. Schwedisch für Person B folgt direkt nach dem MVP.
+**Entscheidung des Entwicklers (in SG-10.4):** Das MVP enthält nur Spanisch für Person A. Schwedisch für Person B folgt nach dem MVP (seit 05.12.2026 erst nach dem Ausbau der App, Abschnitt 8).
 
 **Begründung:** Die Lexikon-Anreicherung läuft über die kostenpflichtige Claude-API (doc-3 E15). Mit nur einer Sprache halbieren sich die Kosten der Anreicherung, und auch die übrigen sprachbezogenen Prüfungen (Stimme, Emulator-Durchläufe, Inbetriebnahme) fallen nur einmal an. Spanisch kommt zuerst, weil Person A damit lernt und die Probe für Spanisch schon geprüft ist.
 
@@ -101,3 +101,15 @@ Danach, Reihenfolge noch offen:
 - Inbetriebnahme: nur auf dem Gerät von Person A (SG-28).
 - Alle Folgearbeiten für Schwedisch sammelt ein eigener Task nach dem MVP.
 
+## 8. Änderung am 05.12.2026: Ausbau vor Schwedisch, KI-Inhalte zuerst
+
+**Entscheidung des Entwicklers:** Nach dem MVP wird zuerst die App für Spanisch ausgebaut, Schwedisch kommt erst deutlich später. Der erste Ausbau und das Key-Feature sind KI-generierte Inhalte, die zum Lernstand passen und vor bzw. zu Beginn einer Sitzung erzeugt werden (Meilenstein m-2).
+
+**Begründung:** Die App soll erst für eine Sprache richtig gut werden, bevor eine zweite dazukommt. KI-Inhalte aus dem eigenen Wortschatz machen den Unterschied zu üblichen Vokabel-Apps aus und führen zum Ziel, Texte zu lesen (Abschnitt 2).
+
+**Folgen:**
+
+- Mit dem ersten KI-Feature steht die vertagte Entscheidung doc-3 E16 an (Anbindung, Anbieter, Schlüsselverwaltung): SG-40. Die Regeln für die Inhalte (Arten, Zeitpunkt, Prüfung, Rückfall ohne Netz) legt SG-41 fest, aufbauend auf dem Muster aus doc-4 R14.
+- Das Training bleibt ohne Netz vollständig nutzbar. KI-Inhalte ergänzen die Übungen aus dem Lexikon, sie ersetzen sie nicht.
+- Für das MVP selbst ändert sich nichts: weiterhin ohne Internet-Berechtigung und ohne KI zur Laufzeit.
+- Die Architektur bleibt mehrsprachig (Abschnitt 7). SG-33 (Schwedisch) bleibt im Backlog, mit niedriger Priorität.
