@@ -1,0 +1,145 @@
+package de.dtonal.sprachgarten.core.session
+
+import de.dtonal.sprachgarten.core.model.AnswerResult
+import de.dtonal.sprachgarten.core.model.ExerciseOccasion
+import de.dtonal.sprachgarten.core.model.SessionEndReason
+import kotlin.random.Random
+
+/**
+ * A running session: hands out exercises one by one and inserts repetitions in the same session
+ * (doc-8 S1, S4.4, S5–S7). Pure state without storage; answers are stored by the caller through
+ * `AnswerRecorder` (doc-8 S6), the session end through [SessionStarter.finish].
+ *
+ * Usage: [next] gives the next exercise, [onAnswer] reports its result, until [next] returns null.
+ * Not thread-safe.
+ */
+class TrainingSession(
+    val sessionId: Long,
+    val budgetMinutes: Int,
+    plan: SessionPlan,
+    private val rules: SessionRules,
+    private val random: Random = Random.Default,
+) {
+    private val queue = plan.exercises.toMutableList()
+    private val reserve = ArrayDeque(plan.reserveNewWords)
+    private val pullForward = ArrayDeque(plan.pullForward)
+    private val answered = mutableSetOf<String>()
+    private val repeatsAfterWrong = mutableMapOf<String, Int>()
+    private val repeatsAfterSynonym = mutableMapOf<String, Int>()
+    private var knownAlreadyCount = 0
+
+    /** The exercise handed out by [next] and not answered yet. */
+    var current: Exercise? = null
+        private set
+
+    /** Why the session ended, null while it runs. */
+    var endReason: SessionEndReason? = null
+        private set
+
+    /** True if the session ended because there was nothing left to practise ("Fertig für heute", S7). */
+    var finishedForToday: Boolean = false
+        private set
+
+    val isEnded: Boolean get() = endReason != null
+
+    /** Exercises still waiting, planned ones and repetitions; without pull-forward candidates. */
+    val pending: List<Exercise> get() = queue.toList()
+
+    private val budgetMillis = budgetMinutes * MILLIS_PER_MINUTE
+
+    /**
+     * The next exercise, or null if the session is over: the active time [activeMillis] has reached
+     * the budget (S1) or there is nothing left to practise (S7). A started exercise is always
+     * answered first (S1).
+     */
+    fun next(activeMillis: Long): Exercise? {
+        check(current == null) { "Answer the current exercise first." }
+        if (isEnded) return null
+        if (activeMillis >= budgetMillis) {
+            endReason = SessionEndReason.COMPLETED
+            return null
+        }
+        val exercise = queue.removeFirstOrNull() ?: nextPulledForward()
+        if (exercise == null) {
+            endReason = SessionEndReason.COMPLETED
+            finishedForToday = true
+        }
+        current = exercise
+        return exercise
+    }
+
+    /** Applies the [result] of the current exercise to the rest of the session (S4.4, S5). */
+    fun onAnswer(result: AnswerResult) {
+        val exercise = checkNotNull(current) { "No exercise to answer." }
+        current = null
+        answered += exercise.entryId
+        val entryId = exercise.entryId
+        val contact = exercise.newWordContact
+
+        when {
+            result == AnswerResult.KNOWN_ALREADY -> {
+                require(contact == 1) { "\"Kenne ich schon\" is only offered on the first contact of a new word." }
+                knownAlreadyCount++
+                if (knownAlreadyCount <= rules.maxKnownAlreadyPerSession) {
+                    reserve.removeFirstOrNull()?.let { queue.add(0, Exercise(it, ExerciseOccasion.NEW_WORD, 1)) }
+                }
+            }
+
+            contact != null && contact < rules.maxContactsNewWord -> {
+                insertRepetition(Exercise(entryId, ExerciseOccasion.NEW_WORD, contact + 1))
+            }
+
+            result == AnswerResult.WRONG && contact == null -> {
+                if (count(repeatsAfterWrong, entryId) < rules.maxRepeatsAfterWrong) {
+                    repeatsAfterWrong[entryId] = count(repeatsAfterWrong, entryId) + 1
+                    insertRepetition(Exercise(entryId, ExerciseOccasion.AFTER_WRONG))
+                }
+            }
+
+            result == AnswerResult.OTHER_MATCHING_WORD -> {
+                if (count(repeatsAfterSynonym, entryId) < rules.maxRepeatsAfterSynonym) {
+                    repeatsAfterSynonym[entryId] = count(repeatsAfterSynonym, entryId) + 1
+                    insertRepetition(Exercise(entryId, ExerciseOccasion.AFTER_OTHER_MATCHING_WORD))
+                }
+            }
+
+            // Correct and near miss end the repetitions; so does a wrong last contact of a new word (S5.2).
+            else -> {
+                Unit
+            }
+        }
+    }
+
+    /**
+     * Ends the session early (S6): by the learner or after too long in the background. Exercises not
+     * reached and pending repetitions are dropped; an unanswered current exercise is discarded.
+     */
+    fun end(reason: SessionEndReason) {
+        if (isEnded) return
+        endReason = reason
+        current = null
+    }
+
+    /** After 3 to 5 other exercises, chosen at random; as late as possible if fewer are waiting (S5, S2.2). */
+    private fun insertRepetition(exercise: Exercise) {
+        val gap = random.nextInt(rules.relearnGapMin, rules.relearnGapMax + 1)
+        queue.add(minOf(gap, queue.size), exercise)
+    }
+
+    /** Next pull-forward candidate not answered in this session (S7). */
+    private fun nextPulledForward(): Exercise? {
+        while (true) {
+            val candidate = pullForward.removeFirstOrNull() ?: return null
+            if (candidate.entryId !in answered) return candidate
+        }
+    }
+
+    private fun count(
+        counts: Map<String, Int>,
+        entryId: String,
+    ): Int = counts[entryId] ?: 0
+
+    private companion object {
+        const val MILLIS_PER_MINUTE = 60_000L
+    }
+}

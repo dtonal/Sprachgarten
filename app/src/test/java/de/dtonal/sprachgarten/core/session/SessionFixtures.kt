@@ -1,0 +1,151 @@
+package de.dtonal.sprachgarten.core.session
+
+import de.dtonal.sprachgarten.core.data.learner.AnswerLogRepository
+import de.dtonal.sprachgarten.core.data.learner.LearningProgressRepository
+import de.dtonal.sprachgarten.core.data.learner.NewWordDosageRepository
+import de.dtonal.sprachgarten.core.data.learner.SessionRepository
+import de.dtonal.sprachgarten.core.data.lexicon.LexiconRepository
+import de.dtonal.sprachgarten.core.model.AnswerRecord
+import de.dtonal.sprachgarten.core.model.AnswerResult
+import de.dtonal.sprachgarten.core.model.EntryKind
+import de.dtonal.sprachgarten.core.model.EntryProgress
+import de.dtonal.sprachgarten.core.model.ExerciseOccasion
+import de.dtonal.sprachgarten.core.model.LexiconEntry
+import de.dtonal.sprachgarten.core.model.NewWordDosage
+import de.dtonal.sprachgarten.core.model.SessionRecord
+import java.time.Instant
+
+/** A planning day at 10:00 in Berlin (UTC+1 in December). */
+internal val NOW: Instant = Instant.parse("2026-12-03T09:00:00Z")
+
+/** Lexicon id with the given frequency rank, e.g. `es-000007`. */
+internal fun esId(rank: Int) = "es-%06d".format(rank)
+
+internal fun lexiconEntry(
+    id: String,
+    rank: Int,
+) = LexiconEntry(id = id, kind = EntryKind.WORD, lemma = id, partOfSpeech = null, rank = rank, meanings = listOf("m"))
+
+/**
+ * An answer record. By default a repetition answered correctly; [stageBefore] null makes it a first
+ * contact.
+ */
+internal fun answer(
+    id: Long,
+    result: AnswerResult = AnswerResult.CORRECT,
+    entryId: String = esId(id.toInt()),
+    stageBefore: Int? = 2,
+    answeredAt: Instant = NOW.minusSeconds(3_600),
+    sessionId: Long? = 1,
+) = AnswerRecord(
+    id = id,
+    entryId = entryId,
+    sessionId = sessionId,
+    answeredAt = answeredAt,
+    exerciseStage = stageBefore ?: 1,
+    sentenceIndex = null,
+    input = "x",
+    result = result,
+    nearMissCategories = emptySet(),
+    responseTimeMillis = 2_000,
+    rating = null,
+    stageBefore = stageBefore,
+    stageAfter = 2,
+    stabilityAfter = null,
+    rulesVersion = 1,
+    occasion = if (stageBefore == null) ExerciseOccasion.NEW_WORD else ExerciseOccasion.DUE,
+    newWordContact = if (stageBefore == null) 1 else null,
+)
+
+/** [hits] correct and [misses] wrong evaluable answers, newest first, with ids from [firstId] up. */
+internal fun evaluableAnswers(
+    hits: Int,
+    misses: Int,
+    firstId: Long = 1,
+): List<AnswerRecord> {
+    val results = List(hits) { AnswerResult.CORRECT } + List(misses) { AnswerResult.WRONG }
+    return results.mapIndexed { index, result -> answer(firstId + index, result) }.reversed()
+}
+
+internal class FakeLexicon(
+    private val entries: List<LexiconEntry>,
+) : LexiconRepository {
+    override suspend fun version() = 1
+
+    override suspend fun entriesByRank(
+        language: String,
+        limit: Int,
+        offset: Int,
+    ) = entries
+        .filter { it.id.startsWith("$language-") && !it.deprecated }
+        .sortedWith(compareBy({ it.rank }, { it.id }))
+        .drop(offset)
+        .take(limit)
+
+    override suspend fun entry(id: String) = entries.find { it.id == id && !it.deprecated }
+
+    override suspend fun entries(ids: Collection<String>) =
+        entries.filter { it.id in ids && !it.deprecated }.associateBy { it.id }
+
+    override suspend fun deprecated(ids: Collection<String>) =
+        entries.filter { it.id in ids && it.deprecated }.associate { it.id to null }
+}
+
+internal class FakeProgress : LearningProgressRepository {
+    val stored = mutableMapOf<String, EntryProgress>()
+    val log = mutableListOf<AnswerRecord>()
+
+    override suspend fun progress(entryId: String) = stored[entryId]
+
+    override suspend fun progress(entryIds: Collection<String>) = stored.filterKeys { it in entryIds }
+
+    override suspend fun allProgress() = stored.values.toList()
+
+    override suspend fun due(now: Instant) = stored.values.filter { !it.card.due.isAfter(now) }
+
+    override suspend fun statusCounts() = stored.values.groupingBy { it.status }.eachCount()
+
+    override suspend fun recordAnswer(
+        progress: EntryProgress,
+        answer: AnswerRecord,
+    ): AnswerRecord {
+        stored[progress.entryId] = progress
+        return answer.copy(id = log.size + 1L).also { log += it }
+    }
+}
+
+internal class FakeAnswerLog(
+    private val progress: FakeProgress,
+) : AnswerLogRepository {
+    override suspend fun latest(limit: Int) = progress.log.sortedByDescending { it.id }.take(limit)
+
+    override suspend fun since(from: Instant) = progress.log.filter { !it.answeredAt.isBefore(from) }
+
+    override suspend fun forEntry(entryId: String) = progress.log.filter { it.entryId == entryId }
+
+    override suspend fun forSession(sessionId: Long) = progress.log.filter { it.sessionId == sessionId }
+}
+
+internal class FakeSessions : SessionRepository {
+    val stored = mutableListOf<SessionRecord>()
+
+    override suspend fun start(session: SessionRecord) = session.copy(id = stored.size + 1L).also { stored += it }
+
+    override suspend fun update(session: SessionRecord) {
+        stored[stored.indexOfFirst { it.id == session.id }] = session
+    }
+
+    override suspend fun get(id: Long) = stored.find { it.id == id }
+
+    override suspend fun latest() = stored.lastOrNull()
+}
+
+internal class FakeDosage(
+    var value: NewWordDosage? = null,
+) : NewWordDosageRepository {
+    override suspend fun get() = value
+
+    override suspend fun save(dosage: NewWordDosage) {
+        value = dosage
+    }
+}
