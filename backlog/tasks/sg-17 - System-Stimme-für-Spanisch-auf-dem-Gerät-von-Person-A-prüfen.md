@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-02T18:36:05Z'
-updated_date: '2026-12-05T16:35:48Z'
+updated_date: '2026-12-05T16:36:34Z'
 labels:
   - audio
   - konzept
@@ -97,6 +97,45 @@ Folge: doc-3 E13 bleibt unverändert, das MVP nutzt System-TTS mit der Google-En
 ## DoD
 - #1 bis #4 entfallen: Spike ohne Code- oder UI-Änderung, nur die Task-Datei ändert sich.
 - AK #4 entfällt: Die Stimme ist brauchbar, eine Alternative ist nicht nötig.
+
+### Review SG-17 (Projektmanager, 2026-12-05)
+
+Geprüft: Branch sg-17-tts-stimme-spanisch, Stand 4d6ce70
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | entfällt |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | entfällt |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+
+Blockierend:
+- keine
+
+Hinweise:
+- keine
+
+Belege:
+- K1: Branch `sg-17-tts-stimme-spanisch`, Commits d2d1a95 und 4d6ce70 im Format `SG-17: <Titel>`; `git log` ab Abzweigpunkt 82d64ce enthält nur diese beiden Commits.
+- K2: AK #1 bis #3 durch Abschnitt „Ergebnis der Prüfung (2026-12-05)“ belegt (Engine, Stimme es-ES mit [θ], Flugmodus ohne WLAN, Beurteilung durch Person A, keine Fehlaussprachen); Probeliste mit 27 Wörtern, 8 Wendungen, 10 Sätzen in den Notizen, Zahlen in der Final Summary stimmen. AK #4 ist bedingt und trifft nicht zu (Stimme brauchbar), in den Notizen unter „DoD“ begründet.
+- K3: DoD #5 und #6 abgehakt, #1 bis #4 in den Notizen als „entfällt“ begründet (Spike ohne Code- oder UI-Änderung).
+- K4 bis K6: `git diff 82d64ce..HEAD --stat` zeigt nur die Task-Datei unter `backlog/tasks/`, keine Code-, Build-, Hook- oder Tool-Dateien.
+- K7: doc-3 E13 (Folgerung: Stimmen vor dem Bau anhören) wird für es-ES erfüllt; sv-SE ist laut Notiz vom 2026-12-03 nach doc-2 Abschnitt 7 zu SG-33 verschoben. E13 bleibt unverändert, E14 (es-ES) ist eingehalten.
+- K8: Diff enthält nur die Task-Datei von SG-17.
+- K9: Status Done, Assignee @claude, Plan, Notizen und Final Summary vorhanden, Task-Datei ist Teil des Diffs; `git status` sauber.
+- K10: Der Hinweis für SG-24 (Verfügbarkeit von es-ES prüfen, sonst Hinweis) ist durch SG-24 AK #4 bereits abgedeckt; keine offenen Punkte ohne Task.
+- K11: Keine Klarnamen, Pfade oder Secrets; Personen nur als Person A; „Ana“ und „Madrid“ sind Beispielinhalte der Probeliste.
+- K12: Zum Branch existiert noch kein PR (`gh pr list --head sg-17-tts-stimme-spanisch` leer).
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
