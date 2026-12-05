@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-02T18:38:07Z'
-updated_date: '2026-12-05T19:49:07Z'
+updated_date: '2026-12-05T19:50:13Z'
 labels:
   - app
   - ui
@@ -80,6 +80,47 @@ Umsetzung (05.12.2026):
 - Offene Sitzungen (Hinweis aus SG-26): SessionStarter.start schließt vor der Planung alle Sitzungen ohne Ende ab. Grund BACKGROUND_TIMEOUT, weil doc-8 S6 „vom System beendet“ wie die Zeitüberschreitung im Hintergrund behandelt; Ende = Zeitpunkt der letzten gespeicherten Antwort, ohne Antwort der Start; activeMillis bleibt leer, weil die aktive Zeit unbekannt ist. Neue Abfrage SessionRepository.unfinished(), ohne Schemaänderung.
 - Emulator (Pixel_8_API_35): Startbildschirm, Wahl 5 Min., Sitzung gestartet, eine Antwort, beendet, zurück zum Start; Fortschritt von 13 auf 14 Wörter im Training gestiegen. Abgebrochene Sitzung per force-stop simuliert: beim nächsten Start in der Lerner-DB mit Ende = letzte Antwort und BACKGROUND_TIMEOUT abgeschlossen. Screenshots lokal, nicht im Repo.
 - Keine Gamification-Elemente (AC #4).
+
+### Review SG-27 (Projektmanager, 2026-12-05)
+
+Geprüft: Branch sg-27-sitzungsstart-fortschritt, Stand 1c14990
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+
+Blockierend:
+- keine
+
+Hinweise:
+- keine
+
+Belege:
+- K1: Branch `sg-27-sitzungsstart-fortschritt`, ein Commit `SG-27: Sitzungsstart und Fortschrittsanzeige umsetzen` (1c14990) ab Basis c540862.
+- K2: AC #1 Lernsprache weiter nur aus `core.ui.LearningLanguage` (StartViewModel); AC #2 `BudgetChoice` und `StartActions.onStartSession` in StartScreen.kt, Dauer aus `SessionRules.sessionBudgetsMinutes`; AC #3 `ProgressOverview` zählt IN_TRAINING und MASTERED nur für aktive Einträge der Lernsprache; AC #4 keine Streaks, Punkte oder Ranglisten im Diff; AC #5 StartViewModelTest (6 Tests); AC #6 Emulator-Nachweis in den Notizen (Pixel_8_API_35, Screenshots lokal); AC #7 MainActivity ruft beim Schließen des Endbildschirms `startViewModel.refreshProgress()`, Emulator-Notiz 13 auf 14 Wörter im Training.
+- K3: alle sechs DoD-Punkte abgehakt und belegt.
+- K4: eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` mit BUILD SUCCESSFUL (Exit 0). Keine Änderungen an `.claude/hooks/` oder `tools/lexicon/`.
+- K5: ProgressOverviewTest (leer, Zählung nach Status inkl. IGNORED, nur aktive Einträge der Sprache), SessionStarterTest (offene Sitzungen mit und ohne Antworten werden abgeschlossen), SessionRepositoryTest (`unfinished`).
+- K6: `core` importiert kein `lang.es`/`lang.sv` (der Import von SpanishLanguageModule in StartViewModelTest bestand schon vorher); neue UI-Texte nur in strings.xml; keine Schemaänderung der Lerner-DB, nur neue Abfrage; keine Versionsangaben oder Berechtigungen geändert.
+- K7: Abschluss offener Sitzungen mit BACKGROUND_TIMEOUT passt zu doc-8 S6 (vom System beendet wie Zeitüberschreitung im Hintergrund); Fortschritt nach doc-2 #11 und doc-4 R5; aktive Einträge wie doc-8 S2.1.
+- K8: Entfernen des vorläufigen Vorlese-Tests (SG-24) ist im Plan und in den Notizen begründet; offene Sitzungen kamen als Hinweis aus SG-26 in den Task.
+- K9: Task-Datei im Diff, Status Done, Assignee, Plan, Notizen und Final Summary vorhanden; Arbeitsbaum sauber.
+- K10: keine TODO/FIXME im Diff, nichts auf später verschoben.
+- K11: keine privaten Daten, Secrets oder Anweisungen an den Reviewer in Diff, Task-Datei oder Commit-Nachricht.
+- K12: noch kein PR (`gh pr list --head sg-27-sitzungsstart-fortschritt` leer).
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
