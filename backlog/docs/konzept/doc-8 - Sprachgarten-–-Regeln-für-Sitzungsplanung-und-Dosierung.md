@@ -56,7 +56,7 @@ Einträge mit Status „ignoriert“ (doc-4 R5) und im Lexikon als veraltet mark
 
 ## S3 – Mehr fällige Wiederholungen als Budget (Überlast)
 
-- Eingeplant werden fällige Wiederholungen in der Reihenfolge aus S2.1, bis die geschätzte Dauer das Budget abzüglich der Reserve (S1) füllt. Der Rest bleibt fällig und kommt in einer späteren Sitzung, wieder nach Abrufwahrscheinlichkeit sortiert. Es gibt keine Strafe und keine Anzeige eines „Rückstands“.
+- Eingeplant werden fällige Wiederholungen in der Reihenfolge aus S2.1, bis die geschätzte Dauer das Budget abzüglich der Reserve (S1) füllt. Der Rest bleibt fällig und kommt in einer späteren Sitzung, wieder nach Abrufwahrscheinlichkeit sortiert. Bleibt in dieser Sitzung trotzdem Zeit übrig, weil die Übungen schneller gingen als geschätzt, kommt er zuerst dran (S7). Es gibt keine Strafe und keine Anzeige eines „Rückstands“.
 - **Neue Wörter entfallen**, wenn die fälligen Wiederholungen mindestens 80 % des Budgets füllen würden (`newWordsBlockedDueShare`). Sonst bekommen neue Wörter höchstens den Platz, der nach den Wiederholungen bleibt.
 
 **Begründung:** Nach einer Pause von mehreren Tagen ist es wichtiger, das schon Gelernte zu halten, als neue Wörter aufzunehmen, die die Last weiter erhöhen. Die Sortierung nach Abrufwahrscheinlichkeit rettet zuerst, was am ehesten verloren geht. Die Nutzung wird voraussichtlich unregelmäßig sein, die Regel wird also oft greifen. Ob 80 % passen, wird anhand der Sitzungsdaten (S8) nach den ersten Wochen geprüft (Entscheidung des Entwicklers).
@@ -86,7 +86,7 @@ Der Lerner hat einen gespeicherten Wert **neue Wörter pro 10 Minuten** (`newWor
 | < 80 % (`accuracyLowerThreshold`) | −1 |
 
 - Grenzen: mindestens **0** (`newWordsPer10MinMin`), höchstens **10** (`newWordsPer10MinMax`).
-- Angepasst wird nur, wenn es mindestens 20 auswertbare Antworten gibt (`accuracyMinAnswers`) **und** seit der letzten Anpassung mindestens 20 neue auswertbare Antworten dazugekommen sind (`minAnswersBetweenAdjustments`). Sonst bleibt der Wert. So schwankt der Regler am Anfang nicht nach wenigen Antworten, und mehrere Sitzungen kurz hintereinander verstellen ihn nicht mehrfach anhand derselben Daten.
+- Angepasst wird nur, wenn es mindestens 20 auswertbare Antworten gibt (`accuracyMinAnswers`) **und** seit der letzten Anpassung mindestens 20 neue auswertbare Antworten dazugekommen sind (`minAnswersBetweenAdjustments`). Sonst bleibt der Wert. So schwankt der Regler am Anfang nicht nach wenigen Antworten, und mehrere Sitzungen kurz hintereinander verstellen ihn nicht mehrfach anhand derselben Daten. Als Anpassung zählt jede Auswertung, die diese Bedingungen erfüllt, auch wenn der Wert im Zielband unverändert bleibt.
 - Der Wert wird in der Lerner-DB gespeichert (SG-21).
 
 **Begründung:** Ein Regler mit Gedächtnis ändert die Menge in kleinen Schritten und bleibt stehen, solange die Quote im Zielband von 80–90 % liegt, also in der Zone „fast schon gekonnt“ (doc-2 1). Eine direkte Formel von der Quote auf die Menge würde bei jeder schwankenden Quote springen (Entscheidung des Entwicklers).
@@ -157,12 +157,13 @@ Jede Antwort, auch die zweite oder dritte zum selben Eintrag am selben Tag, geht
 
 Ist die geplante Liste samt ausstehender Wiederholungen (S5) leer und die aktive Zeit noch nicht abgelaufen:
 
-1. Die App **zieht Einträge vor**, die noch nicht fällig sind: Einträge im Status „im Training“ oder „sitzt“ mit der niedrigsten Abrufwahrscheinlichkeit zuerst. Ausgenommen sind Einträge, die am selben Lerntag schon beantwortet wurden.
-2. Gibt es auch die nicht mehr, endet die Sitzung mit dem Hinweis „Fertig für heute“.
+1. Zuerst kommen fällige Wiederholungen, die wegen Überlast (S3) nicht eingeplant waren, mit der niedrigsten Abrufwahrscheinlichkeit zuerst. Sie behalten den Anlass „fällige Wiederholung“ (S8).
+2. Danach **zieht die App Einträge vor**, die noch nicht fällig sind: Einträge im Status „im Training“ oder „sitzt“ mit der niedrigsten Abrufwahrscheinlichkeit zuerst. Ausgenommen sind Einträge, die am selben Lerntag schon beantwortet wurden.
+3. Gibt es auch die nicht mehr, endet die Sitzung mit dem Hinweis „Fertig für heute“.
 
 Weitere neue Wörter kommen in dieser Phase nicht dazu; ihre Zahl ist mit S4.3 für die Sitzung festgelegt. Vorgezogene Wiederholungen werden normal nach doc-4 bewertet; FSRS berücksichtigt den kürzeren Abstand selbst.
 
-**Begründung:** Wer sich Zeit genommen hat, soll sie nutzen können. Vorgezogen wird, was am ehesten verloren geht. Einträge vom selben Tag auszunehmen verhindert, dass dieselben Wörter mehrmals am Tag drankommen (Entscheidung des Entwicklers).
+**Begründung:** Wer sich Zeit genommen hat, soll sie nutzen können. Liegengebliebene fällige Einträge sind dringender als nicht fällige. Vorgezogen wird, was am ehesten verloren geht. Einträge vom selben Tag auszunehmen verhindert, dass dieselben Wörter mehrmals am Tag drankommen (Entscheidung des Entwicklers).
 
 ## S8 – Sitzungsdaten zum Nachjustieren (an SG-21)
 
