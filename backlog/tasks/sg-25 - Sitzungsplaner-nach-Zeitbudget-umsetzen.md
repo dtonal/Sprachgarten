@@ -1,10 +1,11 @@
 ---
 id: SG-25
 title: Sitzungsplaner nach Zeitbudget umsetzen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-02T18:38:05Z'
-updated_date: '2026-12-03T17:38:51Z'
+updated_date: '2026-12-05T16:00:59Z'
 labels:
   - app
   - lernlogik
@@ -50,3 +51,17 @@ Der Planer gehört nach `core.session`, bleibt frei von Android-Abhängigkeiten 
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Umsetzung in `core.session` (frei von Android), Regeln aus doc-8:
+
+1. `SessionRules`: alle Schwellwerte aus doc-8 S9 als data class mit Startwerten (`DEFAULT`), Bereitstellung über Hilt in `di`.
+2. `LearningDay`: Beginn des Lerntags (Ortszeit, `dayStartHour`).
+3. `NewWordDosageController`: Trefferquote über die letzten auswertbaren Antworten (S4.1) und Regler `newWordsPer10Min` mit Grenzen und Mindestabständen (S4.2).
+4. `SessionPlanner` (reine Logik): fällige Wiederholungen nach Abrufwahrscheinlichkeit bis Budget minus Reserve (S1, S3), Sperre neuer Wörter bei Überlast, Zahl neuer Wörter als Minimum aus Regler, Tageslimit, Platz und Vorrat (S4.3), Auswahl nach Häufigkeitsrang ohne ignorierte und veraltete Einträge (S2.1), Mischung in die ersten zwei Drittel (S2.2), Nachrückvorrat für "kenne ich schon" (S4.4).
+5. `TrainingSession` (reine Zustandsmaschine): nächste Übung mit Anlass und Kontaktnummer, Wiederholungen in derselben Sitzung nach 3–5 anderen Übungen (S5.1–S5.4), Nachrücken nach "kenne ich schon" (S4.4), Ende nach aktiver Zeit, Hintergrund-Timeout und Ende durch den Lernenden (S1, S6), Vorziehen nicht fälliger Einträge bei übrigem Budget (S7).
+6. `SessionStarter` (Use-Case mit Repositories): lädt Lernstand, Antwortprotokoll, Lexikon und Regler, passt den Regler an und speichert ihn, plant und legt den `SessionRecord` an (S8); beendet Sitzungen mit Grund und aktiver Zeit.
+7. JVM-Unit-Tests: erste Sitzung, normaler Tag, Rückstau nach Pause, schwache und starke Trefferquote, abgebrochene Sitzung, dazu Mischung, Abstände, Tageslimit, "kenne ich schon", Vorziehen. Use-Case-Test mit Fake-Repositories.
+<!-- SECTION:PLAN:END -->
