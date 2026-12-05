@@ -98,9 +98,10 @@ class AnswerGrader
             ) {
                 return Grade.WRONG
             }
-            // R6.2 step 4: lemma instead of the form in the sentence
+            // R6.2 step 4: lemma instead of the form in the sentence. A lemma that is itself an
+            // accepted form is no other form; deviations from it are judged by the tolerance below.
             val lemmaCategories =
-                lemmaForms
+                (lemmaForms - accepted)
                     .mapNotNull {
                         lemmaInsteadOfForm(
                             given,

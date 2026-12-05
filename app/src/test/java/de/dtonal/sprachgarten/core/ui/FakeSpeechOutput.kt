@@ -1,0 +1,34 @@
+package de.dtonal.sprachgarten.core.ui
+
+import de.dtonal.sprachgarten.core.audio.SpeechAvailability
+import de.dtonal.sprachgarten.core.audio.SpeechOutput
+import java.util.Locale
+
+/** Speech output that records what it is asked to check and to speak. */
+internal class FakeSpeechOutput : SpeechOutput {
+    var availability = SpeechAvailability.AVAILABLE
+    val checked = mutableListOf<Locale>()
+    val spoken = mutableListOf<Pair<String, Locale>>()
+    var stopped = 0
+
+    /** If set, speaking fails with this result while [availability] still reports a voice. */
+    var speakResult: SpeechAvailability? = null
+
+    override suspend fun availability(locale: Locale): SpeechAvailability {
+        checked += locale
+        return availability
+    }
+
+    override suspend fun speak(
+        text: String,
+        locale: Locale,
+    ): SpeechAvailability {
+        val result = speakResult ?: availability
+        if (result.canSpeak) spoken += text to locale
+        return result
+    }
+
+    override fun stop() {
+        stopped++
+    }
+}

@@ -4,6 +4,7 @@ import de.dtonal.sprachgarten.core.model.Gender
 import de.dtonal.sprachgarten.core.model.PartOfSpeech
 import de.dtonal.sprachgarten.lang.api.ArticleSplit
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Test
 import java.util.Locale
 
@@ -14,6 +15,12 @@ class SwedishLanguageModuleTest {
     fun `language tag and locale are Standard Swedish`() {
         assertEquals("sv-SE", module.languageTag)
         assertEquals(Locale.forLanguageTag("sv-SE"), module.locale)
+    }
+
+    @Test
+    fun `offers the Swedish letters a German keyboard lacks`() {
+        assertEquals(listOf("å", "ä", "ö", "é"), module.specialCharacters)
+        module.specialCharacters.forEach { assertNotEquals(it, module.foldAccents(it)) }
     }
 
     @Test

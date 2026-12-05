@@ -13,6 +13,8 @@ object SwedishLanguageModule : LanguageModule {
 
     override val recognizedArticles = setOf("en", "ett")
 
+    override val specialCharacters = listOf("å", "ä", "ö", "é")
+
     private val accentFolding =
         mapOf(
             'å' to 'a',

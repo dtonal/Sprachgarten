@@ -11,6 +11,8 @@ class LanguageModulesTest {
     ) : LanguageModule {
         override val recognizedArticles = emptySet<String>()
 
+        override val specialCharacters = emptyList<String>()
+
         override fun foldAccents(text: String) = text
 
         override fun acceptedArticles(

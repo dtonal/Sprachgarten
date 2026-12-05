@@ -1,6 +1,7 @@
 package de.dtonal.sprachgarten.core.learner
 
 import de.dtonal.sprachgarten.core.model.AnswerResult
+import de.dtonal.sprachgarten.core.model.ExampleSentence
 import de.dtonal.sprachgarten.core.model.NearMissCategory
 import de.dtonal.sprachgarten.core.model.NearMissCategory.ARTICLE_MISSING
 import de.dtonal.sprachgarten.core.model.NearMissCategory.ARTICLE_WRONG
@@ -191,6 +192,16 @@ class AnswerGraderTest {
             nearMiss(LEMMA_INSTEAD_OF_FORM),
             grader.gradeGap(Es.tenerGanas, Es.tenerGanas.examples[0], "tener ganas de", es),
         )
+    }
+
+    @Test
+    fun `a gap form equal to the lemma is no lemma instead of the form`() {
+        val pero =
+            Es.pero.copy(
+                examples = listOf(ExampleSentence("Es caro, [[pero]] bonito.", "Es ist teuer, aber schön.")),
+            )
+
+        assertEquals(nearMiss(DIACRITIC), grader.gradeGap(pero, pero.examples[0], "péro", es))
     }
 
     @Test

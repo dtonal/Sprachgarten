@@ -1,0 +1,338 @@
+package de.dtonal.sprachgarten.core.ui.training
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import de.dtonal.sprachgarten.core.audio.SpeechAvailability
+import de.dtonal.sprachgarten.core.audio.SpeechOutput
+import de.dtonal.sprachgarten.core.data.learner.LearningProgressRepository
+import de.dtonal.sprachgarten.core.data.lexicon.LexiconRepository
+import de.dtonal.sprachgarten.core.learner.AnswerLexicon
+import de.dtonal.sprachgarten.core.learner.AnswerRecorder
+import de.dtonal.sprachgarten.core.learner.GivenAnswer
+import de.dtonal.sprachgarten.core.learner.Grade
+import de.dtonal.sprachgarten.core.model.LexiconEntry
+import de.dtonal.sprachgarten.core.model.SessionEndReason
+import de.dtonal.sprachgarten.core.session.ActiveTimeTracker
+import de.dtonal.sprachgarten.core.session.ExerciseBuilder
+import de.dtonal.sprachgarten.core.session.ExerciseTask
+import de.dtonal.sprachgarten.core.session.SessionRules
+import de.dtonal.sprachgarten.core.session.SessionStarter
+import de.dtonal.sprachgarten.core.session.TrainingSession
+import de.dtonal.sprachgarten.core.ui.LearningLanguage
+import de.dtonal.sprachgarten.lang.api.LanguageModule
+import de.dtonal.sprachgarten.lang.api.LanguageModules
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.time.Clock
+import java.time.Duration
+import java.time.Instant
+import java.util.Locale
+import javax.inject.Inject
+
+/** What the training shows: nothing, the start of a session, one exercise or the end. */
+sealed interface TrainingUiState {
+    /** No session running. */
+    data object Idle : TrainingUiState
+
+    /** The session is being planned. */
+    data object Starting : TrainingUiState
+
+    /**
+     * One exercise, the only question on screen (SG-2).
+     *
+     * @property feedback the graded answer, null while the exercise waits for one
+     * @property specialCharacters extra keys for typing in the language taught
+     * @property speech null until checked; anything but available shows a hint
+     */
+    data class Question(
+        val task: ExerciseTask,
+        val locale: Locale,
+        val specialCharacters: List<String>,
+        val feedback: Feedback? = null,
+        val speech: SpeechAvailability? = null,
+    ) : TrainingUiState {
+        /** Whether the learner can have something read aloud now (doc-4 R8.1: stage 4 only afterwards). */
+        val canReadAloud: Boolean
+            get() =
+                speech?.canSpeak != false &&
+                    when (task) {
+                        is ExerciseTask.Choice -> true
+                        is ExerciseTask.Recall, is ExerciseTask.Gap -> feedback != null
+                    }
+    }
+
+    /**
+     * The session has ended (doc-8 S6, S7).
+     *
+     * @property finishedForToday nothing was left to practise ("Fertig für heute", S7)
+     * @property answered answers given in this session
+     */
+    data class Finished(
+        val reason: SessionEndReason,
+        val finishedForToday: Boolean,
+        val answered: Int,
+    ) : TrainingUiState
+}
+
+/**
+ * The graded answer to an exercise (doc-4 R1).
+ *
+ * @property input the chosen option or the typed text
+ */
+data class Feedback(
+    val input: String,
+    val grade: Grade,
+)
+
+/**
+ * Runs one training session at a time (doc-8): plans it, hands out its exercises one by one
+ * (SG-25), grades and stores each answer at once (doc-4, SG-23) and ends it after the time budget,
+ * by the learner or after too long in the background (S1, S6).
+ */
+@HiltViewModel
+class TrainingViewModel
+    @Inject
+    constructor(
+        private val starter: SessionStarter,
+        private val builder: ExerciseBuilder,
+        private val recorder: AnswerRecorder,
+        private val progress: LearningProgressRepository,
+        private val lexicon: LexiconRepository,
+        private val speech: SpeechOutput,
+        private val rules: SessionRules,
+        private val clock: Clock,
+        languageModules: LanguageModules,
+    ) : ViewModel() {
+        private val language: LanguageModule = languageModules[LearningLanguage.TAG]
+
+        private val mutableState = MutableStateFlow<TrainingUiState>(TrainingUiState.Idle)
+        val state: StateFlow<TrainingUiState> = mutableState.asStateFlow()
+
+        private var run: Run? = null
+
+        /** Everything a running session needs; dropped when it ends. */
+        private class Run(
+            val session: TrainingSession,
+            val tracker: ActiveTimeTracker,
+            val entries: Map<String, LexiconEntry>,
+            val answerLexicon: AnswerLexicon,
+        ) {
+            val lastSentence = mutableMapOf<String, Int>()
+            var shownAt: Instant = Instant.EPOCH
+            var answered = 0
+
+            /** True while an answer or the next exercise is being processed, so a second tap is ignored. */
+            var busy = false
+        }
+
+        /** Plans a session of [budgetMinutes] and shows its first exercise. Ignored while one runs. */
+        fun start(budgetMinutes: Int) {
+            if (mutableState.value != TrainingUiState.Idle) return
+            mutableState.value = TrainingUiState.Starting
+            viewModelScope.launch {
+                val all = lexicon.entriesByRank(language.locale.language)
+                val availability = speech.availability(language.locale)
+                val session = starter.start(language.locale.language, budgetMinutes)
+                val started =
+                    Run(
+                        session = session,
+                        tracker = ActiveTimeTracker(clock.instant(), rules),
+                        entries = all.associateBy { it.id },
+                        answerLexicon = AnswerLexicon(all, language),
+                    )
+                run = started
+                showNext(started, availability)
+            }
+        }
+
+        /** The learner chose [option] in stage 1 or 2. */
+        fun choose(option: String) = answer(option)
+
+        /** The learner typed [input] in stage 3 or 4. */
+        fun submit(input: String) = answer(input)
+
+        /** "Kenne ich schon" in stage 1 (doc-4 R4): stored at once, the next exercise follows without feedback. */
+        fun knownAlready() {
+            val current = run ?: return
+            val question = waitingQuestion() ?: return
+            val task = question.task
+            if (task !is ExerciseTask.Choice || !task.offersKnownAlready || current.busy) return
+            current.busy = true
+            viewModelScope.launch {
+                record(current, task, input = "", grade = Grade.KNOWN_ALREADY)
+                showNext(current, question.speech)
+            }
+        }
+
+        /** After the feedback: the next exercise, or the end once the time is up (S1). */
+        fun next() {
+            val current = run ?: return
+            val question = mutableState.value as? TrainingUiState.Question ?: return
+            if (question.feedback == null || current.busy) return
+            current.busy = true
+            viewModelScope.launch { showNext(current, question.speech) }
+        }
+
+        /** Reads the word aloud, in stage 4 after the answer the whole sentence (R8.1). */
+        fun readAloud() {
+            val question = mutableState.value as? TrainingUiState.Question ?: return
+            if (!question.canReadAloud) return
+            val text =
+                when (val task = question.task) {
+                    is ExerciseTask.Gap -> task.sentence.plainText
+                    else -> task.wordSpeech
+                }
+            speak(text)
+        }
+
+        /** The learner ends the session (S6); an unanswered exercise is dropped. */
+        fun end() {
+            val current = run ?: return
+            viewModelScope.launch { finish(current, SessionEndReason.ENDED_BY_LEARNER) }
+        }
+
+        /** Leaves the end of a session. */
+        fun close() {
+            if (mutableState.value is TrainingUiState.Finished) mutableState.value = TrainingUiState.Idle
+        }
+
+        /** The app went to the background; its time does not count (S1). */
+        fun onBackground() {
+            speech.stop()
+            run?.tracker?.onBackground(clock.instant())
+        }
+
+        /** The app came back; after more than the timeout in the background the session ends (S6). */
+        fun onForeground() {
+            val current = run ?: return
+            if (!current.tracker.onForeground(clock.instant())) {
+                viewModelScope.launch { finish(current, SessionEndReason.BACKGROUND_TIMEOUT) }
+            }
+        }
+
+        override fun onCleared() {
+            speech.stop()
+        }
+
+        private fun answer(input: String) {
+            val current = run ?: return
+            val question = waitingQuestion() ?: return
+            if (current.busy) return
+            current.busy = true
+            viewModelScope.launch {
+                val task = question.task
+                val grade = builder.grade(task, input, current.answerLexicon)
+                record(current, task, input, grade)
+                if (run !== current) return@launch
+                mutableState.value = question.copy(feedback = Feedback(input, grade))
+                current.busy = false
+                // The sentence gave the solution away before; now it is read aloud (R8.1).
+                if (task is ExerciseTask.Gap) speak(task.sentence.plainText)
+            }
+        }
+
+        private suspend fun record(
+            current: Run,
+            task: ExerciseTask,
+            input: String,
+            grade: Grade,
+        ) {
+            val now = clock.instant()
+            recorder.record(
+                GivenAnswer(
+                    entryId = task.entry.id,
+                    finalStage = task.finalStage,
+                    exerciseStage = task.stage,
+                    sentenceIndex = (task as? ExerciseTask.Gap)?.sentenceIndex,
+                    input = input,
+                    grade = grade,
+                    responseTimeMillis = Duration.between(current.shownAt, now).toMillis().coerceAtLeast(0),
+                    answeredAt = now,
+                    sessionId = current.session.sessionId,
+                    occasion = task.exercise.occasion,
+                    newWordContact = task.exercise.newWordContact,
+                ),
+            )
+            current.answered++
+            // The answer is stored either way (S6); a session ended meanwhile takes no more answers.
+            if (current.session.isEnded) return
+            if (task is ExerciseTask.Gap) current.lastSentence[task.entry.id] = task.sentenceIndex
+            current.session.onAnswer(grade.result)
+        }
+
+        private suspend fun showNext(
+            current: Run,
+            availability: SpeechAvailability?,
+        ) {
+            if (run !== current) return
+            val exercise = current.session.next(current.tracker.activeMillis(clock.instant()))
+            if (exercise == null) {
+                finish(current, checkNotNull(current.session.endReason))
+                return
+            }
+            // The planner only uses active entries of this lexicon, so the entry is there.
+            val entry = checkNotNull(current.entries[exercise.entryId]) { "Entry ${exercise.entryId} is not active." }
+            val task =
+                builder.build(
+                    exercise = exercise,
+                    entry = entry,
+                    progress = progress.progress(entry.id),
+                    language = language,
+                    candidates = current.entries.values,
+                    speechAvailable = availability?.canSpeak == true,
+                    lastSentenceIndex = current.lastSentence[entry.id],
+                )
+            current.shownAt = clock.instant()
+            current.busy = false
+            mutableState.value =
+                TrainingUiState.Question(
+                    task = task,
+                    locale = language.locale,
+                    specialCharacters = language.specialCharacters,
+                    speech = availability,
+                )
+            // Stage 1 is seen and heard, stage 2 only heard (doc-2 #6).
+            if (task is ExerciseTask.Choice) speak(task.wordSpeech)
+        }
+
+        private suspend fun finish(
+            current: Run,
+            reason: SessionEndReason,
+        ) {
+            if (run !== current) return
+            run = null
+            speech.stop()
+            starter.finish(current.session, reason, current.tracker.activeMillis(clock.instant()))
+            mutableState.value =
+                TrainingUiState.Finished(
+                    reason = checkNotNull(current.session.endReason),
+                    finishedForToday = current.session.finishedForToday,
+                    answered = current.answered,
+                )
+        }
+
+        private fun waitingQuestion(): TrainingUiState.Question? =
+            (mutableState.value as? TrainingUiState.Question)?.takeIf { it.feedback == null }
+
+        private fun speak(text: String) {
+            viewModelScope.launch {
+                val availability = speech.speak(text, language.locale)
+                mutableState.update { state ->
+                    if (state !is TrainingUiState.Question) return@update state
+                    val task = state.task
+                    // Without sound stage 2 cannot be heard; it is shown like stage 1 instead (doc-4 R2).
+                    val shown =
+                        if (task is ExerciseTask.Choice && task.audioOnly && !availability.canSpeak) {
+                            task.copy(audioOnly = false)
+                        } else {
+                            task
+                        }
+                    state.copy(task = shown, speech = availability)
+                }
+            }
+        }
+    }

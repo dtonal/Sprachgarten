@@ -30,6 +30,12 @@ interface LanguageModule {
     val recognizedArticles: Set<String>
 
     /**
+     * Letters of the language that a German keyboard lacks, offered as extra keys when typing an
+     * answer (stages 3 and 4), lowercase because case is ignored (doc-4 R6.1).
+     */
+    val specialCharacters: List<String>
+
+    /**
      * Removes the diacritics that only make an answer "almost correct" (doc-4 R6.3 `DIACRITIC`).
      * Letters the module does not fold stay unchanged.
      */
