@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-02T18:38:06Z'
-updated_date: '2026-12-05T19:24:36Z'
+updated_date: '2026-12-05T19:26:02Z'
 labels:
   - app
   - ui
@@ -86,6 +86,45 @@ Ein PR für alle vier Stufen (Aufteilen nicht nötig, die Fachlogik steht seit S
 - Nicht umgesetzt: Wird der Prozess vom System beendet, bleibt der Sitzungsdatensatz ohne Ende (Antworten sind gespeichert, S6). Das Nachtragen gehört zum Sitzungsstart in SG-27.
 
 Emulator (Pixel_8_API_35, Testlexikon, App-Daten zurückgesetzt): Sitzung 1 komplett bis „Fertig für heute“ (9 Antworten) mit Stufe 1 (falsch mit Lösung), Stufe 2 (nur Audio, Wort nach der Antwort sichtbar) und Stufe 3 (getippt). Für Stufe 4 die Emulatorzeit um 30 bzw. 60 Tage vorgestellt (danach zurückgesetzt): „kenne ich schon“ springt ohne Feedback zum nächsten Wort, Lückensatz mit Übersetzung, Eingabe über die Taste á, „fast richtig“ mit Akzent-Hinweis, „Beenden“ führt zur Ende-Ansicht. Screenshots je Stufe liegen außerhalb des Repos.
+
+### Review SG-26 (Projektmanager, 2026-12-05)
+
+Geprüft: Branch sg-26-trainingsbildschirme, Stand e2892be
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | Hinweis |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | Hinweis |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K8: Nebenkorrektur in `AnswerGrader.gradeGap` (Fehler aus SG-23): Schritt 4 prüft nur noch Lemma-Formen, die nicht selbst akzeptiert sind (`(lemmaForms - accepted)`, AnswerGrader.kt Zeile 104). Klein, im Emulator aufgefallen, in den Notizen begründet und mit Test abgesichert (AnswerGraderTest, `a gap form equal to the lemma is no lemma instead of the form`). Ebenfalls klein und genannt: Lernsprache an einer Stelle (`core.ui.LearningLanguage`), was SG-27 AC #1 vorwegnimmt. Der Entwickler entscheidet beim Merge.
+- K10: Die Notiz „Nicht umgesetzt: Wird der Prozess vom System beendet, bleibt der Sitzungsdatensatz ohne Ende ... gehört zum Sitzungsstart in SG-27“ verweist auf SG-27, dort steht der Punkt aber weder in Beschreibung, AC noch Notizen (`backlog task view 27 --plain`). doc-8 S6 nennt „vom System beendet“ als Endegrund. Empfehlung: den Punkt auf `main` in SG-27 nachtragen.
+
+Belege zu den übrigen Kriterien:
+- K1: Branch `sg-26-trainingsbildschirme`, ein Commit e2892be `SG-26: Übungsleiter Stufen 1–4 als Trainingsbildschirme umsetzen`.
+- K2: AC #1 TrainingScreen zeigt je Zustand genau eine Aufgabe; #2 `offersKnownAlready` nur Stufe 1 beim Erstkontakt (ExerciseBuilder.kt Zeile 144f.), gespeichert als `Grade.KNOWN_ALREADY`; #3 FeedbackPanel mit Lösung bei falsch und fast richtig; #4 Stufe 1/2 automatisch, Stufe 4 nach der Antwort (doc-4 R8.1); #5 `specialCharacters` im Sprachmodul plus Locale-Hinweis der Tastatur; #6 TrainingViewModelTest (17 Tests), ExerciseBuilderTest (10 Tests); #7 Emulator-Durchlauf in den Notizen beschrieben, Screenshots außerhalb des Repos.
+- K4: eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` mit BUILD SUCCESSFUL, Exit-Code 0 (Aufgaben weitgehend aus dem Cache).
+- K5: ExerciseBuilder (core.session) und die AnswerGrader-Änderung (core.learner) sind mit JVM-Tests abgedeckt, inkl. Stufe 2 ohne Stimme, Endstufe ohne Satz, Satzwechsel.
+- K6: core-Dateien importieren nur `lang.api`; ExerciseBuilder ohne Android-Imports; UI-Texte in strings.xml (inkl. Plurals); Sprachausgabe nur über `core.audio.SpeechOutput`; keine Build- oder Manifest-Änderung.
+- K7: Umsetzung folgt doc-2 #6, doc-4 R2, R4, R8.1, R9 und doc-8 S1, S6, S7.
+- K9: Status Done, Assignee @claude, Plan, Notizen und Final Summary vorhanden, Task-Datei im Diff; Arbeitsbaum sauber.
+- K11: keine Namen, Pfade, Secrets oder Fremddaten im Diff und in der Commit-Nachricht.
+- K12: Es gibt noch keinen PR (`gh pr list --head sg-26-trainingsbildschirme --state all` leer).
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
