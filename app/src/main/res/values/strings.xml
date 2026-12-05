@@ -1,3 +1,9 @@
 <resources>
     <string name="app_name">Sprachgarten</string>
+    <string name="speak_word">Wort vorlesen</string>
+    <string name="speak_sentence">Satz vorlesen</string>
+    <string name="speech_hint_other_variant">Für %1$s ist keine eigene Stimme installiert, deshalb klingt die Aussprache nach einer anderen Variante. Die passende Stimme lässt sich in den Android-Einstellungen unter Sprachausgabe installieren.</string>
+    <string name="speech_hint_missing_data">Die Stimme für %1$s ist nicht installiert. Sie lässt sich in den Android-Einstellungen unter Sprachausgabe installieren. Bis dahin geht das Training ohne Ton weiter.</string>
+    <string name="speech_hint_not_supported">Die Sprachausgabe des Geräts unterstützt %1$s nicht. In den Android-Einstellungen unter Sprachausgabe lässt sich eine andere Engine wählen. Bis dahin geht das Training ohne Ton weiter.</string>
+    <string name="speech_hint_unavailable">Die Sprachausgabe des Geräts ist gerade nicht verfügbar. Das Training geht ohne Ton weiter.</string>
 </resources>
