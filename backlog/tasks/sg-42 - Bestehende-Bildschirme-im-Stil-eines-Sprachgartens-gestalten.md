@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-05T19:47:07Z'
-updated_date: '2026-12-06T07:09:13Z'
+updated_date: '2026-12-06T07:10:52Z'
 labels:
   - app
   - ui
@@ -81,6 +81,46 @@ Prüfung:
 - Kontraste nach WCAG nachgerechnet, alle Textpaare mindestens 4,5:1 (Werte in doc-9).
 - Emulator (Pixel_8_API_35), Screenshots hell und dunkel (nicht im Repo): Startbildschirm, Stufe 1 Erkennen mit Rückmeldung Falsch (dunkel) und Richtig (hell), Stufe 2 Hörverstehen (dunkel), Stufe 3 Abrufen mit Eingabe und Rückmeldung (dunkel Falsch, hell Richtig), Sitzung beendet, Quellen und Lizenzen, App-Icon im Launcher.
 - Einschränkung AC #9: Stufe 4 „Im Kontext“ ließ sich im Emulator nicht erreichen, weil Wörter erst nach mehreren richtigen Antworten in Stufe 3 aufsteigen. Sie nutzt dieselben Bausteine wie Stufe 3 (Aufgabenkarte, Eingabefeld, Rückmeldung). Stufe 2 nur dunkel geprüft, Layout identisch mit Stufe 1. Mit dem Entwickler abgestimmt: Nachweis folgt mit dem Debug-Modus aus SG-44.
+
+### Review SG-42 (Projektmanager, 2026-12-06)
+
+Geprüft: Branch sg-42-garten-gestaltung, Stand ae3a214
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | Hinweis |
+| K3 Definition of Done | Hinweis |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | Hinweis |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K2: AC #9 ist abgehakt, aber nur teilweise erfüllt: Stufe 4 (Im Kontext) ist im Emulator weder hell noch dunkel geprüft, Stufe 2 nur dunkel. Die Abweichung ist in den Implementation Notes begründet (Stufe 4 im Emulator nicht erreichbar, nutzt dieselben Bausteine wie Stufe 3; im Diff bestätigt: GapExercise nutzt PromptCard und TypedAnswer wie RecallExercise in TrainingScreen.kt) und laut Notiz mit dem Entwickler abgestimmt. Der Entwickler entscheidet beim Merge, ob das genügt. (Task-Datei, Abschnitt Implementation Notes, Einschränkung AC #9)
+- K3: DoD #4 (UI im Emulator geprüft) ist abgehakt, gilt aber aus demselben Grund nur mit der Einschränkung zu Stufe 4 und Stufe 2 hell. (Task-Datei, DoD #4 und Notizen)
+- K10: Der Nachweis für Stufe 4 ist auf SG-44 verschoben. SG-44 existiert auf main (Commit 999fa56, Backlog: SG-44 anlegen) und nennt SG-42 in der Beschreibung als Anlass, hat aber kein Akzeptanzkriterium, das den nachgeholten Emulator-Nachweis für SG-42 (Stufe 4 hell/dunkel, Stufe 2 hell) festhält. Empfehlung: dort ergänzen, damit der Nachweis nicht verloren geht. (backlog/tasks/sg-44 auf main, Acceptance Criteria)
+
+Belege zu den übrigen Kriterien:
+- K1: Branch sg-42-garten-gestaltung, ein Commit ae3a214 mit Titel SG-42: Bestehende Bildschirme im Stil eines Sprachgartens gestalten.
+- K4: Eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` im Worktree: BUILD SUCCESSFUL. Lint-Bericht app/build/reports/lint-results-debug.txt: 0 errors, 9 warnings (RedundantLabel in AndroidManifest.xml, Versionshinweise in libs.versions.toml), keine in geänderten Dateien, also keine neuen.
+- K5: Keine Änderung in core.model, core.learner, core.srs, core.session. Neue reine Funktion bedPlants (core/ui/garden/BedPlants.kt) mit BedPlantsTest inkl. Rand- und Fehlerfällen (leer, Proportion, Mindestens-eine-Pflanze, negative Werte).
+- K6: Keine Imports aus lang.es/lang.sv; UI-Texte weiter aus strings.xml (nur start_progress_heading geändert); keine neuen Abhängigkeiten oder Versionen; keine Berechtigungen; Schriften sind Systemschriften (FontFamily.Serif), Grafiken im Code bzw. als Vektor-Ressourcen, nichts wird nachgeladen. Bezeichner und Kommentare englisch, doc-9 und Task deutsch.
+- K7: Fortschritt als Beet zeigt dieselben zwei Zahlen ohne Streaks/Punkte/Ranglisten (StartScreen.kt ProgressCard), passend zu doc-2 Nicht-Ziele. Neues doc-9 dokumentiert Palette, Typografie, Formen, Bildsprache; Kontrast-Stichprobe hell primary #3B6B34 auf surfaceContainer #EFEDE0 nachgerechnet: ca. 5,35:1 wie in doc-9 angegeben.
+- K8: Alle Änderungen gehören zur Gestaltung; Entfernen der WebP-Mipmaps und der Template-Farben ist direkt zugehörig und in den Notizen genannt (minSdk 35 laut app/build.gradle.kts, mipmap-anydpi genügt). Keine fremden Commits im Branch (Basis ecef0c0 liegt auf main).
+- K9: Status Done, Assignee @claude, Plan, Notes und Final Summary vorhanden, Task-Datei Teil des Commits. Arbeitsverzeichnis sauber.
+- K11: Keine privaten Daten oder Secrets im Diff; Commit-Autor mit GitHub-noreply-Adresse; Icon und Bilder laut Kommentaren und doc-9 eigene Entwürfe, keine Fremddaten.
+- K12: Noch kein PR. Wegen der Hinweise unter K2 mit Entscheidungsbedarf ist der spätere PR nicht low-risk (zudem ändert er nur zulässige Pfade).
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
