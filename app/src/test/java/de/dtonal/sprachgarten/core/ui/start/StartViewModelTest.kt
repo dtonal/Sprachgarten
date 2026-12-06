@@ -107,6 +107,23 @@ internal class StartViewModelTest {
             assertEquals(SpeechAvailability.MISSING_DATA, state.speech)
         }
 
+    @Test
+    fun `checks the voice again when the app comes back`() =
+        runTest {
+            speech.availability = SpeechAvailability.MISSING_DATA
+            val viewModel = viewModel()
+
+            // Installed in the settings while the app was in the background (SG-37).
+            speech.availability = SpeechAvailability.AVAILABLE
+            viewModel.onForeground()
+            assertEquals(SpeechAvailability.AVAILABLE, viewModel.state.value.speech)
+
+            speech.availability = SpeechAvailability.MISSING_DATA
+            viewModel.onForeground()
+            assertEquals(SpeechAvailability.MISSING_DATA, viewModel.state.value.speech)
+            assertEquals(listOf(spanish, spanish, spanish), speech.checked)
+        }
+
     private fun viewModel(rules: SessionRules = SessionRules.DEFAULT) =
         StartViewModel(
             overview = ProgressOverview(progress, lexicon),
