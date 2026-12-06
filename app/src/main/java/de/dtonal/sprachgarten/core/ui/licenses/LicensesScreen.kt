@@ -1,9 +1,11 @@
 package de.dtonal.sprachgarten.core.ui.licenses
 
+import android.content.res.Configuration
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -20,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -36,6 +39,7 @@ import de.dtonal.sprachgarten.R
 import de.dtonal.sprachgarten.core.data.licenses.LibraryLicense
 import de.dtonal.sprachgarten.core.data.licenses.ThirdPartyLibrary
 import de.dtonal.sprachgarten.core.model.LexiconSource
+import de.dtonal.sprachgarten.core.ui.garden.Sprout
 import de.dtonal.sprachgarten.ui.theme.SprachgartenTheme
 import java.util.Locale
 
@@ -151,7 +155,10 @@ private fun SectionHeading(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(text = title, style = MaterialTheme.typography.titleLarge)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Sprout(size = 28.dp)
+            Text(text = title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+        }
         Text(text = intro, style = MaterialTheme.typography.bodyMedium)
     }
 }
@@ -261,6 +268,7 @@ private fun languageName(language: String): String =
     Locale.forLanguageTag(language).getDisplayLanguage(Locale.getDefault()).ifEmpty { language }
 
 @Preview(showBackground = true)
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun LicensesScreenPreview() {
     SprachgartenTheme {

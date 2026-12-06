@@ -4,33 +4,25 @@ import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
 
-// Set of Material typography styles to start with
+// Headings in the serif font of the system (Noto Serif on Android), like the labels in a herbarium;
+// running text stays in the sans-serif system font for legibility (doc-9). Both ship with Android,
+// so the app neither bundles nor downloads a font.
+private val Heading = FontFamily.Serif
+private val defaults = Typography()
+
+private fun TextStyle.asHeading(weight: FontWeight = FontWeight.Medium) =
+    copy(fontFamily = Heading, fontWeight = weight)
+
 val Typography =
     Typography(
-        bodyLarge =
-            TextStyle(
-                fontFamily = FontFamily.Default,
-                fontWeight = FontWeight.Normal,
-                fontSize = 16.sp,
-                lineHeight = 24.sp,
-                letterSpacing = 0.5.sp,
-            ),
-    /* Other default text styles to override
-    titleLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
-        fontSize = 22.sp,
-        lineHeight = 28.sp,
-        letterSpacing = 0.sp
-    ),
-    labelSmall = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Medium,
-        fontSize = 11.sp,
-        lineHeight = 16.sp,
-        letterSpacing = 0.5.sp
-    )
-     */
+        displayLarge = defaults.displayLarge.asHeading(FontWeight.Normal),
+        displayMedium = defaults.displayMedium.asHeading(FontWeight.Normal),
+        displaySmall = defaults.displaySmall.asHeading(FontWeight.Normal),
+        headlineLarge = defaults.headlineLarge.asHeading(),
+        headlineMedium = defaults.headlineMedium.asHeading(),
+        headlineSmall = defaults.headlineSmall.asHeading(),
+        titleLarge = defaults.titleLarge.asHeading(),
+        titleMedium = defaults.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+        titleSmall = defaults.titleSmall.copy(fontWeight = FontWeight.SemiBold),
     )

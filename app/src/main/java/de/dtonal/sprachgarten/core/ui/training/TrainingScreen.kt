@@ -1,5 +1,6 @@
 package de.dtonal.sprachgarten.core.ui.training
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -7,6 +8,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -69,7 +71,10 @@ import de.dtonal.sprachgarten.core.model.PartOfSpeech
 import de.dtonal.sprachgarten.core.model.SessionEndReason
 import de.dtonal.sprachgarten.core.session.Exercise
 import de.dtonal.sprachgarten.core.session.ExerciseTask
+import de.dtonal.sprachgarten.core.ui.garden.Blossom
+import de.dtonal.sprachgarten.core.ui.garden.Sprout
 import de.dtonal.sprachgarten.core.ui.speech.SpeechHint
+import de.dtonal.sprachgarten.ui.theme.LeafShape
 import de.dtonal.sprachgarten.ui.theme.SprachgartenTheme
 import java.util.Locale
 
@@ -127,6 +132,7 @@ private fun Starting(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        Sprout(size = 56.dp)
         CircularProgressIndicator()
         Text(stringResource(R.string.training_starting))
     }
@@ -153,7 +159,13 @@ private fun Question(
         }
         state.feedback?.let { feedback ->
             FeedbackPanel(state.task, feedback)
-            Button(onClick = actions.onNext, modifier = Modifier.fillMaxWidth()) {
+            Button(
+                onClick = actions.onNext,
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 52.dp),
+            ) {
                 Text(stringResource(R.string.training_next))
             }
         }
@@ -169,22 +181,22 @@ private fun ColumnScope.ChoiceExercise(
     actions: TrainingActions,
 ) {
     val answered = state.feedback != null
-    Text(
-        text =
+    PromptCard {
+        PromptTitle(
             stringResource(
                 if (task.audioOnly) R.string.training_prompt_listen else R.string.training_prompt_recognize,
             ),
-        style = MaterialTheme.typography.titleMedium,
-    )
-    // In stage 2 the word appears only with the feedback.
-    if (!task.audioOnly || answered) {
-        Text(text = task.word, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+        )
+        // In stage 2 the word appears only with the feedback.
+        if (!task.audioOnly || answered) {
+            Text(text = task.word, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+        }
+        ReadAloudButton(
+            label = if (task.audioOnly) R.string.training_listen else R.string.training_read_aloud,
+            enabled = state.canReadAloud,
+            onClick = actions.onReadAloud,
+        )
     }
-    ReadAloudButton(
-        label = if (task.audioOnly) R.string.training_listen else R.string.training_read_aloud,
-        enabled = state.canReadAloud,
-        onClick = actions.onReadAloud,
-    )
     task.options.forEach { option ->
         OptionButton(
             option = option,
@@ -213,18 +225,17 @@ private fun ColumnScope.RecallExercise(
 ) {
     // In German like the rest of the UI, whatever the system language is.
     val languageName = remember(state.locale) { state.locale.getDisplayLanguage(Locale.GERMAN) }
-    Text(
-        text = stringResource(R.string.training_prompt_recall, languageName),
-        style = MaterialTheme.typography.titleMedium,
-    )
-    Text(text = task.meaning, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
-    task.hint?.let { Text(text = it, style = MaterialTheme.typography.bodyLarge) }
-    if (task.withArticle) {
-        Text(
-            text = stringResource(R.string.training_prompt_recall_article),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    PromptCard {
+        PromptTitle(stringResource(R.string.training_prompt_recall, languageName))
+        Text(text = task.meaning, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+        task.hint?.let { Text(text = it, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center) }
+        if (task.withArticle) {
+            Text(
+                text = stringResource(R.string.training_prompt_recall_article),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
     TypedAnswer(task, state, actions.onSubmit)
     if (state.feedback != null) {
@@ -239,18 +250,20 @@ private fun ColumnScope.GapExercise(
     state: TrainingUiState.Question,
     actions: TrainingActions,
 ) {
-    Text(text = stringResource(R.string.training_prompt_context), style = MaterialTheme.typography.titleMedium)
-    Text(
-        text = gapSentence(task.sentence, filled = state.feedback != null),
-        style = MaterialTheme.typography.headlineSmall,
-        textAlign = TextAlign.Center,
-    )
-    Text(
-        text = task.sentence.translation,
-        style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-    )
+    PromptCard {
+        PromptTitle(stringResource(R.string.training_prompt_context))
+        Text(
+            text = gapSentence(task.sentence, filled = state.feedback != null),
+            style = MaterialTheme.typography.headlineSmall,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            text = task.sentence.translation,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+    }
     TypedAnswer(task, state, actions.onSubmit)
     if (state.feedback != null) {
         ReadAloudButton(R.string.training_read_aloud, enabled = state.canReadAloud, onClick = actions.onReadAloud)
@@ -305,10 +318,43 @@ private fun ColumnScope.TypedAnswer(
                 }
             }
         }
-        Button(onClick = { onSubmit(value.text) }, modifier = Modifier.fillMaxWidth()) {
+        Button(
+            onClick = { onSubmit(value.text) },
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 52.dp),
+        ) {
             Text(stringResource(R.string.training_check))
         }
     }
+}
+
+/** The card that holds the task: what to do and the word or sentence it is about (doc-9). */
+@Composable
+private fun PromptCard(content: @Composable ColumnScope.() -> Unit) {
+    Surface(
+        shape = LeafShape,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            content = content,
+        )
+    }
+}
+
+@Composable
+private fun PromptTitle(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.primary,
+        textAlign = TextAlign.Center,
+    )
 }
 
 @Composable
@@ -349,7 +395,16 @@ private fun OptionButton(
                 )
             }
         }
-    OutlinedButton(onClick = onClick, enabled = enabled, colors = colors, modifier = Modifier.fillMaxWidth()) {
+    OutlinedButton(
+        onClick = onClick,
+        enabled = enabled,
+        colors = colors,
+        shape = MaterialTheme.shapes.medium,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 52.dp),
+    ) {
         Text(option, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
     }
 }
@@ -368,10 +423,10 @@ private fun FeedbackPanel(
                 AnswerResult.NEAR_MISS -> MaterialTheme.colorScheme.tertiaryContainer
                 else -> MaterialTheme.colorScheme.primaryContainer
             },
-        shape = MaterialTheme.shapes.medium,
+        shape = LeafShape,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 text =
                     when (result) {
@@ -438,7 +493,12 @@ private fun Finished(
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(stringResource(R.string.training_finished_title), style = MaterialTheme.typography.headlineMedium)
+        Blossom(size = 72.dp)
+        Text(
+            text = stringResource(R.string.training_finished_title),
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.primary,
+        )
         Text(
             text =
                 stringResource(
@@ -452,7 +512,9 @@ private fun Finished(
             textAlign = TextAlign.Center,
         )
         Text(pluralStringResource(R.plurals.training_finished_answers, state.answered, state.answered))
-        Button(onClick = onClose) { Text(stringResource(R.string.training_back_to_start)) }
+        Button(onClick = onClose, modifier = Modifier.heightIn(min = 52.dp)) {
+            Text(stringResource(R.string.training_back_to_start))
+        }
     }
 }
 
@@ -517,6 +579,7 @@ private val previewEntry =
 private val previewActions = TrainingActions({}, {}, {}, {}, {}, {}, {})
 
 @Preview(showBackground = true)
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun ChoicePreview() {
     SprachgartenTheme {

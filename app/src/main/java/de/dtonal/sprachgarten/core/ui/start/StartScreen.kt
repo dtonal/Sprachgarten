@@ -1,15 +1,18 @@
 package de.dtonal.sprachgarten.core.ui.start
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
@@ -27,7 +30,12 @@ import androidx.compose.ui.unit.dp
 import de.dtonal.sprachgarten.R
 import de.dtonal.sprachgarten.core.audio.SpeechAvailability
 import de.dtonal.sprachgarten.core.session.LearningProgress
+import de.dtonal.sprachgarten.core.ui.garden.Blossom
+import de.dtonal.sprachgarten.core.ui.garden.GardenBed
+import de.dtonal.sprachgarten.core.ui.garden.Sprout
+import de.dtonal.sprachgarten.core.ui.garden.bedPlants
 import de.dtonal.sprachgarten.core.ui.speech.SpeechHint
+import de.dtonal.sprachgarten.ui.theme.LeafShape
 import de.dtonal.sprachgarten.ui.theme.SprachgartenTheme
 import java.util.Locale
 
@@ -62,11 +70,17 @@ fun StartScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Sprout(size = 48.dp)
                 Text(
                     text = stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.headlineMedium,
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = MaterialTheme.colorScheme.primary,
                 )
-                Text(text = language, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = language,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             ProgressCard(progress = state.progress)
             BudgetChoice(
@@ -74,8 +88,14 @@ fun StartScreen(
                 selectedMinutes = state.selectedBudgetMinutes,
                 onSelect = actions.onSelectBudget,
             )
-            Button(onClick = actions.onStartSession, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.start_session))
+            Button(
+                onClick = actions.onStartSession,
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 56.dp),
+            ) {
+                Text(stringResource(R.string.start_session), style = MaterialTheme.typography.titleMedium)
             }
             SpeechHint(availability = state.speech, locale = state.locale)
             // The lexicon licenses require naming the sources (doc-6).
@@ -86,26 +106,42 @@ fun StartScreen(
     }
 }
 
+/**
+ * The progress as a garden bed (doc-9): the same two counts as numbers, with a bed that pictures
+ * them. No streaks, points or rankings (doc-2, non-goals).
+ */
 @Composable
 private fun ProgressCard(
     progress: LearningProgress?,
     modifier: Modifier = Modifier,
 ) {
-    Card(modifier = modifier.fillMaxWidth()) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = LeafShape,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+    ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(stringResource(R.string.start_progress_heading), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.start_progress_heading), style = MaterialTheme.typography.titleLarge)
+            GardenBed(
+                plants =
+                    remember(progress) {
+                        bedPlants(inTraining = progress?.inTraining ?: 0, mastered = progress?.mastered ?: 0)
+                    },
+            )
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 ProgressFigure(
                     count = progress?.inTraining,
                     label = stringResource(R.string.start_progress_in_training),
+                    icon = { Sprout(size = 28.dp) },
                     modifier = Modifier.weight(1f),
                 )
                 ProgressFigure(
                     count = progress?.mastered,
                     label = stringResource(R.string.start_progress_mastered),
+                    icon = { Blossom(size = 28.dp) },
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -113,19 +149,31 @@ private fun ProgressCard(
     }
 }
 
-/** One count with its label; a dash until counted. */
+/** One count with its plant and label; a dash until counted. */
 @Composable
 private fun ProgressFigure(
     count: Int?,
     label: String,
+    icon: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier) {
-        Text(
-            text = count?.toString() ?: stringResource(R.string.start_progress_unknown),
-            style = MaterialTheme.typography.headlineLarge,
-        )
-        Text(text = label, style = MaterialTheme.typography.bodyMedium)
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        icon()
+        Column {
+            Text(
+                text = count?.toString() ?: stringResource(R.string.start_progress_unknown),
+                style = MaterialTheme.typography.headlineLarge,
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
@@ -156,6 +204,7 @@ private fun BudgetChoice(
 }
 
 @Preview(showBackground = true)
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun StartScreenPreview() {
     SprachgartenTheme {
