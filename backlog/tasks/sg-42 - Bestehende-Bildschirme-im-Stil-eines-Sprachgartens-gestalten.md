@@ -1,9 +1,11 @@
 ---
 id: SG-42
 title: Bestehende Bildschirme im Stil eines Sprachgartens gestalten
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-05T19:47:07Z'
+updated_date: '2026-12-06T06:24:10Z'
 labels:
   - app
   - ui
@@ -49,3 +51,15 @@ Rahmenbedingungen: Das Repo ist öffentlich, deshalb nur eigene Grafiken oder Fr
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Gestaltungskonzept festlegen (Palette, Typografie, Formen, Bildsprache) und als Dokument im Backlog ablegen
+2. Theme umbauen: feste Garten-Palette hell/dunkel statt Dynamic Color, Serifen-Systemschrift für Überschriften, Formen
+3. Eigene Vektorgrafiken (Spross, Blüte, Beet) ohne Fremdmaterial
+4. Startbildschirm: Fortschritt als Beet mit denselben Zahlen
+5. Training und Quellen/Lizenzen auf das neue Erscheinungsbild umstellen
+6. App-Icon (adaptiv, mit Monochrom-Ebene) und Fenster-/Splash-Hintergrund
+7. Kontraste nach WCAG AA nachrechnen, Build/Tests/Lint, Emulator hell und dunkel
+<!-- SECTION:PLAN:END -->
