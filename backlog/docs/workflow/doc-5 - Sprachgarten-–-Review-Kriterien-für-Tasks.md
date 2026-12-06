@@ -9,7 +9,7 @@ tags:
 ---
 # Sprachgarten – Review-Kriterien für Tasks
 
-*Ergebnis von SG-13 · Grundlage: CLAUDE.md (Arbeitsablauf, Architekturregeln, Datenschutz), `backlog/config.yml` (Definition of Done), doc-3 E19 · Status: Startstand (02.12.2026), K12 um das Label `low-risk` erweitert mit SG-16 (03.12.2026), K6 an doc-3 E15 angeglichen (04.12.2026)*
+*Ergebnis von SG-13 · Grundlage: CLAUDE.md (Arbeitsablauf, Architekturregeln, Datenschutz), `backlog/config.yml` (Definition of Done), doc-3 E19 · Status: Startstand (02.12.2026), K12 um das Label `low-risk` erweitert mit SG-16 (03.12.2026), K6 an doc-3 E15 angeglichen (04.12.2026), K13 Code-Qualität (nur lokal) mit SG-45 (06.12.2026)*
 
 Dieses Dokument legt fest, was das Review eines Tasks prüft und welche Befunde einen Merge blockieren. Es ist die einzige Quelle für die Prüfkriterien. Zwei Stellen verweisen darauf und wiederholen die Kriterien nicht:
 
@@ -161,8 +161,22 @@ Gilt nur, wenn ein PR existiert. Die Labels zeigt `gh pr view <nr> --json labels
 - B: Der Diff ändert Code unter `app/src/main/` oder `tools/` (nicht nur Ressourcen oder Dokumentation), ohne dass Tests für die geänderte Logik im Diff stehen oder schon bestehen. Grundlage ist K4 mit grünem CI und K5 bzw. für Tool-Code dieselbe Frage sinngemäß.
 - B: Der Diff löscht oder lockert bestehende Tests, insbesondere `ArchitectureTest`.
 - B: Das Review enthält einen Hinweis unter K2, K7 oder K8 oder einen anderen Hinweis, nach dem der Entwickler vor dem Merge etwas prüfen oder entscheiden müsste. Bei `low-risk` ist niemand da, der diese Entscheidung trifft. Der Befund nennt die betroffenen Hinweise.
+- B: Die Implementation Notes enthalten kein lokales Review des Projektmanagers, in dem K13 bewertet ist (ok, Hinweis oder entfällt). Ebenso blockierend: Das letzte lokale Review ist `BLOCKIERT`, nennt unter K13 einen vermuteten Fehler, oder nach seinem Stand (Kurz-Hash in „Geprüft:“) ändern weitere Commits Code (`git log --oneline <hash>..HEAD -- app tools .claude`). K13 prüft nur das lokale Review; ohne diesen Nachweis hätte bei `low-risk` niemand die Code-Qualität gesehen.
 
-Reine Informations-Hinweise ohne Entscheidungsbedarf (z. B. K1-Format, K3 bei alten Tasks ohne DoD-Punkte) blockieren auch bei `low-risk` nicht. Ohne das Label gelten diese zusätzlichen Regeln nicht.
+Reine Informations-Hinweise ohne Entscheidungsbedarf (z. B. K1-Format, K3 bei alten Tasks ohne DoD-Punkte, K13 zu Lesbarkeit, Duplikaten oder Performance) blockieren auch bei `low-risk` nicht. Ohne das Label gelten diese zusätzlichen Regeln nicht.
+
+### K13 – Code-Qualität und Korrektheit (nur lokal)
+
+Gilt nur im lokalen Review mit dem Subagenten `projektmanager`. Im PR-Review auf GitHub (SG-14) steht K13 immer auf „entfällt“, auch wenn dabei etwas auffällt; dort wirkt K13 nur über die `low-risk`-Regel in K12. Entfällt außerdem bei Diffs ohne Programmcode (Kotlin, Python, Shell, Skripte in Workflows).
+
+Geprüft wird, ob der geänderte Code das tut, was der Task verlangt, und ob er robust und verständlich ist. Der Reviewer liest dazu die geänderten Dateien im Zusammenhang, nicht nur die Diff-Ausschnitte. Grüne Tests ersetzen diese Prüfung nicht. Ein blockierender Befund nennt die Stelle und ein konkretes Szenario (Eingabe oder Zustand → falsches Ergebnis, Absturz oder Datenverlust).
+
+- B: Logikfehler: Der Code liefert für ein konkretes Szenario ein Ergebnis, das dem Task, doc-4 oder dem eigenen Kommentar widerspricht (z. B. falsche Bedingung, Off-by-one, vertauschte Werte, falsche Einheit).
+- B: Fehlerbehandlung: Ein erreichbarer Fehlerfall führt zu Absturz, Datenverlust oder still falschem Zustand (unbehandelte Exception an einer Systemgrenze wie Datei, Datenbank, Sprachausgabe; fehlende Prüfung leerer oder fehlender Daten).
+- B: Nebenläufigkeit und Lebenszyklus: blockierende Datenbank- oder Dateizugriffe auf dem Main-Thread, Coroutines oder Flows ohne passenden Scope, die nach dem Ende von Bildschirm oder ViewModel weiterlaufen, Race Conditions mit belegbarem Ablauf, nicht geschlossene Ressourcen.
+- H: Ein vermuteter Fehler ohne konkretes Szenario (Grundsätze 1 und 2). Er hat Entscheidungsbedarf im Sinne von K12.
+- H: Lesbarkeit (unklare Namen, schwer verständliche oder sehr lange Funktionen), Duplikate, unnötig komplizierte Lösungen, toter Code.
+- H: Performance, z. B. unnötige Recompositions, wiederholte Abfragen in Schleifen, große Datenmengen ohne Bedarf im Speicher.
 
 ## Ergebnis
 
@@ -183,6 +197,7 @@ Geprüft: <Branch oder PR>, Stand <Commit-Kurz-Hash>
 | K1 Task-Bezug | ok / Hinweis / blockiert / entfällt |
 | … | … |
 | K12 PR-Beschreibung und Label | … |
+| K13 Code-Qualität und Korrektheit (nur lokal) | … |
 
 Blockierend:
 - K<n>: <Befund> (<Beleg>)
@@ -195,7 +210,7 @@ Hinweise:
 REVIEW-ERGEBNIS: BESTANDEN | BLOCKIERT
 ```
 
-Die letzte Zeile steht immer genau so da. SG-14 lässt den Job anhand dieser Zeile fehlschlagen.
+Die letzte Zeile steht immer genau so da. SG-14 lässt den Job anhand dieser Zeile fehlschlagen. Im PR-Review auf GitHub steht in der Zeile K13 „entfällt“.
 
 ## Ablage
 
@@ -212,7 +227,7 @@ Nach Schritt 4 des Arbeitsablaufs (Task abgeschlossen und committet), vor Push u
 
 1. **Task abschließen und committen**: Akzeptanzkriterien abhaken, nicht zutreffende DoD-Punkte in den Notizen als „entfällt“ begründen, Abschlusszusammenfassung schreiben, Status `Done`.
 2. **Review anstoßen**: In der Sitzung, die im Worktree arbeitet, z. B. „Lass den Projektmanager SG-17 prüfen.“ Claude ruft den Subagenten `projektmanager` mit der Task-Nummer und dem absoluten Pfad des Worktrees auf. Die Bash des Subagenten startet im Ordner, in dem die Sitzung gestartet wurde, oft im Hauptordner auf `main`. Deshalb stellt er jedem Shell-Befehl `cd <worktree> && ` voran und schreibt das Review so in die Task-Datei im Worktree (SG-35).
-3. **Prüfung**: Der Agent liest Task-Datei und Diff gegen `main`, führt bei Code-Änderungen Build, Tests, Stil- und Lint-Prüfung aus und bewertet K1–K12. Das Review hängt er an die Implementation Notes des Tasks und gibt es zurück.
+3. **Prüfung**: Der Agent liest Task-Datei und Diff gegen `main`, führt bei Code-Änderungen Build, Tests, Stil- und Lint-Prüfung aus und bewertet K1–K13. K13 (Code-Qualität und Korrektheit) prüft nur er, nicht der PR-Review auf GitHub. Das Review hängt er an die Implementation Notes des Tasks und gibt es zurück.
 4. **Ergebnis**:
    - `BESTANDEN`: Task-Datei mit dem Review committen, dann Push und PR. Ob offene Hinweise vorher behoben werden, entscheidet der Entwickler.
    - `BLOCKIERT`: Befunde im selben Branch beheben, committen, Review erneut anstoßen.
@@ -236,4 +251,4 @@ Der Befehl ist auch nötig, wenn der Agent der laufenden Sitzung nicht bekannt i
 
 ### Ausblick
 
-Mit SG-14 läuft dieselbe Prüfung nach diesem Dokument automatisch als GitHub Action auf jedem PR und postet das Review dort. Ausnahme: PRs, die `.github/workflows/claude-review.yml` ändern, bekommen kein Review und einen roten Check (siehe CLAUDE.md). Seit SG-15 ist ihr Check Pflicht für den Merge, seit SG-16 merged GitHub PRs mit Label `low-risk` nach bestandenem Review und grünem CI automatisch. Der Workflow liest dieses Dokument aus dem PR-Branch; deshalb ist ein PR, der doc-5 ändert, nie `low-risk` (K12). Das lokale Review bleibt die Vorprüfung, damit ein PR nicht erst auf GitHub scheitert.
+Mit SG-14 läuft dieselbe Prüfung nach diesem Dokument automatisch als GitHub Action auf jedem PR und postet das Review dort. Ausnahme: PRs, die `.github/workflows/claude-review.yml` ändern, bekommen kein Review und einen roten Check (siehe CLAUDE.md). Seit SG-15 ist ihr Check Pflicht für den Merge, seit SG-16 merged GitHub PRs mit Label `low-risk` nach bestandenem Review und grünem CI automatisch. Der Workflow liest dieses Dokument aus dem PR-Branch; deshalb ist ein PR, der doc-5 ändert, nie `low-risk` (K12). Das lokale Review bleibt die Vorprüfung, damit ein PR nicht erst auf GitHub scheitert. Seit SG-45 ist es außerdem die einzige Stelle, die Code-Qualität und Korrektheit (K13) prüft; der PR-Review weist K13 als „entfällt“ aus und verlangt bei `low-risk` nur den Nachweis des lokalen Reviews (K12).
