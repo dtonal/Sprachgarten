@@ -4,7 +4,7 @@ title: Lexikon um weitere Pakete erweitern
 status: To Do
 assignee: []
 created_date: '2026-12-04T06:31:05Z'
-updated_date: '2026-12-05T19:18:49Z'
+updated_date: '2026-12-06T06:19:50Z'
 labels:
   - lexikon
   - daten
@@ -34,7 +34,7 @@ Größe des nächsten Pakets ist beim Start festzulegen; die Paketgrößen sind 
 - [ ] #2 Die nächste Stufe des spanischen Lexikons ist mit dem Werkzeug aus SG-10.4 angereichert, durch die zweite Prüfrunde gelaufen und übernommen; enrich.py check meldet keine Fehler
 - [ ] #3 Eine Stichprobe gegen ein Wörterbuch ist geprüft und die Fehlerquote dokumentiert
 - [ ] #4 Die App-Datei des Lexikons ist neu gebaut, der Lernstand bleibt über die stabilen IDs erhalten
-- [ ] #5 Die tatsächlichen API-Kosten sind in den Notizen festgehalten, der Key ist danach widerrufen, die Sicherung in Google Drive ist aktuell
+- [ ] #5 Die tatsächlichen API-Kosten sind in den Notizen festgehalten, der Key ist vorher in der Console aktiviert und danach wieder deaktiviert (SG-39), die Sicherung in Google Drive ist aktuell
 <!-- AC:END -->
 
 ## Definition of Done
