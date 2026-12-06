@@ -1,9 +1,11 @@
 ---
 id: SG-37
 title: Verfügbarkeit der Stimme bei Rückkehr in die App erneut prüfen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-05T17:45:27Z'
+updated_date: '2026-12-06T13:36:25Z'
 labels:
   - app
   - audio
@@ -43,3 +45,14 @@ Aufgefallen im Review von SG-24 (K10).
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. StartViewModel: Prüfung der Stimme in eine öffentliche Methode `onForeground()` auslagern (init ruft sie weiterhin auf).
+2. TrainingViewModel.onForeground(): zusätzlich die Stimme neu prüfen und `speech` der angezeigten Frage aktualisieren; fällt die Stimme weg, wird eine Hör-Übung (Stufe 2) wie bisher als Stufe 1 gezeigt (gemeinsame Hilfsfunktion mit `speak`). Folgende Übungen nutzen den neuen Stand, weil `showNext` ihn aus der Frage übernimmt.
+3. MainActivity.onStart: beide ViewModels benachrichtigen.
+4. SystemSpeechOutput: im Emulator prüfen, ob die laufende Engine eine neu installierte Stimme meldet; falls nicht, Engine bei nicht nutzbarer Stimme vor der erneuten Prüfung neu starten.
+5. Unit-Tests für Start- und Trainings-ViewModel (Stimme kommt hinzu, Stimme fällt weg, Stufe 2 ohne Stimme).
+6. Emulator: Stimme bei laufender App installieren und entfernen, ohne Neustart vorlesen.
+<!-- SECTION:PLAN:END -->
