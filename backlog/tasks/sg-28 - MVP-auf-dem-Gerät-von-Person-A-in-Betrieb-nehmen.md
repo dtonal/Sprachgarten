@@ -1,10 +1,11 @@
 ---
 id: SG-28
 title: MVP auf dem Gerät von Person A in Betrieb nehmen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-02T18:38:09Z'
-updated_date: '2026-12-05T19:47:12Z'
+updated_date: '2026-12-06T13:15:48Z'
 labels:
   - release
 milestone: m-1
@@ -48,6 +49,16 @@ Zwei Zusagen aus der Architektur lassen sich erst mit echten Geräten belegen: D
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Release-APK (versionCode 1) mit echtem Lexikon bauen, Signatur mit apksigner und Berechtigungen mit aapt prüfen
+2. Update-Test im Emulator: Lernstand anlegen, APK mit versionCode 2 und neuer Lexikon-Version darüber installieren, Lernstand prüfen
+3. APK v1 per adb auf das Gerät von Person A installieren, vollständige Sitzung im Flugmodus durchlaufen
+4. Update auf dem Gerät mit APK v2 wiederholen
+5. Nach der ersten Nutzungswoche Rückmeldungen als Folge-Tasks auf main anlegen, Task abschließen
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
