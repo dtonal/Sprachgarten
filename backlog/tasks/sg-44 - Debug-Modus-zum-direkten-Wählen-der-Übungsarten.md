@@ -1,10 +1,11 @@
 ---
 id: SG-44
 title: Debug-Modus zum direkten Wählen der Übungsarten
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-06T07:04:28Z'
-updated_date: '2026-12-06T07:11:19Z'
+updated_date: '2026-12-06T07:23:55Z'
 labels:
   - app
   - dev-tools
@@ -39,3 +40,13 @@ Um die Trainingsbildschirme zu prüfen (z. B. Gestaltung in SG-42, Emulator-Scre
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Debug-Source-Set: DebugExerciseActivity mit eigenem Launcher-Eintrag (app/src/debug/AndroidManifest.xml), steuerbar auch per adb-Extras (stage, entry, feedback).
+2. Reine Logik DebugExercises (Kandidaten je Stufe, Eintragswahl, erzwungene Rückmeldung, Aufgabe über ExerciseBuilder mit künstlichem Lernstand) mit Unit-Tests unter src/testDebug.
+3. DebugExerciseViewModel: nutzt TrainingScreen und ExerciseBuilder, kein AnswerRecorder, kein Repository-Schreibzugriff.
+4. Auswahlbildschirm: Stufe, Rückmeldung (echt/richtig/fast richtig/falsch/anderes Wort), Suche oder Zufall.
+5. Release-Build prüfen (Klasse fehlt im APK), Build/Tests/Lint, Emulator-Nachweis für SG-42 (Stufe 4 hell/dunkel, Stufe 2 hell).
+<!-- SECTION:PLAN:END -->
