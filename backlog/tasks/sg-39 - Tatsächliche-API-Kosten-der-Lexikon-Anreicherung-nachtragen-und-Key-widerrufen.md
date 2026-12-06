@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-05T19:13:54Z'
-updated_date: '2026-12-06T06:15:02Z'
+updated_date: '2026-12-06T06:15:56Z'
 labels:
   - lexikon
   - ki
@@ -55,6 +55,44 @@ Tatsächliche Kosten laut Anthropic-Console für die vier Batches vom 05.12.2026
 Key: Der Entwickler hat entschieden, den Key nicht zu widerrufen, sondern in der Console zu deaktivieren. Für SG-34 wird er wieder aktiviert statt neu angelegt. AC #2 entsprechend angepasst. Bei Verdacht auf Offenlegung gilt weiter CLAUDE.md, Abschnitt Secrets: widerrufen.
 
 DoD #1–#4 entfallen: nur Backlog-Änderung, kein App-Code und keine UI.
+
+### Review SG-39 (Projektmanager, 2026-12-06)
+
+Geprüft: Branch sg-39-api-kosten, Stand 89f0205
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | entfällt |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | Hinweis |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K9: Der Tasktitel lautet weiter „... nachtragen und Key widerrufen“, während AC #2, Notizen und Final Summary festhalten, dass der Key nur deaktiviert ist. Rein informativ, kein Entscheidungsbedarf; die Entscheidung selbst ist im Plan seit dem Start auf main (811e742, Plan Schritt 2) und in den Notizen begründet. (Task-Datei, Frontmatter title)
+
+Begründungen ohne Befund:
+- K1: Branch sg-39-api-kosten, Commit 89f0205 „SG-39: ...“; die Commit-Überschrift ist kürzer als der Tasktitel, Format passt.
+- K2: AC #1 durch Notiz belegt (2,19 USD laut Console gegen 2,18 USD Schätzung). AC #2 wurde umformuliert; die Änderung war schon im Plan des Start-Commits auf main vorgesehen und ist in den Notizen als Entscheidung des Entwicklers begründet. Beides sind Handlungen in der Console, Nachweis ist die Notiz.
+- K3: DoD #5 und #6 abgehakt, #1 bis #4 in den Notizen als entfällt begründet (nur Backlog).
+- K4/K5: Diff ändert nur backlog/tasks/sg-39 ..., keine Code-, Build-, Hook- oder Tool-Dateien.
+- K6/K7: Deaktivieren statt Widerrufen widerspricht nicht CLAUDE.md, Abschnitt Secrets (Widerruf, wenn der Key nicht mehr gebraucht wird oder offengelegt sein könnte): Der Key bleibt für SG-34 vorgesehen, die Notiz verweist für den Offenlegungsfall weiter auf den Widerruf. SG-34 AC #5 verlangt den Widerruf nach jener Stufe und bleibt damit stimmig.
+- K8: Ein Commit, nur die Task-Datei; merge-base 811e742 ist der aktuelle Stand von main.
+- K11: Keine Namen, Adressen, Pfade mit Benutzernamen oder Secrets im Diff und in der Commit-Nachricht; nur Kostenbeträge.
+- K12: Noch kein PR (gh pr list --head sg-39-api-kosten ohne Ergebnis). Für das geplante Label low-risk: Der Diff liegt vollständig unter backlog/tasks/ (erlaubt), keine Tests gelöscht, keine Hinweise mit Entscheidungsbedarf.
+- Arbeitsverzeichnis sauber (git status ohne Änderungen).
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
