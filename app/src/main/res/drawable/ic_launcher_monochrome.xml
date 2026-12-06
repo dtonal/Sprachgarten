@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed icon layer (Android 13+): the sprout of ic_launcher_foreground in one color. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M34,78C40,69.5 68,69.5 74,78Z" />
+    <path
+        android:pathData="M54,72L54,48"
+        android:strokeWidth="4"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M53,60C45,61 36,56 34.5,45C44,44 52,50 53,60Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M55,53C55.5,43 63,35.5 74,36.5C73.5,47 66,54 55,53Z" />
+</vector>
