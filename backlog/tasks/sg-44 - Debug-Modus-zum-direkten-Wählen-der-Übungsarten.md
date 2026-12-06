@@ -4,6 +4,7 @@ title: Debug-Modus zum direkten Wählen der Übungsarten
 status: To Do
 assignee: []
 created_date: '2026-12-06T07:04:28Z'
+updated_date: '2026-12-06T07:11:19Z'
 labels:
   - app
   - dev-tools
@@ -26,6 +27,7 @@ Um die Trainingsbildschirme zu prüfen (z. B. Gestaltung in SG-42, Emulator-Scre
 - [ ] #4 Der Release-Build enthält den Debug-Modus nicht (z. B. über Source-Set debug oder BuildConfig.DEBUG)
 - [ ] #5 Rückmeldungen (richtig, fast richtig, falsch) lassen sich gezielt auslösen, um sie im Emulator zu prüfen
 - [ ] #6 Architekturregeln bleiben eingehalten; ArchitectureTest ist grün
+- [ ] #7 Mit dem Debug-Modus ist der für SG-42 offene Emulator-Nachweis nachgeholt: Stufe 4 (Im Kontext) hell und dunkel, Stufe 2 (Hörverstehen) hell, mit Screenshot
 <!-- AC:END -->
 
 ## Definition of Done
