@@ -1,9 +1,11 @@
 ---
 id: SG-39
 title: Tatsächliche API-Kosten der Lexikon-Anreicherung nachtragen und Key widerrufen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-05T19:13:54Z'
+updated_date: '2026-12-06T06:14:49Z'
 labels:
   - lexikon
   - ki
@@ -36,3 +38,11 @@ Aus SG-10.7: Die Kosten der Batch-API für das Startpaket des spanischen Lexikon
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Tatsächliche Kosten (2,19 USD laut Entwickler) in den Notizen festhalten und mit der Schätzung 2,18 USD vergleichen.
+2. AC #2 an die Entscheidung des Entwicklers anpassen: Key bleibt bestehen, ist aber in der Console deaktiviert.
+3. Task abschließen, Review durch projektmanager, PR (low-risk, nur Backlog).
+<!-- SECTION:PLAN:END -->
