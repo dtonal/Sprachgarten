@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug mode for the exercise screens (SG-44), debug build only. -->
+<resources>
+    <string name="debug_app_name">Sprachgarten Debug</string>
+    <string name="debug_title">Debug: Übungsarten</string>
+    <string name="debug_stage">Stufe</string>
+    <string name="debug_stage_chip">%1$d %2$s</string>
+    <string name="debug_feedback">Rückmeldung</string>
+    <string name="debug_feedback_real">Echt bewerten</string>
+    <string name="debug_feedback_correct">Richtig</string>
+    <string name="debug_feedback_near_miss">Fast richtig</string>
+    <string name="debug_feedback_wrong">Falsch</string>
+    <string name="debug_feedback_other_matching_word">Anderes passendes Wort</string>
+    <string name="debug_search">Eintrag suchen (ID, Lemma oder Bedeutung)</string>
+    <string name="debug_start_random">Zufälliger Eintrag</string>
+    <string name="debug_not_found">Kein passender Eintrag für diese Stufe</string>
+    <string name="debug_candidates">Passend für diese Stufe: %1$d, angezeigt: %2$d</string>
+</resources>
