@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-05T17:45:27Z'
-updated_date: '2026-12-06T13:49:00Z'
+updated_date: '2026-12-06T13:50:17Z'
 labels:
   - app
   - audio
@@ -78,6 +78,49 @@ Aufgefallen im Review von SG-24 (K10).
 ## DoD
 
 - #1 bis #4: `assembleDebug`, `testDebugUnitTest`, `spotlessCheck` und `lint` grün, UI im Emulator geprüft.
+
+### Review SG-37 (Projektmanager, 2026-12-06)
+
+Geprüft: Branch sg-37-stimme-erneut-pruefen, Stand 2a4ee2b
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis |
+
+Befunde im Einzelnen:
+- K1: Branch `sg-37-stimme-erneut-pruefen`, ein Commit `2a4ee2b SG-37: Verfügbarkeit der Stimme bei Rückkehr in die App erneut prüfen`.
+- K2: AK #1 `MainActivity.onStart` ruft `startViewModel.onForeground()` und `trainingViewModel.onForeground()` (MainActivity.kt:95-99). AK #2/#3 über `StartViewModel.checkSpeech` und `TrainingViewModel.showSpeech`, belegt durch `StartViewModelTest` (checks the voice again when the app comes back) und drei neue Tests in `TrainingViewModelTest`. AK #4 Startbildschirm und Training abgedeckt. AK #5 Emulator-Nachweis in den Notizen (Löschen/Installieren der es-ES-Stimme bei laufender App, Log der Synthese).
+- K3: alle sechs DoD-Punkte abgehakt, Emulator-Prüfung dokumentiert, Screenshots außerhalb des Repos.
+- K4: eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` im Worktree: BUILD SUCCESSFUL (Test- und Lint-Aufgaben UP-TO-DATE für denselben Stand).
+- K5: Änderungen liegen in `core.ui` (keine Fachlogik nach CLAUDE.md), trotzdem mit JVM-Tests für beide ViewModels abgedeckt.
+- K6: Sprachausgabe nur über `core.audio.SpeechOutput`, keine neuen Imports aus `lang.es`/`lang.sv`, keine UI-Texte, keine Versionen.
+- K7: Rückfall von Stufe 2 auf Stufe 1 ohne Stimme bleibt wie bisher (doc-4 R2); Sitzungsende nach Hintergrund-Timeout (doc-8 S6) hat Vorrang, die Prüfung entfällt dann (`return` in TrainingViewModel.kt:218).
+- K8: Diff enthält nur die drei Code-Dateien, zwei Testdateien und die Task-Datei.
+- K9: Status Done, Assignee, Plan, Notizen (Abweichung Planpunkt 4 begründet) und Final Summary vorhanden, Task-Datei im Diff. Arbeitsverzeichnis sauber.
+- K10: keine offenen Punkte, keine TODO/FIXME im Diff.
+- K11: keine Namen, Pfade mit Benutzernamen oder Secrets; die Notiz zum zusätzlich angeschlossenen Gerät enthält keine Identifikatoren außer `emulator-5554`.
+- K12: noch kein PR (`gh pr list --head sg-37-stimme-erneut-pruefen` leer).
+- K13: Alle drei geänderten Code-Dateien vollständig gelesen. `onForeground` im Training kehrt ohne Sitzung (`run == null`) früh zurück, auch während `Starting`; `showSpeech` ändert nur einen `Question`-Zustand und lässt Feedback und Aufgabe sonst unverändert; `SpeechOutput.availability` wirft laut Vertrag nicht und läuft über `withEngine` im Main-Dispatcher ohne blockierende Zugriffe; die Coroutines laufen in `viewModelScope`. Ein fehlgeschlagener Engine-Start wird beim nächsten `onForeground` erneut versucht, weil `engine` dann `null` bleibt. Kein Fehler mit konkretem Szenario gefunden.
+
+Blockierend:
+- keine
+
+Hinweise:
+- K13 (Information, ohne Entscheidungsbedarf): Die erneute Prüfung in `TrainingViewModel.onForeground` (TrainingViewModel.kt:220) läuft asynchron. Tippt die Person direkt nach der Rückkehr auf Weiter, bevor die Prüfung fertig ist, baut `next()` die folgende Übung noch mit dem alten `question.speech` (TrainingViewModel.kt:177). Folge im schlimmsten Fall: eine Hör-Übung wird einmal als Stufe 1 gezeigt, oder eine Stufe-2-Übung ohne Stimme wird durch das `speak` in `showNext` sofort per `showSpeech` auf Stufe 1 zurückgesetzt. Kein falscher Lernstand, daher nur zur Kenntnis.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
