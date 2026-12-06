@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-06T07:47:55Z'
-updated_date: '2026-12-06T07:49:42Z'
+updated_date: '2026-12-06T07:50:32Z'
 labels:
   - workflow
 dependencies: []
@@ -74,6 +74,47 @@ Prüfung: python -m unittest discover -s .claude/hooks -> 7 Tests OK; git diff m
 DoD 1–4 entfällt: keine Code- oder Build-Dateien geändert, keine UI.
 
 Hinweis: Die laufende Sitzung hat den Subagenten projektmanager mit der alten Anweisung (K1–K12) geladen; geänderte Agenten wirken erst in neuen Sitzungen. Für dieses Review wird er ausdrücklich auf doc-5 im Branch inkl. K13 verwiesen.
+
+### Review SG-45 (Projektmanager, 2026-12-06)
+
+Geprüft: Branch `sg-45-review-code-qualitaet`, Stand 9402836
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | entfällt |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | Hinweis |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | entfällt |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K7: Der Prompt in `.github/workflows/claude-review.yml` (Zeile 83) sagt weiter „halte dich genau an Kriterien K1–K12“, während das Ausgabeformat in doc-5 jetzt eine Zeile für K13 verlangt und K13 im PR-Review als „entfällt“ festlegt. Der Job wertet nur die letzte Zeile aus, ein fehlende K13-Zeile lässt ihn also nicht fehlschlagen; die low-risk-Prüfung des lokalen Reviews steht in K12 und wird damit erfasst. Die Abweichung ist bewusst (AC #6, Notizen: kein Bypass nötig). Der Entwickler entscheidet, ob der Prompt später in einem eigenen Task (mit Bypass) auf K1–K13 angeglichen wird.
+
+Belege:
+- K1: Branch `sg-45-review-code-qualitaet`, einziger Commit 9402836 „SG-45: Code-Qualität und Korrektheit im lokalen Review prüfen“.
+- K2: AC #1–#3 in doc-5 Abschnitt K13 und Ausgabeformat; AC #4 neuer B-Punkt in K12; AC #5 `.claude/agents/projektmanager.md` Schritt 5 und K1–K13; AC #6 `git diff fd31adf..HEAD --stat` ohne `.github`; AC #7 CLAUDE.md Absätze Claude-Review und Auto-Merge.
+- K3: DoD #5 und #6 abgehakt, #1–#4 in den Notizen als entfällt begründet (keine Code-, Build- oder UI-Änderung).
+- K4: Diff enthält nur Markdown (doc-5, Task-Datei, CLAUDE.md, Agenten-Anweisung), keine Datei unter `app/`, `gradle/`, `.claude/hooks/` oder `tools/`. Hook-Tests laut Notizen trotzdem gelaufen (7 Tests OK).
+- K6: keine Architektur berührt; Dokumente auf Deutsch.
+- K8: Änderungen beschränken sich auf die im Plan genannten Dateien.
+- K9: Status Done, Assignee @claude, Plan, Notizen und Final Summary vorhanden, Task-Datei im Diff; `git status` sauber.
+- K10: keine offenen Punkte ohne Task; der Hinweis zum alten geladenen Agenten ist keine offene Arbeit.
+- K11: keine Namen, Pfade mit Benutzernamen, Secrets oder Anweisungen an den Reviewer im Diff.
+- K12: noch kein PR. Zur Information: Der Diff ändert doc-5, CLAUDE.md und `.claude/`, ist also nie `low-risk`.
+- K13: kein Programmcode im Diff (Agenten-Anweisung ist Markdown-Prompt).
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
