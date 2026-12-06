@@ -37,16 +37,17 @@ data class StartUiState(
 )
 
 /**
- * Start screen of the app (SG-27). Checks the speech output on start, so a missing voice is pointed
- * out before the training needs it (SG-24). The progress is counted on start and again through
- * [refreshProgress] after each session.
+ * Start screen of the app (SG-27). Checks the speech output on start and each time the app comes
+ * back through [onForeground], so a missing voice is pointed out before the training needs it
+ * (SG-24) and a voice installed meanwhile is used without a restart (SG-37). The progress is
+ * counted on start and again through [refreshProgress] after each session.
  */
 @HiltViewModel
 class StartViewModel
     @Inject
     constructor(
         private val overview: ProgressOverview,
-        speech: SpeechOutput,
+        private val speech: SpeechOutput,
         rules: SessionRules,
         languageModules: LanguageModules,
     ) : ViewModel() {
@@ -66,11 +67,11 @@ class StartViewModel
 
         init {
             refreshProgress()
-            viewModelScope.launch {
-                val availability = speech.availability(language.locale)
-                mutableState.update { it.copy(speech = availability) }
-            }
+            checkSpeech()
         }
+
+        /** The app came back; the voice may have been installed or removed meanwhile (SG-37). */
+        fun onForeground() = checkSpeech()
 
         /** Chooses the duration of the next session; durations not offered are ignored. */
         fun selectBudget(minutes: Int) {
@@ -84,6 +85,13 @@ class StartViewModel
             viewModelScope.launch {
                 val progress = overview.progress(language.locale.language)
                 mutableState.update { it.copy(progress = progress) }
+            }
+        }
+
+        private fun checkSpeech() {
+            viewModelScope.launch {
+                val availability = speech.availability(language.locale)
+                mutableState.update { it.copy(speech = availability) }
             }
         }
 

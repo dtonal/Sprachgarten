@@ -90,9 +90,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    // Only time in the foreground counts for the session (doc-8 S1, S6).
+    // Only time in the foreground counts for the session (doc-8 S1, S6). A voice may have been
+    // installed or removed in the settings meanwhile, so both screens check it again (SG-37).
     override fun onStart() {
         super.onStart()
+        startViewModel.onForeground()
         trainingViewModel.onForeground()
     }
 

@@ -381,6 +381,60 @@ internal class TrainingViewModelTest {
     }
 
     @Test
+    fun `a voice installed in the background can read aloud at once`() {
+        onlyDue(3, Es.coche)
+        speech.availability = SpeechAvailability.MISSING_DATA
+        val viewModel = viewModel()
+        viewModel.start(5)
+        viewModel.submit("el coche")
+        assertFalse(viewModel.question.canReadAloud)
+
+        viewModel.onBackground()
+        speech.availability = SpeechAvailability.AVAILABLE
+        viewModel.onForeground()
+
+        assertEquals(SpeechAvailability.AVAILABLE, viewModel.question.speech)
+        assertTrue(viewModel.question.canReadAloud)
+        viewModel.readAloud()
+        assertEquals(listOf("el coche" to spanish), speech.spoken)
+    }
+
+    @Test
+    fun `the next exercise uses a voice installed in the background`() {
+        onlyDue(2, Es.casa, Es.coche)
+        speech.availability = SpeechAvailability.MISSING_DATA
+        val viewModel = viewModel()
+        viewModel.start(5)
+        assertFalse((viewModel.question.task as ExerciseTask.Choice).audioOnly)
+
+        viewModel.onBackground()
+        speech.availability = SpeechAvailability.AVAILABLE
+        viewModel.onForeground()
+        val first = viewModel.question.task as ExerciseTask.Choice
+        viewModel.choose(first.options.first())
+        viewModel.next()
+
+        val second = viewModel.question.task as ExerciseTask.Choice
+        assertTrue(second.audioOnly)
+    }
+
+    @Test
+    fun `a voice removed in the background shows the hint and stage 2 like stage 1`() {
+        onlyDue(2, Es.casa)
+        val viewModel = viewModel()
+        viewModel.start(5)
+        assertTrue((viewModel.question.task as ExerciseTask.Choice).audioOnly)
+
+        viewModel.onBackground()
+        speech.availability = SpeechAvailability.MISSING_DATA
+        viewModel.onForeground()
+
+        assertEquals(SpeechAvailability.MISSING_DATA, viewModel.question.speech)
+        assertFalse((viewModel.question.task as ExerciseTask.Choice).audioOnly)
+        assertFalse(viewModel.question.canReadAloud)
+    }
+
+    @Test
     fun `foreground and background without a session change nothing`() {
         val viewModel = viewModel()
 

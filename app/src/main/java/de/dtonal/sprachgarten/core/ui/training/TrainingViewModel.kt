@@ -206,12 +206,18 @@ class TrainingViewModel
             run?.tracker?.onBackground(clock.instant())
         }
 
-        /** The app came back; after more than the timeout in the background the session ends (S6). */
+        /**
+         * The app came back; after more than the timeout in the background the session ends (S6).
+         * Otherwise the voice is checked again, since it may have been installed or removed
+         * meanwhile (SG-37); the following exercises use the new result.
+         */
         fun onForeground() {
             val current = run ?: return
             if (!current.tracker.onForeground(clock.instant())) {
                 viewModelScope.launch { finish(current, SessionEndReason.BACKGROUND_TIMEOUT) }
+                return
             }
+            viewModelScope.launch { showSpeech(speech.availability(language.locale)) }
         }
 
         override fun onCleared() {
@@ -319,20 +325,22 @@ class TrainingViewModel
             (mutableState.value as? TrainingUiState.Question)?.takeIf { it.feedback == null }
 
         private fun speak(text: String) {
-            viewModelScope.launch {
-                val availability = speech.speak(text, language.locale)
-                mutableState.update { state ->
-                    if (state !is TrainingUiState.Question) return@update state
-                    val task = state.task
-                    // Without sound stage 2 cannot be heard; it is shown like stage 1 instead (doc-4 R2).
-                    val shown =
-                        if (task is ExerciseTask.Choice && task.audioOnly && !availability.canSpeak) {
-                            task.copy(audioOnly = false)
-                        } else {
-                            task
-                        }
-                    state.copy(task = shown, speech = availability)
-                }
+            viewModelScope.launch { showSpeech(speech.speak(text, language.locale)) }
+        }
+
+        /** Shows the latest [availability] with the exercise on screen, if any. */
+        private fun showSpeech(availability: SpeechAvailability) {
+            mutableState.update { state ->
+                if (state !is TrainingUiState.Question) return@update state
+                val task = state.task
+                // Without sound stage 2 cannot be heard; it is shown like stage 1 instead (doc-4 R2).
+                val shown =
+                    if (task is ExerciseTask.Choice && task.audioOnly && !availability.canSpeak) {
+                        task.copy(audioOnly = false)
+                    } else {
+                        task
+                    }
+                state.copy(task = shown, speech = availability)
             }
         }
     }
