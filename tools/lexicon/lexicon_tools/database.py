@@ -202,13 +202,24 @@ def _check_references(document: dict) -> tuple[list[str], list[str]]:
 
 
 def _check_previous(documents: list[dict], previous: Previous) -> list[str]:
-    """Rule P2 of doc-7 F8 against the file the build replaces."""
+    """Rule P2 of doc-7 F8 against the file the build replaces.
+
+    Learning progress on a device refers to the ids of the file it was shipped with (doc-3 E7).
+    Each of them has to stay in the app file, as active entry or as deprecated one: a missing id,
+    or an active one that is only `raw` now and so left out of the app file, would orphan it.
+    """
     status = {e["id"]: e["status"] for d in documents for e in d["entries"]}
     missing = sorted(previous.ids - status.keys())
+    left_out = sorted(i for i in previous.ids - previous.deprecated if status.get(i) == "raw")
     revived = sorted(i for i in previous.deprecated if status.get(i, "deprecated") != "deprecated")
     errors = []
     if missing:
         errors.append(f"P2: {len(missing)} id(s) of lexicon version {previous.version} are missing: {_some(missing)}")
+    if left_out:
+        errors.append(
+            f"P2: {len(left_out)} active id(s) of lexicon version {previous.version} are raw now "
+            f"and would leave the app: {_some(left_out)}"
+        )
     if revived:
         errors.append(f"P2: deprecated id(s) are active again: {_some(revived)}")
     return errors

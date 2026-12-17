@@ -9,7 +9,7 @@ tags:
 ---
 # Sprachgarten – Austauschformat für Lexikon-Daten
 
-*Ergebnis von SG-10.2 · Grundlage: doc-2, doc-3 (E7, E8, E14, E15), doc-4 (R13), doc-6 · Status: entschieden (03.12.2026), Formatversion 1*
+*Ergebnis von SG-10.2 · Grundlage: doc-2, doc-3 (E7, E8, E14, E15), doc-4 (R13), doc-6 · Status: entschieden (03.12.2026), Formatversion 1, P2 um zurückgestufte Einträge ergänzt mit SG-52 (17.12.2026)*
 
 Das Austauschformat ist die Schnittstelle zwischen der Lexikon-Aufbereitung außerhalb der App (SG-10.3, SG-10.4) und dem Tool, das daraus die SQLite-Datei für die App baut (SG-10.5, doc-3 E8). Die App liest kein JSON. Wie die App das Lexikon intern speichert (Room-Schema, SG-20), regelt dieses Dokument nicht.
 
@@ -172,7 +172,7 @@ Das Schema prüft Aufbau, Pflichtfelder je Stand, erlaubte Werte, ID-Format und 
 | Nr. | Regel | Art |
 |---|---|---|
 | P1 | IDs sind innerhalb der Datei eindeutig | Fehler |
-| P2 | Gegenüber der vorigen Version der Datei fehlt keine ID; eine ID, die schon `deprecated` war, wird nicht wieder aktiv (F4) | Fehler |
+| P2 | Gegenüber der vorigen Version der Datei fehlt keine ID; eine ID, die schon `deprecated` war, wird nicht wieder aktiv (F4). Für die App-Datei (SG-10.5) gilt zusätzlich: Ein Eintrag, der in der vorigen App-Datei aktiv war, wird nicht zu `raw`, weil er sonst aus der App fiele und sein Lernstand verwaiste (SG-52) | Fehler |
 | P3 | `synonyms` zeigen auf vorhandene, nicht veraltete Einträge derselben Datei, nie auf den Eintrag selbst | Fehler |
 | P4 | `replacedBy` zeigt auf einen vorhandenen, nicht veralteten Eintrag | Fehler |
 | P5 | alle Texte sind in NFC | Fehler |

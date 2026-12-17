@@ -1,5 +1,7 @@
 package de.dtonal.sprachgarten.core.ui.licenses
 
+import de.dtonal.sprachgarten.core.data.app.AppVersion
+import de.dtonal.sprachgarten.core.data.app.AppVersionRepository
 import de.dtonal.sprachgarten.core.data.licenses.LibraryLicense
 import de.dtonal.sprachgarten.core.data.licenses.LibraryLicenseRepository
 import de.dtonal.sprachgarten.core.data.licenses.ThirdPartyLibrary
@@ -35,6 +37,15 @@ internal class LicensesViewModelTest {
     fun resetMain() = Dispatchers.resetMain()
 
     @Test
+    fun `shows the versions of the app and of the lexicon`() =
+        runTest {
+            val state = viewModel().state.value
+
+            assertEquals(AppVersion(name = "1.2", code = 3), state.appVersion)
+            assertEquals(1, state.lexiconVersion)
+        }
+
+    @Test
     fun `lexicon sources are grouped by language in the order of the lexicon`() =
         runTest {
             val state = viewModel(sources = listOf(elelex, second, kelly)).state.value
@@ -65,10 +76,11 @@ internal class LicensesViewModelTest {
     @Test
     fun `stays loading until both lists are there`() =
         runTest {
-            val state = LicensesViewModel(FakeLexicon(emptyList()), NeverLoading).state.value
+            val state = LicensesViewModel(FakeLexicon(emptyList()), NeverLoading, FakeAppVersion).state.value
 
             assertTrue(state.loading)
             assertTrue(state.libraries.isEmpty())
+            assertNull(state.appVersion)
         }
 
     @Test
@@ -90,12 +102,17 @@ internal class LicensesViewModelTest {
         LicensesViewModel(
             lexicon = FakeLexicon(entries = emptyList(), sources = sources),
             libraryLicenses = FakeLibraries(listOf(fsrs, room)),
+            appVersions = FakeAppVersion,
         )
 
     private class FakeLibraries(
         private val libraries: List<ThirdPartyLibrary>,
     ) : LibraryLicenseRepository {
         override suspend fun libraries() = libraries
+    }
+
+    private object FakeAppVersion : AppVersionRepository {
+        override fun appVersion() = AppVersion(name = "1.2", code = 3)
     }
 
     private object NeverLoading : LibraryLicenseRepository {
