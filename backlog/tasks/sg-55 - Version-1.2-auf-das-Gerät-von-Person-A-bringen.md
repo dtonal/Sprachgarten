@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T12:50:44Z'
-updated_date: '2026-12-17T13:20:46Z'
+updated_date: '2026-12-17T13:21:52Z'
 labels:
   - release
 milestone: m-1
@@ -125,6 +125,49 @@ Belege zu den übrigen Kriterien:
 REVIEW-ERGEBNIS: BLOCKIERT
 
 2026-12-17: Auf Entscheidung des Entwicklers nach dem Review sind AC 7 und 8 (Release-APK vom gemergten Stand, Tag v1.2, Ablage der APK, Installation auf dem Gerät von Person A) in den Folge-Task SG-56 auf main verschoben, weil sie erst nach dem Merge möglich sind. SG-55 ist damit im Branch abgeschlossen (Done). Die APK wird in SG-56 privat im Ordner Sprachgarten-releases neben dem Projekt abgelegt.
+
+### Review SG-55 (Projektmanager, 2026-12-17)
+
+Geprüft: Branch sg-55-release-1-2, Stand 4cd549b
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | Hinweis |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | ok |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K9: Der Absatz „Offen nach dem Merge (AC 7 und 8 …) Deshalb bleibt der Task im Branch In Progress; er wird danach auf main als Backlog-Pflege auf Done gesetzt“ in den Implementation Notes ist durch die spätere Notiz vom 17.12.2026 (Verschiebung nach SG-56, Status Done) überholt, steht aber unverändert da. Ebenso nennt Plan-Schritt 8 noch die Schritte nach dem Merge, und der Titel „Version 1.2 auf das Gerät von Person A bringen“ verspricht mehr, als der Task jetzt selbst leistet. Inhaltlich durch die letzte Notiz und die Final Summary („folgen nach dem Merge in SG-56“) aufgeklärt; reine Informations-Hinweise ohne Entscheidungsbedarf.
+
+Belege zu den übrigen Kriterien:
+- K1: Branch `sg-55-release-1-2`, Commits `641ee8c SG-55: Version 1.2 auf das Gerät von Person A bringen` und `4cd549b SG-55: Nachschritte in SG-56 verschieben, Task abschließen` (`git log --oneline 494d88e..HEAD`).
+- K2: AC 1 bis 6 abgehakt und belegt wie im vorigen Review: `app/build.gradle.kts` `versionCode = 3`, `versionName = "1.2"`; `CHANGELOG.md` leerer Abschnitt „Noch nicht ausgeliefert“ über „1.2 (Build 3) – 17.12.2026“; Notizen mit D1 bis D5, Lexikon Version 3, Emulator-Update über nachgebaute 1.1, `apksigner verify`, `aapt dump permissions` ohne INTERNET. AC 7 und 8 sind aus dem Task entfernt (Diff von 4cd549b) und als AC 1 bis 4 in SG-56 übernommen.
+- K3: Alle sechs DoD-Punkte abgehakt; der Widerspruch aus dem vorigen Review (DoD 5 abgehakt bei offenen AC) besteht nicht mehr, da alle verbliebenen AC abgehakt sind.
+- K4: Eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` im Worktree: BUILD SUCCESSFUL. Seit 641ee8c keine Änderung an Code- oder Build-Dateien (4cd549b ändert nur die Task-Datei).
+- K6: Versionsangabe der App nach doc-10 A2 in `app/build.gradle.kts`, keine Abhängigkeitsversion außerhalb von `libs.versions.toml`.
+- K7: Aufteilung entspricht doc-10 A5: Schritte 1 bis 7 vor dem Merge in SG-55, Schritte 8 und 9 nach dem Merge in SG-56 als Backlog-Pflege auf main.
+- K8: Diff nur `CHANGELOG.md`, `app/build.gradle.kts` und Task-Datei (`git diff 494d88e..HEAD --stat`); keine fremden Commits, Merge-Basis 494d88e.
+- K9: Status Done, Assignee @claude, Plan, Notizen mit Abweichung (Verschiebung nach SG-56) und Final Summary vorhanden; Task-Datei Teil des Diffs.
+- K10: Folge-Task SG-56 „Version 1.2 nach dem Merge taggen und auf das Gerät von Person A installieren“ liegt auf main (Commit 942bdfe „Backlog: SG-56 anlegen“), Abhängigkeit SG-55, AC decken Build vom gemergten Stand, Tag v1.2, private Ablage und Installation ab.
+- K11: Keine Namen, Pfade mit Benutzernamen oder Secrets in Diff und Commit-Nachrichten; Autor-Adresse ist GitHub-noreply; APK wird nicht veröffentlicht (Ablage nur privat außerhalb des Repos laut SG-56).
+- K12: Noch kein PR (`gh pr list --head sg-55-release-1-2` ohne Ausgabe). Nicht `low-risk`, da `app/build.gradle.kts` geändert ist (doc-10 A1).
+- K13: Einzige Code-Änderung sind die beiden Konstanten in `app/build.gradle.kts`; versionCode 3 liegt über der ausgelieferten 2, damit ist das Update per `adb install -r` möglich. Keine weitere Logik.
+- `git status`: sauber, nichts Uncommittetes.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
