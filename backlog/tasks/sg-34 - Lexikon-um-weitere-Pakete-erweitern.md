@@ -4,7 +4,7 @@ title: Lexikon um weitere Pakete erweitern
 status: To Do
 assignee: []
 created_date: '2026-12-04T06:31:05Z'
-updated_date: '2026-12-17T06:27:59Z'
+updated_date: '2026-12-17T08:54:51Z'
 labels:
   - lexikon
   - daten
@@ -55,4 +55,6 @@ Größe des nächsten Pakets ist beim Start festzulegen; die Paketgrößen sind 
 2026-12-05 (aus SG-10.7): Die nächste Stufe baut auf dem Startpaket auf, sie fängt nicht von vorn an. Die 299 angereicherten Einträge und der veraltete Eintrag gran bleiben mit ID und Inhalt in lexicon/es.json der privaten Ablage. enrich_batch.py prepare schneidet nur Einträge im Stand raw, also ab Rang 276. Ein Neuaufbau der Rohliste mit build_raw.py lässt angereicherte Einträge unverändert (README, Abschnitt Neuaufbau und stabile IDs). build_db.py prüft, dass keine ID der vorigen App-Datei fehlt (P2); der Lernstand bleibt so erhalten. Die neue App-Datei braucht --version 2 oder höher. Kandidaten für zusätzliche Einträge aus den Modellvorschlägen in SG-10.7: tiempo „das Wetter“, uno als Zahlwort, bueno als Interjektion, el sobre „der Briefumschlag“; Tag einheitlich begruessung.
 
 2026-12-17 (Rückmeldung aus SG-28, Entscheidung des Entwicklers): Zurückgestellt, bis Konjugation als eigene Lerneinheiten eingeführt ist (SG-48). Neue Pakete brauchen dann eine neue Formatversion mit Zuordnung der Lückensätze zu Lerneinheiten und den Formen der Verben; ohne sie müssten die Pakete später erneut kostenpflichtig über die API nachbearbeitet werden. SG-48 ersetzt die Abhängigkeit durch den Umsetzungs-Task der neuen Formatversion. Bis dahin gilt die Regel aus SG-47: Verb-Lückensätze markieren nur Präsens Indikativ oder Infinitiv (`anweisung.md`).
+
+2026-12-17 (aus SG-53, Entscheidung des Entwicklers): Wörter aus Fotos, die im Lexikon fehlen, werden in der App gesammelt und sollen mit der nächsten Erweiterung ins Lexikon aufgenommen werden. Wo die Liste liegt und wie sie hierher gelangt, legt SG-53 fest. Beim Start dieser Task die gesammelten Wörter als Kandidaten berücksichtigen.
 <!-- SECTION:NOTES:END -->
