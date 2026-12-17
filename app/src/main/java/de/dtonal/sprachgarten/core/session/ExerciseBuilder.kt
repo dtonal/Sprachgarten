@@ -78,6 +78,7 @@ sealed interface ExerciseTask {
      * only after the answer, the audio would give the solution away (R8.1).
      *
      * @property sentenceIndex index of [sentence] in the entry's examples, logged with the answer
+     * @property hint base form shown next to the gap, null if it equals the form (R8.1)
      */
     data class Gap(
         override val exercise: Exercise,
@@ -88,6 +89,7 @@ sealed interface ExerciseTask {
         override val wordSpeech: String,
         val sentenceIndex: Int,
         val sentence: ExampleSentence,
+        val hint: String?,
     ) : ExerciseTask
 }
 
@@ -175,6 +177,7 @@ class ExerciseBuilder
                         wordSpeech = wordSpeech,
                         sentenceIndex = index,
                         sentence = entry.examples[index],
+                        hint = exerciseRules.gapHint(entry, entry.examples[index], language),
                     )
                 }
             }

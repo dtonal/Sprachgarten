@@ -10,7 +10,7 @@ class LadderRulesTest {
     fun `defaults are the start values of doc-4 R11`() {
         val rules = LadderRules.DEFAULT
 
-        assertEquals(1, rules.rulesVersion)
+        assertEquals(2, rules.rulesVersion)
         assertEquals(1 to 4, rules.minStage to rules.maxStage)
         assertEquals(listOf(1, 1, 1), listOf(rules.stepsUpOnCorrect, rules.stepsUpOnNearMiss, rules.stepsDownOnWrong))
         assertEquals(3, rules.knownAlreadyStage)

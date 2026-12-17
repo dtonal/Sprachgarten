@@ -243,7 +243,10 @@ private fun ColumnScope.RecallExercise(
     }
 }
 
-/** Stage 4: the form that fills the gap is typed; the translation is the hint (doc-4 R8). */
+/**
+ * Stage 4: the form that fills the gap is typed; the translation and, if it differs from the form,
+ * the base form next to the gap are the hints (doc-4 R8.1).
+ */
 @Composable
 private fun ColumnScope.GapExercise(
     task: ExerciseTask.Gap,
@@ -253,7 +256,12 @@ private fun ColumnScope.GapExercise(
     PromptCard {
         PromptTitle(stringResource(R.string.training_prompt_context))
         Text(
-            text = gapSentence(task.sentence, filled = state.feedback != null),
+            text =
+                gapSentence(
+                    sentence = task.sentence,
+                    filled = state.feedback != null,
+                    hint = task.hint?.let { stringResource(R.string.training_gap_hint, it) },
+                ),
             style = MaterialTheme.typography.headlineSmall,
             textAlign = TextAlign.Center,
         )
@@ -522,6 +530,7 @@ private fun Finished(
 private fun gapSentence(
     sentence: ExampleSentence,
     filled: Boolean,
+    hint: String?,
 ): AnnotatedString {
     val (before, after) = sentence.withGap(GAP_MARK).split(GAP_MARK, limit = 2)
     return buildAnnotatedString {
@@ -530,6 +539,8 @@ private fun gapSentence(
             withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(sentence.form) }
         } else {
             append(GAP)
+            // The hint is only shown, never read aloud: speech uses the plain sentence (R8.1).
+            hint?.let { append(" $it") }
         }
         append(after)
     }
@@ -625,6 +636,7 @@ private fun GapPreview() {
                             wordSpeech = "hablar",
                             sentenceIndex = 0,
                             sentence = previewEntry.examples.first(),
+                            hint = "hablar",
                         ),
                     locale = Locale.forLanguageTag("es-ES"),
                     specialCharacters = listOf("ñ", "á", "é", "í", "ó", "ú", "ü"),

@@ -2,6 +2,7 @@ package de.dtonal.sprachgarten.core.learner
 
 import de.dtonal.sprachgarten.core.model.ExampleSentence
 import de.dtonal.sprachgarten.lang.es.SpanishLanguageModule
+import de.dtonal.sprachgarten.lang.sv.SwedishLanguageModule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -59,5 +60,47 @@ class ExerciseRulesTest {
                 }.toSet()
 
         assertEquals(setOf(0, 1), picked)
+    }
+
+    @Test
+    fun `gap hint is the lemma if the form in the sentence differs from it`() {
+        assertEquals("hablar", exercises.gapHint(Es.hablar, Es.hablar.examples[0], es))
+        assertEquals("trabajar", exercises.gapHint(Es.trabajar, Es.trabajar.examples[0], es))
+    }
+
+    @Test
+    fun `gap hint is the lemma of a phrase whose form in the sentence differs`() {
+        assertEquals("tener ganas de", exercises.gapHint(Es.tenerGanas, Es.tenerGanas.examples[0], es))
+    }
+
+    @Test
+    fun `no gap hint if the form equals the lemma after normalization`() {
+        val infinitive = ExampleSentence("Quiero [[trabajar]] mañana.", "Ich will morgen arbeiten.")
+        val capitalized = ExampleSentence("[[¡Trabajar]] es bueno!", "Arbeiten ist gut!")
+
+        assertNull(exercises.gapHint(Es.trabajar, infinitive, es))
+        assertNull(exercises.gapHint(Es.trabajar, capitalized, es))
+    }
+
+    @Test
+    fun `no gap hint if the form equals an alternative of the lemma`() {
+        val sentence = ExampleSentence("Vi un [[video]] ayer.", "Ich habe gestern ein Video gesehen.")
+
+        assertNull(exercises.gapHint(Es.video, sentence, es))
+    }
+
+    @Test
+    fun `no gap hint if another accepted form equals the lemma`() {
+        val sentence =
+            ExampleSentence("Mañana [[hablo]] con el jefe.", "Morgen spreche ich mit dem Chef.", listOf("hablar"))
+
+        assertNull(exercises.gapHint(Es.hablar, sentence, es))
+    }
+
+    @Test
+    fun `no gap hint if the form differs from the lemma only by the rules of the language module`() {
+        val sentence = ExampleSentence("Jag vill [[att prata]] nu.", "Ich will jetzt sprechen.")
+
+        assertNull(exercises.gapHint(Sv.prata, sentence, SwedishLanguageModule))
     }
 }

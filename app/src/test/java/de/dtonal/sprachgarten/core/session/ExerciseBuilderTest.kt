@@ -105,6 +105,7 @@ class ExerciseBuilderTest {
         assertEquals(4, first.finalStage)
         assertEquals(1, first.sentenceIndex)
         assertEquals("hablo", first.sentence.form)
+        assertEquals("hablar", first.hint)
         assertEquals(0, second.sentenceIndex)
     }
 

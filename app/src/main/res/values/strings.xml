@@ -39,6 +39,7 @@
     <string name="training_prompt_recall">Wie heißt das auf %1$s?</string>
     <string name="training_prompt_recall_article">Mit Artikel</string>
     <string name="training_prompt_context">Welches Wort fehlt im Satz?</string>
+    <string name="training_gap_hint">(%1$s)</string>
     <string name="training_listen">Anhören</string>
     <string name="training_read_aloud">Vorlesen</string>
     <string name="training_known_already">Kenne ich schon</string>
