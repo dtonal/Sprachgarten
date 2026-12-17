@@ -6,6 +6,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,6 +22,8 @@ import de.dtonal.sprachgarten.core.ui.training.TrainingActions
 import de.dtonal.sprachgarten.core.ui.training.TrainingScreen
 import de.dtonal.sprachgarten.core.ui.training.TrainingUiState
 import de.dtonal.sprachgarten.core.ui.training.TrainingViewModel
+import de.dtonal.sprachgarten.core.ui.words.WordsScreen
+import de.dtonal.sprachgarten.core.ui.words.WordsViewModel
 import de.dtonal.sprachgarten.ui.theme.SprachgartenTheme
 
 @AndroidEntryPoint
@@ -28,14 +31,16 @@ class MainActivity : ComponentActivity() {
     private val startViewModel: StartViewModel by viewModels()
     private val licensesViewModel: LicensesViewModel by viewModels()
     private val trainingViewModel: TrainingViewModel by viewModels()
+    private val wordsViewModel: WordsViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             SprachgartenTheme {
-                // Three screens, so the training state and one flag are enough for the navigation.
+                // Four screens, so the training state and two flags are enough for the navigation.
                 var showLicenses by rememberSaveable { mutableStateOf(false) }
+                var showWords by rememberSaveable { mutableStateOf(false) }
                 val training by trainingViewModel.state.collectAsState()
                 when {
                     training != TrainingUiState.Idle -> {
@@ -73,6 +78,19 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
+                    showWords -> {
+                        BackHandler { showWords = false }
+                        // Loaded each time the overview is shown, so it includes the sessions since,
+                        // also when the screen comes back after the process was killed.
+                        LaunchedEffect(Unit) { wordsViewModel.refresh() }
+                        val state by wordsViewModel.state.collectAsState()
+                        WordsScreen(
+                            state = state,
+                            onSelectFilter = wordsViewModel::selectFilter,
+                            onBack = { showWords = false },
+                        )
+                    }
+
                     else -> {
                         val state by startViewModel.state.collectAsState()
                         StartScreen(
@@ -81,6 +99,7 @@ class MainActivity : ComponentActivity() {
                                 StartActions(
                                     onSelectBudget = startViewModel::selectBudget,
                                     onStartSession = { trainingViewModel.start(state.selectedBudgetMinutes) },
+                                    onShowWords = { showWords = true },
                                     onShowLicenses = { showLicenses = true },
                                 ),
                         )
