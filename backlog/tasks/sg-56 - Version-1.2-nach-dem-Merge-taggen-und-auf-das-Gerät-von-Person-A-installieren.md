@@ -1,9 +1,11 @@
 ---
 id: SG-56
 title: Version 1.2 nach dem Merge taggen und auf das Gerät von Person A installieren
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-17T13:20:23Z'
+updated_date: '2026-12-17T13:36:20Z'
 labels:
   - release
 milestone: m-1
@@ -43,3 +45,13 @@ Die APK wird privat im Ordner Sprachgarten-releases neben dem Projekt abgelegt (
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Release-APK auf main (a5ff00f) mit echtem Lexikon bauen, apksigner verify, aapt badging
+2. Tag v1.2 auf a5ff00f setzen und pushen
+3. APK als sprachgarten-1.2.apk in Sprachgarten-releases ablegen
+4. Gerät von Person A per adb install -r aktualisieren, Über die App und Lernstand prüfen
+5. Notizen, AC, Done als Backlog-Pflege auf main
+<!-- SECTION:PLAN:END -->
