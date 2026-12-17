@@ -69,9 +69,13 @@
     <string name="training_finished_time_up">Die gewählte Zeit ist um.</string>
     <string name="training_finished_by_learner">Du hast die Sitzung beendet.</string>
     <string name="training_finished_background">Die Sitzung wurde nach einer langen Pause beendet.</string>
-    <plurals name="training_finished_answers">
-        <item quantity="one">%1$d Antwort ist gespeichert.</item>
-        <item quantity="other">%1$d Antworten sind gespeichert.</item>
+    <plurals name="training_summary_practised">
+        <item quantity="one">Du hast %1$d Wort geübt.</item>
+        <item quantity="other">Du hast %1$d Wörter geübt.</item>
     </plurals>
+    <string name="training_summary_new">Neu gesät (%1$d)</string>
+    <string name="training_summary_mastered">Sitzt jetzt (%1$d)</string>
+    <string name="training_summary_need_practice">Braucht noch Übung (%1$d)</string>
+    <string name="training_summary_known_already">Schon gekannt (%1$d)</string>
     <string name="training_back_to_start">Zurück zum Start</string>
 </resources>

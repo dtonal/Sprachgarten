@@ -1,6 +1,7 @@
 package de.dtonal.sprachgarten.core.ui.training
 
 import android.content.res.Configuration
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -40,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -71,6 +73,8 @@ import de.dtonal.sprachgarten.core.model.PartOfSpeech
 import de.dtonal.sprachgarten.core.model.SessionEndReason
 import de.dtonal.sprachgarten.core.session.Exercise
 import de.dtonal.sprachgarten.core.session.ExerciseTask
+import de.dtonal.sprachgarten.core.session.SessionSummary
+import de.dtonal.sprachgarten.core.session.SummaryWord
 import de.dtonal.sprachgarten.core.ui.garden.Blossom
 import de.dtonal.sprachgarten.core.ui.garden.Sprout
 import de.dtonal.sprachgarten.core.ui.speech.SpeechHint
@@ -496,9 +500,13 @@ private fun Finished(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val summary = state.summary
     Column(
-        modifier = modifier.padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+        modifier =
+            modifier
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp, vertical = 32.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Blossom(size = 72.dp)
@@ -519,9 +527,74 @@ private fun Finished(
                 ),
             textAlign = TextAlign.Center,
         )
-        Text(pluralStringResource(R.plurals.training_finished_answers, state.answered, state.answered))
+        if (!summary.isEmpty) {
+            Text(
+                text =
+                    pluralStringResource(
+                        R.plurals.training_summary_practised,
+                        summary.practisedWords,
+                        summary.practisedWords,
+                    ),
+                style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Center,
+            )
+            SummarySection(
+                title = R.string.training_summary_new,
+                words = summary.newWords,
+                icon = { Sprout(size = 28.dp) },
+            )
+            SummarySection(
+                title = R.string.training_summary_mastered,
+                words = summary.nowMastered,
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                icon = { Blossom(size = 28.dp) },
+            )
+            SummarySection(
+                title = R.string.training_summary_need_practice,
+                words = summary.needPractice,
+                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+            )
+            SummarySection(
+                title = R.string.training_summary_known_already,
+                words = summary.knownAlready,
+                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            )
+        }
         Button(onClick = onClose, modifier = Modifier.heightIn(min = 52.dp)) {
             Text(stringResource(R.string.training_back_to_start))
+        }
+    }
+}
+
+/** One group of words in the summary, each with its meaning; nothing if [words] is empty. */
+@Composable
+private fun SummarySection(
+    @StringRes title: Int,
+    words: List<SummaryWord>,
+    modifier: Modifier = Modifier,
+    containerColor: Color = MaterialTheme.colorScheme.secondaryContainer,
+    icon: (@Composable () -> Unit)? = null,
+) {
+    if (words.isEmpty()) return
+    Surface(color = containerColor, shape = LeafShape, modifier = modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                icon?.invoke()
+                Text(
+                    text = stringResource(title, words.size),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+            words.forEach { word ->
+                Text(
+                    buildAnnotatedString {
+                        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(word.word) }
+                        append(" – ")
+                        append(word.meaning)
+                    },
+                )
+            }
         }
     }
 }
@@ -641,6 +714,33 @@ private fun GapPreview() {
                     locale = Locale.forLanguageTag("es-ES"),
                     specialCharacters = listOf("ñ", "á", "é", "í", "ó", "ú", "ü"),
                     speech = SpeechAvailability.AVAILABLE,
+                ),
+            actions = previewActions,
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun FinishedPreview() {
+    val casa = SummaryWord("es-000002", "la casa", "Haus")
+    val hablar = SummaryWord(previewEntry.id, "hablar", "sprechen")
+    SprachgartenTheme {
+        TrainingScreen(
+            state =
+                TrainingUiState.Finished(
+                    reason = SessionEndReason.COMPLETED,
+                    finishedForToday = false,
+                    summary =
+                        SessionSummary(
+                            answers = 9,
+                            practisedWords = 4,
+                            newWords = listOf(hablar),
+                            knownAlready = emptyList(),
+                            nowMastered = listOf(casa),
+                            needPractice = listOf(hablar, SummaryWord("es-000003", "el perro", "Hund")),
+                        ),
                 ),
             actions = previewActions,
         )

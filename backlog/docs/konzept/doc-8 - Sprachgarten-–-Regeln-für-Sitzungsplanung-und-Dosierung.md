@@ -150,8 +150,16 @@ Jede Antwort, auch die zweite oder dritte zum selben Eintrag am selben Tag, geht
 - Noch ausstehende Wiederholungen derselben Sitzung (S5) und nicht mehr erreichte geplante Übungen **entfallen**. Ein Eintrag mit „Again“ ist laut FSRS ohnehin bald wieder fällig, ein noch nicht gezeigtes neues Wort bleibt „unbekannt“.
 - Eine beendete Sitzung wird **nicht fortgesetzt**. Die nächste Sitzung wird mit dem dann aktuellen Stand neu geplant.
 - Alle Antworten einer abgebrochenen Sitzung zählen für Trefferquote (S4.1) und Tageslimit (S4.3) wie in einer regulären Sitzung.
+- **Zusammenfassung am Ende** (SG-49): Nach dem Ende einer Sitzung zeigt die App, was in ihr passiert ist, bevor sie zum Startbildschirm zurückkehrt. Das gilt für das reguläre Ende und für einen Abbruch, sobald mindestens eine Antwort gegeben wurde. Ein Abbruch ohne Antwort kehrt direkt zum Startbildschirm zurück. „Fertig für heute“ (S7) wird immer angezeigt, auch ohne Antwort. Die Zusammenfassung nennt:
+  - die Zahl der geübten Wörter (verschiedene Einträge mit mindestens einer Antwort),
+  - **neu gesät**: Wörter, die in der Sitzung ihren ersten Kontakt hatten (S5.2), ohne „Kenne ich schon“,
+  - **sitzt jetzt**: Wörter, die vor ihrer ersten Antwort der Sitzung nicht „sitzt“ waren und nach ihrer letzten „sitzt“ sind (doc-4 R5),
+  - **braucht noch Übung**: Wörter mit mindestens einer falschen Antwort in der Sitzung, auch wenn sie danach richtig beantwortet wurden,
+  - **schon gekannt**: Wörter, die mit „Kenne ich schon“ beantwortet wurden (doc-4 R4).
 
-**Begründung:** Auf dem Handy wird man oft unterbrochen. Sofortiges Speichern macht einen Abbruch folgenlos, und ein Neuplanen statt Fortsetzen hält die Logik einfach, weil sich die Fälligkeiten in der Zwischenzeit ändern (Entscheidung des Entwicklers).
+  Jedes Wort steht mit der Form aus den Übungen und seiner deutschen Hauptbedeutung da, in der Reihenfolge der ersten Antwort. Ein Wort kann in mehreren Gruppen stehen, z. B. ein neues Wort, das falsch beantwortet wurde. Leere Gruppen entfallen. Es gibt keine Punkte, Serien, Rekorde oder Vergleiche mit früheren Sitzungen (doc-2, Nicht-Ziele).
+
+**Begründung:** Auf dem Handy wird man oft unterbrochen. Sofortiges Speichern macht einen Abbruch folgenlos, und ein Neuplanen statt Fortsetzen hält die Logik einfach, weil sich die Fälligkeiten in der Zwischenzeit ändern (Entscheidung des Entwicklers). Die Zusammenfassung macht den Ertrag einer einzelnen Sitzung sichtbar (Rückmeldung von Person A, SG-49). Sie nennt nur Wörter und ihre Bedeutung, damit man sie noch einmal ansehen kann, und belohnt nichts.
 
 ## S7 – Budget übrig, aber nichts mehr geplant
 
