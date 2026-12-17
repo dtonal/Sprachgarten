@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T06:37:47Z'
-updated_date: '2026-12-17T11:00:56Z'
+updated_date: '2026-12-17T11:05:12Z'
 labels:
   - ui
   - lernlogik
@@ -81,6 +81,54 @@ Prüfung:
 - assembleDebug, testDebugUnitTest, spotlessCheck, lint grün.
 - Emulator (Pixel_8_API_35): Startbildschirm mit Schalter; Sitzung mit Ton (Hörübung nur hörbar), „Ohne Ton“ während der Hörübung eingeschaltet (Wort erscheint, Protokoll SOUND_OFF), wieder ausgeschaltet (Übung bleibt gezeigt, nächste ist Hörübung, Protokoll HEARD), Startbildschirm übernimmt den Stand, Sitzung mit „Ohne Ton“ vom Start aus (Stufe 2 gezeigt), nach Neustart der App ist der Ton wieder an. Screenshots im Scratchpad, nicht im Repo.
 - Die Lerner-DB des Emulators wurde vor der Installation gesichert und danach wiederhergestellt (Version 1), damit parallele Branches mit Version 1 nicht an einem Downgrade scheitern.
+
+### Review SG-51 (Projektmanager, 2026-12-17)
+
+Geprüft: Branch sg-51-sitzung-ohne-ton, Stand 095b30f
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis |
+
+Belege:
+- K1: Branch `sg-51-sitzung-ohne-ton`, ein Commit `095b30f SG-51: Sitzung ohne Ton ermöglichen` auf Basis `38d3ae3` (Backlog-Start).
+- K2: #1 Schalter in `StartScreen.kt` (SoundOffSwitch) und FilterChip in `TrainingScreen.kt`, gemeinsamer Zustand über `SoundSetting`; #2 `ExerciseBuilder.listening()` und `Choice.withoutSound()`, Test `stage 2 with the sound off is shown like stage 1 and graded as stage 2`; #3 `speakAutomatically()` für Stufe 1/2 und Stufe-4-Satz, Tests in `TrainingViewModelTest`; #4 Spalte `listening_mode` mit `Migration1To2` (ALTER TABLE ADD COLUMN), Schema `2.json`, Migrationstest prüft `listening_mode IS NULL` für Altdaten; #5 doc-4 R2 (zwei Fälle, nicht gespeichert) und R12; #6 Tests für Builder, Recorder, Repository, Migration, beide ViewModels, Texte `sound_off` und `start_sound_off_description` in `strings.xml`; #7 Emulator-Nachweis in den Notizen, Screenshots im Scratchpad.
+- K3: alle sechs DoD-Punkte abgehakt und belegt (Notizen, Abschnitt Prüfung; eigener Gradle-Lauf).
+- K4: eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` im Worktree: BUILD SUCCESSFUL, Exit-Code 0. Keine Änderungen an `.claude/hooks/` oder `tools/lexicon/`.
+- K5: Neue Logik in `core.session` (ExerciseBuilder, Choice.withoutSound), `core.learner` (AnswerRecorder) und `core.model` (ListeningMode) ist mit JVM-Tests abgedeckt, inkl. Kombination ohne Stimme und ohne Ton.
+- K6: `ListeningMode` in `core.model`, `SoundSetting` in `core.audio` ohne Android-Abhängigkeit; keine Imports aus `lang.es`/`lang.sv` in `core` (abgesehen von bestehenden Tests); Lerner-DB mit echter Migration, keine destruktive Rückfallebene; keine neuen Versionen außerhalb von `libs.versions.toml`.
+- K7: doc-4 R2 und R12 im selben Branch angepasst und in den Notizen begründet; rulesVersion bleibt unverändert, weil Bewertung und Schwellwerte gleich bleiben. Nicht gespeicherte Einstellung passt zu doc-10 D4.
+- K8: Anpassungen am Debug-Übungsbildschirm (`DebugExerciseViewModel.kt`, `DebugExercises.kt`) sind direkte Folge der API-Änderung (`audioOnly` -> `listening`) und in den Notizen genannt.
+- K9: Status Done, Assignee @claude, Plan, Notizen mit Entscheidungen und Final Summary vorhanden; Task-Datei im Diff. `git status` sauber.
+- K10: keine offenen Punkte, keine TODO/FIXME im Diff.
+- K11: Diff, Task-Datei und Commit-Nachricht ohne private Angaben oder Secrets; Rückmeldung nur als Person A bezeichnet.
+- K12: Noch kein PR vorhanden.
+
+Blockierend:
+keine
+
+Hinweise:
+- K13: `TrainingViewModel.answer()` (Zeile 277) setzt nach dem Speichern `question.copy(feedback = ...)` aus dem beim Tippen erfassten Zustand. Schaltet der Lernende im Zeitfenster zwischen Antwort und Speicherende den Chip „Ohne Ton“ um, überschreibt diese Zeile das von `setSoundOff()` gesetzte `soundOff` (und eine umgestellte Aufgabe) wieder mit dem alten Stand. Folge: Der Chip zeigt auf dem Rückmeldebildschirm kurz den falschen Zustand; `SoundSetting` selbst und die nächste Übung sind korrekt, das Protokoll nutzt ohnehin die erfasste Aufgabe. Geringe Auswirkung, gleiches Muster bestand schon für `speech`; bei Gelegenheit `mutableState.update { ... }` auf dem aktuellen Zustand verwenden.
+- K13: Zeigt `showSpeech()` eine Hörübung wegen fehlender Stimme als `NO_VOICE` an und schaltet der Lernende danach „Ohne Ton“ ein, bleibt sie nach `withoutSound()` bei `NO_VOICE` (bewusst so kommentiert in `ExerciseBuilder.kt`, Choice.withoutSound). doc-4 R2 sagt dagegen „Gelten beide Fälle zugleich, zählt im Antwortprotokoll Ohne Ton“. Fachlich vertretbar, weil der Grund für das Zeigen die fehlende Stimme war; die Formulierung in doc-4 könnte das auf den Zeitpunkt des Zeigens präzisieren. Reiner Informationshinweis.
+
+REVIEW-ERGEBNIS: BESTANDEN
+
+Nach dem Review (beide K13-Hinweise umgesetzt):
+- TrainingViewModel.answer() setzt die Rückmeldung jetzt per update auf den aktuellen Zustand, statt den beim Tippen festgehaltenen zu überschreiben. So geht ein während des Speicherns umgeschaltetes „Ohne Ton“ (oder eine neu geprüfte Stimme) nicht verloren.
+- doc-4 R2 präzisiert: Im Protokoll zählt der Grund, aus dem die Übung zuerst gezeigt wurde.
+- spotlessCheck, testDebugUnitTest, lint, assembleDebug danach erneut grün.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

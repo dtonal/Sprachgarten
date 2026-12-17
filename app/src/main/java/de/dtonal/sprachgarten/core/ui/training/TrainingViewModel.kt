@@ -274,7 +274,11 @@ class TrainingViewModel
                     val grade = builder.grade(task, input, current.answerLexicon)
                     record(current, task, input, grade)
                     if (run !== current) return@launch
-                    mutableState.value = question.copy(feedback = Feedback(input, grade))
+                    // On the current state: the sound may have been switched or the voice checked
+                    // while the answer was stored (SG-51).
+                    mutableState.update { state ->
+                        (state as? TrainingUiState.Question ?: question).copy(feedback = Feedback(input, grade))
+                    }
                     current.busy = false
                     // The sentence gave the solution away before; now it is read aloud (R8.1).
                     if (task is ExerciseTask.Gap) speakAutomatically(task.sentence.plainText)
