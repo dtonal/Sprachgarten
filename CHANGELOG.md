@@ -9,6 +9,7 @@ Jeder Task, der auf dem Gerät etwas spürbar ändert, trägt das unter „Noch 
 - Lückensätze zeigen hinter der Lücke die Grundform in Klammern, z. B. „Ayer ___ (hablar) con mi madre.“ So ist klar, welches Wort gesucht ist, auch wenn eine gebeugte Form verlangt wird (SG-46).
 - Am Ende einer Sitzung zeigt die App eine Zusammenfassung: wie viele Wörter geübt wurden, welche neu dazugekommen sind, welche jetzt sitzen und welche noch Übung brauchen, jeweils mit deutscher Bedeutung. Wird eine Sitzung ohne Antwort beendet, geht es direkt zurück zum Start (SG-49).
 - Der Bildschirm „Über die App“ (auf dem Startbildschirm „Version, Quellen und Lizenzen“) zeigt die Version der App und des Wortschatzes (SG-52).
+- Unter „Dein Garten“ führt „Meine Wörter ansehen“ zu einer Liste aller Wörter und Wendungen, die schon geübt werden, mit deutscher Bedeutung und dem Stand „im Training“ oder „sitzt“. Die Liste ist alphabetisch und lässt sich nach dem Stand filtern; sie dient nur zum Ansehen und ändert nichts am Lernstand (SG-50).
 
 ## 1.1 (Build 2) – 06.12.2026
 

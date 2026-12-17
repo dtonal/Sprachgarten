@@ -43,6 +43,7 @@ import java.util.Locale
 data class StartActions(
     val onSelectBudget: (Int) -> Unit,
     val onStartSession: () -> Unit,
+    val onShowWords: () -> Unit,
     val onShowLicenses: () -> Unit,
 )
 
@@ -82,7 +83,7 @@ fun StartScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            ProgressCard(progress = state.progress)
+            ProgressCard(progress = state.progress, onShowWords = actions.onShowWords)
             BudgetChoice(
                 budgetsMinutes = state.budgetsMinutes,
                 selectedMinutes = state.selectedBudgetMinutes,
@@ -108,11 +109,13 @@ fun StartScreen(
 
 /**
  * The progress as a garden bed (doc-9): the same two counts as numbers, with a bed that pictures
- * them. No streaks, points or rankings (doc-2, non-goals).
+ * them, and the way to the words behind them (SG-50). No streaks, points or rankings (doc-2,
+ * non-goals).
  */
 @Composable
 private fun ProgressCard(
     progress: LearningProgress?,
+    onShowWords: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Card(
@@ -144,6 +147,9 @@ private fun ProgressCard(
                     icon = { Blossom(size = 28.dp) },
                     modifier = Modifier.weight(1f),
                 )
+            }
+            TextButton(onClick = onShowWords, modifier = Modifier.align(Alignment.End)) {
+                Text(stringResource(R.string.start_show_words))
             }
         }
     }
@@ -217,7 +223,8 @@ private fun StartScreenPreview() {
                     progress = LearningProgress(inTraining = 42, mastered = 17),
                     speech = SpeechAvailability.MISSING_DATA,
                 ),
-            actions = StartActions(onSelectBudget = {}, onStartSession = {}, onShowLicenses = {}),
+            actions =
+                StartActions(onSelectBudget = {}, onStartSession = {}, onShowWords = {}, onShowLicenses = {}),
         )
     }
 }

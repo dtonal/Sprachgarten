@@ -1,11 +1,11 @@
 ---
 id: SG-50
 title: Übersicht der gelernten Wörter anzeigen
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T06:37:46Z'
-updated_date: '2026-12-17T09:01:27Z'
+updated_date: '2026-12-17T09:17:48Z'
 labels:
   - ui
   - rueckmeldung
@@ -32,23 +32,23 @@ Rahmen: Die Übersicht ist nur zum Ansehen; sie ändert keinen Lernstand und bie
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Vom Startbildschirm aus erreicht der Lernende eine Liste aller Wörter und Wendungen mit Lernstand, jeweils mit Anzeigeform (z. B. mit Artikel) und deutscher Hauptbedeutung
-- [ ] #2 Die Liste zeigt je Eintrag den Status (im Training oder sitzt) und lässt sich danach filtern oder gruppieren
-- [ ] #3 Einträge ohne Lernstand, veraltete Einträge und Einträge, deren ID im Lexikon fehlt, erscheinen nicht
-- [ ] #4 Die Übersicht ändert keinen Lernstand
-- [ ] #5 Die Liste bleibt auch mit mehreren hundert Einträgen flüssig bedienbar
-- [ ] #6 ViewModel und Zusammenführung von Lexikon und Lernstand sind mit Unit-Tests abgedeckt, UI-Texte stehen in strings.xml
-- [ ] #7 Im Emulator geprüft: leere Liste und Liste mit Wörtern in beiden Status, mit Screenshot-Nachweis
+- [x] #1 Vom Startbildschirm aus erreicht der Lernende eine Liste aller Wörter und Wendungen mit Lernstand, jeweils mit Anzeigeform (z. B. mit Artikel) und deutscher Hauptbedeutung
+- [x] #2 Die Liste zeigt je Eintrag den Status (im Training oder sitzt) und lässt sich danach filtern oder gruppieren
+- [x] #3 Einträge ohne Lernstand, veraltete Einträge und Einträge, deren ID im Lexikon fehlt, erscheinen nicht
+- [x] #4 Die Übersicht ändert keinen Lernstand
+- [x] #5 Die Liste bleibt auch mit mehreren hundert Einträgen flüssig bedienbar
+- [x] #6 ViewModel und Zusammenführung von Lexikon und Lernstand sind mit Unit-Tests abgedeckt, UI-Texte stehen in strings.xml
+- [x] #7 Im Emulator geprüft: leere Liste und Liste mit Wörtern in beiden Status, mit Screenshot-Nachweis
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 `./gradlew assembleDebug` baut fehlerfrei
-- [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
-- [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
-- [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
-- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
-- [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
+- [x] #1 `./gradlew assembleDebug` baut fehlerfrei
+- [x] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
+- [x] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
+- [x] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
+- [x] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [x] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -60,3 +60,23 @@ Rahmen: Die Übersicht ist nur zum Ansehen; sie ändert keinen Lernstand und bie
 4. Unit-Tests für WordOverview und WordsViewModel; Texte in strings.xml; CHANGELOG ergänzen.
 5. Build, Tests, spotlessCheck, lint; im Emulator leere Liste und Liste mit beiden Status prüfen (Screenshots).
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Umsetzung:
+- core.session.WordOverview führt Lernstand (allProgress) und aktive Einträge der Sprache (entriesByRank, wie ProgressOverview) über die Eintrags-ID zusammen. Nur IN_TRAINING und MASTERED; unbekannte, ignorierte, veraltete und im Lexikon fehlende IDs sowie andere Sprachen fallen weg. Anzeigeform über LanguageModule.displayForm, deutsche Hauptbedeutung.
+- Sortierung alphabetisch nach Lemma mit dem Collator der Sprache, nicht nach Anzeigeform (sonst stünden alle Nomen unter el/la). Führende Satzzeichen zählen nicht (¿qué tal? unter q); das fiel erst im Emulator auf.
+- core.ui.words: WordsViewModel (Filter Alle/Im Training/Sitzt mit Anzahl, refresh bei jedem Öffnen, damit neue Sitzungen enthalten sind) und WordsScreen (LazyColumn mit Keys für flüssiges Scrollen bei mehreren hundert Einträgen, Spross/Blüte nach doc-9 nur dekorativ, Status zusätzlich als Text, leerer Zustand). Keine Aktionen an den Einträgen.
+- Startbildschirm: Knopf „Meine Wörter ansehen“ in der Karte „Dein Garten“; MainActivity navigiert per Flag, Zurück per Pfeil und Systemgeste.
+- Tests: WordOverviewTest (5) und WordsViewModelTest (6), u. a. dass kein Lernstand geändert und nichts geloggt wird.
+
+Emulator (Pixel_8_API_35): Liste mit 81 Wörtern (79 im Training, 2 sitzen), Filter Sitzt, Scrollen und Zurück geprüft. Für die leere Liste wurden die App-Daten per run-as gesichert, mit pm clear geleert und danach wiederhergestellt (Prüfsummen der Lerner-DB identisch). Screenshots liegen nur lokal.
+Hinweis: Eine andere Sitzung nutzte den Emulator parallel (Debug-Übungen); zwei Taps dieser Prüfung landeten dort, bevor das auffiel.
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Neue Übersicht „Meine Wörter“, vom Startbildschirm aus erreichbar: alle Wörter und Wendungen mit Lernstand, mit Anzeigeform, deutscher Hauptbedeutung und Status, alphabetisch und nach Status filterbar. Reine Leseansicht; Lexikon und Lernstand nur über die Eintrags-ID verbunden. WordOverview (core.session), WordsViewModel und WordsScreen (core.ui.words), Unit-Tests für beide, Strings in strings.xml, CHANGELOG ergänzt. Build, Unit-Tests, spotlessCheck und lint grün; im Emulator leere Liste und Liste mit beiden Status geprüft.
+<!-- SECTION:FINAL_SUMMARY:END -->
