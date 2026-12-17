@@ -7,7 +7,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T06:27:24Z'
-updated_date: '2026-12-17T09:16:24Z'
+updated_date: '2026-12-17T09:19:46Z'
 labels:
   - lexikon
   - lernlogik
@@ -170,6 +170,8 @@ Belege und Prüfungen:
 - K13: Kein Programmcode im Diff.
 
 REVIEW-ERGEBNIS: BESTANDEN
+
+Entscheidung des Entwicklers (17.12.2026): Die Sätze mit haber bleiben, die Stichprobe der neuen Sätze ist in Ordnung. Für das schwedische Probepaket gibt es keinen Folge-Task, weil Schwedisch in der App vollständig ausgeblendet ist.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
