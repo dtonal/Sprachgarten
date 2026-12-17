@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-05T17:45:30Z'
-updated_date: '2026-12-17T11:51:59Z'
+updated_date: '2026-12-17T11:52:57Z'
 labels:
   - app
   - audio
@@ -104,6 +104,39 @@ Belege: `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=
 REVIEW-ERGEBNIS: BESTANDEN
 
 Nach dem Review: K13-Hinweis 1 behoben. Der Fehler beim Sprechen liegt jetzt in `Run.speechError` und wird von showNext von dort gelesen, nicht mehr aus der beim Tippen gelesenen Frage. Ein Fehler, der ankommt, während die nächste Aufgabe gebaut wird, geht so nicht mehr verloren. onForeground setzt ihn zurück. Build, Unit-Tests, spotlessCheck und lint erneut grün. Hinweis 2 (Stufe 1 versucht weiter automatisch vorzulesen) bleibt bewusst so.
+
+### Review SG-38 (Projektmanager, 2026-12-17)
+
+Geprüft: Branch sg-38-synthesefehler, Stand a3a9ccb
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K13: Der Hinweis aus dem Review zu 24017c4 ist behoben. `showSpeechError` schreibt den Fehler zuerst nach `Run.speechError` (TrainingViewModel.kt Z. 426-427), `showNext` liest ihn erst beim Bauen der Aufgabe (Z. 366) und beim Setzen des Zustands (Z. 379). Zwischen beiden Stellen liegt kein Suspend-Punkt (`ExerciseBuilder.build` ist nicht `suspend`, ExerciseBuilder.kt Z. 133), Aufgabe und Hinweis sind also konsistent. `onForeground` setzt `Run.speechError` und den angezeigten Fehler zurück (Z. 276-277), `knownAlready` und `next` übergeben keinen Fehler mehr. Für den behobenen Zeitablauf gibt es keinen eigenen Test; die vier bestehenden Fälle in TrainingViewModelTest.kt (Z. 626-680) decken das Verhalten weiter ab. Reine Information.
+- K13: Restfenster in `onForeground`: Ein Fehler, der während `speech.availability(...)` (Z. 275) ankommt, wird in Z. 276 gleich wieder vergessen. Praktisch kaum erreichbar, weil `onBackground` vorher `speech.stop()` aufruft und ein gestopptes Vorlesen mit onStop statt onError endet; das nächste automatische Vorlesen würde den Fehler erneut melden. Reine Information, kein Entscheidungsbedarf.
+- K13: Stufe 1 versucht nach einem Fehler weiter automatisch vorzulesen (Z. 382). In den Notizen als bewusst begründet; reine Information.
+- K2: AC #4 mit einer vorübergehenden, nicht committeten schwedischen Netzwerk-Stimme geprüft (Fehlercode -4 = FAILED); die Texte für NEEDS_NETWORK und NOT_INSTALLED_YET sind nur über die Unit-Tests der Abbildung abgedeckt. In den Notizen begründet, AC nennt die Prüfung als Beispiel; reine Information.
+
+Belege: `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` im Worktree auf a3a9ccb: BUILD SUCCESSFUL. Der Nachbesserungs-Commit a3a9ccb ändert nur TrainingViewModel.kt und die Task-Datei, Commit-Nachricht im Format `SG-38: <Titel>`. Android-TTS-Typen weiter nur in core.audio, UI-Texte in strings.xml. Task Done, AC und DoD abgehakt, Nachbesserung in den Notizen beschrieben. Kein PR vorhanden (`gh pr list --head sg-38-synthesefehler` leer). git status sauber.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
