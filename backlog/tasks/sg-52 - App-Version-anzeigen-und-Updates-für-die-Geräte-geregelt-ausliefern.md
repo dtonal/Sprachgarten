@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T08:10:28Z'
-updated_date: '2026-12-17T08:22:04Z'
+updated_date: '2026-12-17T08:23:39Z'
 labels:
   - release
   - ui
@@ -87,6 +87,38 @@ Wo die Version angezeigt wird (z. B. Startbildschirm oder Quellen und Lizenzen) 
 - Ergebnis: Die nächste Auslieferung (1.2, Build 3) ist mit dem Datenstand auf dem Gerät von Person A verträglich.
 
 Prüfungen: assembleDebug, testDebugUnitTest, spotlessCheck, lint fehlerfrei; Lexikon-Tests (77) grün mit der venv aus tools/lexicon/README.md. Emulator (Pixel_8_API_35, Debug-APK mit echtem Lexikon): Startbildschirm zeigt „Version, Quellen und Lizenzen“, „Über die App“ zeigt „App: Version 1.1 (Build 2)“ und „Wortschatz: Version 2“, Screenshots lokal im Scratchpad.
+
+### Review SG-52 (Projektmanager, 2026-12-17)
+
+Geprüft: Branch sg-52-app-version, Stand cb7a426
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | Hinweis |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | Hinweis |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K4: `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` im Worktree: BUILD SUCCESSFUL. Die Lexikon-Tests (`python -m unittest discover -s tools/lexicon`) konnte der Reviewer nicht aussagekräftig ausführen: Der erlaubte System-Python hat kein jsonschema (ModuleNotFoundError in validate.py:29), der Aufruf über die venv wird vom Bash-Wächter blockiert. Grundlage für tools/ sind damit nur die Notiz der Umsetzung (77 Tests grün mit venv) und später der CI-Check des PRs; vor dem Merge `gh pr checks` ansehen.
+- K10: Die Notizen nennen die nächste Auslieferung (1.2, Build 3) als eigenen Task, im Branch-Stand findet `backlog search Auslieferung` aber keinen solchen Task. Kein Teil eines Akzeptanzkriteriums, daher nur Hinweis; bei Bedarf auf main anlegen.
+- K13: PackageAppVersionRepository.appVersion() (core/data/app/AppVersion.kt:29) ist nicht suspend und ruft getPackageInfo im viewModelScope auf dem Main-Thread auf (LicensesViewModel.kt, init). Das ist ein kurzer Binder-Aufruf, kein Datenbank- oder Dateizugriff, also kein Befund nach K13-B; Performance-Hinweis ohne Entscheidungsbedarf. Außerdem ist getPackageInfo(String, Int) seit API 33 veraltet; bei minSdk 35 wäre die Variante mit PackageInfoFlags.of(0) möglich. Die Erweiterung von P2 in tools/lexicon/lexicon_tools/database.py:213 ist korrekt: previous.ids enthält nur Einträge der vorigen App-Datei (aktiv oder veraltet), raw-Einträge der vorigen Datei sind dort nicht enthalten und lösen den Fehler daher nicht aus; der neue Test in test_database.py:244 deckt den Fall ab.
+
+Anmerkungen ohne Befund: Plan-Schritt 5 (versionCode 3) ist bewusst nicht umgesetzt und in den Notizen begründet (doc-10 A1). doc-7 F8 P2 ist im selben Branch angepasst und im Status-Kopf vermerkt. Der in doc-10 A4 genannte Commit 9abb2e8 ist der Merge von SG-28. Die PR-Einstufung (nicht low-risk wegen CLAUDE.md und CHANGELOG.md) ist nach doc-5 K12 richtig.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
