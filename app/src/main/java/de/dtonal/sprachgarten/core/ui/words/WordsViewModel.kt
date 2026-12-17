@@ -9,6 +9,7 @@ import de.dtonal.sprachgarten.core.session.WordOverview
 import de.dtonal.sprachgarten.core.ui.LearningLanguage
 import de.dtonal.sprachgarten.lang.api.LanguageModule
 import de.dtonal.sprachgarten.lang.api.LanguageModules
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -48,8 +49,8 @@ data class WordsUiState(
 
 /**
  * Overview of the words with learning progress in the language taught (SG-50). It only reads: no
- * action here changes the learning progress. The list is loaded through [refresh] each time the
- * overview is opened, so it includes the sessions since.
+ * action here changes the learning progress. The screen loads the list through [refresh] each time it
+ * is shown, so it includes the sessions since.
  */
 @HiltViewModel
 class WordsViewModel
@@ -63,12 +64,19 @@ class WordsViewModel
         private val mutableState = MutableStateFlow(WordsUiState())
         val state: StateFlow<WordsUiState> = mutableState.asStateFlow()
 
-        /** Loads the words again; the previous list stays visible meanwhile. */
+        private var loading: Job? = null
+
+        /**
+         * Loads the words again; the previous list stays visible meanwhile. A load still running is
+         * cancelled, so an older result never replaces a newer one.
+         */
         fun refresh() {
-            viewModelScope.launch {
-                val words = overview.learnedWords(language)
-                mutableState.update { it.copy(words = words) }
-            }
+            loading?.cancel()
+            loading =
+                viewModelScope.launch {
+                    val words = overview.learnedWords(language)
+                    mutableState.update { it.copy(words = words) }
+                }
         }
 
         fun selectFilter(filter: WordFilter) {

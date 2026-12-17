@@ -6,6 +6,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -79,6 +80,9 @@ class MainActivity : ComponentActivity() {
 
                     showWords -> {
                         BackHandler { showWords = false }
+                        // Loaded each time the overview is shown, so it includes the sessions since,
+                        // also when the screen comes back after the process was killed.
+                        LaunchedEffect(Unit) { wordsViewModel.refresh() }
                         val state by wordsViewModel.state.collectAsState()
                         WordsScreen(
                             state = state,
@@ -95,11 +99,7 @@ class MainActivity : ComponentActivity() {
                                 StartActions(
                                     onSelectBudget = startViewModel::selectBudget,
                                     onStartSession = { trainingViewModel.start(state.selectedBudgetMinutes) },
-                                    onShowWords = {
-                                        // Loaded on each opening, so it includes the sessions since.
-                                        wordsViewModel.refresh()
-                                        showWords = true
-                                    },
+                                    onShowWords = { showWords = true },
                                     onShowLicenses = { showLicenses = true },
                                 ),
                         )
