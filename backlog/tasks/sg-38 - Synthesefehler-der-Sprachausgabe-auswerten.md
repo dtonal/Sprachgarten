@@ -1,9 +1,11 @@
 ---
 id: SG-38
 title: Synthesefehler der Sprachausgabe auswerten
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-05T17:45:30Z'
+updated_date: '2026-12-17T11:37:29Z'
 labels:
   - app
   - audio
@@ -42,3 +44,14 @@ Aufgefallen im Review von SG-24 (K10).
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. core.audio: neues Enum `SpeechError` (NEEDS_NETWORK, NOT_INSTALLED_YET, FAILED) und `SpeechOutput.errors: Flow<SpeechError>` für Fehler, die die Engine erst während der Synthese meldet.
+2. SystemSpeechOutput: beim Start der Engine einen `UtteranceProgressListener` setzen; `onError(id, code)` über die reine Funktion `speechErrorOf(code)` abbilden und in einen `MutableSharedFlow` (Puffer, ältestes verwerfen) geben. Android-Typen bleiben in core.audio.
+3. TrainingViewModel sammelt `errors`: `TrainingUiState.Question.speechError` wird gesetzt, eine Hör-Aufgabe der Stufe 2 wird wie Stufe 1 gezeigt (NO_VOICE, doc-4 R2), und bis zur nächsten Prüfung beim Zurückkehren in den Vordergrund baut der Übungsleiter Aufgaben ohne Hören (speechAvailable = false). Vorlesen auf Wunsch bleibt möglich.
+4. SpeechHint bekommt den Fehler und zeigt einen eigenen Hinweis (strings.xml), der Vorrang vor dem Verfügbarkeitshinweis hat.
+5. Tests: Abbildung der Fehlercodes (SpeechErrorTest), TrainingViewModelTest für Hinweis, Stufe 2 ohne Ton, Folgeaufgaben und Zurücksetzen bei onForeground; FakeSpeechOutput um `errors` erweitern.
+6. Emulator: Fehler während der Synthese erzwingen (z. B. Engine-Prozess während des Vorlesens beenden oder Netzwerk-Stimme im Flugmodus) und Hinweis per Screenshot prüfen. CHANGELOG ergänzen.
+<!-- SECTION:PLAN:END -->
