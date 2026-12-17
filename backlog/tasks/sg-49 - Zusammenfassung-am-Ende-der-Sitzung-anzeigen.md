@@ -1,9 +1,11 @@
 ---
 id: SG-49
 title: Zusammenfassung am Ende der Sitzung anzeigen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-17T06:37:43Z'
+updated_date: '2026-12-17T08:32:51Z'
 labels:
   - ui
   - rueckmeldung
@@ -48,3 +50,13 @@ Rahmen: Keine Gamification (doc-2 Abschnitt 4, Nicht-Ziele): keine Punkte, Strea
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. core.session: reine Klasse SessionSummary/SessionSummaryCollector, sammelt je Antwort Eintrag, Wort, Bedeutung, Ergebnis, Kontakt und Status vorher/nachher; liefert neu begonnene Wörter, falsch beantwortete Wörter (noch üben), Wörter, die jetzt sitzen, und die Zahl geübter Wörter. Unit-Tests.
+2. TrainingViewModel: Collector pro Sitzung füttern (Status aus AnswerRecorder), Finished trägt die Zusammenfassung. Abbruch (Lernender oder Hintergrund) ohne Antwort: direkt Idle.
+3. TrainingScreen: Finished-Bildschirm zur Zusammenfassung im Garten-Stil ausbauen (doc-9), scrollbar, Texte in strings.xml, keine Punkte/Streaks.
+4. ViewModel-Tests erweitern, doc-8 S6 ergänzen, CHANGELOG.
+5. Build, Tests, spotless, lint; Emulator mit Screenshot nach Budgetende und nach Abbruch.
+<!-- SECTION:PLAN:END -->
