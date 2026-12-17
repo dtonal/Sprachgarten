@@ -185,7 +185,7 @@ private fun Question(
                 Text(stringResource(R.string.training_next))
             }
         }
-        SpeechHint(availability = state.speech, locale = state.locale)
+        SpeechHint(availability = state.speech, locale = state.locale, error = state.speechError)
     }
 }
 

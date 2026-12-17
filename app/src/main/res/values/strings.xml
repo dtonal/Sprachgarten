@@ -23,6 +23,9 @@
     <string name="speech_hint_missing_data">Die Stimme für %1$s ist nicht installiert. Sie lässt sich in den Android-Einstellungen unter Sprachausgabe installieren. Bis dahin geht das Training ohne Ton weiter.</string>
     <string name="speech_hint_not_supported">Die Sprachausgabe des Geräts unterstützt %1$s nicht. In den Android-Einstellungen unter Sprachausgabe lässt sich eine andere Engine wählen. Bis dahin geht das Training ohne Ton weiter.</string>
     <string name="speech_hint_unavailable">Die Sprachausgabe des Geräts ist gerade nicht verfügbar. Das Training geht ohne Ton weiter.</string>
+    <string name="speech_error_needs_network">Die Stimme für %1$s braucht eine Internetverbindung und konnte deshalb nichts vorlesen. In den Android-Einstellungen unter Sprachausgabe lässt sich die Stimme fürs Gerät herunterladen. Bis dahin geht das Training ohne Ton weiter.</string>
+    <string name="speech_error_not_installed_yet">Die Stimme für %1$s wird gerade noch installiert und konnte deshalb nichts vorlesen. Bis dahin geht das Training ohne Ton weiter.</string>
+    <string name="speech_error_failed">Die Sprachausgabe konnte nichts vorlesen. Das Training geht ohne Ton weiter.</string>
     <string name="show_licenses">Version, Quellen und Lizenzen</string>
     <string name="navigate_back">Zurück</string>
     <string name="licenses_title">Über die App</string>

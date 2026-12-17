@@ -1,7 +1,9 @@
 package de.dtonal.sprachgarten.core.ui
 
 import de.dtonal.sprachgarten.core.audio.SpeechAvailability
+import de.dtonal.sprachgarten.core.audio.SpeechError
 import de.dtonal.sprachgarten.core.audio.SpeechOutput
+import kotlinx.coroutines.flow.MutableSharedFlow
 import java.util.Locale
 
 /** Speech output that records what it is asked to check and to speak. */
@@ -30,5 +32,12 @@ internal class FakeSpeechOutput : SpeechOutput {
 
     override fun stop() {
         stopped++
+    }
+
+    override val errors = MutableSharedFlow<SpeechError>(extraBufferCapacity = 8)
+
+    /** The engine reports [error] while speaking, after [speak] has returned (SG-38). */
+    fun failWhileSpeaking(error: SpeechError) {
+        check(errors.tryEmit(error))
     }
 }

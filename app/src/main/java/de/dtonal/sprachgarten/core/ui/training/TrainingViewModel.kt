@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.dtonal.sprachgarten.core.audio.SoundSetting
 import de.dtonal.sprachgarten.core.audio.SpeechAvailability
+import de.dtonal.sprachgarten.core.audio.SpeechError
 import de.dtonal.sprachgarten.core.audio.SpeechOutput
 import de.dtonal.sprachgarten.core.data.learner.LearningProgressRepository
 import de.dtonal.sprachgarten.core.data.lexicon.LexiconRepository
@@ -54,6 +55,8 @@ sealed interface TrainingUiState {
      * @property feedback the graded answer, null while the exercise waits for one
      * @property specialCharacters extra keys for typing in the language taught
      * @property speech null until checked; anything but available shows a hint
+     * @property speechError the engine failed while speaking (SG-38): shows a hint, and until the
+     *   voice is checked again the exercises are not only heard
      * @property soundOff the learner has switched the sound off (SG-51): nothing is played
      *   automatically, reading aloud on request stays possible
      */
@@ -64,6 +67,7 @@ sealed interface TrainingUiState {
         val feedback: Feedback? = null,
         val speech: SpeechAvailability? = null,
         val soundOff: Boolean = false,
+        val speechError: SpeechError? = null,
     ) : TrainingUiState {
         /** Whether the learner can have something read aloud now (doc-4 R8.1: stage 4 only afterwards). */
         val canReadAloud: Boolean
@@ -128,6 +132,10 @@ class TrainingViewModel
 
         private var run: Run? = null
 
+        init {
+            viewModelScope.launch { speech.errors.collect(::showSpeechError) }
+        }
+
         /** Everything a running session needs; dropped when it ends. */
         private class Run(
             val session: TrainingSession,
@@ -144,6 +152,12 @@ class TrainingViewModel
 
             /** The answer being stored, if any; the end waits for it so the summary includes it. */
             var recording: Job? = null
+
+            /**
+             * The last error while speaking, until the voice is checked again (SG-38). Kept here, not
+             * only on screen, so an error that arrives while the next exercise is built is not lost.
+             */
+            var speechError: SpeechError? = null
         }
 
         /** Plans a session of [budgetMinutes] and shows its first exercise. Ignored while one runs. */
@@ -248,7 +262,8 @@ class TrainingViewModel
         /**
          * The app came back; after more than the timeout in the background the session ends (S6).
          * Otherwise the voice is checked again, since it may have been installed or removed
-         * meanwhile (SG-37); the following exercises use the new result.
+         * meanwhile (SG-37); the following exercises use the new result. An error while speaking
+         * is forgotten then: the learner may have fixed its cause in the settings (SG-38).
          */
         fun onForeground() {
             val current = run ?: return
@@ -256,7 +271,12 @@ class TrainingViewModel
                 viewModelScope.launch { finish(current, SessionEndReason.BACKGROUND_TIMEOUT) }
                 return
             }
-            viewModelScope.launch { showSpeech(speech.availability(language.locale)) }
+            viewModelScope.launch {
+                val availability = speech.availability(language.locale)
+                current.speechError = null
+                mutableState.update { state -> (state as? TrainingUiState.Question)?.copy(speechError = null) ?: state }
+                showSpeech(availability)
+            }
         }
 
         override fun onCleared() {
@@ -342,7 +362,8 @@ class TrainingViewModel
                     progress = progress.progress(entry.id),
                     language = language,
                     candidates = current.entries.values,
-                    speechAvailable = availability?.canSpeak == true,
+                    // After an error while speaking, nothing is only heard until the next check (SG-38).
+                    speechAvailable = availability?.canSpeak == true && current.speechError == null,
                     soundOff = soundSetting.soundOff.value,
                     lastSentenceIndex = current.lastSentence[entry.id],
                 )
@@ -355,6 +376,7 @@ class TrainingViewModel
                     specialCharacters = language.specialCharacters,
                     speech = availability,
                     soundOff = soundSetting.soundOff.value,
+                    speechError = current.speechError,
                 )
             // Stage 1 is seen and heard, stage 2 only heard (doc-2 #6).
             if (task is ExerciseTask.Choice) speakAutomatically(task.wordSpeech)
@@ -393,6 +415,22 @@ class TrainingViewModel
 
         private fun speak(text: String) {
             viewModelScope.launch { showSpeech(speech.speak(text, language.locale)) }
+        }
+
+        /**
+         * Shows that the engine failed while speaking (SG-38). Nothing was heard, so a stage-2
+         * exercise only heard so far is shown like stage 1 (doc-4 R2). Outside a session the error
+         * is dropped: the next session checks the voice anyway.
+         */
+        private fun showSpeechError(error: SpeechError) {
+            val current = run ?: return
+            current.speechError = error
+            mutableState.update { state ->
+                if (state !is TrainingUiState.Question) return@update state
+                val task = state.task
+                val shown = if (task is ExerciseTask.Choice) task.withoutSound(ListeningMode.NO_VOICE) else task
+                state.copy(task = shown, speechError = error)
+            }
         }
 
         /** Shows the latest [availability] with the exercise on screen, if any. */

@@ -2,11 +2,16 @@ package de.dtonal.sprachgarten.core.audio
 
 import android.content.Context
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import android.speech.tts.Voice
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -32,6 +37,14 @@ internal class SystemSpeechOutput
         private val mutex = Mutex()
         private var engine: TextToSpeech? = null
         private val utterances = AtomicInteger()
+
+        // The engine calls the listener on its own thread; tryEmit never blocks it.
+        private val mutableErrors =
+            MutableSharedFlow<SpeechError>(
+                extraBufferCapacity = ERROR_BUFFER,
+                onBufferOverflow = BufferOverflow.DROP_OLDEST,
+            )
+        override val errors: Flow<SpeechError> = mutableErrors.asSharedFlow()
 
         override suspend fun availability(locale: Locale): SpeechAvailability =
             withEngine { tts -> voiceFor(tts, locale).availability }
@@ -87,6 +100,7 @@ internal class SystemSpeechOutput
             val status = CompletableDeferred<Int>()
             val tts = TextToSpeech(context) { status.complete(it) }
             return if (withTimeoutOrNull(START_TIMEOUT_MILLIS) { status.await() } == TextToSpeech.SUCCESS) {
+                tts.setOnUtteranceProgressListener(ErrorListener())
                 tts
             } else {
                 tts.shutdown()
@@ -137,10 +151,33 @@ internal class SystemSpeechOutput
             )
         }
 
+        /**
+         * Passes on errors during the synthesis (SG-38). An utterance replaced by the next one ends
+         * with onStop, not onError, so it is no error here.
+         */
+        private inner class ErrorListener : UtteranceProgressListener() {
+            override fun onStart(utteranceId: String?) = Unit
+
+            override fun onDone(utteranceId: String?) = Unit
+
+            override fun onError(
+                utteranceId: String?,
+                errorCode: Int,
+            ) {
+                mutableErrors.tryEmit(speechErrorOf(errorCode))
+            }
+
+            @Deprecated("Replaced by onError(String, Int) in API 21; still abstract, so it must be implemented.")
+            override fun onError(utteranceId: String?) {
+                mutableErrors.tryEmit(SpeechError.FAILED)
+            }
+        }
+
         private fun nextUtteranceId(): String = "sprachgarten-${utterances.incrementAndGet()}"
 
         private companion object {
             const val START_TIMEOUT_MILLIS = 5_000L
+            const val ERROR_BUFFER = 8
 
             /** Not public in the Android API; set by the framework on voices made for setLanguage. */
             const val FEATURE_LEGACY_SET_LANGUAGE = "legacySetLanguageVoice"
@@ -159,4 +196,12 @@ internal fun speechAvailabilityOf(languageResult: Int): SpeechAvailability =
         TextToSpeech.LANG_MISSING_DATA -> SpeechAvailability.MISSING_DATA
         TextToSpeech.LANG_NOT_SUPPORTED -> SpeechAvailability.NOT_SUPPORTED
         else -> SpeechAvailability.UNAVAILABLE
+    }
+
+/** Maps an error code of [UtteranceProgressListener.onError] to [SpeechError] (SG-38). */
+internal fun speechErrorOf(errorCode: Int): SpeechError =
+    when (errorCode) {
+        TextToSpeech.ERROR_NETWORK, TextToSpeech.ERROR_NETWORK_TIMEOUT -> SpeechError.NEEDS_NETWORK
+        TextToSpeech.ERROR_NOT_INSTALLED_YET -> SpeechError.NOT_INSTALLED_YET
+        else -> SpeechError.FAILED
     }
