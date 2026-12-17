@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-17T13:20:23Z'
-updated_date: '2026-12-17T13:36:20Z'
+updated_date: '2026-12-17T18:00:19Z'
 labels:
   - release
 milestone: m-1
@@ -30,9 +30,9 @@ Die APK wird privat im Ordner Sprachgarten-releases neben dem Projekt abgelegt (
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Release-APK vom gemergten Stand auf main gebaut (assembleRelease mit echtem Lexikon), apksigner verify bestanden
-- [ ] #2 Tag v1.2 auf den Merge-Commit von SG-55 gesetzt und gepusht
-- [ ] #3 APK als sprachgarten-1.2.apk im privaten Ordner Sprachgarten-releases neben dem Projekt abgelegt, nicht veröffentlicht
+- [x] #1 Release-APK vom gemergten Stand auf main gebaut (assembleRelease mit echtem Lexikon), apksigner verify bestanden
+- [x] #2 Tag v1.2 auf den Merge-Commit von SG-55 gesetzt und gepusht
+- [x] #3 APK als sprachgarten-1.2.apk im privaten Ordner Sprachgarten-releases neben dem Projekt abgelegt, nicht veröffentlicht
 - [ ] #4 Auf dem Gerät von Person A per adb install -r ohne Deinstallation installiert; Über die App zeigt Version 1.2 (Build 3) und Wortschatz Version 3, der Lernstand ist erhalten
 <!-- AC:END -->
 
@@ -55,3 +55,9 @@ Die APK wird privat im Ordner Sprachgarten-releases neben dem Projekt abgelegt (
 4. Gerät von Person A per adb install -r aktualisieren, Über die App und Lernstand prüfen
 5. Notizen, AC, Done als Backlog-Pflege auf main
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-17: Release-APK auf main a5ff00f (Merge von SG-55) mit assembleRelease und echtem Lexikon gebaut. apksigner verify gültig, gleicher Zertifikats-Digest wie die im Emulator getestete APK aus SG-55. aapt: versionCode 3, versionName 1.2, keine Internet-Berechtigung; lexicon_info Version 3. Tag v1.2 auf a5ff00f gesetzt und gepusht. APK als sprachgarten-1.2.apk im privaten Ordner Sprachgarten-releases neben dem Projekt abgelegt, nicht veröffentlicht.
+<!-- SECTION:NOTES:END -->
