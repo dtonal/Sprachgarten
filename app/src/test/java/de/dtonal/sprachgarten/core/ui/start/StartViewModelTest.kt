@@ -1,5 +1,6 @@
 package de.dtonal.sprachgarten.core.ui.start
 
+import de.dtonal.sprachgarten.core.audio.SoundSetting
 import de.dtonal.sprachgarten.core.audio.SpeechAvailability
 import de.dtonal.sprachgarten.core.model.EntryProgress
 import de.dtonal.sprachgarten.core.model.LearningStatus
@@ -23,6 +24,8 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.util.Locale
@@ -30,6 +33,7 @@ import java.util.Locale
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class StartViewModelTest {
     private val speech = FakeSpeechOutput()
+    private val soundSetting = SoundSetting()
     private val spanish = Locale.forLanguageTag("es-ES")
     private val progress = FakeProgress()
     private val lexicon = FakeLexicon((1..5).map { lexiconEntry(esId(it), rank = it) } + lexiconEntry("sv-000001", 1))
@@ -124,10 +128,35 @@ internal class StartViewModelTest {
             assertEquals(listOf(spanish, spanish, spanish), speech.checked)
         }
 
+    @Test
+    fun `sound is on until the learner switches it off`() =
+        runTest {
+            val viewModel = viewModel()
+            assertFalse(viewModel.state.value.soundOff)
+
+            viewModel.setSoundOff(true)
+
+            assertTrue(viewModel.state.value.soundOff)
+            assertTrue(soundSetting.soundOff.value)
+            viewModel.setSoundOff(false)
+            assertFalse(viewModel.state.value.soundOff)
+        }
+
+    @Test
+    fun `follows the sound switched during a session`() =
+        runTest {
+            val viewModel = viewModel()
+
+            soundSetting.setSoundOff(true)
+
+            assertTrue(viewModel.state.value.soundOff)
+        }
+
     private fun viewModel(rules: SessionRules = SessionRules.DEFAULT) =
         StartViewModel(
             overview = ProgressOverview(progress, lexicon),
             speech = speech,
+            soundSetting = soundSetting,
             rules = rules,
             languageModules = LanguageModules(setOf(SpanishLanguageModule)),
         )

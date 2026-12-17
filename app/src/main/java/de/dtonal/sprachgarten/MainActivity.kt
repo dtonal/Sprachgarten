@@ -64,6 +64,7 @@ class MainActivity : ComponentActivity() {
                                     onReadAloud = viewModel::readAloud,
                                     onEnd = viewModel::end,
                                     onClose = close,
+                                    onSetSoundOff = viewModel::setSoundOff,
                                 ),
                         )
                     }
@@ -98,6 +99,7 @@ class MainActivity : ComponentActivity() {
                             actions =
                                 StartActions(
                                     onSelectBudget = startViewModel::selectBudget,
+                                    onSetSoundOff = startViewModel::setSoundOff,
                                     onStartSession = { trainingViewModel.start(state.selectedBudgetMinutes) },
                                     onShowWords = { showWords = true },
                                     onShowLicenses = { showLicenses = true },

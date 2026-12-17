@@ -22,6 +22,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -91,6 +92,8 @@ data class TrainingActions(
     val onReadAloud: () -> Unit,
     val onEnd: () -> Unit,
     val onClose: () -> Unit,
+    /** Switches "ohne Ton" (SG-51); without it the switch is not shown. */
+    val onSetSoundOff: ((Boolean) -> Unit)? = null,
 )
 
 /**
@@ -110,7 +113,16 @@ fun TrainingScreen(
             if (state is TrainingUiState.Question) {
                 TopAppBar(
                     title = { Text(stringResource(stageName(state.task.stage))) },
-                    actions = { TextButton(onClick = actions.onEnd) { Text(stringResource(R.string.training_end)) } },
+                    actions = {
+                        actions.onSetSoundOff?.let { onSetSoundOff ->
+                            FilterChip(
+                                selected = state.soundOff,
+                                onClick = { onSetSoundOff(!state.soundOff) },
+                                label = { Text(stringResource(R.string.sound_off)) },
+                            )
+                        }
+                        TextButton(onClick = actions.onEnd) { Text(stringResource(R.string.training_end)) }
+                    },
                 )
             }
         },
@@ -660,7 +672,7 @@ private val previewEntry =
             ),
     )
 
-private val previewActions = TrainingActions({}, {}, {}, {}, {}, {}, {})
+private val previewActions = TrainingActions({}, {}, {}, {}, {}, {}, {}, onSetSoundOff = {})
 
 @Preview(showBackground = true)
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
@@ -679,7 +691,7 @@ private fun ChoicePreview() {
                             word = "hablar",
                             wordSpeech = "hablar",
                             options = listOf("essen", "sprechen", "gehen", "schlafen"),
-                            audioOnly = false,
+                            listening = null,
                             offersKnownAlready = true,
                         ),
                     locale = Locale.forLanguageTag("es-ES"),

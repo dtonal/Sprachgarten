@@ -3,6 +3,7 @@ package de.dtonal.sprachgarten.core.ui.start
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.dtonal.sprachgarten.core.audio.SoundSetting
 import de.dtonal.sprachgarten.core.audio.SpeechAvailability
 import de.dtonal.sprachgarten.core.audio.SpeechOutput
 import de.dtonal.sprachgarten.core.session.LearningProgress
@@ -21,12 +22,14 @@ import javax.inject.Inject
 
 /**
  * What the start screen shows: the choice of the session duration (doc-2 #10), the progress in the
- * language taught (doc-2 #11) and whether speech output works for it.
+ * language taught (doc-2 #11), whether speech output works for it and whether the learner has
+ * switched the sound off (SG-51).
  *
  * @property budgetsMinutes durations offered, shortest first (doc-8 S1)
  * @property selectedBudgetMinutes duration the next session starts with
  * @property progress null until counted
  * @property speech null until checked
+ * @property soundOff "ohne Ton" is switched on (SG-51)
  */
 data class StartUiState(
     val locale: Locale,
@@ -34,6 +37,7 @@ data class StartUiState(
     val selectedBudgetMinutes: Int,
     val progress: LearningProgress? = null,
     val speech: SpeechAvailability? = null,
+    val soundOff: Boolean = false,
 )
 
 /**
@@ -48,6 +52,7 @@ class StartViewModel
     constructor(
         private val overview: ProgressOverview,
         private val speech: SpeechOutput,
+        private val soundSetting: SoundSetting,
         rules: SessionRules,
         languageModules: LanguageModules,
     ) : ViewModel() {
@@ -68,6 +73,10 @@ class StartViewModel
         init {
             refreshProgress()
             checkSpeech()
+            // Also switched during a session, so the start screen follows the setting.
+            viewModelScope.launch {
+                soundSetting.soundOff.collect { off -> mutableState.update { it.copy(soundOff = off) } }
+            }
         }
 
         /** The app came back; the voice may have been installed or removed meanwhile (SG-37). */
@@ -79,6 +88,9 @@ class StartViewModel
                 if (minutes in state.budgetsMinutes) state.copy(selectedBudgetMinutes = minutes) else state
             }
         }
+
+        /** Switches the sound off or on again for the next sessions (SG-51). */
+        fun setSoundOff(off: Boolean) = soundSetting.setSoundOff(off)
 
         /** Counts the progress again, e.g. after a session. */
         fun refreshProgress() {

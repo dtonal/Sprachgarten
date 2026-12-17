@@ -8,6 +8,7 @@ import androidx.room.PrimaryKey
 import de.dtonal.sprachgarten.core.model.AnswerResult
 import de.dtonal.sprachgarten.core.model.ExerciseOccasion
 import de.dtonal.sprachgarten.core.model.LearningStatus
+import de.dtonal.sprachgarten.core.model.ListeningMode
 import de.dtonal.sprachgarten.core.model.NearMissCategory
 import de.dtonal.sprachgarten.core.model.SessionEndReason
 import de.dtonal.sprachgarten.core.srs.FsrsState
@@ -82,6 +83,8 @@ internal data class AnswerLogEntity(
     @ColumnInfo(name = "rules_version") val rulesVersion: Int,
     @ColumnInfo(name = "occasion") val occasion: ExerciseOccasion,
     @ColumnInfo(name = "new_word_contact") val newWordContact: Int?,
+    // Added in version 2 (SG-51); null for answers logged before.
+    @ColumnInfo(name = "listening_mode") val listeningMode: ListeningMode?,
 )
 
 /** Single row with the stored new-word controller (doc-8 S4.2). */

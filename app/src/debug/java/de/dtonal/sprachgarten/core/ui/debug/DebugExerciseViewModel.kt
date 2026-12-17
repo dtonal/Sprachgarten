@@ -8,6 +8,7 @@ import de.dtonal.sprachgarten.core.audio.SpeechOutput
 import de.dtonal.sprachgarten.core.data.lexicon.LexiconRepository
 import de.dtonal.sprachgarten.core.learner.AnswerLexicon
 import de.dtonal.sprachgarten.core.model.LexiconEntry
+import de.dtonal.sprachgarten.core.model.ListeningMode
 import de.dtonal.sprachgarten.core.session.ExerciseTask
 import de.dtonal.sprachgarten.core.ui.LearningLanguage
 import de.dtonal.sprachgarten.core.ui.training.Feedback
@@ -211,8 +212,8 @@ class DebugExerciseViewModel
                     val task = state.task
                     // Without sound stage 2 is shown like stage 1, as in the training (doc-4 R2).
                     val shown =
-                        if (task is ExerciseTask.Choice && task.audioOnly && !availability.canSpeak) {
-                            task.copy(audioOnly = false)
+                        if (task is ExerciseTask.Choice && !availability.canSpeak) {
+                            task.withoutSound(ListeningMode.NO_VOICE)
                         } else {
                             task
                         }

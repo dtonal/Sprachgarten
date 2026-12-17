@@ -131,6 +131,8 @@ class DebugExercises
                 language = language,
                 candidates = all,
                 speechAvailable = speechAvailable,
+                // The test screen has no "ohne Ton"; it shows the exercises as they come with sound.
+                soundOff = false,
                 lastSentenceIndex = null,
                 random = random,
             )

@@ -61,10 +61,12 @@ internal class LearnerDatabaseMigrationTest {
             insertMarkerAnswer(name)
 
             val database = openWithRoom(name)
+            // Columns added later (e.g. listening_mode, SG-51) are null for answers logged before.
             val markerKept =
                 database.openHelper.writableDatabase
-                    .query("SELECT COUNT(*) FROM answer_log WHERE entry_id = '$MARKER_ENTRY'")
-                    .use { cursor -> cursor.moveToFirst() && cursor.getInt(0) == 1 }
+                    .query(
+                        "SELECT COUNT(*) FROM answer_log WHERE entry_id = '$MARKER_ENTRY' AND listening_mode IS NULL",
+                    ).use { cursor -> cursor.moveToFirst() && cursor.getInt(0) == 1 }
             database.close()
 
             assertTrue("Answers from schema version $version are lost", markerKept)

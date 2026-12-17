@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -18,6 +19,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -25,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import de.dtonal.sprachgarten.R
@@ -42,6 +45,7 @@ import java.util.Locale
 /** What the learner can do on the start screen. */
 data class StartActions(
     val onSelectBudget: (Int) -> Unit,
+    val onSetSoundOff: (Boolean) -> Unit,
     val onStartSession: () -> Unit,
     val onShowWords: () -> Unit,
     val onShowLicenses: () -> Unit,
@@ -89,6 +93,7 @@ fun StartScreen(
                 selectedMinutes = state.selectedBudgetMinutes,
                 onSelect = actions.onSelectBudget,
             )
+            SoundOffSwitch(soundOff = state.soundOff, onSetSoundOff = actions.onSetSoundOff)
             Button(
                 onClick = actions.onStartSession,
                 modifier =
@@ -209,6 +214,34 @@ private fun BudgetChoice(
     }
 }
 
+/** "Ohne Ton" for the next sessions (SG-51); the whole row toggles it. */
+@Composable
+private fun SoundOffSwitch(
+    soundOff: Boolean,
+    onSetSoundOff: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .toggleable(value = soundOff, role = Role.Switch, onValueChange = onSetSoundOff),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(stringResource(R.string.sound_off), style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = stringResource(R.string.start_sound_off_description),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        // The row handles the click, so the switch itself only shows the state.
+        Switch(checked = soundOff, onCheckedChange = null)
+    }
+}
+
 @Preview(showBackground = true)
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
@@ -224,7 +257,13 @@ private fun StartScreenPreview() {
                     speech = SpeechAvailability.MISSING_DATA,
                 ),
             actions =
-                StartActions(onSelectBudget = {}, onStartSession = {}, onShowWords = {}, onShowLicenses = {}),
+                StartActions(
+                    onSelectBudget = {},
+                    onSetSoundOff = {},
+                    onStartSession = {},
+                    onShowWords = {},
+                    onShowLicenses = {},
+                ),
         )
     }
 }

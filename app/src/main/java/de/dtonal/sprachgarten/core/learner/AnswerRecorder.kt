@@ -4,6 +4,7 @@ import de.dtonal.sprachgarten.core.data.learner.LearningProgressRepository
 import de.dtonal.sprachgarten.core.model.AnswerRecord
 import de.dtonal.sprachgarten.core.model.EntryProgress
 import de.dtonal.sprachgarten.core.model.ExerciseOccasion
+import de.dtonal.sprachgarten.core.model.ListeningMode
 import java.time.Instant
 import javax.inject.Inject
 
@@ -24,6 +25,8 @@ data class GivenAnswer(
     val sessionId: Long?,
     val occasion: ExerciseOccasion,
     val newWordContact: Int?,
+    /** Stage 2 only: how the exercise was presented (R2, SG-51); null for other stages. */
+    val listeningMode: ListeningMode?,
 )
 
 /**
@@ -59,6 +62,7 @@ class AnswerRecorder
                     rulesVersion = rules.rulesVersion,
                     occasion = answer.occasion,
                     newWordContact = answer.newWordContact,
+                    listeningMode = answer.listeningMode,
                 )
             return progressRepository.recordAnswer(update.progress, record) to update.progress
         }

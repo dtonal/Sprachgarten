@@ -57,6 +57,7 @@ internal fun answer(
     rulesVersion = 1,
     occasion = ExerciseOccasion.DUE,
     newWordContact = null,
+    listeningMode = null,
 )
 
 internal fun session(startedAt: Instant = T0) =
