@@ -1,9 +1,11 @@
 ---
 id: SG-46
 title: Grundform als Hinweis im Lückensatz anzeigen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-17T06:27:04Z'
+updated_date: '2026-12-17T07:50:57Z'
 labels:
   - lernlogik
   - ui
@@ -53,3 +55,14 @@ Parallel bereinigt ein eigener Task die Verb-Lückensätze des Startpakets auf P
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. core.learner: ExerciseRules.gapHint(entry, sentence, language) liefert das Lemma als Hinweis, wenn keine akzeptierte Lückenform (markierte Form, weitere Formen) nach R6.1 einer Grundform (Lemma, Alternativen) gleicht; sonst null.
+2. ExerciseTask.Gap bekommt das Feld hint, ExerciseBuilder füllt es.
+3. TrainingScreen zeigt den Hinweis in Klammern hinter der Lücke (Format aus strings.xml), nach der Antwort wie bisher die gefüllte Lücke ohne Hinweis; Vorlesen nutzt weiter den Satz ohne Hinweis.
+4. rulesVersion 1 -> 2 in LadderRules, doc-4 R8.1 und R11 mit Begründung anpassen.
+5. Unit-Tests: abweichende Form, gleiche Form, Wendung, weitere Form gleich Lemma; ExerciseBuilder setzt den Hinweis.
+6. Build, Tests, spotless, lint; Emulator: Lückensatz mit Verb und ohne Hinweis.
+<!-- SECTION:PLAN:END -->
