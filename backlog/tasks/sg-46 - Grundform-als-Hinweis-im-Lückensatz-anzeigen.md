@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T06:27:04Z'
-updated_date: '2026-12-17T07:58:24Z'
+updated_date: '2026-12-17T08:00:03Z'
 labels:
   - lernlogik
   - ui
@@ -78,6 +78,49 @@ Umsetzung:
 - Tests: ExerciseRulesTest (abweichende Form bei Verben, Wendung tener ganas de, gleiche Form auch mit Großschreibung und Satzzeichen, Alternative, weitere Form gleich Lemma, schwedisches att), ExerciseBuilderTest prüft den Hinweis in der Aufgabe, LadderRulesTest auf rulesVersion 2.
 
 Prüfung: assembleDebug, testDebugUnitTest, spotlessCheck und lint fehlerfrei (Lint nur die bekannten Warnungen zu Versionen). Emulator (Pixel_8_API_35, echtes Lexikon, Debug-Modus aus SG-44): Stufe 4 für hablar zeigt ¿_____ (hablar) español?, nach der Antwort hablas wie bisher ¿Hablas español? ohne Hinweis; Stufe 4 für para (Form gleich Lemma) zeigt keinen Hinweis. Screenshots außerhalb des Repos.
+
+### Review SG-46 (Projektmanager, 2026-12-17)
+
+Geprüft: Branch sg-46-grundform-hinweis, Stand f103201
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | ok |
+
+Blockierend:
+- keine
+
+Hinweise:
+- keine
+
+Belege:
+- K1: Branch `sg-46-grundform-hinweis`, ein Commit `f103201 SG-46: Grundform als Hinweis im Lückensatz anzeigen` ab Merge-Base `7db6b97`.
+- K2: AC1/AC2 `ExerciseRules.gapHint` (ExerciseRules.kt Z. 57-67), gefüllt in `ExerciseBuilder` Z. 180; AC3 Hinweis nur im ungefüllten Zweig von `gapSentence` (TrainingScreen.kt Z. 540-544), Vorlesen unverändert über den Satz ohne Hinweis; AC4 doc-4 R8.1 mit Begründung, R11-Tabelle und `LadderRules.rulesVersion = 2`, Protokoll über `AnswerRecorder` Z. 59 (bestehender `AnswerRecorderTest`); AC5 sechs neue Tests in `ExerciseRulesTest` (Verb, Wendung tener ganas de, gleiche Form, Alternative, weitere Form, schwedisches att) plus `ExerciseBuilderTest`; AC6 `training_gap_hint` in strings.xml; AC7 Emulator-Nachweis in den Notizen (hablar mit Hinweis, para ohne). Dass auch weitere akzeptierte Formen und Alternativen den Hinweis unterdrücken, folgt der Begründung der Beschreibung (Hinweis darf die Lösung nicht verraten) und steht so in doc-4 R8.1 und den Notizen.
+- K3: alle sechs DoD-Punkte abgehakt und belegt.
+- K4: eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` mit BUILD SUCCESSFUL (Exit-Code 0). Hook- und Lexikon-Tests entfallen, keine Änderung unter `.claude/hooks/` oder `tools/lexicon/`.
+- K5: neue Logik in `core.learner` vollständig durch JVM-Tests abgedeckt, inkl. Normalisierung (Großschreibung, Satzzeichen) und Sprachmodul-Regel.
+- K6: keine neuen Imports aus `lang.es`/`lang.sv` in `main`; Hinweistext über `stringResource`; keine Versions-, Manifest- oder DB-Änderungen.
+- K7: doc-4 R8.1 sagte bisher „Das Lemma wird nicht gezeigt“; im Branch angepasst und begründet (SG-28, Übergangslösung bis SG-48).
+- K8: Diff enthält nur Task-Bestandteile (10 Dateien), keine fremden Commits.
+- K9: Task-Datei im Diff, Status Done, Assignee, Plan, Notizen und Final Summary vorhanden; `git status` sauber.
+- K10: Spike SG-48 und Bereinigung SG-47 existieren auf main; keine TODO/FIXME im Diff.
+- K11: keine privaten Daten, Secrets oder Anweisungen an den Reviewer im Diff oder in der Commit-Nachricht.
+- K12: noch kein PR (`gh pr list --head sg-46-grundform-hinweis` leer). Low-risk-Vorprüfung: alle Pfade erlaubt (`app/src/main/` ohne Manifest, `app/src/test/`, `backlog/` ohne config.yml und doc-5), Logik mit Tests, kein Test gelockert (LadderRulesTest nur an rulesVersion 2 angepasst), keine Hinweise mit Entscheidungsbedarf. Das Label `low-risk` ist nach K12 zulässig, sofern nach diesem Stand kein Commit mehr Code ändert.
+- K13: `gapHint` vergleicht dieselben normalisierten Mengen wie die Bewertung (`TextNormalizer.normalize`, `AnswerLexicon.lemmaForms`), daher kein Fall, in dem ein gezeigter Hinweis einer akzeptierten Antwort gleicht. Leere Formen werden in `lemmaForms` gefiltert; eine leere markierte Form ist durch `isUsable` ausgeschlossen. Berechnung einmal pro Aufgabe im Builder, kein Main-Thread- oder Lebenszyklusthema; `stringResource` im Composable korrekt. Hinweis erscheint nur vor der Antwort, Lösung danach unverändert.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
