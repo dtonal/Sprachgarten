@@ -22,6 +22,8 @@ import java.time.Instant
  * @property stabilityAfter FSRS stability in days after the answer, null if FSRS was not updated
  * @property rulesVersion `rulesVersion` of the ladder rules that graded the answer (doc-4 R11)
  * @property newWordContact number of the contact for [ExerciseOccasion.NEW_WORD], from 1
+ * @property listeningMode stage 2 only: heard, or shown like stage 1 without a voice or with the
+ *   sound switched off (SG-51); null for other stages and for answers logged before it was recorded
  */
 data class AnswerRecord(
     val id: Long = 0,
@@ -41,4 +43,5 @@ data class AnswerRecord(
     val rulesVersion: Int,
     val occasion: ExerciseOccasion,
     val newWordContact: Int?,
+    val listeningMode: ListeningMode?,
 )

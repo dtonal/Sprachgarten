@@ -11,6 +11,7 @@ import de.dtonal.sprachgarten.core.model.EntryProgress
 import de.dtonal.sprachgarten.core.model.ExerciseOccasion
 import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.model.LexiconEntry
+import de.dtonal.sprachgarten.core.model.ListeningMode
 import de.dtonal.sprachgarten.core.srs.FsrsCard
 import de.dtonal.sprachgarten.lang.es.SpanishLanguageModule
 import org.junit.Assert.assertEquals
@@ -43,9 +44,10 @@ class ExerciseBuilderTest {
                 Exercise(entry.id, ExerciseOccasion.DUE)
             },
         speechAvailable: Boolean = true,
+        soundOff: Boolean = false,
         lastSentenceIndex: Int? = null,
         random: Random = Random(1),
-    ) = builder.build(exercise, entry, progress, language, Es.all, speechAvailable, lastSentenceIndex, random)
+    ) = builder.build(exercise, entry, progress, language, Es.all, speechAvailable, soundOff, lastSentenceIndex, random)
 
     @Test
     fun `an unknown entry starts on stage 1 with four options and kenne ich schon`() {
@@ -57,6 +59,7 @@ class ExerciseBuilderTest {
         assertEquals("das Haus", task.correctOption)
         assertEquals("la casa", task.word)
         assertFalse(task.audioOnly)
+        assertNull(task.listening)
         assertTrue(task.offersKnownAlready)
     }
 
@@ -76,6 +79,7 @@ class ExerciseBuilderTest {
 
         assertEquals(2, task.stage)
         assertTrue(task.audioOnly)
+        assertEquals(ListeningMode.HEARD, task.listening)
         assertFalse(task.offersKnownAlready)
     }
 
@@ -85,6 +89,40 @@ class ExerciseBuilderTest {
 
         assertEquals(2, task.stage)
         assertFalse(task.audioOnly)
+        assertEquals(ListeningMode.NO_VOICE, task.listening)
+    }
+
+    @Test
+    fun `stage 2 with the sound off is shown like stage 1 and graded as stage 2`() {
+        val withVoice = build(Es.casa, progress(Es.casa, 2), soundOff = true) as ExerciseTask.Choice
+        val withoutVoice =
+            build(Es.casa, progress(Es.casa, 2), speechAvailable = false, soundOff = true) as ExerciseTask.Choice
+
+        assertEquals(2, withVoice.stage)
+        assertFalse(withVoice.audioOnly)
+        // The learner's choice is logged even if there is no voice either.
+        assertEquals(ListeningMode.SOUND_OFF, withVoice.listening)
+        assertEquals(ListeningMode.SOUND_OFF, withoutVoice.listening)
+    }
+
+    @Test
+    fun `the sound off leaves stage 1 unchanged`() {
+        val task = build(Es.casa, soundOff = true) as ExerciseTask.Choice
+
+        assertNull(task.listening)
+        assertTrue(task.offersKnownAlready)
+    }
+
+    @Test
+    fun `a task only heard is shown without sound, one already shown keeps its reason`() {
+        val heard = build(Es.casa, progress(Es.casa, 2)) as ExerciseTask.Choice
+
+        val muted = heard.withoutSound(ListeningMode.SOUND_OFF)
+
+        assertEquals(ListeningMode.SOUND_OFF, muted.listening)
+        assertEquals(muted, muted.withoutSound(ListeningMode.NO_VOICE))
+        val stage1 = build(Es.casa) as ExerciseTask.Choice
+        assertEquals(stage1, stage1.withoutSound(ListeningMode.SOUND_OFF))
     }
 
     @Test

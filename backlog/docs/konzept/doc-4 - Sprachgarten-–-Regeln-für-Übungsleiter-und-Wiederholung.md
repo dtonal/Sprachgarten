@@ -45,7 +45,12 @@ Nach jeder Antwort zeigt die App das Ergebnis. Bei „fast richtig“, „falsch
 
 **Endstufe:** Ein Eintrag hat die Endstufe 4, wenn er mindestens einen brauchbaren Beispielsatz für den Lückensatz hat (R8.1). Sonst ist seine Endstufe 3. Das betrifft vor allem feste Wendungen, die selbst schon ein ganzer Satz sind (R10).
 
-**Stufe 2 ohne Sprachausgabe:** Ist für die Sprache keine Stimme verfügbar, wird statt der Hörübung die Übung aus Stufe 1 gezeigt. Bewertet wird sie wie Stufe 2, der Eintrag bleibt also nicht hängen.
+**Stufe 2 ohne Sprachausgabe:** In zwei Fällen wird statt der Hörübung die Übung aus Stufe 1 gezeigt. Bewertet wird sie wie Stufe 2, der Eintrag bleibt also nicht hängen.
+
+1. Für die Sprache ist keine Stimme verfügbar.
+2. Der Lernende hat „Ohne Ton“ eingeschaltet, weil er gerade nicht hören kann, z. B. unterwegs ohne Kopfhörer (SG-51). Der Schalter steht auf dem Startbildschirm und während der Sitzung oben im Training. Mit „Ohne Ton“ spielt die App nichts automatisch ab, auch nicht den Satz in Stufe 4 nach der Antwort (R8.1); „Vorlesen“ auf Knopfdruck bleibt möglich. Wird der Schalter während einer Hörübung eingeschaltet, erscheint das Wort sofort, und die Übung zählt als ohne Ton. Wird er wieder ausgeschaltet, bleibt eine schon gezeigte Übung, wie sie ist; die folgenden sind wieder Hörübungen.
+
+Die Einstellung „Ohne Ton“ wird nicht gespeichert. Nicht hören zu können ist vorübergehend, deshalb gilt sie bis zum nächsten Start der App; danach ist der Ton wieder an. So kann niemand die Hörübungen dauerhaft vergessen. Gelten beide Fälle zugleich, zählt im Antwortprotokoll „Ohne Ton“ (R12).
 
 **Begründung:** Ein Schritt pro Antwort ist einfach nachvollziehbar und hält jedes Wort in der Zone „fast schon gekonnt“. Ein Fehler wirft nur eine Stufe zurück, nicht an den Anfang, weil das Wort auf den unteren Stufen schon einmal gekonnt wurde. „Fast richtig“ zählt für die Leiter wie richtig: Das Wort selbst ist abgerufen, an der Schreibweise wird über den kürzeren FSRS-Abstand (R3) weitergeübt (Entscheidung des Entwicklers).
 
@@ -263,8 +268,9 @@ Damit die Regeln nach den ersten Wochen anhand echter Daten angepasst werden kö
 - Antwortzeit in Millisekunden
 - FSRS-Bewertung, Stufe vorher und nachher, Stabilität nachher
 - `rulesVersion`
+- bei Stufe 2, wie die Übung gezeigt wurde: gehört, ohne Stimme oder mit „Ohne Ton“ (R2, ab SG-51; bei älteren Antworten leer)
 
-Typische Auswertungen: Anteil „fast richtig“ je Kategorie, Fehlerquote je Stufe, Fehlstarts nach „kenne ich schon“ (R4), Zusammenhang zwischen Antwortzeit und späterem Behalten (R3).
+Typische Auswertungen: Anteil „fast richtig“ je Kategorie, Fehlerquote je Stufe, Fehlerquote in Stufe 2 mit und ohne Ton, Fehlstarts nach „kenne ich schon“ (R4), Zusammenhang zwischen Antwortzeit und späterem Behalten (R3).
 
 ## R13 – Anforderungen an das Lexikon-Format (an SG-10.2)
 

@@ -6,6 +6,7 @@ import de.dtonal.sprachgarten.core.model.AnswerResult
 import de.dtonal.sprachgarten.core.model.EntryProgress
 import de.dtonal.sprachgarten.core.model.ExerciseOccasion
 import de.dtonal.sprachgarten.core.model.LearningStatus
+import de.dtonal.sprachgarten.core.model.ListeningMode
 import de.dtonal.sprachgarten.core.model.NearMissCategory
 import de.dtonal.sprachgarten.core.srs.FsrsScheduler
 import de.dtonal.sprachgarten.core.srs.Rating
@@ -24,6 +25,7 @@ class AnswerRecorderTest {
         grade: Grade,
         exerciseStage: Int = 1,
         answeredAt: Instant = NOW,
+        listeningMode: ListeningMode? = null,
     ) = GivenAnswer(
         entryId = Es.casa.id,
         finalStage = 3,
@@ -36,6 +38,7 @@ class AnswerRecorderTest {
         sessionId = 4,
         occasion = ExerciseOccasion.NEW_WORD,
         newWordContact = 1,
+        listeningMode = listeningMode,
     )
 
     @Test
@@ -54,6 +57,25 @@ class AnswerRecorderTest {
             assertEquals(7, record.rulesVersion)
             assertEquals(listOf(4L, 1_800L), listOf(record.sessionId, record.responseTimeMillis))
             assertEquals(ExerciseOccasion.NEW_WORD to 1, record.occasion to record.newWordContact)
+        }
+
+    @Test
+    fun `the log tells how a stage-2 exercise was presented`() =
+        runTest {
+            recorder.record(answer(Grade.CORRECT))
+            val (record, progress) =
+                recorder.record(
+                    answer(
+                        Grade.CORRECT,
+                        exerciseStage = 2,
+                        answeredAt = NOW.plusSeconds(60),
+                        listeningMode = ListeningMode.SOUND_OFF,
+                    ),
+                )
+
+            assertEquals(2 to ListeningMode.SOUND_OFF, record.exerciseStage to record.listeningMode)
+            // Graded as stage 2, the entry climbs as if it had been heard (doc-4 R2).
+            assertEquals(3, progress.stage)
         }
 
     @Test

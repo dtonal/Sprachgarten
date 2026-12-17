@@ -3,6 +3,7 @@ package de.dtonal.sprachgarten.core.ui.training
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.dtonal.sprachgarten.core.audio.SoundSetting
 import de.dtonal.sprachgarten.core.audio.SpeechAvailability
 import de.dtonal.sprachgarten.core.audio.SpeechOutput
 import de.dtonal.sprachgarten.core.data.learner.LearningProgressRepository
@@ -13,6 +14,7 @@ import de.dtonal.sprachgarten.core.learner.GivenAnswer
 import de.dtonal.sprachgarten.core.learner.Grade
 import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.model.LexiconEntry
+import de.dtonal.sprachgarten.core.model.ListeningMode
 import de.dtonal.sprachgarten.core.model.SessionEndReason
 import de.dtonal.sprachgarten.core.session.ActiveTimeTracker
 import de.dtonal.sprachgarten.core.session.ExerciseBuilder
@@ -52,6 +54,8 @@ sealed interface TrainingUiState {
      * @property feedback the graded answer, null while the exercise waits for one
      * @property specialCharacters extra keys for typing in the language taught
      * @property speech null until checked; anything but available shows a hint
+     * @property soundOff the learner has switched the sound off (SG-51): nothing is played
+     *   automatically, reading aloud on request stays possible
      */
     data class Question(
         val task: ExerciseTask,
@@ -59,6 +63,7 @@ sealed interface TrainingUiState {
         val specialCharacters: List<String>,
         val feedback: Feedback? = null,
         val speech: SpeechAvailability? = null,
+        val soundOff: Boolean = false,
     ) : TrainingUiState {
         /** Whether the learner can have something read aloud now (doc-4 R8.1: stage 4 only afterwards). */
         val canReadAloud: Boolean
@@ -111,6 +116,7 @@ class TrainingViewModel
         private val progress: LearningProgressRepository,
         private val lexicon: LexiconRepository,
         private val speech: SpeechOutput,
+        private val soundSetting: SoundSetting,
         private val rules: SessionRules,
         private val clock: Clock,
         languageModules: LanguageModules,
@@ -201,6 +207,23 @@ class TrainingViewModel
             speak(text)
         }
 
+        /**
+         * The learner switches the sound off or on again (SG-51). Switched off, whatever is being
+         * spoken stops, and a stage-2 exercise only heard so far is shown like stage 1 (doc-4 R2).
+         * Switched on, an exercise already shown stays as it is; the following ones are heard again.
+         */
+        fun setSoundOff(off: Boolean) {
+            soundSetting.setSoundOff(off)
+            if (off) speech.stop()
+            mutableState.update { state ->
+                if (state !is TrainingUiState.Question) return@update state
+                val task = state.task
+                val shown =
+                    if (off && task is ExerciseTask.Choice) task.withoutSound(ListeningMode.SOUND_OFF) else task
+                state.copy(task = shown, soundOff = off)
+            }
+        }
+
         /** The learner ends the session (S6); an unanswered exercise is dropped. */
         fun end() {
             val current = run ?: return
@@ -254,7 +277,7 @@ class TrainingViewModel
                     mutableState.value = question.copy(feedback = Feedback(input, grade))
                     current.busy = false
                     // The sentence gave the solution away before; now it is read aloud (R8.1).
-                    if (task is ExerciseTask.Gap) speak(task.sentence.plainText)
+                    if (task is ExerciseTask.Gap) speakAutomatically(task.sentence.plainText)
                 }
         }
 
@@ -280,6 +303,7 @@ class TrainingViewModel
                         sessionId = current.session.sessionId,
                         occasion = task.exercise.occasion,
                         newWordContact = task.exercise.newWordContact,
+                        listeningMode = (task as? ExerciseTask.Choice)?.listening,
                     ),
                 )
             current.summary.add(
@@ -315,6 +339,7 @@ class TrainingViewModel
                     language = language,
                     candidates = current.entries.values,
                     speechAvailable = availability?.canSpeak == true,
+                    soundOff = soundSetting.soundOff.value,
                     lastSentenceIndex = current.lastSentence[entry.id],
                 )
             current.shownAt = clock.instant()
@@ -325,9 +350,10 @@ class TrainingViewModel
                     locale = language.locale,
                     specialCharacters = language.specialCharacters,
                     speech = availability,
+                    soundOff = soundSetting.soundOff.value,
                 )
             // Stage 1 is seen and heard, stage 2 only heard (doc-2 #6).
-            if (task is ExerciseTask.Choice) speak(task.wordSpeech)
+            if (task is ExerciseTask.Choice) speakAutomatically(task.wordSpeech)
         }
 
         private suspend fun finish(
@@ -356,6 +382,11 @@ class TrainingViewModel
         private fun waitingQuestion(): TrainingUiState.Question? =
             (mutableState.value as? TrainingUiState.Question)?.takeIf { it.feedback == null }
 
+        /** Speaks [text] unless the learner has switched the sound off (SG-51). */
+        private fun speakAutomatically(text: String) {
+            if (!soundSetting.soundOff.value) speak(text)
+        }
+
         private fun speak(text: String) {
             viewModelScope.launch { showSpeech(speech.speak(text, language.locale)) }
         }
@@ -367,8 +398,8 @@ class TrainingViewModel
                 val task = state.task
                 // Without sound stage 2 cannot be heard; it is shown like stage 1 instead (doc-4 R2).
                 val shown =
-                    if (task is ExerciseTask.Choice && task.audioOnly && !availability.canSpeak) {
-                        task.copy(audioOnly = false)
+                    if (task is ExerciseTask.Choice && !availability.canSpeak) {
+                        task.withoutSound(ListeningMode.NO_VOICE)
                     } else {
                         task
                     }

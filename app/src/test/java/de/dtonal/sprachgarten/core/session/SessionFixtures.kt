@@ -56,6 +56,7 @@ internal fun answer(
     rulesVersion = 1,
     occasion = if (stageBefore == null) ExerciseOccasion.NEW_WORD else ExerciseOccasion.DUE,
     newWordContact = if (stageBefore == null) 1 else null,
+    listeningMode = null,
 )
 
 /** [hits] correct and [misses] wrong evaluable answers, newest first, with ids from [firstId] up. */

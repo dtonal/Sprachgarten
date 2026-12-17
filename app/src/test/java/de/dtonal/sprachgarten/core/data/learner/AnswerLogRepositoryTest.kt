@@ -2,6 +2,7 @@ package de.dtonal.sprachgarten.core.data.learner
 
 import de.dtonal.sprachgarten.core.model.AnswerRecord
 import de.dtonal.sprachgarten.core.model.ExerciseOccasion
+import de.dtonal.sprachgarten.core.model.ListeningMode
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -37,11 +38,18 @@ internal class AnswerLogRepositoryTest : LearnerDatabaseTest() {
                     occasion = ExerciseOccasion.NEW_WORD,
                     newWordContact = 2,
                 )
+            val listened =
+                answer("sv-000043", sessionId = sessionId).copy(
+                    exerciseStage = 2,
+                    listeningMode = ListeningMode.SOUND_OFF,
+                )
 
             val stored = record(full)
+            val storedListened = record(listened)
 
-            assertEquals(listOf(stored), answerLog.forSession(sessionId))
+            assertEquals(listOf(stored, storedListened), answerLog.forSession(sessionId))
             assertEquals(full.copy(id = stored.id), stored)
+            assertEquals(listened.copy(id = storedListened.id), storedListened)
         }
 
     @Test

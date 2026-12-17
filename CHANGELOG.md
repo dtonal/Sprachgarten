@@ -11,6 +11,7 @@ Jeder Task, der auf dem Gerät etwas spürbar ändert, trägt das unter „Noch 
 - Der Bildschirm „Über die App“ (auf dem Startbildschirm „Version, Quellen und Lizenzen“) zeigt die Version der App und des Wortschatzes (SG-52).
 - Unter „Dein Garten“ führt „Meine Wörter ansehen“ zu einer Liste aller Wörter und Wendungen, die schon geübt werden, mit deutscher Bedeutung und dem Stand „im Training“ oder „sitzt“. Die Liste ist alphabetisch und lässt sich nach dem Stand filtern; sie dient nur zum Ansehen und ändert nichts am Lernstand (SG-50).
 - Spanische Lückensätze mit Verben verlangen nur noch Formen im Präsens oder die Grundform. Sätze mit Vergangenheit, Perfekt, Konditional oder Befehlsform sind durch einfache Sätze im Präsens ersetzt. Der Lernstand bleibt erhalten (Wortschatz Version 3, SG-47).
+- Neuer Schalter „Ohne Ton“ für Momente, in denen man nichts hören kann, z. B. unterwegs ohne Kopfhörer. Er steht auf dem Startbildschirm und während der Sitzung oben im Training. Eingeschaltet spielt die App nichts von selbst ab, und Hörübungen erscheinen zum Lesen; sie zählen trotzdem für den Fortschritt. „Vorlesen“ per Knopf geht weiter. Nach einem Neustart der App ist der Ton wieder an (SG-51).
 
 ## 1.1 (Build 2) – 06.12.2026
 

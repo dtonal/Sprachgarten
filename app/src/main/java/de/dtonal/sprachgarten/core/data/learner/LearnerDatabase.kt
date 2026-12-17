@@ -6,6 +6,7 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 /**
  * Learner database (doc-3 E7): learning progress, answer log and session data.
@@ -38,13 +39,13 @@ internal abstract class LearnerDatabase : RoomDatabase() {
     abstract fun newWordDosageDao(): NewWordDosageDao
 
     companion object {
-        const val VERSION = 1
+        const val VERSION = 2
 
         /** File name in the app's database folder; the backup rules refer to it. */
         const val FILE_NAME = "learner.db"
 
         /** All migrations, one from each older version to the next. Never remove one. */
-        val MIGRATIONS: List<Migration> = emptyList()
+        val MIGRATIONS: List<Migration> = listOf(Migration1To2)
 
         /** Opens the learner database file. No destructive fallback (doc-3 E7). */
         fun open(context: Context): LearnerDatabase =
@@ -58,5 +59,12 @@ internal abstract class LearnerDatabase : RoomDatabase() {
             builder
                 .addMigrations(*MIGRATIONS.toTypedArray())
                 .build()
+    }
+}
+
+/** Version 2 (SG-51): the answer log records how a stage-2 exercise was presented. */
+internal object Migration1To2 : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE answer_log ADD COLUMN listening_mode TEXT")
     }
 }

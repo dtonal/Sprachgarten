@@ -9,6 +9,7 @@ import de.dtonal.sprachgarten.core.learner.LadderRules
 import de.dtonal.sprachgarten.core.model.EntryProgress
 import de.dtonal.sprachgarten.core.model.ExampleSentence
 import de.dtonal.sprachgarten.core.model.LexiconEntry
+import de.dtonal.sprachgarten.core.model.ListeningMode
 import de.dtonal.sprachgarten.lang.api.LanguageModule
 import javax.inject.Inject
 import kotlin.random.Random
@@ -36,8 +37,9 @@ sealed interface ExerciseTask {
     /**
      * Stages 1 and 2: choose the German meaning from [options] (doc-4 R9).
      *
-     * @property audioOnly stage 2 with speech output: the word is only heard, not shown before the
-     *   answer. Stage 2 without a voice is shown like stage 1 and still graded as stage 2 (doc-4 R2).
+     * @property listening stage 2 only, null in stage 1: whether the word is only heard or, without
+     *   a voice or with the sound switched off, shown like stage 1 and still graded as stage 2
+     *   (doc-4 R2)
      * @property offersKnownAlready "kenne ich schon" is offered: stage 1, first contact (doc-4 R4)
      */
     data class Choice(
@@ -48,11 +50,23 @@ sealed interface ExerciseTask {
         override val word: String,
         override val wordSpeech: String,
         val options: List<String>,
-        val audioOnly: Boolean,
+        val listening: ListeningMode?,
         val offersKnownAlready: Boolean,
     ) : ExerciseTask {
         /** The correct option, the main meaning of the entry. */
         val correctOption: String get() = entry.mainMeaning
+
+        /** Stage 2 with sound: the word is only heard, not shown before the answer. */
+        val audioOnly: Boolean get() = listening == ListeningMode.HEARD
+
+        /**
+         * This task shown like stage 1 for [reason], if it is only heard so far (doc-4 R2). A task
+         * already shown keeps its mode: the word has been seen, hearing it only would not help.
+         */
+        fun withoutSound(reason: ListeningMode): Choice {
+            require(reason != ListeningMode.HEARD) { "$reason is not a reason to show the word." }
+            return if (audioOnly) copy(listening = reason) else this
+        }
     }
 
     /**
@@ -111,6 +125,8 @@ class ExerciseBuilder
          * @param candidates entries of the same language, the pool for distractors (R9)
          * @param speechAvailable whether a voice can read the language; without one stage 2 is shown
          *   like stage 1 (R2)
+         * @param soundOff the learner has switched the sound off (SG-51); stage 2 is shown like
+         *   stage 1 as without a voice (R2)
          * @param lastSentenceIndex sentence of [entry] shown last in this session, avoided in stage 4
          *   if the entry has another one (R8.1)
          */
@@ -121,6 +137,7 @@ class ExerciseBuilder
             language: LanguageModule,
             candidates: Collection<LexiconEntry>,
             speechAvailable: Boolean,
+            soundOff: Boolean,
             lastSentenceIndex: Int?,
             random: Random = Random.Default,
         ): ExerciseTask {
@@ -142,7 +159,7 @@ class ExerciseBuilder
                         word = word,
                         wordSpeech = wordSpeech,
                         options = distractors.options(entry, picked, random),
-                        audioOnly = stage == STAGE_LISTEN && speechAvailable,
+                        listening = if (stage == STAGE_LISTEN) listening(speechAvailable, soundOff) else null,
                         offersKnownAlready =
                             stage == STAGE_RECOGNIZE && progress == null && exercise.newWordContact == 1,
                     )
@@ -196,6 +213,17 @@ class ExerciseBuilder
                 is ExerciseTask.Choice -> grader.gradeChoice(task.entry, input)
                 is ExerciseTask.Recall -> grader.gradeRecall(task.entry, input, lexicon)
                 is ExerciseTask.Gap -> grader.gradeGap(task.entry, task.sentence, input, lexicon)
+            }
+
+        /** The learner's choice comes first: with the sound off, a voice would not be used anyway. */
+        private fun listening(
+            speechAvailable: Boolean,
+            soundOff: Boolean,
+        ): ListeningMode =
+            when {
+                soundOff -> ListeningMode.SOUND_OFF
+                !speechAvailable -> ListeningMode.NO_VOICE
+                else -> ListeningMode.HEARD
             }
 
         private companion object {

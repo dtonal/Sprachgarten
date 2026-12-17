@@ -54,6 +54,7 @@ internal fun AnswerLogEntity.toModel() =
         rulesVersion = rulesVersion,
         occasion = occasion,
         newWordContact = newWordContact,
+        listeningMode = listeningMode,
     )
 
 internal fun AnswerRecord.toEntity() =
@@ -75,6 +76,7 @@ internal fun AnswerRecord.toEntity() =
         rulesVersion = rulesVersion,
         occasion = occasion,
         newWordContact = newWordContact,
+        listeningMode = listeningMode,
     )
 
 internal fun SessionEntity.toModel() =

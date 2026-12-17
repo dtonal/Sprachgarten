@@ -1,5 +1,6 @@
 package de.dtonal.sprachgarten.core.ui.training
 
+import de.dtonal.sprachgarten.core.audio.SoundSetting
 import de.dtonal.sprachgarten.core.audio.SpeechAvailability
 import de.dtonal.sprachgarten.core.learner.AnswerGrader
 import de.dtonal.sprachgarten.core.learner.AnswerRecorder
@@ -13,6 +14,7 @@ import de.dtonal.sprachgarten.core.model.EntryProgress
 import de.dtonal.sprachgarten.core.model.ExerciseOccasion
 import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.model.LexiconEntry
+import de.dtonal.sprachgarten.core.model.ListeningMode
 import de.dtonal.sprachgarten.core.model.NewWordDosage
 import de.dtonal.sprachgarten.core.model.SessionEndReason
 import de.dtonal.sprachgarten.core.session.ExerciseBuilder
@@ -63,6 +65,7 @@ internal class TrainingViewModelTest {
     private val sessions = FakeSessions()
     private val dosage = FakeDosage()
     private val speech = FakeSpeechOutput()
+    private val soundSetting = SoundSetting()
     private val spanish = Locale.forLanguageTag("es-ES")
 
     @Before
@@ -97,6 +100,7 @@ internal class TrainingViewModelTest {
             progress = progress,
             lexicon = FakeLexicon(entries),
             speech = speech,
+            soundSetting = soundSetting,
             rules = sessionRules,
             clock = clock,
             languageModules = LanguageModules(setOf(SpanishLanguageModule)),
@@ -230,6 +234,109 @@ internal class TrainingViewModelTest {
     }
 
     @Test
+    fun `a heard stage-2 answer is logged as heard`() {
+        onlyDue(2, Es.casa)
+        val viewModel = viewModel()
+
+        viewModel.start(5)
+        viewModel.choose("das Haus")
+
+        assertEquals(2 to ListeningMode.HEARD, progress.log.single().let { it.exerciseStage to it.listeningMode })
+    }
+
+    @Test
+    fun `with the sound off stage 2 is shown like stage 1, graded as stage 2 and nothing is played`() {
+        onlyDue(2, Es.casa)
+        soundSetting.setSoundOff(true)
+        val viewModel = viewModel()
+
+        viewModel.start(5)
+
+        val task = viewModel.question.task as ExerciseTask.Choice
+        assertFalse(task.audioOnly)
+        assertTrue(viewModel.question.soundOff)
+        assertTrue(speech.spoken.isEmpty())
+        viewModel.choose("das Haus")
+        val logged = progress.log.single()
+        assertEquals(2 to ListeningMode.SOUND_OFF, logged.exerciseStage to logged.listeningMode)
+        assertEquals(3, progress.stored.getValue(Es.casa.id).stage)
+    }
+
+    @Test
+    fun `with the sound off stage 1 is not played, but read aloud on request`() {
+        soundSetting.setSoundOff(true)
+        val viewModel = viewModel()
+
+        viewModel.start(5)
+        assertTrue(speech.spoken.isEmpty())
+        assertTrue(viewModel.question.canReadAloud)
+        viewModel.readAloud()
+
+        assertEquals(listOf(viewModel.question.task.wordSpeech to spanish), speech.spoken)
+        assertNull(progress.log.singleOrNull()?.listeningMode)
+    }
+
+    @Test
+    fun `with the sound off the sentence of stage 4 is not read after the answer`() {
+        onlyDue(4, Es.trabajar)
+        soundSetting.setSoundOff(true)
+        val viewModel = viewModel()
+        viewModel.start(5)
+
+        viewModel.submit("trabaja")
+
+        assertEquals(
+            AnswerResult.CORRECT,
+            viewModel.question.feedback
+                ?.grade
+                ?.result,
+        )
+        assertTrue(speech.spoken.isEmpty())
+        assertNull(progress.log.single().listeningMode)
+    }
+
+    @Test
+    fun `switching the sound off during a listening exercise stops it and shows the word`() {
+        onlyDue(2, Es.casa, Es.coche)
+        val viewModel = viewModel()
+        viewModel.start(5)
+        assertTrue((viewModel.question.task as ExerciseTask.Choice).audioOnly)
+        val stoppedBefore = speech.stopped
+
+        viewModel.setSoundOff(true)
+
+        val task = viewModel.question.task as ExerciseTask.Choice
+        assertTrue(soundSetting.soundOff.value)
+        assertTrue(viewModel.question.soundOff)
+        assertFalse(task.audioOnly)
+        assertEquals(ListeningMode.SOUND_OFF, task.listening)
+        assertEquals(stoppedBefore + 1, speech.stopped)
+        viewModel.choose(task.correctOption)
+        assertEquals(ListeningMode.SOUND_OFF, progress.log.single().listeningMode)
+    }
+
+    @Test
+    fun `switching the sound on again keeps the word shown and the next exercise is heard`() {
+        onlyDue(2, Es.casa, Es.coche)
+        soundSetting.setSoundOff(true)
+        val viewModel = viewModel()
+        viewModel.start(5)
+
+        viewModel.setSoundOff(false)
+
+        val first = viewModel.question.task as ExerciseTask.Choice
+        assertFalse(viewModel.question.soundOff)
+        assertEquals(ListeningMode.SOUND_OFF, first.listening)
+        assertTrue(speech.spoken.isEmpty())
+        viewModel.choose(first.correctOption)
+        viewModel.next()
+        val second = viewModel.question.task as ExerciseTask.Choice
+        assertTrue(second.audioOnly)
+        assertEquals(listOf(second.wordSpeech to spanish), speech.spoken)
+        assertEquals(ListeningMode.SOUND_OFF, progress.log.single().listeningMode)
+    }
+
+    @Test
     fun `stage 2 without a voice is shown like stage 1 and graded as stage 2`() {
         onlyDue(2, Es.casa)
         speech.availability = SpeechAvailability.MISSING_DATA
@@ -243,6 +350,7 @@ internal class TrainingViewModelTest {
         assertFalse(viewModel.question.canReadAloud)
         assertEquals(SpeechAvailability.MISSING_DATA, viewModel.question.speech)
         assertEquals(2, progress.log.single().exerciseStage)
+        assertEquals(ListeningMode.NO_VOICE, progress.log.single().listeningMode)
     }
 
     @Test
