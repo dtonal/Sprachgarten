@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T06:37:47Z'
-updated_date: '2026-12-17T11:05:12Z'
+updated_date: '2026-12-17T11:05:55Z'
 labels:
   - ui
   - lernlogik
@@ -129,6 +129,41 @@ Nach dem Review (beide K13-Hinweise umgesetzt):
 - TrainingViewModel.answer() setzt die Rückmeldung jetzt per update auf den aktuellen Zustand, statt den beim Tippen festgehaltenen zu überschreiben. So geht ein während des Speicherns umgeschaltetes „Ohne Ton“ (oder eine neu geprüfte Stimme) nicht verloren.
 - doc-4 R2 präzisiert: Im Protokoll zählt der Grund, aus dem die Übung zuerst gezeigt wurde.
 - spotlessCheck, testDebugUnitTest, lint, assembleDebug danach erneut grün.
+
+### Review SG-51 (Projektmanager, 2026-12-17)
+
+Geprüft: Branch sg-51-sitzung-ohne-ton, Stand fdef262 (Folge-Review zum Nachtrag fdef262 nach dem Review von 095b30f)
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | ok |
+
+Belege:
+- Nachtrag `fdef262 SG-51: Review-Hinweise umsetzen` ändert nur `TrainingViewModel.kt` (answer(), Zeilen 277-281), doc-4 R2 (ein Absatz) und die Task-Notizen. Die Bewertungen aus dem Review von 095b30f gelten für alle übrigen Kriterien weiter.
+- K4: eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` auf fdef262: BUILD SUCCESSFUL (Aufgaben aktuell zum Stand der Quellen, lint neu ausgeführt).
+- K7: doc-4 R2 legt jetzt fest, dass im Protokoll der Grund beim ersten Zeigen zählt. Das deckt sich mit `Choice.withoutSound()` (eine schon gezeigte Übung behält ihren Grund) und `ExerciseBuilder.listening()` (beim Bauen hat SOUND_OFF Vorrang). Der zweite K13-Hinweis ist damit erledigt.
+- K13: `answer()` setzt die Rückmeldung per `mutableState.update` auf den aktuellen Zustand. Ein während des Speicherns umgeschaltetes `soundOff`, eine umgestellte Aufgabe oder eine neu geprüfte Stimme bleiben erhalten. Die Rückfallebene `?: question` greift praktisch nicht, weil `run === current` vorher geprüft ist und `end()` auf `recording` wartet; ein anderer Question-Zustand kann wegen `busy` nicht dazwischenkommen. Protokolliert wird weiter die beim Tippen erfasste Aufgabe, wie in doc-4 R2 beschrieben. Der erste K13-Hinweis ist damit erledigt.
+- K9: Notizen nennen den Nachtrag; `git status` sauber.
+
+Blockierend:
+keine
+
+Hinweise:
+keine
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
