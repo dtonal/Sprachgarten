@@ -1,0 +1,45 @@
+---
+id: SG-56
+title: Version 1.2 nach dem Merge taggen und auf das Gerät von Person A installieren
+status: To Do
+assignee: []
+created_date: '2026-12-17T13:20:23Z'
+labels:
+  - release
+milestone: m-1
+dependencies:
+  - SG-55
+documentation:
+  - >-
+    backlog/docs/workflow/doc-10 -
+    Sprachgarten-–-Auslieferung-einer-neuen-App-Version.md
+priority: medium
+type: chore
+ordinal: 54000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Abschluss der Auslieferung 1.2 nach doc-10 A5 Schritte 8 und 9, erst nach dem Merge von SG-55 möglich. SG-55 bereitet die Version vor (versionCode 3, versionName 1.2, CHANGELOG, Prüfliste A4, Update-Test im Emulator). Die Schritte hier laufen im Hauptordner auf main und ändern keinen Code; der Task wird als Backlog-Pflege auf main abgeschlossen.
+
+Die APK wird privat im Ordner Sprachgarten-releases neben dem Projekt abgelegt (außerhalb des Repos, nicht veröffentlicht).
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Release-APK vom gemergten Stand auf main gebaut (assembleRelease mit echtem Lexikon), apksigner verify bestanden
+- [ ] #2 Tag v1.2 auf den Merge-Commit von SG-55 gesetzt und gepusht
+- [ ] #3 APK als sprachgarten-1.2.apk im privaten Ordner Sprachgarten-releases neben dem Projekt abgelegt, nicht veröffentlicht
+- [ ] #4 Auf dem Gerät von Person A per adb install -r ohne Deinstallation installiert; Über die App zeigt Version 1.2 (Build 3) und Wortschatz Version 3, der Lernstand ist erhalten
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 `./gradlew assembleDebug` baut fehlerfrei
+- [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
+- [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
+- [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
+- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
+<!-- DOD:END -->
