@@ -4,12 +4,14 @@ title: Regeln für KI-generierte Inhalte festlegen
 status: To Do
 assignee: []
 created_date: '2026-12-05T19:39:43Z'
+updated_date: '2026-12-17T06:28:00Z'
 labels:
   - konzept
   - ki
   - lernlogik
 milestone: m-2
-dependencies: []
+dependencies:
+  - SG-48
 documentation:
   - backlog/docs/konzept/doc-2 - Sprachgarten-–-Vision-MVP.md
   - backlog/docs/konzept/doc-3 - Sprachgarten-–-Architektur-Entscheidungen.md
@@ -60,3 +62,9 @@ Anbindung, Anbieter, Kosten und Schlüsselverwaltung klärt SG-40 (E16); beide k
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-17 (Entscheidung des Entwicklers): Abhängigkeit zu SG-48 ergänzt. KI-Inhalte aus dem eigenen Wortschatz dürfen nur Formen verwenden, die der Lernende schon kann. Dafür braucht es die Lerneinheiten für Konjugation aus SG-48; die Regeln für die Inhalte bauen darauf auf.
+<!-- SECTION:NOTES:END -->
