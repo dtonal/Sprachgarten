@@ -1,9 +1,11 @@
 ---
 id: SG-51
 title: Sitzung ohne Ton ermöglichen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-17T06:37:47Z'
+updated_date: '2026-12-17T10:50:11Z'
 labels:
   - ui
   - lernlogik
@@ -50,3 +52,15 @@ Das Verhalten dafür gibt es schon: Ist keine Stimme verfügbar, zeigt die App s
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. core.audio: SoundSetting (Singleton, StateFlow soundOff, nicht gespeichert, gilt bis App-Ende).
+2. core.model: ListeningMode (AUDIO_ONLY, NO_VOICE, SOUND_OFF); ExerciseTask.Choice traegt listening statt audioOnly-Flag (audioOnly abgeleitet).
+3. ExerciseBuilder: Stufe 2 mit soundOff als Stufe-1-Uebung, bewertet als Stufe 2.
+4. Antwortprotokoll: Spalte listening_mode (nullable) in answer_log, Migration 1->2, Schema 2.json, Tests.
+5. TrainingViewModel: Schalter waehrend der Sitzung, keine automatische Ausgabe bei soundOff, laufende Hoeruebung wird umgestellt; StartViewModel: Schalter vor dem Start.
+6. UI: Schalter auf Start- und Trainingsbildschirm, Texte in strings.xml; Debug-Uebungen anpassen.
+7. doc-4 R2 ergaenzen, CHANGELOG, Unit-Tests, Emulator-Pruefung mit Screenshots.
+<!-- SECTION:PLAN:END -->
