@@ -1,9 +1,11 @@
 ---
 id: SG-52
 title: App-Version anzeigen und Updates für die Geräte geregelt ausliefern
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-17T08:10:28Z'
+updated_date: '2026-12-17T08:13:02Z'
 labels:
   - release
   - ui
@@ -53,3 +55,14 @@ Wo die Version angezeigt wird (z. B. Startbildschirm oder Quellen und Lizenzen) 
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Versionsanzeige: Abschnitt 'Über die App' oben im Bildschirm Quellen und Lizenzen (versionName, versionCode, Lexikon-Version), Texte in strings.xml, Version über PackageManager in core.data
+2. Änderungsverlauf als CHANGELOG.md im Repo, Einträge für 1.0, 1.1 und 1.2 in verständlicher Sprache
+3. Ablauf für eine neue Geräte-APK mit Prüfliste zur Datenverträglichkeit als Dokument unter backlog/docs/workflow/, Verweis in CLAUDE.md
+4. Automatische ID-Prüfung: Regel P2 in build_db.py prüft gegen die vorige Lexikon-Datei; zusätzlich Option, gegen die ausgelieferte Lexikon-Datei zu prüfen, mit Tests
+5. versionCode 3 / versionName 1.2, Prüfliste auf Änderungen seit versionCode 2 anwenden, Ergebnis in Notizen
+6. Build, Tests, Lint, Emulator
+<!-- SECTION:PLAN:END -->
