@@ -1,9 +1,11 @@
 ---
 id: SG-50
 title: Übersicht der gelernten Wörter anzeigen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-17T06:37:46Z'
+updated_date: '2026-12-17T09:01:27Z'
 labels:
   - ui
   - rueckmeldung
@@ -48,3 +50,13 @@ Rahmen: Die Übersicht ist nur zum Ansehen; sie ändert keinen Lernstand und bie
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. core.session: WordOverview (Use-Case) führt Lernstand (Lerner-DB) und aktive Lexikon-Einträge der Sprache über die Eintrags-ID zusammen; nur IN_TRAINING und MASTERED, fehlende/veraltete IDs fallen weg; Anzeigeform über LanguageModule.displayForm, deutsche Hauptbedeutung; alphabetisch sortiert (Collator der Sprache).
+2. core.ui.words: WordsViewModel (StateFlow, Filter Alle/Im Training/Sitzt mit Anzahl) und WordsScreen (LazyColumn, Filter-Chips, Garten-Symbole Sprout/Blossom je Status, leerer Zustand) im Stil von doc-9.
+3. Startbildschirm: Fortschrittskarte bekommt einen Knopf „Meine Wörter“; MainActivity zeigt den Screen per Flag mit Zurück-Navigation.
+4. Unit-Tests für WordOverview und WordsViewModel; Texte in strings.xml; CHANGELOG ergänzen.
+5. Build, Tests, spotlessCheck, lint; im Emulator leere Liste und Liste mit beiden Status prüfen (Screenshots).
+<!-- SECTION:PLAN:END -->
