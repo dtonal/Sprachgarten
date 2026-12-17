@@ -7,7 +7,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T06:27:24Z'
-updated_date: '2026-12-17T09:13:55Z'
+updated_date: '2026-12-17T09:16:24Z'
 labels:
   - lexikon
   - lernlogik
@@ -129,6 +129,47 @@ Geänderte Einträge (ID, Satz, Zeitform vorher):
 | es-000270 | 2 | indefinido |
 | es-000273 | 1 | indefinido |
 | es-000288 | 1 | indefinido |
+
+### Review SG-47 (Projektmanager, 2026-12-17)
+
+Geprüft: Branch sg-47-verb-lueckensaetze-praesens, Stand 8e90bd5
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | Hinweis |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | Hinweis |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt (noch kein PR; nicht low-risk, siehe Hinweise) |
+| K13 Code-Qualität und Korrektheit (nur lokal) | entfällt |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K4: Der Diff enthält keinen Programmcode und keine Build-Dateien (nur Markdown, CHANGELOG und die Beispiel-JSON unter tools/lexicon/examples). Die Beispieldateien prüft test_raw_list.ValidateTest.test_examples_are_valid. Eigener Lauf `python -m unittest discover -s tools/lexicon` scheiterte nur an der Umgebung (ModuleNotFoundError: jsonschema im System-Python); der Aufruf über die venv mit jsonschema blockiert der Bash-Wächter des Projektmanagers. Grundlage sind daher die Notizen (77 Tests grün) und später die CI im PR. Reiner Informations-Hinweis.
+- K10: Die Notizen nennen offene Arbeit ohne Task-Verweis: „Das schwedische Probepaket (sv package-001) markiert ebenfalls Vergangenheitsformen; Vorschlag für einen Folge-Task.“ Folge-Task auf main anlegen oder im PR unter „Hinweise für das Review“ nennen.
+- K12 (low-risk): Der PR kann nicht low-risk sein. Der Diff ändert `CHANGELOG.md` im Wurzelordner; erlaubt sind nach doc-5 K12 nur backlog/ (ohne config.yml und doc-5), `README.md` im Wurzelordner, app/src/main/ (ohne Manifest), app/src/test/, app/src/androidTest/ und tools/ (ohne requirements*.txt). Mit Label würde der Claude-Review blockieren. Die übrigen Dateien (Task-Datei, tools/lexicon/enrichment/*.md, tools/lexicon/examples/*.json) lägen in erlaubten Pfaden.
+
+Belege und Prüfungen:
+- K1: Branch sg-47-verb-lueckensaetze-praesens, ein Commit 8e90bd5 „SG-47: …“, keine fremden Commits (git log main..HEAD). Arbeitsbaum sauber (git status).
+- K2: AC1 lesend in der privaten Ablage geprüft: alle markierten Formen in Lückensätzen von Einträgen mit pos verb und von Wendungen mit Verb (me llamo, tener que, hay que) in lexicon/es.json sind Präsens Indikativ oder Infinitiv; kein Partizip, Indefinido, Konditional oder Imperativ mehr. „Hoy [[he]] comido“ (haber, Präsens) ist in den Notizen begründet und in anweisung.md ausdrücklich erlaubt. AC2: Stichproben der ersetzten Sätze (z. B. es-000204, es-000223, es-000246, es-000249) kurz, einfach, es-ES, Übersetzung führt zur Form; jedes Verb hat weiterhin mindestens einen Satz. Die neuen Sätze stehen gleich in es.json und den Paketdateien (Stichprobe: gleiche Anzahl Treffer in es.json und package-001/005/006.output.json). AC4: app-assets/lexicon/lexicon.db vorhanden; Version 3 und Drive-Sicherung laut Notizen. AC5: anweisung.md Satzregel 5 und Ergänzung im Abschnitt Spanisch, Verweis auf den existierenden SG-48. AC6: Tabelle mit 32 Zeilen (ID, Satz, Zeitform), passt zu 32 Sätzen in 28 Einträgen. AC7: Emulator-Nachweis in den Notizen.
+- K3: Alle DoD-Punkte abgehakt, Emulator-Prüfung beschrieben.
+- K6: Keine App-Änderung; Doku auf Deutsch, Beispielsätze in Zielsprache.
+- K7: Die Regel schränkt nur die Daten ein. doc-4 R8 (getippt wird die Form im Satz, otherForms akzeptiert) bleibt gültig; die Beispiele mit hablé in doc-4 sind Illustration der Regel und kein Widerspruch.
+- K8: Beispieldateien, pruefung.md und CHANGELOG gehören direkt zur Regel und sind in den Notizen genannt.
+- K9: Status Done, Assignee, Plan, Notizen mit Abweichungen (haber, kein erneutes merge), Final Summary vorhanden; Task-Datei im Diff.
+- K11: Keine Namen, Pfade mit Benutzernamen oder Secrets im Diff und in der Commit-Nachricht. Die neuen Beispielsätze sind eigene Sätze ohne Fremddaten.
+- K13: Kein Programmcode im Diff.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
