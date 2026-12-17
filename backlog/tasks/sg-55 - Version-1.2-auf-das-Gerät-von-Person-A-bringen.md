@@ -1,11 +1,11 @@
 ---
 id: SG-55
 title: Version 1.2 auf das Gerät von Person A bringen
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T12:50:44Z'
-updated_date: '2026-12-17T13:06:55Z'
+updated_date: '2026-12-17T13:20:46Z'
 labels:
   - release
 milestone: m-1
@@ -38,8 +38,6 @@ Den PR merged der Entwickler, weil er `app/build.gradle.kts` ändert und deshalb
 - [x] #4 CHANGELOG.md hat den Abschnitt „1.2 (Build 3) – <Datum>“ mit den bisher nicht ausgelieferten Einträgen und darüber einen leeren Abschnitt „Noch nicht ausgeliefert“
 - [x] #5 Im Emulator ist die Release-APK als Update über Version 1.1 installiert: Lernstand bleibt erhalten, „Über die App“ zeigt 1.2 und die erwartete Lexikon-Version, eine Sitzung läuft durch
 - [x] #6 Signatur mit apksigner verify geprüft und keine Internet-Berechtigung in der APK (aapt dump permissions)
-- [ ] #7 Nach dem Merge: Release-APK vom gemergten Stand gebaut, Tag v1.2 auf den Merge-Commit gesetzt und gepusht, APK privat außerhalb des Repos abgelegt
-- [ ] #8 Auf dem Gerät von Person A per adb install -r ohne Deinstallation installiert; „Über die App“ zeigt Version und Lexikon-Version wie in CHANGELOG.md, und der Lernstand ist erhalten
 <!-- AC:END -->
 
 ## Definition of Done
@@ -84,10 +82,53 @@ Emulator-Test (Pixel_8_API_35):
 - assembleDebug, testDebugUnitTest, spotlessCheck, lint, assembleRelease fehlerfrei.
 
 Offen nach dem Merge (AC 7 und 8, doc-10 A5 Schritte 8 und 9): Release-APK vom gemergten main bauen, Tag v1.2 setzen und pushen, APK privat ablegen, Installation auf dem Gerät von Person A. Deshalb bleibt der Task im Branch In Progress; er wird danach auf main als Backlog-Pflege auf Done gesetzt.
+
+### Review SG-55 (Projektmanager, 2026-12-17)
+
+Geprüft: Branch sg-55-release-1-2, Stand 641ee8c
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | Hinweis |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | blockiert |
+| K10 Folge-Tasks | Hinweis |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | ok |
+
+Blockierend:
+- K9: Status der Task-Datei ist `In Progress`, nicht `Done` (Frontmatter `status: In Progress`, `backlog task view 55 --plain` zeigt „In Progress“). doc-5 K9 nennt „Status nicht Done“ ohne Ausnahme als blockierend; die Begründung in den Notizen (AC 7 und 8 erst nach dem Merge, doc-10 A5 Schritte 8 und 9) ändert daran nach doc-5 nichts. doc-10 A5 Schritt 7 verlangt außerdem selbst „Task abschließen, Review, PR“ vor dem Merge. Der Claude-Review auf GitHub prüft K9 nach demselben Dokument und wird den Pflicht-Check voraussichtlich ebenfalls rot melden. Mögliche Auflösungen (Entscheidung beim Entwickler): Status im Branch auf `Done` setzen und die Schritte nach dem Merge (AC 7 und 8) als eigenen Folge-Task auf `main` anlegen bzw. aus den AC dieses Tasks dorthin verschieben; oder doc-5 K9 und doc-10 für Auslieferungs-Tasks ausdrücklich um eine Ausnahme ergänzen (eigener Task, doc-5 ist nie `low-risk`).
+
+Hinweise:
+- K3: DoD #5 „Akzeptanzkriterien abgehakt“ ist abgehakt, obwohl AC 7 und 8 offen sind (Task-Datei, Abschnitte Acceptance Criteria und Definition of Done). Inhaltlich durch die Notizen erklärt, formal widersprüchlich. DoD #4 (UI im Emulator) ist für diesen Diff ohne UI-Änderung nicht zwingend, der Emulator-Nachweis der Auslieferung steht aber in den Notizen.
+- K10: AC 7 und 8 sind auf nach dem Merge verschoben; ein Folge-Task existiert nicht, die Arbeit soll im selben Task auf `main` fertig werden (Notizen, letzter Absatz). Das ist nach K10 noch kein blockierender Befund, weil der Task selbst offen bleibt; wird K9 über einen Folge-Task aufgelöst, ist dieser auf `main` anzulegen.
+
+Belege zu den übrigen Kriterien:
+- K1: Branch `sg-55-release-1-2`, ein Commit `641ee8c SG-55: Version 1.2 auf das Gerät von Person A bringen` (`git log --oneline 494d88e..HEAD`).
+- K2: AC 1 bis 6 abgehakt und belegt: `app/build.gradle.kts` Zeilen 52 und 53 `versionCode = 3`, `versionName = "1.2"`; `CHANGELOG.md` Zeilen 7 und 9 leerer Abschnitt „Noch nicht ausgeliefert“ über „1.2 (Build 3) – 17.12.2026“ mit allen bisher offenen Einträgen; Notizen mit D1 bis D5, Lexikon Version 3 aus SG-47, Emulator-Update über nachgebaute 1.1, `apksigner verify`, `aapt dump permissions` ohne INTERNET. AC 7 und 8 offen, in den Notizen begründet.
+- K4: Eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` im Worktree: BUILD SUCCESSFUL (Aufgaben überwiegend UP-TO-DATE aus dem Lauf der umsetzenden Sitzung im selben Worktree).
+- K6: Die App-Version steht nach doc-10 A2 in `app/build.gradle.kts`; keine Abhängigkeitsversion außerhalb von `libs.versions.toml` geändert.
+- K7: Versionierung nach doc-10 A2 (versionCode +1, versionName 1.x), CHANGELOG nach A3 inklusive Lexikon-Version und Wortzahl (Zeile 15), Prüfliste A4 vollständig in den Notizen.
+- K8: Diff nur `CHANGELOG.md`, `app/build.gradle.kts`, Task-Datei (`git diff 494d88e..HEAD --stat`); keine fremden Commits.
+- K11: Keine Namen, Pfade mit Benutzernamen oder Secrets in Diff und Commit-Nachricht; Signierdaten nur als „Release-Schlüssel“ erwähnt, APK wird nicht veröffentlicht.
+- K12: Noch kein PR (`gh pr list --head sg-55-release-1-2` ohne Ausgabe). Nach Task und doc-10 A1 nicht `low-risk`, da `app/build.gradle.kts` geändert ist.
+- K13: Einzige Code-Änderung sind die zwei Konstanten in `app/build.gradle.kts`; versionCode 3 ist höher als die ausgelieferte 2, damit ist `adb install -r` als Update möglich (doc-10 A2, D5). Keine weitere Logik.
+- `git status`: sauber, nichts Uncommittetes.
+
+REVIEW-ERGEBNIS: BLOCKIERT
+
+2026-12-17: Auf Entscheidung des Entwicklers nach dem Review sind AC 7 und 8 (Release-APK vom gemergten Stand, Tag v1.2, Ablage der APK, Installation auf dem Gerät von Person A) in den Folge-Task SG-56 auf main verschoben, weil sie erst nach dem Merge möglich sind. SG-55 ist damit im Branch abgeschlossen (Done). Die APK wird in SG-56 privat im Ordner Sprachgarten-releases neben dem Projekt abgelegt.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-Version 1.2 (Build 3) für das Gerät von Person A vorbereitet: versionCode 3, versionName 1.2, CHANGELOG.md mit Abschnitt 1.2 (Build 3) und neuem leeren Abschnitt „Noch nicht ausgeliefert“. Prüfliste doc-10 A4 seit 9abb2e8 ohne Hindernis: eine Migration der Lerner-DB (SG-51) mit Test, Lexikon Version 3 aus SG-47 ohne neuen Bau, rulesVersion 2 ohne Einfluss auf gespeicherte Werte, keine neuen Speicherorte. Im Emulator als Update über eine nachgebaute 1.1 installiert: Lernstand erhalten, Über die App zeigt 1.2 und Wortschatz Version 3, Sitzung läuft. Signatur und Berechtigungen geprüft. Nach dem Merge folgen Tag v1.2, Ablage der APK und Installation auf dem Gerät (AC 7, 8).
+Version 1.2 (Build 3) für das Gerät von Person A vorbereitet: versionCode 3, versionName 1.2, CHANGELOG.md mit Abschnitt 1.2 (Build 3) und neuem leeren Abschnitt „Noch nicht ausgeliefert“. Prüfliste doc-10 A4 seit 9abb2e8 ohne Hindernis: eine Migration der Lerner-DB (SG-51) mit Test, Lexikon Version 3 aus SG-47 ohne neuen Bau, rulesVersion 2 ohne Einfluss auf gespeicherte Werte, keine neuen Speicherorte. Im Emulator als Update über eine nachgebaute 1.1 installiert: Lernstand erhalten, Über die App zeigt 1.2 und Wortschatz Version 3, Sitzung läuft. Signatur und Berechtigungen geprüft. Tag v1.2, Ablage der APK und Installation auf dem Gerät folgen nach dem Merge in SG-56.
 <!-- SECTION:FINAL_SUMMARY:END -->
