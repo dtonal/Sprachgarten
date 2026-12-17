@@ -1,11 +1,11 @@
 ---
 id: SG-46
 title: Grundform als Hinweis im Lückensatz anzeigen
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T06:27:04Z'
-updated_date: '2026-12-17T07:50:57Z'
+updated_date: '2026-12-17T07:58:24Z'
 labels:
   - lernlogik
   - ui
@@ -37,23 +37,23 @@ Parallel bereinigt ein eigener Task die Verb-Lückensätze des Startpakets auf P
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Der Lückensatz in Stufe 4 zeigt die Grundform des Eintrags als Hinweis, wenn die markierte Form nach Normalisierung (doc-4 R6.1) von der Grundform abweicht
-- [ ] #2 Stimmt die markierte Form mit der Grundform überein, zeigt der Lückensatz keinen Hinweis
-- [ ] #3 Der Hinweis wird nicht vorgelesen, und die Lösung nach der Antwort bleibt wie bisher
-- [ ] #4 Die Regel steht in doc-4 R8.1 mit Begründung, rulesVersion ist erhöht (R11) und wird im Antwortprotokoll mitgeschrieben
-- [ ] #5 Unit-Tests decken Hinweis mit abweichender Form, ohne Hinweis bei gleicher Form und eine Wendung ab
-- [ ] #6 UI-Texte des Hinweises stehen in strings.xml
-- [ ] #7 Im Emulator ist ein Lückensatz mit Verb und ein Lückensatz ohne Hinweis geprüft
+- [x] #1 Der Lückensatz in Stufe 4 zeigt die Grundform des Eintrags als Hinweis, wenn die markierte Form nach Normalisierung (doc-4 R6.1) von der Grundform abweicht
+- [x] #2 Stimmt die markierte Form mit der Grundform überein, zeigt der Lückensatz keinen Hinweis
+- [x] #3 Der Hinweis wird nicht vorgelesen, und die Lösung nach der Antwort bleibt wie bisher
+- [x] #4 Die Regel steht in doc-4 R8.1 mit Begründung, rulesVersion ist erhöht (R11) und wird im Antwortprotokoll mitgeschrieben
+- [x] #5 Unit-Tests decken Hinweis mit abweichender Form, ohne Hinweis bei gleicher Form und eine Wendung ab
+- [x] #6 UI-Texte des Hinweises stehen in strings.xml
+- [x] #7 Im Emulator ist ein Lückensatz mit Verb und ein Lückensatz ohne Hinweis geprüft
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 `./gradlew assembleDebug` baut fehlerfrei
-- [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
-- [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
-- [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
-- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
-- [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
+- [x] #1 `./gradlew assembleDebug` baut fehlerfrei
+- [x] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
+- [x] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
+- [x] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
+- [x] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [x] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -66,3 +66,22 @@ Parallel bereinigt ein eigener Task die Verb-Lückensätze des Startpakets auf P
 5. Unit-Tests: abweichende Form, gleiche Form, Wendung, weitere Form gleich Lemma; ExerciseBuilder setzt den Hinweis.
 6. Build, Tests, spotless, lint; Emulator: Lückensatz mit Verb und ohne Hinweis.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Umsetzung:
+- ExerciseRules.gapHint (core.learner) liefert das Lemma als Hinweis, außer eine akzeptierte Antwort der Lücke (markierte Form oder weitere passende Form) gleicht nach R6.1 inkl. Sprachmodul-Regeln dem Lemma oder einer Alternative. Die weiteren Formen und Alternativen sind mitgeprüft, weil der Hinweis sonst eine akzeptierte Antwort verraten würde.
+- ExerciseTask.Gap hat das neue Feld hint, ExerciseBuilder füllt es. TrainingScreen zeigt es in Klammern hinter der Lücke (training_gap_hint in strings.xml), nur vor der Antwort; danach wie bisher der Satz mit eingesetzter Form. Vorlesen nutzt weiter sentence.plainText, der Hinweis wird also nie vorgelesen.
+- Gezeigt wird das reine Lemma ohne Artikel, weil die Lücke bei Nomen nur das Nomen umfasst (R8.1).
+- rulesVersion 1 -> 2 (LadderRules, doc-4 R11); doc-4 R8.1 um Regel und Begründung ergänzt. AnswerRecorder schreibt rulesVersion schon ins Antwortprotokoll (bestehender Test AnswerRecorderTest).
+- Tests: ExerciseRulesTest (abweichende Form bei Verben, Wendung tener ganas de, gleiche Form auch mit Großschreibung und Satzzeichen, Alternative, weitere Form gleich Lemma, schwedisches att), ExerciseBuilderTest prüft den Hinweis in der Aufgabe, LadderRulesTest auf rulesVersion 2.
+
+Prüfung: assembleDebug, testDebugUnitTest, spotlessCheck und lint fehlerfrei (Lint nur die bekannten Warnungen zu Versionen). Emulator (Pixel_8_API_35, echtes Lexikon, Debug-Modus aus SG-44): Stufe 4 für hablar zeigt ¿_____ (hablar) español?, nach der Antwort hablas wie bisher ¿Hablas español? ohne Hinweis; Stufe 4 für para (Form gleich Lemma) zeigt keinen Hinweis. Screenshots außerhalb des Repos.
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Der Lückensatz in Stufe 4 zeigt die Grundform des Eintrags in Klammern hinter der Lücke, z. B. ¿_____ (hablar) español?, wenn keine akzeptierte Form der Lücke nach Normalisierung der Grundform gleicht. Der Hinweis wird nicht vorgelesen, die Lösung nach der Antwort bleibt unverändert, die Bewertung auch. Regel und Begründung in doc-4 R8.1, rulesVersion auf 2. Unit-Tests für Verb, Wendung und die Fälle ohne Hinweis; im Emulator geprüft.
+<!-- SECTION:FINAL_SUMMARY:END -->

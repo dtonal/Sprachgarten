@@ -166,11 +166,14 @@ Zu einer deutschen Bedeutung kann es mehrere passende Wörter geben (*das Auto*:
 
 ### R8.1 Aufgabe
 
-- Die App zeigt einen Beispielsatz in der Zielsprache, in dem die markierte Stelle des Zielworts durch eine Lücke ersetzt ist, darunter die deutsche Übersetzung des ganzen Satzes. Das Lemma wird nicht gezeigt; die Übersetzung ist der Hinweis.
+- Die App zeigt einen Beispielsatz in der Zielsprache, in dem die markierte Stelle des Zielworts durch eine Lücke ersetzt ist, darunter die deutsche Übersetzung des ganzen Satzes. Die Übersetzung ist der Hinweis auf das Wort.
+- **Grundform als Hinweis** (ab `rulesVersion` 2): Hinter der Lücke steht die Grundform des Eintrags in Klammern, z. B. *Ayer ___ (hablar) con mi madre.* Das gilt immer, wenn die markierte Form von der Grundform abweicht, also auch bei Nomen im Plural, Adjektivendungen und Wendungen (*tengo ganas de* zu *tener ganas de*). Gleicht eine akzeptierte Antwort der Lücke (markierte Form oder weitere passende Form, R8.2) nach der Normalisierung (R6.1) dem Lemma oder einer Alternative, entfällt der Hinweis, weil er sonst die Lösung verrät. Der Hinweis wird nicht vorgelesen; nach der Antwort zeigt die App den Satz wie bisher mit der eingesetzten Form.
 - Die Lücke umfasst genau die im Lexikon markierte Stelle. Bei Nomen ist das nur das Nomen; ein Artikel im Satz bleibt sichtbar.
 - Der Satz wird erst **nach** der Antwort vorgelesen, weil das Audio sonst die Lösung verrät.
 - Hat ein Eintrag mehrere Sätze, wird zufällig gewählt, aber nicht derselbe Satz wie beim letzten Mal in dieser Sitzung.
 - **Brauchbar** ist ein Satz, wenn er eine deutsche Übersetzung hat und die markierte Stelle kürzer als der ganze Satz ist.
+
+**Begründung zur Grundform als Hinweis:** Verben werden auf den Stufen 1–3 nur in der Grundform gelernt. Ohne Hinweis musste der Lernende in Stufe 4 das Wort abrufen und zugleich eine Konjugation bilden, die die App nie eingeführt hat; das wirkte in der ersten Nutzung (SG-28) wie Raten. Mit dem Hinweis wird aus „abrufen und raten“ „Form im Kontext bilden“ (doc-1 8.6). Das Abrufen des Worts prüft weiterhin Stufe 3. Die Bewertung bleibt unverändert (R8.2): Eine andere falsche Form desselben Verbs zählt als falsch. Das ist eine Übergangslösung (SG-46), bis der Spike zur Konjugation als eigene Lerneinheiten (m-2) über die Leiter für Verben entscheidet.
 
 ### R8.2 Eingabe und Bewertung
 
@@ -224,7 +227,7 @@ Alle Schwellwerte liegen an **einer** Stelle als benannte Konfiguration in `core
 
 | Name | Startwert | Regel |
 |---|---|---|
-| `rulesVersion` | 1 | R11, R12 |
+| `rulesVersion` | 2 | R11, R12 (2: Grundform als Hinweis im Lückensatz, R8.1) |
 | `minStage` | 1 | R2 |
 | `maxStage` | 4 | R2 |
 | `stepsUpOnCorrect` | 1 | R2 |

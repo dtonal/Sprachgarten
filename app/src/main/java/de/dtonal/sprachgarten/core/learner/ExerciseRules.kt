@@ -48,6 +48,24 @@ class ExerciseRules
             return if (candidates.isEmpty()) null else candidates.random(random)
         }
 
+        /**
+         * The base form shown as a hint next to the gap of [sentence] (R8.1), e.g. *hablar* for
+         * *Ayer ___ con mi madre.* Null if an accepted answer of the gap (the marked form or one of
+         * the other forms, R8.2) equals the lemma or an alternative after normalization (R6.1):
+         * the hint would give the solution away.
+         */
+        fun gapHint(
+            entry: LexiconEntry,
+            sentence: ExampleSentence,
+            language: LanguageModule,
+        ): String? {
+            val accepted =
+                (listOf(sentence.form) + sentence.otherForms)
+                    .map { TextNormalizer.normalize(it, language, entry.partOfSpeech) }
+            val lemmaForms = AnswerLexicon.lemmaForms(entry, language)
+            return if (accepted.any { it in lemmaForms }) null else entry.lemma
+        }
+
         private fun isUsable(
             sentence: ExampleSentence,
             language: LanguageModule,
