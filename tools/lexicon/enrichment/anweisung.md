@@ -53,11 +53,12 @@ Regeln für jeden Satz:
 2. **Natürlich und richtig:** Ein Satz, wie ihn eine Muttersprachlerin aus Spanien bzw. Schweden im Alltag sagen würde. Keine wörtlich aus dem Deutschen übertragenen Sätze.
 3. **Markierung nach doc-7 F6:** genau eine Stelle `[[…]]`, die das Zielwort in der Form enthält, in der es im Satz steht. Bei Nomen nur das Nomen, ein Artikel bleibt außerhalb (*El [[agua]] está fría.*). Schwedische Nomen mit angehängtem Artikel werden ganz markiert (*[[Huset]] är gammalt.*). Bei Wendungen die ganze Wendung (*Hoy [[tengo ganas de]] salir.*). Außerhalb der Markierung keine eckigen Klammern.
 4. **Lücke eindeutig:** Wer die deutsche Übersetzung liest, soll genau auf das Zielwort und seine Form im Satz kommen. Sätze vermeiden, in die ebenso gut ein anderes Wort passt.
-5. **`otherForms`:** Passen grammatisch und inhaltlich weitere Formen in die Lücke (z. B. eine andere Zeitform, die zur Übersetzung passt, oder *tú*-Form bei offenem Subjekt), stehen sie in `otherForms`. Nicht die markierte Form selbst wiederholen. Besser einen Satz wählen, in dem die Form eindeutig ist.
-6. **Übersetzung:** natürliches Deutsch, sinngemäß, ganzer Satz, ohne Klammern.
-7. **Lückensatz muss eine Lücke lassen:** Die Markierung ist nie der ganze Satz.
-8. **Satzanfang:** Steht das Zielwort am Satzanfang, wird es groß geschrieben markiert (*[[Hoy]] hace calor.*). Das ist in Ordnung, aber eine Stelle mitten im Satz ist besser.
-9. **Wendungen, die selbst ein ganzer Satz sind** (*¿qué tal?*, *hur mår du?*), bekommen eine leere Liste `"examples": []`. Ein Lückensatz ist für sie nicht sinnvoll (doc-7 F3).
+5. **Verben nur im Präsens oder Infinitiv:** Bei Verben und bei Wendungen mit Verb (*tener que*, *tycka om*) ist die markierte Form Präsens Indikativ oder Infinitiv (*Ana [[habla]] inglés.*, *Quiero [[aprender]] español.*). Keine Partizipien (*he [[comido]]*), keine Vergangenheit (*Ayer [[hablé]]*, *Vi [[pratade]]*), kein Futur, Konditional, Subjunktiv oder Imperativ. Auch eine Präsensform mit Vergangenheitsbezug im Satz (*Ayer [[visitamos]] el museo.*) zählt als Vergangenheit. Die Lernenden kennen sonst nur die Grundform; andere Zeitformen kommen erst, wenn die App sie als eigene Lerneinheiten einführt (SG-48). Bis dahin gilt diese Regel. Weitere Formen in `otherForms` dürfen andere Zeitformen sein (*Te [[escribo]] mañana.* mit `["escribiré"]`), weil sie nicht verlangt, sondern nur als richtig akzeptiert werden.
+6. **`otherForms`:** Passen grammatisch und inhaltlich weitere Formen in die Lücke (z. B. eine andere Zeitform, die zur Übersetzung passt, oder *tú*-Form bei offenem Subjekt), stehen sie in `otherForms`. Nicht die markierte Form selbst wiederholen. Besser einen Satz wählen, in dem die Form eindeutig ist.
+7. **Übersetzung:** natürliches Deutsch, sinngemäß, ganzer Satz, ohne Klammern.
+8. **Lückensatz muss eine Lücke lassen:** Die Markierung ist nie der ganze Satz.
+9. **Satzanfang:** Steht das Zielwort am Satzanfang, wird es groß geschrieben markiert (*[[Hoy]] hace calor.*). Das ist in Ordnung, aber eine Stelle mitten im Satz ist besser.
+10. **Wendungen, die selbst ein ganzer Satz sind** (*¿qué tal?*, *hur mår du?*), bekommen eine leere Liste `"examples": []`. Ein Lückensatz ist für sie nicht sinnvoll (doc-7 F3).
 
 ### `alternatives` (bei Bedarf)
 
@@ -78,7 +79,7 @@ Ist die Wortart aus der Rohliste falsch, wird sie korrigiert. Maßgeblich ist de
 ## Spanisch (`es-ES`)
 
 - Spanisch aus Spanien: *coche*, *ordenador*, *móvil*, *zumo*, *vale*. *vosotros* gehört zum Lernstoff und darf in Sätzen vorkommen (*¿Vosotros venís mañana?*). *ustedes* nur als Höflichkeitsform.
-- Perfekt (*he comido*) für heute abgeschlossene Handlungen, wie in Spanien üblich.
+- Perfekt (*he comido*) für heute abgeschlossene Handlungen, wie in Spanien üblich. Das gilt nur außerhalb der Markierung; eine markierte Verbform ist nach Regel 5 Präsens oder Infinitiv. Auch bei *haber* zählt nur die markierte Form: *Hoy [[he]] comido.* ist Präsens von *haber* und erlaubt.
 - Akzente und Satzzeichen vollständig: *¿…?*, *¡…!*, *está*, *más*, *qué*.
 - Lateinamerikanisch geprägte Lemmata, die in der Liste stehen geblieben sind (z. B. mit `usageNote` „In Spanien meist …“), werden mit Bedeutung und spanischem Satz angereichert, die `usageNote` bleibt.
 
