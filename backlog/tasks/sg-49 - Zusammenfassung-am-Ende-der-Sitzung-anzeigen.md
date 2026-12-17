@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T06:37:43Z'
-updated_date: '2026-12-17T08:47:40Z'
+updated_date: '2026-12-17T08:51:44Z'
 labels:
   - ui
   - rueckmeldung
@@ -72,6 +72,50 @@ Umsetzung:
 - Keine Änderung an Lerner-DB, Eintrags-IDs oder rulesVersion.
 
 Prüfung: assembleDebug, testDebugUnitTest, spotlessCheck und lint grün. Emulator (Pixel_8_API_35): Abbruch ohne Antwort kehrt direkt zum Start zurück; Abbruch nach vier Antworten zeigt die Zusammenfassung (neu gesät 2, braucht noch Übung 1); 5-Minuten-Sitzung nach Ablauf des Budgets zeigt „Die gewählte Zeit ist um.“ mit neu gesät und braucht noch Übung. Screenshots liegen außerhalb des Repos.
+
+### Review SG-49 (Projektmanager, 2026-12-17)
+
+Geprüft: Branch sg-49-sitzungs-zusammenfassung, Stand d280d67
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt (noch kein PR; low-risk nicht zulässig, siehe Hinweise) |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K12: Noch kein PR (`gh pr list --head sg-49-sitzungs-zusammenfassung` leer). Für das Label `low-risk` kommt der PR nicht in Frage: `CHANGELOG.md` im Wurzelordner liegt außerhalb der erlaubten Pfade aus doc-5 K12 (erlaubt sind nur `backlog/`, `README.md`, `app/src/main/` ohne Manifest, `app/src/test/`, `app/src/androidTest/`, `tools/`). Der Merge erfolgt durch den Entwickler.
+- K13: Kleines Zeitfenster beim Abbruch: `end()` prüft `busy` nicht (TrainingViewModel.kt:200-203). Tippt man eine Antwort und gleich danach auf Beenden, kann `finish()` (Z. 323-344) die Zusammenfassung bilden, bevor `record()` nach dem suspendierenden `recorder.record` die Antwort per `current.summary.add` (Z. 275) einträgt. Folge: Die gespeicherte Antwort fehlt in der Zusammenfassung; war es die einzige, zeigt die App Idle statt der Zusammenfassung (abweichend vom neuen Text in doc-8 S6). Kein Datenverlust, die Antwort ist gespeichert; dasselbe Rennen bestand schon für den alten Zähler `answered`. Fenster ist eine Datenbank-Schreibzeit lang, daher Hinweis; ein Folge-Task oder ein Abwarten laufender Antworten in `end()` wäre möglich.
+- K13: Doppelte Abfrage je Antwort: `progress.progress(task.entry.id)` in TrainingViewModel.kt:258 liest denselben Stand, den `AnswerRecorder.record` (AnswerRecorder.kt:42) direkt danach noch einmal liest. Der Recorder könnte den Stand vorher mitliefern. Nur Performance/Duplikat, ohne Entscheidungsbedarf.
+- K13: `SummarySection(title: Int, ...)` in TrainingScreen.kt ohne `@StringRes`; Lint kann falsche Ressourcen-IDs so nicht erkennen. Nur Lesbarkeit.
+
+Belege zu den übrigen Kriterien:
+- K2/K3: AC 1-7 und DoD 1-6 abgehakt; AC 3 durch `finish()` (Idle bei leerer Zusammenfassung außer COMPLETED) und die Tests „ended early without an answer ...“ sowie „a long time in the background without an answer ...“; AC 2 durch Test „the summary names the new words and the words answered wrong with their meaning“; Emulator-Nachweis in den Notizen (Abbruch ohne/mit Antwort, Budgetende), Screenshots außerhalb des Repos.
+- K4: Eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` im Worktree: BUILD SUCCESSFUL.
+- K5: `SessionSummaryCollector` in core.session ist rein (Imports nur core.model) und durch SessionSummaryTest abgedeckt (leer, Zählung, neu nur bei Kontakt 1, Kenne ich schon, falsch trotz späterer richtiger Antwort, sitzt jetzt mit Rückfall). Der geänderte Test „a long time in the background ends the session“ bekommt eine Antwort, weil sich das Verhalten bewusst ändert; keine Lockerung.
+- K6: UI-Texte neu in strings.xml (`training_summary_*`), keine Versionen, keine DB-Änderung.
+- K7: doc-8 S6 um die Zusammenfassung ergänzt, doc-9 Abschnitt 5 um die Gestaltung; keine Punkte, Serien oder Vergleiche (doc-2 Nicht-Ziele).
+- K8: Diff nur Task-bezogen, ein Commit `SG-49: ...` auf dem Start-Commit von main.
+- K9: Status Done, Assignee, Plan, Notizen und Final Summary vorhanden; Task-Datei im Diff; `git status` sauber.
+- K11: Nur Rollen („Person A“), keine privaten Daten oder Secrets.
+- K13 sonst: Logik von neu gesät, sitzt jetzt (Status vor der ersten, nach der letzten Antwort), braucht noch Übung (nur WRONG) und schon gekannt entspricht doc-8 S6; `Finished.answered` bleibt als abgeleitete Eigenschaft für bestehende Tests.
+
+REVIEW-ERGEBNIS: BESTANDEN
+
+Nach dem Review: K13-Hinweise 1 und 3 behoben. end() wartet auf eine gerade gespeicherte Antwort (Run.recording), damit sie in der Zusammenfassung steht; im Emulator geprüft (antworten und sofort beenden zeigt die Zusammenfassung mit dem Wort). SummarySection nimmt @StringRes. Hinweis 2 (doppelte Abfrage des Lernstands je Antwort) bleibt bewusst: eine kleine Abfrage je Antwort, die Signatur von AnswerRecorder bleibt unverändert. Build, Tests, spotlessCheck und lint erneut grün.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

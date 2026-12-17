@@ -1,6 +1,7 @@
 package de.dtonal.sprachgarten.core.ui.training
 
 import android.content.res.Configuration
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -568,7 +569,7 @@ private fun Finished(
 /** One group of words in the summary, each with its meaning; nothing if [words] is empty. */
 @Composable
 private fun SummarySection(
-    title: Int,
+    @StringRes title: Int,
     words: List<SummaryWord>,
     modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.secondaryContainer,

@@ -26,6 +26,7 @@ import de.dtonal.sprachgarten.core.session.TrainingSession
 import de.dtonal.sprachgarten.core.ui.LearningLanguage
 import de.dtonal.sprachgarten.lang.api.LanguageModule
 import de.dtonal.sprachgarten.lang.api.LanguageModules
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -134,6 +135,9 @@ class TrainingViewModel
 
             /** True while an answer or the next exercise is being processed, so a second tap is ignored. */
             var busy = false
+
+            /** The answer being stored, if any; the end waits for it so the summary includes it. */
+            var recording: Job? = null
         }
 
         /** Plans a session of [budgetMinutes] and shows its first exercise. Ignored while one runs. */
@@ -169,10 +173,11 @@ class TrainingViewModel
             val task = question.task
             if (task !is ExerciseTask.Choice || !task.offersKnownAlready || current.busy) return
             current.busy = true
-            viewModelScope.launch {
-                record(current, task, input = "", grade = Grade.KNOWN_ALREADY)
-                showNext(current, question.speech)
-            }
+            current.recording =
+                viewModelScope.launch {
+                    record(current, task, input = "", grade = Grade.KNOWN_ALREADY)
+                    showNext(current, question.speech)
+                }
         }
 
         /** After the feedback: the next exercise, or the end once the time is up (S1). */
@@ -199,7 +204,11 @@ class TrainingViewModel
         /** The learner ends the session (S6); an unanswered exercise is dropped. */
         fun end() {
             val current = run ?: return
-            viewModelScope.launch { finish(current, SessionEndReason.ENDED_BY_LEARNER) }
+            viewModelScope.launch {
+                // An answer tapped just before is stored either way (S6) and belongs in the summary.
+                current.recording?.join()
+                finish(current, SessionEndReason.ENDED_BY_LEARNER)
+            }
         }
 
         /** Leaves the end of a session. */
@@ -236,16 +245,17 @@ class TrainingViewModel
             val question = waitingQuestion() ?: return
             if (current.busy) return
             current.busy = true
-            viewModelScope.launch {
-                val task = question.task
-                val grade = builder.grade(task, input, current.answerLexicon)
-                record(current, task, input, grade)
-                if (run !== current) return@launch
-                mutableState.value = question.copy(feedback = Feedback(input, grade))
-                current.busy = false
-                // The sentence gave the solution away before; now it is read aloud (R8.1).
-                if (task is ExerciseTask.Gap) speak(task.sentence.plainText)
-            }
+            current.recording =
+                viewModelScope.launch {
+                    val task = question.task
+                    val grade = builder.grade(task, input, current.answerLexicon)
+                    record(current, task, input, grade)
+                    if (run !== current) return@launch
+                    mutableState.value = question.copy(feedback = Feedback(input, grade))
+                    current.busy = false
+                    // The sentence gave the solution away before; now it is read aloud (R8.1).
+                    if (task is ExerciseTask.Gap) speak(task.sentence.plainText)
+                }
         }
 
         private suspend fun record(
