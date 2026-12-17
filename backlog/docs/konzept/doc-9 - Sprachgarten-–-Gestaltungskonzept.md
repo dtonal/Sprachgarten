@@ -53,6 +53,7 @@ Alle Bilder sind eigene Zeichnungen, im Code gezeichnet (`core/ui/garden/GardenA
 
 - **Spross:** Wörter im Training. Steht auch als Kopfbild auf dem Startbildschirm und bei „Sitzung wird geplant“.
 - **Blüte:** Wörter, die sitzen. Steht auch bei „Sitzung beendet“.
+- **Zusammenfassung einer Sitzung** (doc-8 S6, SG-49): Die Gruppen stehen auf Blattkarten. „Neu gesät“ trägt den Spross auf Erdgrund, „Sitzt jetzt“ die Blüte auf Moosgrund, „Braucht noch Übung“ steht auf Sonnengrund statt in Tonrot, weil ein Fehler hier kein Urteil ist, „Schon gekannt“ auf Papiergrund.
 - **Beet:** Fortschritt auf dem Startbildschirm (Abschnitt 6).
 
 ## 6. Fortschritt als Beet

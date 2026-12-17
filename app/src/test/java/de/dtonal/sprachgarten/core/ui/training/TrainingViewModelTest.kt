@@ -27,6 +27,7 @@ import de.dtonal.sprachgarten.core.session.NewWordDosageController
 import de.dtonal.sprachgarten.core.session.SessionPlanner
 import de.dtonal.sprachgarten.core.session.SessionRules
 import de.dtonal.sprachgarten.core.session.SessionStarter
+import de.dtonal.sprachgarten.core.session.SummaryWord
 import de.dtonal.sprachgarten.core.srs.FsrsCard
 import de.dtonal.sprachgarten.core.srs.FsrsScheduler
 import de.dtonal.sprachgarten.core.srs.FsrsState
@@ -370,6 +371,7 @@ internal class TrainingViewModelTest {
     fun `a long time in the background ends the session`() {
         val viewModel = viewModel()
         viewModel.start(5)
+        viewModel.choose("das Haus")
         viewModel.onBackground()
         clock.advance(Duration.ofMinutes(11))
 
@@ -378,6 +380,83 @@ internal class TrainingViewModelTest {
         val finished = viewModel.state.value as TrainingUiState.Finished
         assertEquals(SessionEndReason.BACKGROUND_TIMEOUT, finished.reason)
         assertEquals(SessionEndReason.BACKGROUND_TIMEOUT, sessions.stored.single().endReason)
+    }
+
+    @Test
+    fun `ended early without an answer goes straight back to the start`() {
+        val viewModel = viewModel()
+        viewModel.start(5)
+
+        viewModel.end()
+
+        assertEquals(TrainingUiState.Idle, viewModel.state.value)
+        assertEquals(SessionEndReason.ENDED_BY_LEARNER, sessions.stored.single().endReason)
+    }
+
+    @Test
+    fun `a long time in the background without an answer goes straight back to the start`() {
+        val viewModel = viewModel()
+        viewModel.start(5)
+        viewModel.onBackground()
+        clock.advance(Duration.ofMinutes(11))
+
+        viewModel.onForeground()
+
+        assertEquals(TrainingUiState.Idle, viewModel.state.value)
+        assertEquals(SessionEndReason.BACKGROUND_TIMEOUT, sessions.stored.single().endReason)
+    }
+
+    @Test
+    fun `the summary names the new words and the words answered wrong with their meaning`() {
+        val viewModel = viewModel()
+        viewModel.start(5)
+        viewModel.choose("das Haus")
+        viewModel.next()
+        val task = viewModel.question.task as ExerciseTask.Choice
+        viewModel.choose(task.options.first { it != task.correctOption })
+        clock.advance(Duration.ofMinutes(6))
+
+        viewModel.next()
+
+        val summary = (viewModel.state.value as TrainingUiState.Finished).summary
+        val casa = SummaryWord(Es.casa.id, "la casa", "das Haus")
+        val perro = SummaryWord(Es.perro.id, "el perro", "der Hund")
+        assertEquals(2, summary.answers)
+        assertEquals(2, summary.practisedWords)
+        assertEquals(listOf(casa, perro), summary.newWords)
+        assertEquals(listOf(perro), summary.needPractice)
+        assertEquals(emptyList<SummaryWord>(), summary.knownAlready)
+    }
+
+    @Test
+    fun `the summary lists words marked kenne ich schon apart`() {
+        val viewModel = viewModel()
+        viewModel.start(5)
+        viewModel.knownAlready()
+
+        viewModel.end()
+
+        val summary = (viewModel.state.value as TrainingUiState.Finished).summary
+        assertEquals(listOf(SummaryWord(Es.casa.id, "la casa", "das Haus")), summary.knownAlready)
+        assertEquals(emptyList<SummaryWord>(), summary.newWords)
+    }
+
+    @Test
+    fun `the summary names a due word that sits after the session`() {
+        // Without example sentences stage 3 is the final stage of the word.
+        onlyDue(3, Es.casa)
+        progress.stored[Es.casa.id] =
+            progress.stored.getValue(Es.casa.id).let { it.copy(card = it.card.copy(stability = 30.0)) }
+        val viewModel = viewModel()
+        viewModel.start(5)
+        viewModel.submit("la casa")
+
+        viewModel.next()
+
+        val summary = (viewModel.state.value as TrainingUiState.Finished).summary
+        assertEquals(LearningStatus.MASTERED, progress.stored.getValue(Es.casa.id).status)
+        assertEquals(listOf(Es.casa.id), summary.nowMastered.map { it.entryId })
+        assertEquals(emptyList<SummaryWord>(), summary.newWords)
     }
 
     @Test

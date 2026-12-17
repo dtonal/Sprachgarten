@@ -11,6 +11,7 @@ import de.dtonal.sprachgarten.core.learner.AnswerLexicon
 import de.dtonal.sprachgarten.core.learner.AnswerRecorder
 import de.dtonal.sprachgarten.core.learner.GivenAnswer
 import de.dtonal.sprachgarten.core.learner.Grade
+import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.model.LexiconEntry
 import de.dtonal.sprachgarten.core.model.SessionEndReason
 import de.dtonal.sprachgarten.core.session.ActiveTimeTracker
@@ -18,6 +19,9 @@ import de.dtonal.sprachgarten.core.session.ExerciseBuilder
 import de.dtonal.sprachgarten.core.session.ExerciseTask
 import de.dtonal.sprachgarten.core.session.SessionRules
 import de.dtonal.sprachgarten.core.session.SessionStarter
+import de.dtonal.sprachgarten.core.session.SessionSummary
+import de.dtonal.sprachgarten.core.session.SessionSummaryCollector
+import de.dtonal.sprachgarten.core.session.SummaryWord
 import de.dtonal.sprachgarten.core.session.TrainingSession
 import de.dtonal.sprachgarten.core.ui.LearningLanguage
 import de.dtonal.sprachgarten.lang.api.LanguageModule
@@ -66,16 +70,19 @@ sealed interface TrainingUiState {
     }
 
     /**
-     * The session has ended (doc-8 S6, S7).
+     * The session has ended with its summary (doc-8 S6, S7). A session ended early without any
+     * answer goes straight back to [Idle] instead.
      *
      * @property finishedForToday nothing was left to practise ("Fertig für heute", S7)
-     * @property answered answers given in this session
      */
     data class Finished(
         val reason: SessionEndReason,
         val finishedForToday: Boolean,
-        val answered: Int,
-    ) : TrainingUiState
+        val summary: SessionSummary,
+    ) : TrainingUiState {
+        /** Answers given in this session. */
+        val answered: Int get() = summary.answers
+    }
 }
 
 /**
@@ -122,8 +129,8 @@ class TrainingViewModel
             val answerLexicon: AnswerLexicon,
         ) {
             val lastSentence = mutableMapOf<String, Int>()
+            val summary = SessionSummaryCollector()
             var shownAt: Instant = Instant.EPOCH
-            var answered = 0
 
             /** True while an answer or the next exercise is being processed, so a second tap is ignored. */
             var busy = false
@@ -248,22 +255,30 @@ class TrainingViewModel
             grade: Grade,
         ) {
             val now = clock.instant()
-            recorder.record(
-                GivenAnswer(
-                    entryId = task.entry.id,
-                    finalStage = task.finalStage,
-                    exerciseStage = task.stage,
-                    sentenceIndex = (task as? ExerciseTask.Gap)?.sentenceIndex,
-                    input = input,
-                    grade = grade,
-                    responseTimeMillis = Duration.between(current.shownAt, now).toMillis().coerceAtLeast(0),
-                    answeredAt = now,
-                    sessionId = current.session.sessionId,
-                    occasion = task.exercise.occasion,
-                    newWordContact = task.exercise.newWordContact,
-                ),
+            val statusBefore = progress.progress(task.entry.id)?.status ?: LearningStatus.UNKNOWN
+            val (_, after) =
+                recorder.record(
+                    GivenAnswer(
+                        entryId = task.entry.id,
+                        finalStage = task.finalStage,
+                        exerciseStage = task.stage,
+                        sentenceIndex = (task as? ExerciseTask.Gap)?.sentenceIndex,
+                        input = input,
+                        grade = grade,
+                        responseTimeMillis = Duration.between(current.shownAt, now).toMillis().coerceAtLeast(0),
+                        answeredAt = now,
+                        sessionId = current.session.sessionId,
+                        occasion = task.exercise.occasion,
+                        newWordContact = task.exercise.newWordContact,
+                    ),
+                )
+            current.summary.add(
+                word = SummaryWord(task.entry.id, task.word, task.entry.mainMeaning),
+                result = grade.result,
+                newWordContact = task.exercise.newWordContact,
+                statusBefore = statusBefore,
+                statusAfter = after.status,
             )
-            current.answered++
             // The answer is stored either way (S6); a session ended meanwhile takes no more answers.
             if (current.session.isEnded) return
             if (task is ExerciseTask.Gap) current.lastSentence[task.entry.id] = task.sentenceIndex
@@ -313,12 +328,19 @@ class TrainingViewModel
             run = null
             speech.stop()
             starter.finish(current.session, reason, current.tracker.activeMillis(clock.instant()))
+            val summary = current.summary.summary()
+            val endReason = checkNotNull(current.session.endReason)
+            // Ended early without an answer, there is nothing to sum up (S6).
             mutableState.value =
-                TrainingUiState.Finished(
-                    reason = checkNotNull(current.session.endReason),
-                    finishedForToday = current.session.finishedForToday,
-                    answered = current.answered,
-                )
+                if (summary.isEmpty && endReason != SessionEndReason.COMPLETED) {
+                    TrainingUiState.Idle
+                } else {
+                    TrainingUiState.Finished(
+                        reason = endReason,
+                        finishedForToday = current.session.finishedForToday,
+                        summary = summary,
+                    )
+                }
         }
 
         private fun waitingQuestion(): TrainingUiState.Question? =
