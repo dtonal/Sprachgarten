@@ -1,9 +1,11 @@
 ---
 id: SG-55
 title: Version 1.2 auf das Gerät von Person A bringen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-17T12:50:44Z'
+updated_date: '2026-12-17T12:52:00Z'
 labels:
   - release
 milestone: m-1
@@ -49,3 +51,16 @@ Den PR merged der Entwickler, weil er `app/build.gradle.kts` ändert und deshalb
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Worktree sg-55-release-1-2 anlegen, local.properties mitkopieren
+2. Prüfliste doc-10 A4 (D1–D5) seit 9abb2e8 anwenden, Ergebnisse in die Notizen
+3. Lexikon: prüfen, welche Version aktuell in der privaten Ablage liegt (SG-47 = Version 3), ob neu gebaut werden muss
+4. versionCode 3, versionName 1.2 in app/build.gradle.kts
+5. CHANGELOG.md: Abschnitt 1.2 (Build 3) mit Datum, darüber leerer Abschnitt
+6. Release-APK bauen, im Emulator als Update über 1.1 installieren, Lernstand, Über die App und Sitzung prüfen; apksigner verify, aapt dump permissions
+7. Build, Tests, spotlessCheck, lint; Task abschließen, Review projektmanager, PR (kein low-risk)
+8. Nach dem Merge: Release-APK vom main bauen, Tag v1.2, APK privat ablegen, Installation auf dem Gerät von Person A
+<!-- SECTION:PLAN:END -->
