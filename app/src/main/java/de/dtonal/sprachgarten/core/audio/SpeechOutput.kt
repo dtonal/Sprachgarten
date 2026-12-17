@@ -1,5 +1,6 @@
 package de.dtonal.sprachgarten.core.audio
 
+import kotlinx.coroutines.flow.Flow
 import java.util.Locale
 
 /**
@@ -26,6 +27,25 @@ interface SpeechOutput {
 
     /** Stops the current output, if any. */
     fun stop()
+
+    /**
+     * Errors the engine reports only while it speaks, after [speak] has already returned (SG-38),
+     * e.g. a voice that needs the network while the device is offline. Nothing is heard then.
+     * Not replayed: only errors after the start of collecting arrive.
+     */
+    val errors: Flow<SpeechError>
+}
+
+/** Why a text was not spoken although [SpeechOutput.speak] had started it. */
+enum class SpeechError {
+    /** The voice needs an internet connection, which is missing or too slow. */
+    NEEDS_NETWORK,
+
+    /** The voice data is still being downloaded or installed. */
+    NOT_INSTALLED_YET,
+
+    /** Any other failure of the engine. */
+    FAILED,
 }
 
 /** Whether speech output works for a locale; everything except [AVAILABLE] needs a hint. */

@@ -2,6 +2,7 @@ package de.dtonal.sprachgarten.core.ui.training
 
 import de.dtonal.sprachgarten.core.audio.SoundSetting
 import de.dtonal.sprachgarten.core.audio.SpeechAvailability
+import de.dtonal.sprachgarten.core.audio.SpeechError
 import de.dtonal.sprachgarten.core.learner.AnswerGrader
 import de.dtonal.sprachgarten.core.learner.AnswerRecorder
 import de.dtonal.sprachgarten.core.learner.DistractorPicker
@@ -619,6 +620,73 @@ internal class TrainingViewModelTest {
         assertEquals(SpeechAvailability.MISSING_DATA, viewModel.question.speech)
         assertFalse((viewModel.question.task as ExerciseTask.Choice).audioOnly)
         assertFalse(viewModel.question.canReadAloud)
+    }
+
+    @Test
+    fun `an error while speaking shows the hint and the heard word like stage 1`() {
+        onlyDue(2, Es.casa)
+        val viewModel = viewModel()
+        viewModel.start(5)
+        assertTrue((viewModel.question.task as ExerciseTask.Choice).audioOnly)
+
+        speech.failWhileSpeaking(SpeechError.NEEDS_NETWORK)
+        viewModel.choose("das Haus")
+
+        assertEquals(SpeechError.NEEDS_NETWORK, viewModel.question.speechError)
+        assertFalse((viewModel.question.task as ExerciseTask.Choice).audioOnly)
+        assertEquals(2, progress.log.single().exerciseStage)
+        assertEquals(ListeningMode.NO_VOICE, progress.log.single().listeningMode)
+    }
+
+    @Test
+    fun `after an error while speaking the next exercises are not only heard, reading aloud stays possible`() {
+        onlyDue(2, Es.casa, Es.coche)
+        val viewModel = viewModel()
+        viewModel.start(5)
+        speech.failWhileSpeaking(SpeechError.FAILED)
+        val first = viewModel.question.task as ExerciseTask.Choice
+
+        viewModel.choose(first.options.first())
+        viewModel.next()
+
+        val second = viewModel.question.task as ExerciseTask.Choice
+        assertFalse(second.audioOnly)
+        assertEquals(ListeningMode.NO_VOICE, second.listening)
+        assertEquals(SpeechError.FAILED, viewModel.question.speechError)
+        assertTrue(viewModel.question.canReadAloud)
+        speech.spoken.clear()
+        viewModel.readAloud()
+        assertEquals(listOf(second.wordSpeech to spanish), speech.spoken)
+    }
+
+    @Test
+    fun `an error while speaking is forgotten once the voice is checked again`() {
+        onlyDue(2, Es.casa, Es.coche)
+        val viewModel = viewModel()
+        viewModel.start(5)
+        speech.failWhileSpeaking(SpeechError.NOT_INSTALLED_YET)
+
+        viewModel.onBackground()
+        viewModel.onForeground()
+        assertNull(viewModel.question.speechError)
+        val first = viewModel.question.task as ExerciseTask.Choice
+        viewModel.choose(first.options.first())
+        viewModel.next()
+
+        assertTrue((viewModel.question.task as ExerciseTask.Choice).audioOnly)
+    }
+
+    @Test
+    fun `an error while speaking after the session changes nothing`() {
+        onlyDue(1, Es.casa)
+        val viewModel = viewModel()
+        viewModel.start(5)
+        viewModel.end()
+        val ended = viewModel.state.value
+
+        speech.failWhileSpeaking(SpeechError.FAILED)
+
+        assertEquals(ended, viewModel.state.value)
     }
 
     @Test
