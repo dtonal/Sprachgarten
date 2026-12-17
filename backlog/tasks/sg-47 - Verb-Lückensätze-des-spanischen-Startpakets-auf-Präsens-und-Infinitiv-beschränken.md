@@ -3,9 +3,11 @@ id: SG-47
 title: >-
   Verb-Lückensätze des spanischen Startpakets auf Präsens und Infinitiv
   beschränken
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-17T06:27:24Z'
+updated_date: '2026-12-17T09:02:04Z'
 labels:
   - lexikon
   - lernlogik
@@ -60,3 +62,14 @@ Rahmen:
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Verb-Lückensätze in lexicon/es.json der privaten Ablage auswerten: markierte Formen außerhalb von Präsens Indikativ und Infinitiv finden (auch präsensgleiche Formen mit Vergangenheitskontext wie 'Ayer visitamos').
+2. Betroffene Sätze ersetzen, nur das Feld examples, in es.json und gleich in den Paketdateien package-NNN.output.json (kein erneutes merge, weil es.json nach dem Merge Hinweise und Synonyme bekommen hat).
+3. enrich.py check für alle Pakete, Warnungen einzeln ansehen; Schema- und Regelprüfung von es.json.
+4. Lexikon-Datei mit erhöhter Version bauen, App im Emulator mit bereinigtem Lückensatz prüfen.
+5. Sicherung erzeugen und nach Google Drive hochladen.
+6. Regel in tools/lexicon/enrichment/anweisung.md ergänzen (ggf. pruefung.md), Liste der geänderten IDs mit Zeitform in die Notizen.
+<!-- SECTION:PLAN:END -->
