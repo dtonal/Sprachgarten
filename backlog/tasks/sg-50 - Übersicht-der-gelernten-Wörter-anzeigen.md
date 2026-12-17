@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T06:37:46Z'
-updated_date: '2026-12-17T09:21:58Z'
+updated_date: '2026-12-17T09:22:55Z'
 labels:
   - ui
   - rueckmeldung
@@ -120,6 +120,48 @@ REVIEW-ERGEBNIS: BESTANDEN
 Nach dem Review behoben (K13-Hinweise):
 - Die Liste lädt jetzt per LaunchedEffect, sobald WordsScreen angezeigt wird, statt im Klick-Handler. So ist sie auch nach einem Prozess-Neustart gefüllt. Im Emulator geprüft: Übersicht offen, Home, am kill, App neu gestartet -> Liste mit 81 Einträgen erscheint.
 - refresh() bricht einen noch laufenden Ladevorgang ab, damit ein älteres Ergebnis kein neueres überschreibt.
+
+### Review SG-50 (Projektmanager, 2026-12-17)
+
+Geprüft: Branch sg-50-wortuebersicht, Stand 60cf6dc
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K13 (Information, ohne Entscheidungsbedarf): Der Abbruch eines laufenden Ladevorgangs in `WordsViewModel.refresh()` (WordsViewModel.kt Z. 73-80) ist durch keinen Unit-Test abgedeckt; WordsViewModelTest prüft nur nacheinander abgeschlossene Ladevorgänge (Test `refreshing includes the sessions since and keeps the filter`). Die Logik ist einfach und liegt in `core.ui`, nicht in der Fachlogik (K5).
+- K3 (Information, aus dem vorigen Review): Die erste Emulator-Prüfung lief parallel zu einer anderen Sitzung auf demselben Emulator. Die beschriebenen Prüfungen decken AC #7 und DoD #4 trotzdem ab; der Fall nach Prozess-Neustart ist laut Notizen zusätzlich geprüft (Übersicht offen, Home, `am kill`, Neustart, Liste mit 81 Einträgen).
+
+Neubewertung K13 (Stand 0851ed1 -> 60cf6dc):
+- Hinweis Prozess-Neustart behoben: Der Ladeaufruf steht jetzt als `LaunchedEffect(Unit) { wordsViewModel.refresh() }` im Zweig `showWords` (MainActivity.kt Z. 81-92), der Klick-Handler setzt nur noch das Flag (Z. 102). Da der Zweig beim Verlassen aus der Komposition fällt, startet der Effekt bei jedem Öffnen neu; nach einem Prozess-Neustart stellt `rememberSaveable` das Flag wieder her und der Effekt lädt die Liste. Bei einer Konfigurationsänderung lädt er erneut, das bestehende ViewModel zeigt solange die alte Liste; unschädlich.
+- Hinweis Überholen behoben: `loading?.cancel()` vor dem neuen `launch` (WordsViewModel.kt Z. 74-79). `refresh()` wird nur vom Main-Thread aufgerufen, `loading` braucht daher keine Synchronisierung. Der Job läuft in `viewModelScope` und endet mit dem ViewModel.
+- Keine neuen Fehler, keine Lebenszyklus- oder Nebenläufigkeitsprobleme gefunden. Der vermutete Fehler aus dem vorigen Review ist damit erledigt; K13 enthält keinen Hinweis mit Entscheidungsbedarf mehr.
+
+Belege zu den übrigen Kriterien:
+- K1: Commits `0851ed1 SG-50: Übersicht der gelernten Wörter anzeigen` und `60cf6dc SG-50: Liste auch nach Prozess-Neustart laden` ab Abzweig d6e6996.
+- K2, K5, K6, K7, K10, K11: unverändert ok wie im Review zu 0851ed1; 60cf6dc ändert nur MainActivity.kt, WordsViewModel.kt und die Task-Datei (`git diff --stat 0851ed1..HEAD`), ohne neue Texte, Imports aus Sprachmodulen, Abhängigkeiten oder private Angaben.
+- K4: Eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` im Worktree auf 60cf6dc: BUILD SUCCESSFUL (Aufgaben aus dem Cache des identischen Stands, Arbeitsbaum sauber). Keine Hook- oder Lexikon-Tool-Änderungen.
+- K8: Der neue Commit behebt nur die Review-Hinweise.
+- K9: Status Done, Assignee, Plan, Final Summary vorhanden; die Notizen nennen die Korrekturen nach dem Review und den Emulator-Nachweis; Task-Datei im Diff; `git status` sauber.
+- K12: Noch kein PR (`gh pr list --head sg-50-wortuebersicht` leer). Zum Label: `CHANGELOG.md` liegt außerhalb der erlaubten Pfade aus doc-5 K12, der PR darf daher kein `low-risk` bekommen.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
