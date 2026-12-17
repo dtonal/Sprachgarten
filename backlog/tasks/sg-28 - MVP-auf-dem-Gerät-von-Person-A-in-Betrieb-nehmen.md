@@ -1,11 +1,11 @@
 ---
 id: SG-28
 title: MVP auf dem Gerät von Person A in Betrieb nehmen
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-02T18:38:09Z'
-updated_date: '2026-12-06T13:26:51Z'
+updated_date: '2026-12-17T06:41:23Z'
 labels:
   - release
 milestone: m-1
@@ -37,17 +37,17 @@ Zwei Zusagen aus der Architektur lassen sich erst mit echten Geräten belegen: D
 - [x] #2 Die APK ist auf dem Gerät von Person A installiert, und eine vollständige Sitzung wurde ohne Netzverbindung durchlaufen
 - [x] #3 Ein Update über die installierte App mit geänderter Lexikon-Version ist getestet: Der Lernstand bleibt erhalten
 - [x] #4 Das Manifest der Release-APK enthält keine Internet-Berechtigung
-- [ ] #5 Die Rückmeldungen von Person A nach der ersten Nutzungswoche sind als Folge-Tasks erfasst
+- [x] #5 Die Rückmeldungen von Person A nach der ersten Nutzungswoche sind als Folge-Tasks erfasst
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 `./gradlew assembleDebug` baut fehlerfrei
-- [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
-- [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
-- [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
-- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
-- [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
+- [x] #1 `./gradlew assembleDebug` baut fehlerfrei
+- [x] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
+- [x] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
+- [x] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
+- [x] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [x] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -77,4 +77,27 @@ Zwei Zusagen aus der Architektur lassen sich erst mit echten Geräten belegen: D
 - `versionCode` 2 bleibt im Repo, weil diese Version auf dem Gerät läuft. Jede weitere APK für die Geräte braucht einen höheren `versionCode`.
 - Lexikon-Sicherung nach dem Neubau aktualisiert (Archiv vom 2026-12-06, in Drive nur für den Besitzer freigegeben).
 - Offen: AK 5, Rückmeldungen von Person A nach der ersten Nutzungswoche.
+
+2026-12-17 Rückmeldungen nach der ersten Nutzungswoche (AK 5), als Folge-Tasks auf main erfasst:
+- Verben: Der Lückensatz verlangt Konjugationen, die die App nie eingeführt hat. Folge-Tasks SG-46 (Grundform als Hinweis im Lückensatz), SG-47 (Verb-Lückensätze des Startpakets auf Präsens und Infinitiv beschränken), SG-48 (Spike: Konjugation als eigene Lerneinheiten, m-2, vor SG-41). SG-34 und SG-41 hängen jetzt von SG-48 ab.
+- Zusammenfassung am Ende der Sitzung: SG-49.
+- Übersicht der schon bekannten Wörter: SG-50.
+- Hörübungen überspringen, wenn man gerade nicht hören kann: SG-51.
+- Sonst keine negativen Auffälligkeiten.
+- Das Antwortprotokoll auf dem Gerät wurde nicht ausgewertet: Die Release-APK ist nicht debuggable, und die App hat keinen Export. Ein Export wurde nicht als Folge-Task angelegt, weil der Entwickler ihn nicht verlangt hat.
+
+DoD 4 entfällt: Der Task ändert keine UI, nur versionCode und versionName in app/build.gradle.kts.
+Prüfungen nach dem Rebase auf main (17.12.2026): assembleDebug, testDebugUnitTest, spotlessCheck und lint fehlerfrei.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Das MVP läuft auf dem Gerät von Person A.
+
+- Signierte Release-APK mit dem echten spanischen Lexikon lokal gebaut, nicht veröffentlicht; keine Internet-Berechtigung im Manifest.
+- Installation per adb, eine vollständige Sitzung im Flugmodus durchlaufen.
+- Update auf versionCode 2 mit Lexikon-Version 2 über die installierte App: Lernstand blieb erhalten (doc-3 E7).
+- versionCode 2 / versionName 1.1 bleiben im Repo, weil diese Version auf dem Gerät läuft.
+- Rückmeldungen der ersten Nutzungswoche als Folge-Tasks SG-46 bis SG-51 erfasst.
+<!-- SECTION:FINAL_SUMMARY:END -->
