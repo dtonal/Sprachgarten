@@ -6,11 +6,13 @@ Jeder Task, der auf dem Gerät etwas spürbar ändert, trägt das unter „Noch 
 
 ## Noch nicht ausgeliefert
 
+## 1.2 (Build 3) – 17.12.2026
+
 - Lückensätze zeigen hinter der Lücke die Grundform in Klammern, z. B. „Ayer ___ (hablar) con mi madre.“ So ist klar, welches Wort gesucht ist, auch wenn eine gebeugte Form verlangt wird (SG-46).
 - Am Ende einer Sitzung zeigt die App eine Zusammenfassung: wie viele Wörter geübt wurden, welche neu dazugekommen sind, welche jetzt sitzen und welche noch Übung brauchen, jeweils mit deutscher Bedeutung. Wird eine Sitzung ohne Antwort beendet, geht es direkt zurück zum Start (SG-49).
 - Der Bildschirm „Über die App“ (auf dem Startbildschirm „Version, Quellen und Lizenzen“) zeigt die Version der App und des Wortschatzes (SG-52).
 - Unter „Dein Garten“ führt „Meine Wörter ansehen“ zu einer Liste aller Wörter und Wendungen, die schon geübt werden, mit deutscher Bedeutung und dem Stand „im Training“ oder „sitzt“. Die Liste ist alphabetisch und lässt sich nach dem Stand filtern; sie dient nur zum Ansehen und ändert nichts am Lernstand (SG-50).
-- Spanische Lückensätze mit Verben verlangen nur noch Formen im Präsens oder die Grundform. Sätze mit Vergangenheit, Perfekt, Konditional oder Befehlsform sind durch einfache Sätze im Präsens ersetzt. Der Lernstand bleibt erhalten (Wortschatz Version 3, SG-47).
+- Spanische Lückensätze mit Verben verlangen nur noch Formen im Präsens oder die Grundform. Sätze mit Vergangenheit, Perfekt, Konditional oder Befehlsform sind durch einfache Sätze im Präsens ersetzt. Der Lernstand bleibt erhalten (Wortschatz Version 3, weiter 299 spanische Wörter und Wendungen, SG-47).
 - Neuer Schalter „Ohne Ton“ für Momente, in denen man nichts hören kann, z. B. unterwegs ohne Kopfhörer. Er steht auf dem Startbildschirm und während der Sitzung oben im Training. Eingeschaltet spielt die App nichts von selbst ab, und Hörübungen erscheinen zum Lesen; sie zählen trotzdem für den Fortschritt. „Vorlesen“ per Knopf geht weiter. Nach einem Neustart der App ist der Ton wieder an (SG-51).
 - Scheitert die Sprachausgabe erst beim Vorlesen, z. B. weil die Stimme doch das Internet braucht, zeigt das Training jetzt einen Hinweis, statt still zu bleiben. Hörübungen erscheinen dann zum Lesen, bis die App wieder in den Vordergrund kommt und die Stimme neu prüft; „Vorlesen“ per Knopf lässt sich weiter versuchen (SG-38).
 
