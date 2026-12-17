@@ -9,6 +9,7 @@ Jeder Task, der auf dem Gerät etwas spürbar ändert, trägt das unter „Noch 
 - Lückensätze zeigen hinter der Lücke die Grundform in Klammern, z. B. „Ayer ___ (hablar) con mi madre.“ So ist klar, welches Wort gesucht ist, auch wenn eine gebeugte Form verlangt wird (SG-46).
 - Am Ende einer Sitzung zeigt die App eine Zusammenfassung: wie viele Wörter geübt wurden, welche neu dazugekommen sind, welche jetzt sitzen und welche noch Übung brauchen, jeweils mit deutscher Bedeutung. Wird eine Sitzung ohne Antwort beendet, geht es direkt zurück zum Start (SG-49).
 - Der Bildschirm „Über die App“ (auf dem Startbildschirm „Version, Quellen und Lizenzen“) zeigt die Version der App und des Wortschatzes (SG-52).
+- Spanische Lückensätze mit Verben verlangen nur noch Formen im Präsens oder die Grundform. Sätze mit Vergangenheit, Perfekt, Konditional oder Befehlsform sind durch einfache Sätze im Präsens ersetzt. Der Lernstand bleibt erhalten (Wortschatz Version 3, SG-47).
 
 ## 1.1 (Build 2) – 06.12.2026
 

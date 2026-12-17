@@ -11,7 +11,7 @@ Für jeden Eintrag im Stand `enriched`:
 3. **Wortart:** Passt `pos` zum Gebrauch, den Anfänger zuerst lernen?
 4. **Hinweis:** Ist die Hauptbedeutung ohne Hinweis mit einem anderen häufigen Wort derselben Sprache zu verwechseln? Ist ein gesetzter Hinweis richtig und kurz?
 5. **Beispielsätze:** Ist jeder Satz grammatisch richtig, natürlich und in der richtigen Sprachvariante (`es-ES` mit *vosotros*, `sv-SE`)? Höchstens 10 Wörter, einfacher Wortschatz?
-6. **Markierung:** Steht in `[[…]]` genau die Form des Zielworts, die im Satz steht, nach doc-7 F6 (bei Nomen ohne Artikel, bei Wendungen die ganze Wendung)?
+6. **Markierung:** Steht in `[[…]]` genau die Form des Zielworts, die im Satz steht, nach doc-7 F6 (bei Nomen ohne Artikel, bei Wendungen die ganze Wendung)? Ist bei Verben und Wendungen mit Verb die markierte Form Präsens Indikativ oder Infinitiv, ohne Vergangenheitsbezug im Satz (Satzregel 5 der Arbeitsanweisung)? Sonst ersetzt du den Satz.
 7. **Lücke:** Führt die deutsche Übersetzung eindeutig zur markierten Form? Passen weitere Formen in die Lücke, die in `otherForms` fehlen, oder steht dort eine, die nicht passt?
 8. **Übersetzung:** Gibt sie den Satz richtig und natürlich wieder?
 9. **Veraltete Einträge:** Ist ein Eintrag zu Unrecht `deprecated`, oder müsste ein angereicherter Eintrag `deprecated` sein? Den Status änderst du nicht (siehe unten); nenne solche Einträge mit Begründung in der Zusammenfassung.
