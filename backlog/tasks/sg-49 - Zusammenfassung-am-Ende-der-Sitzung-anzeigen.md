@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T06:37:43Z'
-updated_date: '2026-12-17T08:51:44Z'
+updated_date: '2026-12-17T08:52:30Z'
 labels:
   - ui
   - rueckmeldung
@@ -116,6 +116,42 @@ Belege zu den übrigen Kriterien:
 REVIEW-ERGEBNIS: BESTANDEN
 
 Nach dem Review: K13-Hinweise 1 und 3 behoben. end() wartet auf eine gerade gespeicherte Antwort (Run.recording), damit sie in der Zusammenfassung steht; im Emulator geprüft (antworten und sofort beenden zeigt die Zusammenfassung mit dem Wort). SummarySection nimmt @StringRes. Hinweis 2 (doppelte Abfrage des Lernstands je Antwort) bleibt bewusst: eine kleine Abfrage je Antwort, die Signatur von AnswerRecorder bleibt unverändert. Build, Tests, spotlessCheck und lint erneut grün.
+
+### Review SG-49 (Projektmanager, 2026-12-17, Nach-Review)
+
+Geprüft: Branch sg-49-sitzungs-zusammenfassung, Stand 0c9513f (Fokus K13 auf d280d67..0c9513f)
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt (noch kein PR; low-risk nicht zulässig, siehe Hinweise) |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K12: Unverändert gilt: `CHANGELOG.md` im Wurzelordner liegt außerhalb der erlaubten Pfade aus doc-5 K12, der PR bekommt kein Label `low-risk`; Merge durch den Entwickler.
+- K13: Die doppelte Abfrage des Lernstands je Antwort (TrainingViewModel.kt, `progress.progress` vor `recorder.record`) bleibt wie angekündigt; nur Performance, ohne Entscheidungsbedarf.
+- K13: Für das Warten von `end()` auf `Run.recording` gibt es keinen eigenen ViewModel-Test (Antwort tippen, vor Abschluss des Speicherns beenden). Das ist kein Fachlogik-Code nach K5; nur Information.
+
+Prüfung des Fix-Commits 0c9513f:
+- `end()` wartet per `current.recording?.join()` auf die laufende Antwort, dann `finish()`. Gesetzt wird `recording` in `answer()` und `knownAlready()`. Bei `knownAlready()` umfasst der Job auch `showNext()`. Löst `showNext()` dabei selbst das Ende aus (Budget um), kehrt das `finish()` aus `end()` über `run !== current` zurück: kein doppeltes Ende. Ein zweiter Tipp auf Beenden ist ebenso harmlos. Kein Deadlock: `join()` wartet auf eine andere Coroutine im selben Scope; beim Abbau des ViewModels werden beide abgebrochen. Ein beendeter Job bleibt in `recording` stehen, `join()` kehrt dann sofort zurück. Der Abbruch nach langem Hintergrund (`onForeground`) wartet nicht, dort ist eine laufende Speicherung nach über 10 Minuten nicht realistisch. Der K13-Hinweis aus dem ersten Review ist damit behoben.
+- `@StringRes` an `SummarySection(title)` ergänzt: behoben.
+- K4: Eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain`: BUILD SUCCESSFUL.
+- K9: Task-Datei mit erstem Review im Commit, `git status` sauber; der Diff enthält nur die zwei Code-Dateien und die Task-Datei, keine Änderung an Tests oder Dokumenten.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
