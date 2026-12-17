@@ -241,6 +241,8 @@ class BuildTest(TempDirTest):
             self.build(document(entry("es-000001")), version=3)
         with self.assertRaisesRegex(BuildError, "P2: deprecated id.* active again: es-000002"):
             self.build(document(entry("es-000001"), entry("es-000002")), version=3)
+        with self.assertRaisesRegex(BuildError, r"P2: 1 active id\(s\) of lexicon version 2 are raw now.*: es-000001"):
+            self.build(document(entry("es-000001", "raw"), entry("es-000002", "deprecated")), version=3)
         self.assertEqual(self.query("SELECT version FROM lexicon_info"), [(2,)])
 
         self.build(document(entry("es-000001"), entry("es-000002", "deprecated"), entry("es-000003")), version=3)

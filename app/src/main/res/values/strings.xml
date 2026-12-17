@@ -12,9 +12,13 @@
     <string name="speech_hint_missing_data">Die Stimme für %1$s ist nicht installiert. Sie lässt sich in den Android-Einstellungen unter Sprachausgabe installieren. Bis dahin geht das Training ohne Ton weiter.</string>
     <string name="speech_hint_not_supported">Die Sprachausgabe des Geräts unterstützt %1$s nicht. In den Android-Einstellungen unter Sprachausgabe lässt sich eine andere Engine wählen. Bis dahin geht das Training ohne Ton weiter.</string>
     <string name="speech_hint_unavailable">Die Sprachausgabe des Geräts ist gerade nicht verfügbar. Das Training geht ohne Ton weiter.</string>
-    <string name="show_licenses">Quellen und Lizenzen</string>
+    <string name="show_licenses">Version, Quellen und Lizenzen</string>
     <string name="navigate_back">Zurück</string>
-    <string name="licenses_title">Quellen und Lizenzen</string>
+    <string name="licenses_title">Über die App</string>
+    <string name="licenses_version_heading">Version</string>
+    <string name="licenses_version_intro">Daran ist zu erkennen, welcher Stand der App und des Wortschatzes installiert ist.</string>
+    <string name="licenses_app_version">App: Version %1$s (Build %2$d)</string>
+    <string name="licenses_lexicon_version">Wortschatz: Version %1$d</string>
     <string name="licenses_lexicon_heading">Wortschatz</string>
     <string name="licenses_lexicon_intro">Die Wortlisten der App beruhen auf diesen Quellen. Ihre Lizenzen verlangen, dass sie genannt werden.</string>
     <string name="licenses_lexicon_none">Das installierte Lexikon nennt keine Quellen.</string>

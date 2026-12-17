@@ -1,0 +1,18 @@
+# Änderungsverlauf
+
+Was sich für die Nutzer auf dem Gerät ändert, je ausgelieferter Version. Die Version steht in der App unter „Version, Quellen und Lizenzen“: „Version 1.1 (Build 2)“ entspricht `versionName` 1.1 und `versionCode` 2.
+
+Jeder Task, der auf dem Gerät etwas spürbar ändert, trägt das unter „Noch nicht ausgeliefert“ ein, in einfachen Worten aus Sicht der Nutzer. Bei der Auslieferung wird daraus der Abschnitt der neuen Version (Ablauf in doc-10). Technische Änderungen ohne Wirkung auf dem Gerät gehören nicht hierher.
+
+## Noch nicht ausgeliefert
+
+- Lückensätze zeigen hinter der Lücke die Grundform in Klammern, z. B. „Ayer ___ (hablar) con mi madre.“ So ist klar, welches Wort gesucht ist, auch wenn eine gebeugte Form verlangt wird (SG-46).
+- Der Bildschirm „Über die App“ (auf dem Startbildschirm „Version, Quellen und Lizenzen“) zeigt die Version der App und des Wortschatzes (SG-52).
+
+## 1.1 (Build 2) – 06.12.2026
+
+- Keine sichtbaren Änderungen. Probe-Update, um zu prüfen, dass ein Update den Lernstand behält; Wortschatz Version 2 mit gleichem Inhalt (SG-28).
+
+## 1.0 (Build 1) – 06.12.2026
+
+- Erste Version auf dem Gerät von Person A: Spanisch mit 349 Wörtern des Startpakets, Sitzungen von wählbarer Dauer, Übungsleiter mit vier Stufen, Wiederholung nach Plan, Sprachausgabe über die Stimme des Geräts, Fortschritt als Garten auf dem Startbildschirm, Quellen und Lizenzen (SG-28).

@@ -54,6 +54,8 @@ adb exec-out screencap -p > screen.png   # Screenshot als Nachweis, nicht ins Re
 
 UI-Änderungen gelten erst als fertig, wenn sie im Emulator gelaufen sind, nicht schon nach grünem Build.
 
+Auslieferung einer neuen APK auf die Geräte: doc-10 (`backlog/docs/workflow/`), mit Prüfliste zur Verträglichkeit mit dem Datenstand (Lerner-DB, Eintrags-IDs, `rulesVersion`). Nur der Task einer Auslieferung erhöht `versionCode` und `versionName`. Ändert ein Task auf dem Gerät etwas spürbar, ergänzt er `CHANGELOG.md` unter „Noch nicht ausgeliefert“.
+
 Projektweite Definition of Done: `definition_of_done` in `backlog/config.yml`. Backlog.md übernimmt sie in jeden neuen Task. Vor dem Abschluss eines Tasks alle Punkte prüfen.
 
 CI: `.github/workflows/ci.yml` führt bei jedem PR und Push auf `main` dieselben Prüfungen aus (Build, Unit-Tests, `spotlessCheck`, `lint`, Hook-Tests, Tests der Lexikon-Werkzeuge). Den Status eines PRs mit `gh pr checks` abfragen. Der Workflow nutzt keine Secrets und lädt keine APK hoch; das soll so bleiben (Datenschutz unten). `gradlew` muss in Git ausführbar bleiben (`git update-index --chmod=+x gradlew`), sonst scheitert die CI auf Linux.

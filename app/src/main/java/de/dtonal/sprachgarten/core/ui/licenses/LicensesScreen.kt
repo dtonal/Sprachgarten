@@ -36,6 +36,7 @@ import androidx.compose.ui.text.withLink
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import de.dtonal.sprachgarten.R
+import de.dtonal.sprachgarten.core.data.app.AppVersion
 import de.dtonal.sprachgarten.core.data.licenses.LibraryLicense
 import de.dtonal.sprachgarten.core.data.licenses.ThirdPartyLibrary
 import de.dtonal.sprachgarten.core.model.LexiconSource
@@ -44,8 +45,9 @@ import de.dtonal.sprachgarten.ui.theme.SprachgartenTheme
 import java.util.Locale
 
 /**
- * Sources of the lexicon data and licenses of the shipped libraries (SG-32). The licenses of the
- * lexicon sources require naming them wherever the data is passed on (doc-6).
+ * About the app: versions of the app and the lexicon (SG-52), sources of the lexicon data and
+ * licenses of the shipped libraries (SG-32). The licenses of the lexicon sources require naming
+ * them wherever the data is passed on (doc-6).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -83,8 +85,37 @@ fun LicensesScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (!state.loading) {
+                versionSection(state.appVersion, state.lexiconVersion)
                 lexiconSection(state.lexiconSources)
                 librarySection(state.libraries, state.expandedLibraryId, onToggleLibrary)
+            }
+        }
+    }
+}
+
+private fun LazyListScope.versionSection(
+    appVersion: AppVersion?,
+    lexiconVersion: Int?,
+) {
+    item(key = "version-heading") {
+        SectionHeading(
+            title = stringResource(R.string.licenses_version_heading),
+            intro = stringResource(R.string.licenses_version_intro),
+        )
+    }
+    item(key = "version") {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            appVersion?.let {
+                Text(
+                    text = stringResource(R.string.licenses_app_version, it.name, it.code),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            lexiconVersion?.let {
+                Text(
+                    text = stringResource(R.string.licenses_lexicon_version, it),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
             }
         }
     }
@@ -95,6 +126,7 @@ private fun LazyListScope.lexiconSection(groups: List<LexiconSourceGroup>) {
         SectionHeading(
             title = stringResource(R.string.licenses_lexicon_heading),
             intro = stringResource(R.string.licenses_lexicon_intro),
+            modifier = Modifier.padding(top = 16.dp),
         )
     }
     if (groups.isEmpty()) {
@@ -276,6 +308,8 @@ private fun LicensesScreenPreview() {
             state =
                 LicensesUiState(
                     loading = false,
+                    appVersion = AppVersion(name = "1.2", code = 3),
+                    lexiconVersion = 2,
                     lexiconSources =
                         listOf(
                             LexiconSourceGroup(
