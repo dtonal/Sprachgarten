@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-05T17:45:30Z'
-updated_date: '2026-12-17T11:48:20Z'
+updated_date: '2026-12-17T11:51:59Z'
 labels:
   - app
   - audio
@@ -70,6 +70,40 @@ Emulator (Pixel_8_API_35): Google TTS fällt bei einer erzwungenen spanischen Ne
 Beobachtung: Google TTS meldet den Netzwerkfehler mit -4 (ERROR_SERVICE), nicht mit ERROR_NETWORK (-6). Die Abbildung folgt den Android-Konstanten, -4 ergibt deshalb den allgemeinen Hinweis (FAILED). Ein Netzwerk-Hinweis erscheint nur bei Engines, die -6/-7 melden.
 
 Prüfungen: assembleDebug, testDebugUnitTest (neu: SpeechErrorTest, 4 Fälle in TrainingViewModelTest), spotlessCheck, lint grün.
+
+### Review SG-38 (Projektmanager, 2026-12-17)
+
+Geprüft: Branch sg-38-synthesefehler, Stand 24017c4
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K13: Kleines Zeitfenster, in dem ein Synthesefehler verloren geht. `next()` und `knownAlready()` lesen `question.speechError` beim Tippen und übergeben ihn an `showNext`; dort überschreibt `mutableState.value = TrainingUiState.Question(..., speechError = speechError)` (TrainingViewModel.kt Z. 366-374) den Zustand. Ablauf: Stufe 4, nach der Antwort wird der Satz automatisch vorgelesen (Z. 297), die Person tippt sofort auf Weiter, `onError` kommt an, während `showNext` noch in `session.next`/`progress.progress` hängt. `showSpeechError` setzt den Fehler auf die alte Frage, die neue Frage wird danach mit `speechError = null` gesetzt und kann eine reine Höraufgabe sein. Die Folge heilt sich meist selbst, weil das nächste automatische Vorlesen erneut scheitert und `showSpeechError` die Aufgabe dann auf NO_VOICE umstellt. Abhilfe wäre, den Fehler in `showNext` aus dem aktuellen Zustand bzw. einem Feld in `Run` zu lesen statt aus dem beim Tippen gelesenen Wert. Kein Entscheidungsbedarf für den Merge.
+- K13: Nach einem Fehler versucht Stufe 1 weiterhin bei jeder Aufgabe automatisch vorzulesen (`speakAutomatically` in Z. 376 prüft `speechError` nicht). Das ist laut CHANGELOG gewollt („Vorlesen per Knopf lässt sich weiter versuchen“) und harmlos, nur als Information.
+- K2: AC #4 wurde mit einer vorübergehenden, nicht committeten schwedischen Netzwerk-Stimme geprüft, weil Google TTS für es-ES auf die Offline-Stimme zurückfällt; der Emulator zeigte dabei den allgemeinen Hinweis (Fehlercode -4 = FAILED). Die Texte für NEEDS_NETWORK und NOT_INSTALLED_YET sind nur über Unit-Tests der Abbildung abgedeckt. In den Notizen begründet, AC nennt die Prüfung als Beispiel; reine Information.
+
+Belege: `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` im Worktree: BUILD SUCCESSFUL. Android-TTS-Typen nur in core.audio (SystemSpeechOutput.kt), UI-Texte in strings.xml, Tests in SpeechErrorTest.kt und vier neuen Fällen in TrainingViewModelTest.kt. Kein PR vorhanden (`gh pr list --head sg-38-synthesefehler` leer). git status sauber.
+
+REVIEW-ERGEBNIS: BESTANDEN
+
+Nach dem Review: K13-Hinweis 1 behoben. Der Fehler beim Sprechen liegt jetzt in `Run.speechError` und wird von showNext von dort gelesen, nicht mehr aus der beim Tippen gelesenen Frage. Ein Fehler, der ankommt, während die nächste Aufgabe gebaut wird, geht so nicht mehr verloren. onForeground setzt ihn zurück. Build, Unit-Tests, spotlessCheck und lint erneut grün. Hinweis 2 (Stufe 1 versucht weiter automatisch vorzulesen) bleibt bewusst so.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

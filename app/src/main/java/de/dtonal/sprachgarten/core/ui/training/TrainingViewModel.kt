@@ -152,6 +152,12 @@ class TrainingViewModel
 
             /** The answer being stored, if any; the end waits for it so the summary includes it. */
             var recording: Job? = null
+
+            /**
+             * The last error while speaking, until the voice is checked again (SG-38). Kept here, not
+             * only on screen, so an error that arrives while the next exercise is built is not lost.
+             */
+            var speechError: SpeechError? = null
         }
 
         /** Plans a session of [budgetMinutes] and shows its first exercise. Ignored while one runs. */
@@ -170,7 +176,7 @@ class TrainingViewModel
                         answerLexicon = AnswerLexicon(all, language),
                     )
                 run = started
-                showNext(started, availability, speechError = null)
+                showNext(started, availability)
             }
         }
 
@@ -190,7 +196,7 @@ class TrainingViewModel
             current.recording =
                 viewModelScope.launch {
                     record(current, task, input = "", grade = Grade.KNOWN_ALREADY)
-                    showNext(current, question.speech, question.speechError)
+                    showNext(current, question.speech)
                 }
         }
 
@@ -200,7 +206,7 @@ class TrainingViewModel
             val question = mutableState.value as? TrainingUiState.Question ?: return
             if (question.feedback == null || current.busy) return
             current.busy = true
-            viewModelScope.launch { showNext(current, question.speech, question.speechError) }
+            viewModelScope.launch { showNext(current, question.speech) }
         }
 
         /** Reads the word aloud, in stage 4 after the answer the whole sentence (R8.1). */
@@ -267,6 +273,7 @@ class TrainingViewModel
             }
             viewModelScope.launch {
                 val availability = speech.availability(language.locale)
+                current.speechError = null
                 mutableState.update { state -> (state as? TrainingUiState.Question)?.copy(speechError = null) ?: state }
                 showSpeech(availability)
             }
@@ -339,7 +346,6 @@ class TrainingViewModel
         private suspend fun showNext(
             current: Run,
             availability: SpeechAvailability?,
-            speechError: SpeechError?,
         ) {
             if (run !== current) return
             val exercise = current.session.next(current.tracker.activeMillis(clock.instant()))
@@ -357,7 +363,7 @@ class TrainingViewModel
                     language = language,
                     candidates = current.entries.values,
                     // After an error while speaking, nothing is only heard until the next check (SG-38).
-                    speechAvailable = availability?.canSpeak == true && speechError == null,
+                    speechAvailable = availability?.canSpeak == true && current.speechError == null,
                     soundOff = soundSetting.soundOff.value,
                     lastSentenceIndex = current.lastSentence[entry.id],
                 )
@@ -370,7 +376,7 @@ class TrainingViewModel
                     specialCharacters = language.specialCharacters,
                     speech = availability,
                     soundOff = soundSetting.soundOff.value,
-                    speechError = speechError,
+                    speechError = current.speechError,
                 )
             // Stage 1 is seen and heard, stage 2 only heard (doc-2 #6).
             if (task is ExerciseTask.Choice) speakAutomatically(task.wordSpeech)
@@ -417,6 +423,8 @@ class TrainingViewModel
          * is dropped: the next session checks the voice anyway.
          */
         private fun showSpeechError(error: SpeechError) {
+            val current = run ?: return
+            current.speechError = error
             mutableState.update { state ->
                 if (state !is TrainingUiState.Question) return@update state
                 val task = state.task
