@@ -4,7 +4,7 @@ title: Freischaltung von Grammatik-Einheiten in die Sitzungsplanung einbauen
 status: To Do
 assignee: []
 created_date: '2026-12-18T07:04:36Z'
-updated_date: '2026-12-18T12:38:34Z'
+updated_date: '2026-12-18T13:37:15Z'
 labels:
   - lernlogik
 milestone: m-2
@@ -47,3 +47,9 @@ Grundvorrat (SG-66, doc-11 G13.2, G11.2): Beim Zählen des Stoffs einer Einheit 
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Hinweis aus dem Review von SG-61 (K13): SessionStarter.planningInput (answeredToday) und SessionStarter.isNewWordOfTheDay (stageBefore == null) unterscheiden noch nicht zwischen Antworten zu Wörtern und zu Einheiten. Check-Antworten haben stageBefore = null und würden als neues Wort des Tages zählen; eine Antwort zu einer Einheit mit entryId würde das Wort vom Vorziehen ausschließen. Beim Einbau der Einheiten nach unitId == null bzw. nach Anlass filtern.
+<!-- SECTION:NOTES:END -->
