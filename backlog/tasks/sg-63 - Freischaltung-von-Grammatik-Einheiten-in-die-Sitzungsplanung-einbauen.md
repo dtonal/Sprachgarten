@@ -4,6 +4,7 @@ title: Freischaltung von Grammatik-Einheiten in die Sitzungsplanung einbauen
 status: To Do
 assignee: []
 created_date: '2026-12-18T07:04:36Z'
+updated_date: '2026-12-18T12:38:34Z'
 labels:
   - lernlogik
 milestone: m-2
@@ -25,6 +26,8 @@ ordinal: 46200
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Nach doc-11 G13: nächste Einheit nach Progression, Voraussetzungen angekommen und Stoff vorhanden; Bedingungen für eine neue Einheit (zuletzt freigeschaltete angekommen, Trefferquote, Überlast, Tageslimit), Anlaufphase, Checks außerhalb des Limits, Position der Einführungskarte, Kontakte einer neuen Einheit, fällige Einheiten in den Wiederholungen, geschätzte Dauer, Zusammenfassung und Sitzungsdaten.
+
+Grundvorrat (SG-66, doc-11 G13.2, G11.2): Beim Zählen des Stoffs einer Einheit gelten ihre eigenen Sätze je Einheit auch dann als sichtbar, wenn sie nur zusätzlich den Grundvorrat (es.verb.ser, es.praes.ar) voraussetzen. Ohne diese Ausnahme hätte es.satz.aussage keinen Stoff und ließe sich nie freischalten. Den Grundvorrat liefert die Umsetzung aus SG-62.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -32,6 +35,7 @@ Nach doc-11 G13: nächste Einheit nach Progression, Voraussetzungen angekommen u
 - [ ] #1 Auswahl der nächsten Einheit und die Bedingungen aus doc-11 G13.1 bis G13.3 sind in core.session umgesetzt und mit JVM-Unit-Tests abgedeckt
 - [ ] #2 Einheiten sind in Planung, Wiederholung nach falsch und Vorziehen eingebaut (doc-11 G13.4, doc-8 S2, S5, S7) und getestet
 - [ ] #3 Die Konfigurationswerte aus doc-11 G17 für core.session stehen in SessionRules, sessionRulesVersion ist erhöht, Sitzungsdaten und Zusammenfassung sind ergänzt
+- [ ] #4 Die Zählung des Stoffs berücksichtigt die Ausnahme für den Grundvorrat (doc-11 G13.2); ein Test zeigt, dass die erste Einheit der Progression ohne freigeschaltete Einheit freischaltbar ist
 <!-- AC:END -->
 
 ## Definition of Done
