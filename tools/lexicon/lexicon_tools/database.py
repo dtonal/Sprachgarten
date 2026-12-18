@@ -57,7 +57,7 @@ ROW_COLUMNS = {
     "deprecated_entry": ("id", "language", "replaced_by"),
     "lexicon_source": ("language", "position", "name", "license", "url", "citation"),
     "lexicon_info": ("id", "version"),
-    "grammar_unit": ("id", "language", "name", "type", "ladder", "level", "position", "prerequisites"),
+    "grammar_unit": ("id", "language", "name", "type", "ladder", "level", "position", "prerequisites", "core"),
     "deprecated_unit": ("id", "language"),
     "unit_card": ("unit_id", "rule", "table_header", "table_rows"),
     "unit_card_example": ("unit_id", "position", "text", "translation", "units"),
@@ -371,6 +371,7 @@ def _grammar_rows(
         return
     units = grammar_units.units_in_app(grammar, language)
     unit_ids = {u["id"] for u in units}
+    core_units = set(catalog.get("coreUnits", []))
     items = {item["unit"]: item for item in grammar.grammars.get(language, {}).get("units", [])}
     result.units[language] = len(units)
     result.unit_sentences[language] = 0
@@ -388,6 +389,7 @@ def _grammar_rows(
                 unit["level"],
                 unit["position"],
                 _json_list(unit["prerequisites"]),
+                1 if unit["id"] in core_units else 0,
             )
         )
         card = items[unit["id"]]["card"]

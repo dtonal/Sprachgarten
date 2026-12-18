@@ -287,7 +287,7 @@ Fehlt einer Einheit der App-Datei eine Voraussetzung, weil deren Karte noch nich
 
 **6. Übergang:** `tools/lexicon/upgrade_format.py` hebt eine Datei der Version 1 einmalig auf Version 2. Weil Version 2 nur Felder ergänzt, ändert es nur `formatVersion`, legt die alte Datei als `<sprache>.v1.json` daneben und meldet, wie viele Sätze ohne `units` und wie viele Einträge ohne `inflection` noch fehlen. Die Inhalte liefert eine Nachanreicherung (SG-59, doc-11 G16.1). Das Bautool verarbeitet nur Version 2 und bricht bei Version 1 mit einem Hinweis auf das Heben ab (F7). Bis zur Nachanreicherung lässt sich deshalb das echte spanische Lexikon nicht neu bauen. IDs bleiben unverändert.
 
-**7. Lexikon-DB:** Die App-Datei bekommt mit Room-Schema 3 die Tabellen `grammar_unit`, `deprecated_unit`, `unit_card`, `unit_card_example`, `unit_sentence`, `form_cell` und die Spalte `units` in `example` (doc-11 G15.1, doc-3 E8). Listen stehen wie bisher als JSON-Arrays darin (`[]` wenn leer), die Tabelle der Karte als JSON-Array von Zeilen.
+**7. Lexikon-DB:** Die App-Datei bekommt mit Room-Schema 3 die Tabellen `grammar_unit`, `deprecated_unit`, `unit_card`, `unit_card_example`, `unit_sentence`, `form_cell` und die Spalte `units` in `example` (doc-11 G15.1, doc-3 E8). Listen stehen wie bisher als JSON-Arrays darin (`[]` wenn leer), die Tabelle der Karte als JSON-Array von Zeilen. Room-Schema 4 (SG-62) ergänzt in `grammar_unit` die Spalte `core` (1 für die Einheiten aus `coreUnits` des Katalogs, sonst 0), damit die App den Grundvorrat kennt (doc-11 G11.2).
 
 ## Beispiele
 

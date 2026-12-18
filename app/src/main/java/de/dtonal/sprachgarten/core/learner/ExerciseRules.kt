@@ -43,7 +43,8 @@ class ExerciseRules
         /**
          * Final stage: the highest stage if the entry has a gap sentence, otherwise one below it
          * (R2, R10); for a verb without an infinitive sentence `verbFinalStageWithoutInfinitiveSentence`
-         * (doc-11 G11.4).
+         * (doc-11 G11.4). It does not depend on which sentences are visible (G11.4), so "mastered"
+         * stays stable when units are unlocked later.
          */
         fun finalStage(
             entry: LexiconEntry,
@@ -56,16 +57,28 @@ class ExerciseRules
             }
 
         /**
-         * Picks a gap sentence ([gapSentences]) at random, if possible not [lastIndex], the one shown
-         * last in this session (R8.1). Null if the entry has none.
+         * Gap sentences ([gapSentences]) of [entry] that may be shown now (doc-11 G11.2). Unlike the
+         * final stage, which counts every gap sentence, this depends on the unlocked units: an entry
+         * on stage 4 without a visible sentence gets the substitute exercise (G11.4).
+         */
+        fun visibleGapSentences(
+            entry: LexiconEntry,
+            language: LanguageModule,
+            visibility: SentenceVisibility,
+        ): List<Int> = gapSentences(entry, language).filter { visibility.isVisible(entry.examples[it].units) }
+
+        /**
+         * Picks a visible gap sentence ([visibleGapSentences]) at random, if possible not
+         * [lastIndex], the one shown last in this session (R8.1). Null if the entry has none.
          */
         fun pickSentence(
             entry: LexiconEntry,
             language: LanguageModule,
             lastIndex: Int?,
+            visibility: SentenceVisibility,
             random: Random = Random.Default,
         ): Int? {
-            val usable = gapSentences(entry, language)
+            val usable = visibleGapSentences(entry, language, visibility)
             val candidates = usable.filter { it != lastIndex }.ifEmpty { usable }
             return if (candidates.isEmpty()) null else candidates.random(random)
         }

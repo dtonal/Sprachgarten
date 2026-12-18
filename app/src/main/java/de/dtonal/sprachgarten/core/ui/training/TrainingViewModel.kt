@@ -8,11 +8,14 @@ import de.dtonal.sprachgarten.core.audio.SpeechAvailability
 import de.dtonal.sprachgarten.core.audio.SpeechError
 import de.dtonal.sprachgarten.core.audio.SpeechOutput
 import de.dtonal.sprachgarten.core.data.learner.LearningProgressRepository
+import de.dtonal.sprachgarten.core.data.learner.UnitProgressRepository
 import de.dtonal.sprachgarten.core.data.lexicon.LexiconRepository
 import de.dtonal.sprachgarten.core.learner.AnswerLexicon
 import de.dtonal.sprachgarten.core.learner.AnswerRecorder
 import de.dtonal.sprachgarten.core.learner.GivenAnswer
 import de.dtonal.sprachgarten.core.learner.Grade
+import de.dtonal.sprachgarten.core.learner.SentenceVisibility
+import de.dtonal.sprachgarten.core.model.GrammarUnit
 import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.model.LexiconEntry
 import de.dtonal.sprachgarten.core.model.ListeningMode
@@ -118,6 +121,7 @@ class TrainingViewModel
         private val builder: ExerciseBuilder,
         private val recorder: AnswerRecorder,
         private val progress: LearningProgressRepository,
+        private val unitProgress: UnitProgressRepository,
         private val lexicon: LexiconRepository,
         private val speech: SpeechOutput,
         private val soundSetting: SoundSetting,
@@ -142,6 +146,7 @@ class TrainingViewModel
             val tracker: ActiveTimeTracker,
             val entries: Map<String, LexiconEntry>,
             val answerLexicon: AnswerLexicon,
+            val grammarUnits: List<GrammarUnit>,
         ) {
             val lastSentence = mutableMapOf<String, Int>()
             val summary = SessionSummaryCollector()
@@ -166,6 +171,7 @@ class TrainingViewModel
             mutableState.value = TrainingUiState.Starting
             viewModelScope.launch {
                 val all = lexicon.entriesByRank(language.locale.language)
+                val grammarUnits = lexicon.grammarUnits(language.locale.language)
                 val availability = speech.availability(language.locale)
                 val session = starter.start(language.locale.language, budgetMinutes)
                 val started =
@@ -174,6 +180,7 @@ class TrainingViewModel
                         tracker = ActiveTimeTracker(clock.instant(), rules),
                         entries = all.associateBy { it.id },
                         answerLexicon = AnswerLexicon(all, language),
+                        grammarUnits = grammarUnits,
                     )
                 run = started
                 showNext(started, availability)
@@ -366,6 +373,13 @@ class TrainingViewModel
                     speechAvailable = availability?.canSpeak == true && current.speechError == null,
                     soundOff = soundSetting.soundOff.value,
                     lastSentenceIndex = current.lastSentence[entry.id],
+                    // Read for every exercise: units may be unlocked during the session (doc-11 G13.4).
+                    visibility =
+                        SentenceVisibility(
+                            current.grammarUnits,
+                            unitProgress.allProgress().map { it.unitId }.toSet(),
+                        ),
+                    wordCells = lexicon.formTables(listOf(entry.id))[entry.id].orEmpty(),
                 )
             current.shownAt = clock.instant()
             current.busy = false

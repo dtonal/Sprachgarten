@@ -1,11 +1,11 @@
 ---
 id: SG-62
 title: Sichtbarkeit der Sätze nach Grammatik-Einheiten und Wortleiter anpassen
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-18T07:04:32Z'
-updated_date: '2026-12-18T16:37:48Z'
+updated_date: '2026-12-18T16:58:45Z'
 labels:
   - lernlogik
 milestone: m-2
@@ -33,20 +33,20 @@ Grundvorrat (SG-66, doc-11 G10.3, G11.2): In den Übungen und im Check einer Ein
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Die Sichtbarkeitsregel ist zentral umgesetzt und mit Unit-Tests abgedeckt (auch unbekannte Einheiten-IDs)
-- [ ] #2 Ersatzübung und Endstufe der Verben sind umgesetzt und getestet; im Emulator geprüft
-- [ ] #3 Nach einem Update mit dem neuen Lexikon ist ohne freigeschaltete Einheit kein Satz sichtbar, Wörter auf Stufe 4 bekommen die Ersatzübung
-- [ ] #4 Die Ausnahme für den Grundvorrat (doc-11 G11.2) ist umgesetzt und getestet; die App bekommt den Grundvorrat aus dem Katalog (coreUnits), nicht hart im Kern
+- [x] #1 Die Sichtbarkeitsregel ist zentral umgesetzt und mit Unit-Tests abgedeckt (auch unbekannte Einheiten-IDs)
+- [x] #2 Ersatzübung und Endstufe der Verben sind umgesetzt und getestet; im Emulator geprüft
+- [x] #3 Nach einem Update mit dem neuen Lexikon ist ohne freigeschaltete Einheit kein Satz sichtbar, Wörter auf Stufe 4 bekommen die Ersatzübung
+- [x] #4 Die Ausnahme für den Grundvorrat (doc-11 G11.2) ist umgesetzt und getestet; die App bekommt den Grundvorrat aus dem Katalog (coreUnits), nicht hart im Kern
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 `./gradlew assembleDebug` baut fehlerfrei
-- [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
-- [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
-- [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
-- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
-- [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
+- [x] #1 `./gradlew assembleDebug` baut fehlerfrei
+- [x] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
+- [x] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
+- [x] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
+- [x] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [x] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -59,3 +59,29 @@ Grundvorrat (SG-66, doc-11 G10.3, G11.2): In den Übungen und im Check einer Ein
 5. Verdrahtung in Training: freigeschaltete Einheiten aus der Lerner-DB und Formtabellen laden, an `ExerciseBuilder` geben.
 6. Prüfen: Build, Unit-Tests, spotless, lint; im Emulator mit dem Testlexikon: ohne freigeschaltete Einheit kein Satz, Wort auf Stufe 4 bekommt die Ersatzübung. CHANGELOG ergänzen.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Umsetzung:
+- Grundvorrat (AC #4): Entscheidung für eine Spalte `core` in `grammar_unit` der Lexikon-DB (aus `coreUnits` des Katalogs), nicht im Sprachmodul, weil AC #4 „aus dem Katalog, nicht hart im Kern“ verlangt und das Sprachmodul den Katalog sonst doppelt führen müsste. Room-Schema der Lexikon-DB 3 → 4, `database.py` schreibt die Spalte, Testlexikon als Version 5 neu gebaut. `GrammarUnit.core` im Modell.
+- Sichtbarkeitsregel zentral in `core.learner.SentenceVisibility`: sichtbar, wenn die Liste nicht leer ist und alle Einheiten freigeschaltet (Lernstand vorhanden) und in der Lexikon-DB bekannt sind. Unbekannte IDs sind nie freigeschaltet. `isVisibleInUnit` für Übungen und Check einer Einheit (SG-64/65): geprüfte Einheit im Check, Grundvorrat nur für eigene Sätze. Eine Sprache ohne Einheiten in der Lexikon-DB zeigt alle Sätze (Schwedisch; Spanisch bis SG-60 Einheiten mit geprüfter Karte liefert). Der Testmodus (SG-44) nutzt `SentenceVisibility.EVERYTHING`.
+- Wortleiter: `ExerciseRules.visibleGapSentences`/`pickSentence` filtern nach Sichtbarkeit, die Endstufe zählt weiter alle Lückensätze (G11.4). `ExerciseBuilder`: Stufe 4 ohne sichtbaren Satz → `Recall` mit `replacesGap = true`, `stage` 4 (Bewertung und Protokoll als Stufe 4, ohne Satzindex). Titel der Ersatzübung „Abrufen“. Endstufe 3 der Verben ohne Infinitiv-Satz kam aus SG-61, hier mit Test auf Builder-Ebene und im Emulator geprüft.
+- OTHER_FORM_OF_WORD: `ExerciseTask.Gap.wordCells`; `TrainingViewModel` lädt die Formtabelle je Übung aus der Lexikon-DB und die freigeschalteten Einheiten je Übung aus der Lerner-DB (Freischaltung während der Sitzung kommt mit SG-63). Der Testmodus gibt die Formtabelle ebenfalls mit.
+- Doku: doc-11 G11.2 (Umsetzungsnotiz), doc-7 F10 (Schema 4), tools/lexicon/README.md, CHANGELOG.
+
+Prüfung:
+- assembleDebug, testDebugUnitTest, spotlessCheck, lint grün; Lexikon-Werkzeuge: 173 Tests OK (venv mit requirements.txt).
+- Emulator (Testlexikon, Lerner-DB per run-as mit Stufe-4-Einträgen befüllt), Screenshots unter captures/sg-62/: hablar (Stufe 4 gespeichert) kommt als Stufe 3; casa auf Stufe 4 ohne sichtbaren Satz bekommt „Abrufen“, Protokoll exercise_stage 4 ohne sentence_index, Stufe bleibt 4; nach Freischaltung von es.satz.aussage und es.praes.ar zeigt bien seinen Lückensatz; im Testmodus gibt „casas“ für „casa“ „Fast richtig“ mit dem Hinweis zur Form. Keine Abstürze.
+- Echtes Lexikon probeweise in einer Kopie im Scratchpad mit Schema 4 gebaut (Version 5, 0 Einheiten, 201 Formtabellen): baut fehlerfrei. Die private Ablage ist unverändert.
+
+Folgen:
+- Die App-Datei des echten Lexikons in der privaten Ablage hat noch Schema 3. Debug-Builds mit `sprachgarten.lexiconAssets` starten erst nach dem Neubau (`python tools/lexicon/build_db.py --data-dir ../Sprachgarten-lexikon --version 5`), danach Sicherung nach README. Im Worktree ist die Eigenschaft deshalb auskommentiert (wie in SG-57). Spätestens die nächste Auslieferung baut das echte Lexikon neu (doc-10, G16.4).
+- DoD #4: Screenshots liegen im Worktree unter captures/sg-62/, nicht im Repo.
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Sätze erscheinen nur noch, wenn alle ihre Grammatik-Einheiten freigeschaltet sind (doc-11 G11.2), zentral in `SentenceVisibility` (core.learner), mit Ausnahmen für Check und Grundvorrat bei den eigenen Sätzen einer Einheit. Der Grundvorrat kommt aus `coreUnits` des Katalogs über die neue Spalte `grammar_unit.core` (Lexikon-DB Schema 4, Bautool und Testlexikon angepasst). Wortleiter: Lückensatz nur aus sichtbaren Sätzen; Stufe 4 ohne sichtbaren Satz zeigt „Abrufen“ und zählt als Stufe 4 (G11.4); Verben ohne Infinitiv-Satz enden auf Stufe 3. Im Lückensatz ist eine andere Form desselben Worts fast richtig (OTHER_FORM_OF_WORD, G14.4), weil Training und Testmodus jetzt die Formtabelle mitgeben. Unit-Tests, Werkzeug-Tests und Emulator-Prüfung grün. Offen für den Entwickler: echtes Lexikon mit Schema 4 neu bauen und sichern, sonst starten Debug-Builds mit dem echten Lexikon nicht.
+<!-- SECTION:FINAL_SUMMARY:END -->

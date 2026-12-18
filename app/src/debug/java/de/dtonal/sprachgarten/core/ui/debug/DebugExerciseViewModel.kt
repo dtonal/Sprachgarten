@@ -129,7 +129,14 @@ class DebugExerciseViewModel
                 }
                 currentQuery = query
                 val task =
-                    exercises.build(entry, settings.stage, language, data.entries, data.speech.canSpeak)
+                    exercises.build(
+                        entry = entry,
+                        stage = settings.stage,
+                        language = language,
+                        all = data.entries,
+                        speechAvailable = data.speech.canSpeak,
+                        wordCells = lexicon.formTables(listOf(entry.id))[entry.id].orEmpty(),
+                    )
                 mutableTraining.value =
                     TrainingUiState.Question(
                         task = task,

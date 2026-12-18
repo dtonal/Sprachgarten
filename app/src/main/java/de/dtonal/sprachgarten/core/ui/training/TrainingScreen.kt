@@ -112,7 +112,7 @@ fun TrainingScreen(
         topBar = {
             if (state is TrainingUiState.Question) {
                 TopAppBar(
-                    title = { Text(stringResource(stageName(state.task.stage))) },
+                    title = { Text(stringResource(stageName(state.task))) },
                     actions = {
                         actions.onSetSoundOff?.let { onSetSoundOff ->
                             FilterChip(
@@ -638,11 +638,12 @@ private fun TextFieldValue.insert(text: String): TextFieldValue {
     return copy(text = newText, selection = TextRange(start + text.length))
 }
 
-private fun stageName(stage: Int): Int =
-    when (stage) {
-        1 -> R.string.training_stage_recognize
-        2 -> R.string.training_stage_listen
-        3 -> R.string.training_stage_recall
+/** Name of the exercise shown; the substitute for stage 4 is named like the recall it shows (doc-11 G11.4). */
+private fun stageName(task: ExerciseTask): Int =
+    when {
+        task.stage == 1 -> R.string.training_stage_recognize
+        task.stage == 2 -> R.string.training_stage_listen
+        task.stage == 3 || task is ExerciseTask.Recall -> R.string.training_stage_recall
         else -> R.string.training_stage_context
     }
 

@@ -2,6 +2,7 @@ package de.dtonal.sprachgarten.core.data.lexicon
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import de.dtonal.sprachgarten.core.learner.SentenceVisibility
 import de.dtonal.sprachgarten.core.model.EntryKind
 import de.dtonal.sprachgarten.core.model.ExampleSentence
 import de.dtonal.sprachgarten.core.model.FormCell
@@ -13,6 +14,7 @@ import de.dtonal.sprachgarten.core.model.UnitLadder
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -54,6 +56,20 @@ internal class TestLexiconAssetTest {
         runTest {
             assertTrue(repository.version() >= 1)
             assertEquals(LexiconDatabase.VERSION, database.openHelper.readableDatabase.version)
+        }
+
+    @Test
+    fun `without an unlocked unit no Spanish sentence is visible, once its units are unlocked it is`() =
+        runTest {
+            // doc-11 G11.2, G16.2: right after the update no unit is unlocked.
+            val units = repository.grammarUnits("es")
+            val sentences = repository.entriesByRank("es").flatMap { it.examples }
+            val nothingUnlocked = SentenceVisibility(units, emptySet())
+            val allUnlocked = SentenceVisibility(units, units.map { it.id }.toSet())
+
+            assertTrue(sentences.isNotEmpty())
+            assertFalse(sentences.any { nothingUnlocked.isVisible(it.units) })
+            assertTrue(sentences.any { allUnlocked.isVisible(it.units) })
         }
 
     @Test
@@ -126,6 +142,8 @@ internal class TestLexiconAssetTest {
                 listOf(UnitLadder.SYNTAX, UnitLadder.AGREEMENT, UnitLadder.FORM, UnitLadder.CONTRAST),
                 repository.grammarUnits("es").map { it.ladder },
             )
+            // Core units come from the catalog (coreUnits, doc-11 G10.3); es.verb.ser has a draft card.
+            assertEquals(listOf("es.praes.ar"), repository.grammarUnits("es").filter { it.core }.map { it.id })
             assertEquals(emptyList<GrammarUnit>(), repository.grammarUnits("sv"))
             assertNull(repository.unitCard("es.verb.ser"))
 

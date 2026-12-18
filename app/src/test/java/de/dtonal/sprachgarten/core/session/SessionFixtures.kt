@@ -4,6 +4,7 @@ import de.dtonal.sprachgarten.core.data.learner.AnswerLogRepository
 import de.dtonal.sprachgarten.core.data.learner.LearningProgressRepository
 import de.dtonal.sprachgarten.core.data.learner.NewWordDosageRepository
 import de.dtonal.sprachgarten.core.data.learner.SessionRepository
+import de.dtonal.sprachgarten.core.data.learner.UnitProgressRepository
 import de.dtonal.sprachgarten.core.data.lexicon.LexiconRepository
 import de.dtonal.sprachgarten.core.model.AnswerRecord
 import de.dtonal.sprachgarten.core.model.AnswerResult
@@ -17,6 +18,7 @@ import de.dtonal.sprachgarten.core.model.LexiconSource
 import de.dtonal.sprachgarten.core.model.NewWordDosage
 import de.dtonal.sprachgarten.core.model.SessionRecord
 import de.dtonal.sprachgarten.core.model.UnitCard
+import de.dtonal.sprachgarten.core.model.UnitProgress
 import de.dtonal.sprachgarten.core.model.UnitSentence
 import java.time.Instant
 
@@ -76,6 +78,8 @@ internal fun evaluableAnswers(
 internal class FakeLexicon(
     private val entries: List<LexiconEntry>,
     private val sources: List<LexiconSource> = emptyList(),
+    private val units: List<GrammarUnit> = emptyList(),
+    private val forms: Map<String, List<FormCell>> = emptyMap(),
 ) : LexiconRepository {
     override suspend fun version() = 1
 
@@ -99,7 +103,7 @@ internal class FakeLexicon(
 
     override suspend fun sources() = sources
 
-    override suspend fun grammarUnits(language: String) = emptyList<GrammarUnit>()
+    override suspend fun grammarUnits(language: String) = units.filter { it.language == language }
 
     override suspend fun deprecatedUnits(ids: Collection<String>) = emptySet<String>()
 
@@ -107,7 +111,31 @@ internal class FakeLexicon(
 
     override suspend fun unitSentences(unitId: String) = emptyList<UnitSentence>()
 
-    override suspend fun formTables(entryIds: Collection<String>) = emptyMap<String, List<FormCell>>()
+    override suspend fun formTables(entryIds: Collection<String>) = forms.filterKeys { it in entryIds }
+}
+
+/** Unit progress in memory; [unlock] stores a unit as unlocked. */
+internal class FakeUnitProgress : UnitProgressRepository {
+    val stored = mutableMapOf<String, UnitProgress>()
+
+    override suspend fun progress(unitId: String) = stored[unitId]
+
+    override suspend fun allProgress() = stored.values.toList()
+
+    override suspend fun due(now: Instant) = stored.values.filter { it.card.due <= now }
+
+    override suspend fun unlock(progress: UnitProgress) {
+        check(progress.unitId !in stored) { "${progress.unitId} is unlocked already." }
+        stored[progress.unitId] = progress
+    }
+
+    override suspend fun recordAnswers(
+        progress: UnitProgress,
+        answers: List<AnswerRecord>,
+    ): List<AnswerRecord> {
+        stored[progress.unitId] = progress
+        return answers
+    }
 }
 
 internal class FakeProgress : LearningProgressRepository {

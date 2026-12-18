@@ -158,6 +158,8 @@ class TablesTest(GrammarTest):
                 ("es.kontrast", "es", "form", "contrast", "A1", 4, '["es.praes.ar"]'),
             ],
         )
+        # Core units (catalog field coreUnits, doc-11 G10.3) are flagged for the app (G11.2).
+        self.assertEqual(self.query("SELECT id FROM grammar_unit WHERE core = 1"), [("es.praes.ar",)])
         self.assertEqual(self.query("SELECT * FROM deprecated_unit"), [("es.alt", "es")])
         self.assertEqual(
             self.query("SELECT * FROM unit_card WHERE unit_id = 'es.praes.ar'"),

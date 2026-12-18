@@ -6,12 +6,18 @@ import de.dtonal.sprachgarten.core.learner.DistractorPicker
 import de.dtonal.sprachgarten.core.learner.Es
 import de.dtonal.sprachgarten.core.learner.ExerciseRules
 import de.dtonal.sprachgarten.core.learner.LadderRules
+import de.dtonal.sprachgarten.core.learner.SentenceVisibility
+import de.dtonal.sprachgarten.core.model.AnswerCategory
 import de.dtonal.sprachgarten.core.model.AnswerResult
 import de.dtonal.sprachgarten.core.model.EntryProgress
 import de.dtonal.sprachgarten.core.model.ExerciseOccasion
+import de.dtonal.sprachgarten.core.model.FormCell
+import de.dtonal.sprachgarten.core.model.GrammarUnit
 import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.model.LexiconEntry
 import de.dtonal.sprachgarten.core.model.ListeningMode
+import de.dtonal.sprachgarten.core.model.UnitLadder
+import de.dtonal.sprachgarten.core.model.UnitType
 import de.dtonal.sprachgarten.core.srs.FsrsCard
 import de.dtonal.sprachgarten.lang.es.SpanishLanguageModule
 import org.junit.Assert.assertEquals
@@ -46,8 +52,22 @@ class ExerciseBuilderTest {
         speechAvailable: Boolean = true,
         soundOff: Boolean = false,
         lastSentenceIndex: Int? = null,
+        visibility: SentenceVisibility = SentenceVisibility.EVERYTHING,
+        wordCells: List<FormCell> = emptyList(),
         random: Random = Random(1),
-    ) = builder.build(exercise, entry, progress, language, Es.all, speechAvailable, soundOff, lastSentenceIndex, random)
+    ) = builder.build(
+        exercise = exercise,
+        entry = entry,
+        progress = progress,
+        language = language,
+        candidates = Es.all,
+        speechAvailable = speechAvailable,
+        soundOff = soundOff,
+        lastSentenceIndex = lastSentenceIndex,
+        visibility = visibility,
+        wordCells = wordCells,
+        random = random,
+    )
 
     @Test
     fun `an unknown entry starts on stage 1 with four options and kenne ich schon`() {
@@ -157,6 +177,74 @@ class ExerciseBuilderTest {
     }
 
     @Test
+    fun `stage 4 without a visible sentence asks like stage 3 and counts as stage 4`() {
+        // doc-11 G11.4, G16.3: rojo keeps final stage 4, but no unit of its sentences is unlocked.
+        val nothingUnlocked = SentenceVisibility(listOf(BASE_UNIT), emptySet())
+        val task = build(Es.rojo, progress(Es.rojo, 4), visibility = nothingUnlocked) as ExerciseTask.Recall
+
+        assertEquals(4, task.stage)
+        assertEquals(4, task.finalStage)
+        assertTrue(task.replacesGap)
+        assertEquals("rot", task.meaning)
+        assertEquals(AnswerResult.CORRECT, builder.grade(task, "rojo", lexicon).result)
+        assertEquals(AnswerResult.WRONG, builder.grade(task, "roja", lexicon).result)
+    }
+
+    @Test
+    fun `stage 4 shows only a visible sentence`() {
+        val rojo =
+            Es.rojo.copy(
+                examples =
+                    listOf(
+                        Es.rojo.examples[0].copy(units = setOf(BASE_UNIT.id, "es.unbekannt")),
+                        Es.rojo.examples[1].copy(units = setOf(BASE_UNIT.id)),
+                    ),
+            )
+        val baseUnlocked = SentenceVisibility(listOf(BASE_UNIT), setOf(BASE_UNIT.id))
+
+        repeat(10) { seed ->
+            val task =
+                build(rojo, progress(rojo, 4), lastSentenceIndex = 1, visibility = baseUnlocked, random = Random(seed))
+            assertEquals(1, (task as ExerciseTask.Gap).sentenceIndex)
+        }
+    }
+
+    @Test
+    fun `stage 3 is never marked as substitute`() {
+        assertFalse((build(Es.coche, progress(Es.coche, 3)) as ExerciseTask.Recall).replacesGap)
+        assertFalse((build(Es.casa, progress(Es.casa, 4)) as ExerciseTask.Recall).replacesGap)
+    }
+
+    @Test
+    fun `a verb stored on stage 4 without an infinitive sentence is asked on stage 3`() {
+        // doc-11 G11.4, G16.3: the effective stage is the final stage 3, not a substitute for stage 4.
+        val task = build(Es.hablar, progress(Es.hablar, 4)) as ExerciseTask.Recall
+
+        assertEquals(3, task.finalStage)
+        assertEquals(3, task.stage)
+        assertFalse(task.replacesGap)
+    }
+
+    @Test
+    fun `another form of the word in the gap is a near miss`() {
+        // doc-11 G14.4: rojos instead of roja; the word is recalled, the unit checks the form.
+        val cells =
+            listOf(
+                FormCell("m.sg", "rojo", emptySet()),
+                FormCell("f.sg", "roja", emptySet()),
+                FormCell("m.pl", "rojos", emptySet()),
+                FormCell("f.pl", "rojas", emptySet()),
+            )
+        val gap = build(Es.rojo, progress(Es.rojo, 4), lastSentenceIndex = 0, wordCells = cells) as ExerciseTask.Gap
+
+        assertEquals("roja", gap.sentence.form)
+        val grade = builder.grade(gap, "rojas", lexicon)
+        assertEquals(AnswerResult.NEAR_MISS, grade.result)
+        assertEquals(setOf(AnswerCategory.OTHER_FORM_OF_WORD), grade.categories)
+        assertEquals("f.pl", grade.givenCell)
+    }
+
+    @Test
     fun `grades the chosen option`() {
         val task = build(Es.casa) as ExerciseTask.Choice
         val wrong = task.options.first { it != task.correctOption }
@@ -182,5 +270,9 @@ class ExerciseBuilderTest {
 
         assertNotEquals(1, many.toSet().size)
         assertNull(many.firstOrNull { it.size != it.toSet().size })
+    }
+
+    private companion object {
+        val BASE_UNIT = GrammarUnit("es.satz.aussage", "es", "Aussagesatz", UnitType.SYNTAX, UnitLadder.SYNTAX, "A1", 1)
     }
 }

@@ -26,6 +26,8 @@ enum class UnitLadder {
  * @property position place in the progression, 1 comes first (doc-11 G4)
  * @property prerequisites ids of units that must be unlocked first; some may be missing from the
  *   lexicon database when their card is not reviewed yet
+ * @property core part of the core units (catalog field `coreUnits`, doc-11 G10.3): in the exercises
+ *   and the check of a unit, its own sentences may use them even when they are not unlocked (G11.2)
  */
 data class GrammarUnit(
     val id: String,
@@ -36,6 +38,7 @@ data class GrammarUnit(
     val level: String,
     val position: Int,
     val prerequisites: List<String> = emptyList(),
+    val core: Boolean = false,
 )
 
 /**

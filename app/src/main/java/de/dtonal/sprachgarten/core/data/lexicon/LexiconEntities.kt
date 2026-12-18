@@ -96,7 +96,8 @@ internal data class LexiconInfoEntity(
 /**
  * Grammar unit of the catalog (doc-11 G1, doc-7 F10). Only active units with a reviewed intro card
  * are in the file (P15); `type` and `ladder` hold the catalog values (`form`, `contrast`, …),
- * `prerequisites` is a JSON array of unit ids.
+ * `prerequisites` is a JSON array of unit ids. `core` is true for the core units of the catalog
+ * (field `coreUnits`, doc-11 G10.3), which count as unlocked for a unit's own sentences (G11.2).
  */
 @Entity(
     tableName = "grammar_unit",
@@ -111,6 +112,7 @@ internal data class GrammarUnitEntity(
     @ColumnInfo(name = "level") val level: String,
     @ColumnInfo(name = "position") val position: Int,
     @ColumnInfo(name = "prerequisites") val prerequisites: String,
+    @ColumnInfo(name = "core") val core: Boolean,
 )
 
 /** Id of a deprecated grammar unit, so the app can tell deprecated unit ids from unknown ones. */

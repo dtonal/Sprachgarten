@@ -371,6 +371,8 @@ Jeder Satz trägt die Liste der Einheiten, die er voraussetzt (Feld `units`, G15
 - Ein Satz mit einer unbekannten Einheiten-ID (z. B. aus einem neueren Lexikon) wird nie gezeigt.
 - Folge von „alles neu einführen“ (Entscheidung vom 17.12.2026): Nach dem Update ist kein Satz sichtbar, bis die ersten Einheiten freigeschaltet sind, auch nicht für Wörter, die schon auf Stufe 4 standen (Übergang in G16).
 
+**Umsetzung (SG-62):** Die Regel steht an einer Stelle, `SentenceVisibility` in `core.learner`. Freigeschaltet heißt: Die Einheit hat einen Lernstand (G8) und steht in der Lexikon-DB. Den Grundvorrat liest die App aus der Lexikon-DB (Spalte `core` in `grammar_unit`, aus `coreUnits` des Katalogs, doc-7 F10), nicht aus Kern oder Sprachmodul. Eine Sprache ohne Einheiten in der Lexikon-DB zeigt alle Sätze, weil es nichts freizuschalten gibt; das gilt heute für Schwedisch und für Spanisch, solange das Lexikon noch keine Einheit mit geprüfter Karte enthält (SG-60). Der Testmodus für Übungen (SG-44) zeigt alle Sätze, damit sich jede Übung öffnen lässt.
+
 ### G11.3 Feste Wendungen
 
 Feste Wendungen sind Vokabeln ohne Einheit und werden als Ganzes gelernt (Entscheidung des Entwicklers vom 18.12.2026). Das betrifft Einträge wie *me llamo*, *tener … años*, *¿qué tal?*, Uhrzeit (*¿qué hora es?*), Wetter (*hace frío*) und Ausrufe (*¡qué bien!*).

@@ -269,7 +269,7 @@ Das Skript ändert nur `formatVersion`, legt die alte Datei als `<sprache>.v1.js
    - Veraltete Einträge kommen nur als ID mit `replacedBy` in `deprecated_entry`.
    - Listen werden als JSON-Arrays gespeichert (`[]` wenn leer), Beispielsätze mit ihrer Position ab 0, `sources` je Sprache in `lexicon_source` (für SG-32).
    - Synonyme, die auf einen noch nicht angereicherten Eintrag zeigen, fehlen in der App-Datei; das Tool meldet sie als Warnung.
-   - Grammatik-Einheiten kommen nur mit Karte im Stand `reviewed` in `grammar_unit`, mit Karte, Kartenbeispielen und Sätzen je Einheit; veraltete Einheiten in `deprecated_unit`, Formtabellen angereicherter Einträge in `form_cell` (erzeugt aus `inflection`, Abschnitt „Formtabellen und Gegenprüfung“), die Kennzeichnung je Beispielsatz in `example.units`.
+   - Grammatik-Einheiten kommen nur mit Karte im Stand `reviewed` in `grammar_unit` (Spalte `core` = 1 für den Grundvorrat aus `coreUnits`), mit Karte, Kartenbeispielen und Sätzen je Einheit; veraltete Einheiten in `deprecated_unit`, Formtabellen angereicherter Einträge in `form_cell` (erzeugt aus `inflection`, Abschnitt „Formtabellen und Gegenprüfung“), die Kennzeichnung je Beispielsatz in `example.units`.
 5. **Schreiben.** Die Datei entsteht als `.tmp` daneben und ersetzt die Zieldatei erst, wenn alles geschrieben ist. Sie hat kein `-wal` oder `-journal`, wie Room es für eine mitgelieferte Datenbank erwartet.
 
 **In die App bringen:** Ins Repo kommt nur die Datei aus dem Testlexikon. Ein frischer Klon, jeder Worktree und die CI bauen damit eine lauffähige App mit wenigen Testwörtern. Für das echte Lexikon trägt der Entwickler den Asset-Ordner der privaten Ablage mit absolutem Pfad in `local.properties` ein:
