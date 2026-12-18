@@ -289,7 +289,10 @@
       "inflection": {
         "paradigm": "er",
         "patterns": [
-          "ser-unreg"
+          "praes-unreg",
+          "indef-unreg",
+          "impf-unreg",
+          "imp-unreg"
         ],
         "forms": {
           "pres.1sg": "soy",
@@ -297,7 +300,22 @@
           "pres.3sg": "es",
           "pres.1pl": "somos",
           "pres.2pl": "sois",
-          "pres.3pl": "son"
+          "pres.3pl": "son",
+          "indef.1sg": "fui",
+          "indef.2sg": "fuiste",
+          "indef.3sg": "fue",
+          "indef.1pl": "fuimos",
+          "indef.2pl": "fuisteis",
+          "indef.3pl": "fueron",
+          "impf.1sg": "era",
+          "impf.2sg": "eras",
+          "impf.3sg": "era",
+          "impf.1pl": "éramos",
+          "impf.2pl": "erais",
+          "impf.3pl": "eran",
+          "imp.2sg": "sé",
+          "imp.3sg": "sea",
+          "imp.3pl": "sean"
         }
       },
       "rank": 2,
@@ -328,13 +346,18 @@
         "paradigm": "ar",
         "patterns": [
           "yo-unreg",
-          "estar-akzent"
+          "praes-unreg",
+          "indef-unreg",
+          "imp-unreg"
         ],
         "forms": {
           "pres.1sg": "estoy",
           "pres.2sg": "estás",
           "pres.3sg": "está",
-          "pres.3pl": "están"
+          "pres.3pl": "están",
+          "indef.1sg": "estuve",
+          "imp.3sg": "esté",
+          "imp.3pl": "estén"
         }
       },
       "rank": 8,
@@ -692,7 +715,8 @@
           "units": [
             "es.satz.aussage",
             "es.praes.er-ir",
-            "es.verb.reflexiv"
+            "es.verb.reflexiv",
+            "es.nomen.plural"
           ]
         }
       ],

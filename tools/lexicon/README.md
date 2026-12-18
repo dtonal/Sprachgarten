@@ -12,7 +12,8 @@ Werkzeuge für die Lexikon-Aufbereitung außerhalb der App (SG-10). Das Austausc
 | `build_raw.py` | baut die Rohlisten (SG-10.3) |
 | `lexicon_tools/` | Einlesen der Quellen, Filter, Ranking, ID-Vergabe, Prüfung |
 | `enrich.py`, `enrich_batch.py`, `enrichment/` | Anreicherung in Paketen, über die Batch-API, mit Arbeitsanweisungen für Anreicherung und Prüfung (SG-10.4) |
-| `build_db.py` | baut die Lexikon-Datei der App aus dem Austauschformat (SG-10.5) |
+| `build_db.py` | baut die Lexikon-Datei der App aus dem Austauschformat (SG-10.5), erzeugt dabei die Formtabellen und prüft die Kennzeichnung (SG-58) |
+| `check_units.py` | Bericht zu Formtabellen (P12), Kennzeichnung (P11) und Abgleich mit der Jehle-Verbdatenbank (P13) (SG-58) |
 | `testlexicon/` | selbst geschriebenes Testlexikon für CI, Tests und Debug-Builds (SG-10.5) |
 | `curation/es.tsv`, `curation/sv.tsv` | kuratierte Streichungen, Hinweise und Ergänzungen pro Sprache |
 | `tests/` | Unit-Tests mit selbst geschriebenen Testdaten |
@@ -35,10 +36,11 @@ Sprachgarten-lexikon/
   sources/
     ELELex.tsv          Spanisch, CC BY-NC-SA 4.0
     kelly.xml           Schwedisch, CC BY-SA 3.0 bzw. CC BY 4.0
+    jehle_verb_database.csv   Jehle-Verbdatenbank, CC BY-NC-SA 3.0, nur für den Abgleich P13 (doc-6 Q6)
     QUELLEN.md          Lizenzen und Zitate, von fetch_sources.py geschrieben
   lexicon/
     es.json, sv.json    Rohlisten im Austauschformat
-    es.forms.json       Formtabellen (optional, bis SG-58 sie erzeugt)
+    es.units-report.txt Bericht von check_units.py (zitiert Sätze, bleibt privat)
     es.v1.json, sv.v1.json   Stand vor dem Heben auf Version 2 (upgrade_format.py)
     es.report.txt, sv.report.txt   Bericht des letzten Laufs
   grammar/
@@ -53,7 +55,7 @@ Den Ordner geben die Skripte mit `--data-dir` oder über die Umgebungsvariable `
 
 ## Sicherung
 
-Die private Ablage wird in Google Drive gesichert, im Ordner `Sprachgarten-Lexikon-Sicherung` des Entwicklers (doc-6 Q5). Ordner und Archive sind nur für den Besitzer freigegeben. Gesichert wird nach jeder Änderung an den Lexikon-Daten, also nach jedem Lauf von `fetch_sources.py` oder `build_raw.py` und nach jedem Schritt der Anreicherung (SG-10.4). Spätestens vor dem Merge des PRs, der die Änderung bringt, muss die neue Sicherung in Drive liegen.
+Die private Ablage wird in Google Drive gesichert, im Ordner `Sprachgarten-Lexikon-Sicherung` des Entwicklers (doc-6 Q5). Ordner und Archive sind nur für den Besitzer freigegeben. Gesichert wird nach jeder Änderung an den Lexikon-Daten, also nach jedem Lauf von `fetch_sources.py`, `build_raw.py` oder `check_units.py` und nach jedem Schritt der Anreicherung (SG-10.4). Spätestens vor dem Merge des PRs, der die Änderung bringt, muss die neue Sicherung in Drive liegen.
 
 **Sicherung aktualisieren:**
 
@@ -223,8 +225,8 @@ python tools/lexicon/build_db.py --test-lexicon --version <n>                   
 
 | | liest | schreibt |
 |---|---|---|
-| `--data-dir` | `lexicon/es.json`, `lexicon/sv.json` der privaten Ablage, soweit vorhanden; dazu `grammar/<sprache>.json` und `lexicon/<sprache>.forms.json`, falls vorhanden | `app-assets/lexicon/lexicon.db` in der privaten Ablage |
-| `--test-lexicon` | `tools/lexicon/testlexicon/es.json`, `sv.json`, `testlexicon/grammar/es.json`, `testlexicon/es.forms.json` | `app/testlexicon-assets/lexicon/lexicon.db` im Repo |
+| `--data-dir` | `lexicon/es.json`, `lexicon/sv.json` der privaten Ablage, soweit vorhanden; dazu `grammar/<sprache>.json`, falls vorhanden | `app-assets/lexicon/lexicon.db` in der privaten Ablage |
+| `--test-lexicon` | `tools/lexicon/testlexicon/es.json`, `sv.json`, `testlexicon/grammar/es.json` | `app/testlexicon-assets/lexicon/lexicon.db` im Repo |
 
 Die Katalog-Dateien kommen in beiden Fällen aus `tools/lexicon/grammar/`. Für eine Sprache mit Katalog verlangt das Bautool `units` an jedem Satz und `inflection` an jedem Verb, Nomen und Adjektiv der `enriched`-Einträge (doc-7 F10); Sprachen ohne Katalog (derzeit Schwedisch) haben keine Einheiten.
 
@@ -246,7 +248,7 @@ Das Skript ändert nur `formatVersion`, legt die alte Datei als `<sprache>.v1.js
    - Veraltete Einträge kommen nur als ID mit `replacedBy` in `deprecated_entry`.
    - Listen werden als JSON-Arrays gespeichert (`[]` wenn leer), Beispielsätze mit ihrer Position ab 0, `sources` je Sprache in `lexicon_source` (für SG-32).
    - Synonyme, die auf einen noch nicht angereicherten Eintrag zeigen, fehlen in der App-Datei; das Tool meldet sie als Warnung.
-   - Grammatik-Einheiten kommen nur mit Karte im Stand `reviewed` in `grammar_unit`, mit Karte, Kartenbeispielen und Sätzen je Einheit; veraltete Einheiten in `deprecated_unit`, Formtabellen angereicherter Einträge in `form_cell`, die Kennzeichnung je Beispielsatz in `example.units`.
+   - Grammatik-Einheiten kommen nur mit Karte im Stand `reviewed` in `grammar_unit`, mit Karte, Kartenbeispielen und Sätzen je Einheit; veraltete Einheiten in `deprecated_unit`, Formtabellen angereicherter Einträge in `form_cell` (erzeugt aus `inflection`, Abschnitt „Formtabellen und Gegenprüfung“), die Kennzeichnung je Beispielsatz in `example.units`.
 5. **Schreiben.** Die Datei entsteht als `.tmp` daneben und ersetzt die Zieldatei erst, wenn alles geschrieben ist. Sie hat kein `-wal` oder `-journal`, wie Room es für eine mitgelieferte Datenbank erwartet.
 
 **In die App bringen:** Ins Repo kommt nur die Datei aus dem Testlexikon. Ein frischer Klon, jeder Worktree und die CI bauen damit eine lauffähige App mit wenigen Testwörtern. Für das echte Lexikon trägt der Entwickler den Asset-Ordner der privaten Ablage mit absolutem Pfad in `local.properties` ein:
@@ -257,13 +259,57 @@ sprachgarten.lexiconAssets=D\:/…/Sprachgarten-lexikon/app-assets
 
 Dann nimmt der Build (Debug und Release) diese Datei statt des Testlexikons. `local.properties` wird nicht committet und beim Anlegen eines Worktrees mitkopiert, deshalb der absolute Pfad. Fehlt die Datei unter dem Pfad, bricht der Build mit einer Meldung ab. Nach jedem Bau des echten Lexikons die Sicherung aktualisieren (Abschnitt „Sicherung“), `app-assets/` wird mitgesichert.
 
-**Testlexikon:** `testlexicon/` enthält selbst geschriebene Einträge beider Sprachen (Stand `enriched`, `raw` und `deprecated`, feste Wendungen mit und ohne Lückensatz, Artikel-Ausnahme, zwei Genera, Synonyme, Hinweise), für Spanisch mit Kennzeichnung und Formangaben, eine Grammatik-Datei mit Einheiten jeder Leiter und einer Karte im Stand `draft` sowie Formtabellen für einige Einträge. Ränge und Niveaustufen sind ausgedacht. Die spanische Datei hat eine Quellenangabe, die schwedische bewusst keine (SG-32). Nach einer Änderung am Testlexikon oder am Room-Schema die Datei mit höherer `--version` neu bauen und mitcommitten; ein Test prüft, dass sie zum Testlexikon passt.
+**Testlexikon:** `testlexicon/` enthält selbst geschriebene Einträge beider Sprachen (Stand `enriched`, `raw` und `deprecated`, feste Wendungen mit und ohne Lückensatz, Artikel-Ausnahme, zwei Genera, Synonyme, Hinweise), für Spanisch mit Kennzeichnung und Formangaben, eine Grammatik-Datei mit Einheiten jeder Leiter und einer Karte im Stand `draft`. Die Formtabellen erzeugt das Bautool aus `inflection`. Ränge und Niveaustufen sind ausgedacht. Die spanische Datei hat eine Quellenangabe, die schwedische bewusst keine (SG-32). Nach einer Änderung am Testlexikon oder am Room-Schema die Datei mit höherer `--version` neu bauen und mitcommitten; ein Test prüft, dass sie zum Testlexikon passt.
 
 **Tests des Vertrags (doc-3 E8):**
 
 - `tests/test_database.py` gleicht die erzeugte Datei mit dem exportierten Room-Schema ab (Tabellen, Spalten, Typen, `NOT NULL`, Schlüssel, Indizes, Schemaversion, Identity-Hash).
 - `TestLexiconAssetTest` (Unit-Test der App) öffnet die Datei aus `app/testlexicon-assets/` mit Room. Room prüft dabei den Identity-Hash gegen das kompilierte Schema.
 - `LexiconAssetInstrumentedTest` öffnet im Emulator das Asset der APK, auch wenn es das echte Lexikon ist: `./gradlew connectedDebugAndroidTest`.
+
+## Formtabellen und Gegenprüfung
+
+Formtabellen und die Prüfung der Kennzeichnung laufen für Sprachen mit Katalog und Formregeln, derzeit Spanisch (doc-11 G12, G15, SG-58).
+
+**Im Bautool:** `build_db.py` erzeugt die Formtabellen aller `enriched`-Einträge aus `inflection` (`lexicon_tools/es_forms.py`) und schreibt sie in `form_cell`. Eine Datei `<sprache>.forms.json` liest es nicht mehr. Es bricht ab bei:
+
+- **P12:** unbekanntes Muster, Form in `forms`, die kein Muster erklärt, Muster, das sich in keiner Form zeigt, Form aus mehreren Wörtern.
+- **P11:** Fehler bei strengen Einheiten (doc-11 G12.2) in Beispielsätzen, Kartenbeispielen und Sätzen je Einheit (`lexicon_tools/es_unitcheck.py`).
+
+Warnungen von P11 nennt das Bautool nur als Anzahl.
+
+**Bericht:**
+
+```
+python tools/lexicon/check_units.py --data-dir ../Sprachgarten-lexikon [--forms-out <datei>]
+python tools/lexicon/check_units.py --test-lexicon [--jehle <csv>]
+```
+
+Mit `--data-dir` schreibt das Skript den Bericht nach `lexicon/<sprache>.units-report.txt` in der privaten Ablage, weil er Sätze zitiert. Er enthält P12, alle P11-Fehler und -Warnungen für die Stichprobe von Hand und den Abgleich P13: Die Verbtabellen werden mit `sources/jehle_verb_database.csv` verglichen, Abweichungen sind Warnungen, Verben, die dort fehlen, stehen in einer eigenen Liste. Die Datenbank lädt `fetch_sources.py` (Lizenz und Prüfsumme in doc-6 Q6, `sources/QUELLEN.md`). Sie bleibt in der privaten Ablage und wird mit ihr gesichert (Abschnitt „Sicherung“); ins Repo oder in die App kommt nichts aus ihr. `--forms-out` schreibt die erzeugten Tabellen zur Ansicht im Format von `form-tables-v1.schema.json`. Exit-Code 1 bei Fehlern.
+
+**Muster** (`inflection.patterns`, doc-7 F10):
+
+| Muster | Formenklassen | Bedeutung |
+|---|---|---|
+| `stamm-ie` | ar, er, ir | e → ie im betonten Stamm (*pienso*) |
+| `stamm-ue` | ar, er, ir | o → ue, u → ue im betonten Stamm (*duermo, juego*) |
+| `stamm-i` | ir | e → i im betonten Stamm (*pido*) |
+| `akzent-iu` | ar, er, ir | betontes i oder u des Stamms bekommt einen Akzent (*envío, actúo*) |
+| `yo-unreg` | ar, er, ir | unregelmäßige yo-Form, `forms` nennt `pres.1sg` |
+| `praes-unreg` | ar, er, ir | weitere unregelmäßige Präsensformen |
+| `indef-unreg` | ar, er, ir | unregelmäßiges Indefinido; aus einem starken Stamm in `indef.1sg` (*tuve*) folgen die übrigen Formen |
+| `impf-unreg` | ar, er, ir | unregelmäßiges Imperfecto |
+| `part-unreg` | ar, er, ir | unregelmäßiges Partizip, auch im Perfecto |
+| `ger-unreg` | ar, er, ir | unregelmäßiges Gerundium |
+| `imp-unreg` | ar, er, ir | unregelmäßiger Imperativ |
+| `plural-unreg` | noun | unregelmäßiger Plural |
+| `nur-plural` | noun | nur Plural (*gafas*), das Lemma ist der Plural |
+| `ohne-plural` | noun | kein Plural (*salud*) |
+| `fem-a` | adjective, determiner | Femininum auf -a nach Konsonant (*español, española*) |
+| `unveraenderlich` | adjective, determiner | eine Form für alle Zellen (*gratis*) |
+| `adj-unreg` | adjective, determiner | unregelmäßige Formen (*esta, aquella*) |
+
+Regelmäßiges, auch Schreibregeln (*busqué, cojo, leyó, construyo*), bildet das Werkzeug selbst. Reflexive Verben tragen das Pronomen in den finiten Zellen und haben keine Imperativ-Zellen.
 
 ## Tests
 

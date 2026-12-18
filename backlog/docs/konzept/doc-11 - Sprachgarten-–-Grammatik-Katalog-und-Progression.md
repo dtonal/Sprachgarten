@@ -407,6 +407,15 @@ Das Werkzeug zerlegt den Satz in Wörter, nimmt feste Wendungen aus (G11.3) und 
 - Bei Sätzen je Einheit prüft das Werkzeug zusätzlich, dass die eigene Einheit gekennzeichnet ist und nur erlaubte Einheiten vorkommen (G10.3).
 - Die Einordnung in streng und Hinweis ist ein Startstand. Zeigt der Bericht, dass eine Regel verlässlich ist, wird die Einheit streng.
 
+**Umsetzung (SG-58, Entscheidungen des Entwicklers vom 18.12.2026):**
+
+- Das Bautool erzeugt die Formtabellen aus `inflection`, prüft P12 und P11 und bricht bei Fehlern ab; Warnungen zählt es nur. Den vollen Bericht mit allen Warnungen und dem Abgleich P13 schreibt `tools/lexicon/check_units.py` in die private Ablage (`lexicon/<sprache>.units-report.txt`), weil er Sätze zitiert.
+- **Lücken:** Für Einträge ohne Formtabelle (`raw`) leitet das Werkzeug die regelmäßigen Formen aus dem Lemma ab, und es kennt eingebaute Verben (*ser, estar, ir, haber, tener, poder, querer, saber* u. a.), beides nur zur Erkennung, nicht für die App. Bleiben im Satz Wörter ohne Formtabelle, wird „gekennzeichnet, aber nicht erkannt“ bei strengen Form-Einheiten zur Warnung, weil die fehlende Tabelle die Ursache sein kann.
+- **Voraussetzungen:** Eine Einheit gilt als gekennzeichnet, wenn eine gekennzeichnete Einheit sie (auch über mehrere Stufen) voraussetzt (G11.1), z. B. `es.verb.ir` bei `es.futur.ir-a`.
+- **Sicherheit der Erkennung:** Mehrdeutige Fundstellen (*la* vor einer Verbform, ein Nomen ohne Artikel, ein Wort, das auch eine Verbform sein kann) zählen nur als möglich. Eine mögliche Fundstelle einer strengen Einheit gibt keinen Fehler.
+- Kontrast-Einheiten und `es.verb.ser-estar-adj` haben keine eigene Erkennung im einzelnen Satz; sie bleiben Hinweise.
+- **Erlaubte Einheiten (G10.3):** Die Regel, dass Sätze je Einheit nur die Einheit, ihre Voraussetzungen und frühere Einheiten nutzen, meldet das Werkzeug vorerst nur als Warnung. Für frühe Einheiten ist sie nicht erfüllbar: Ein Satz zu `es.satz.aussage` (Nummer 1) braucht schon eine Verbform. Die Klärung folgt in SG-66, vor der Herstellung der Sätze je Einheit (SG-60).
+
 **Begründung:** Die Auswertung in SG-54 (G5) hat gezeigt, dass Formen, Signalwörter und Satzzeichen für die meisten Einheiten reichen, Pronomen und Nebensätze aber Mehrdeutigkeiten haben (*lo* als Artikel oder Pronomen, *que* als Relativ- oder Inhaltssatz). Strenge Prüfung nur dort, wo die Regel trägt, verhindert, dass der Bau an Fehlalarmen scheitert.
 
 ## G13 – Freischaltung und Sitzungsplanung
@@ -537,6 +546,8 @@ Entscheidung des Entwicklers vom 18.12.2026:
 1. **Regelmäßige Formen** erzeugt das Werkzeug nach den Regeln des Spanischen aus Lemma und Formenklasse (Verben `ar`, `er`, `ir`; Plural; Adjektivendungen). Das Perfecto entsteht aus *haber* und dem Partizip.
 2. **Unregelmäßige Formen** liefert die LLM-Anreicherung: die Muster (z. B. `stamm-ie`, `yo-unreg`) und die Formen, die von der Regel abweichen. Das Werkzeug prüft, dass jede Abweichung durch ein Muster erklärt ist.
 3. **Abgleich mit einer Fremdquelle:** Das Werkzeug vergleicht die Formtabellen der Verben mit der Verbdatenbank von Fred Jehle (rund 600 vollständig konjugierte Verben) und meldet Abweichungen als Warnung; der Entwickler entscheidet. Verben, die dort fehlen, kommen in die Stichprobe.
+
+**Umsetzung (SG-58):** Regeln und Muster liegen in `tools/lexicon/lexicon_tools/es_forms.py`, die Liste der Muster in `tools/lexicon/README.md`. Der Abgleich der Regeln mit allen 637 Verben der Jehle-Datenbank ergab: 621 Verben lassen sich mit Mustern und Formen genau nachbilden, die übrigen Abweichungen sind Eigenheiten der Datenbank (z. B. fehlendes Pronomen in indef.2pl reflexiver Verben) oder Formen, die das Werkzeug bewusst anders bildet.
 
 **Lizenzprüfung der Fremdquelle:** Die Jehle-Datenbank wird in mehreren Aufbereitungen auf GitHub und npm verbreitet und steht laut deren Paketangaben und einem Datensatz-Spiegel unter **CC BY-NC-SA 3.0** (Namensnennung, nicht kommerziell, Weitergabe unter gleichen Bedingungen). Das sind dieselben Bedingungen wie bei ELELex (doc-6 Q2). Sie wird nur zur Prüfung im Werkzeug genutzt: Die Datei liegt in der privaten Ablage, ihre Daten gehen weder in die App noch ins Repo. Vor dem Download bestätigt der Umsetzungs-Task die Lizenz anhand der Lizenzdatei der gewählten Aufbereitung und trägt die Quelle in doc-6 ein. Verworfen wurde verbecc (Code unter LGPL-3.0): Seine spanischen Daten stammen aus einem anderen Projekt, dessen Datenlizenz nicht geklärt ist.
 

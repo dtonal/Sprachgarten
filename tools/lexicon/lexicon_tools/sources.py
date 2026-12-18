@@ -1,4 +1,4 @@
-"""Source files of the raw lists (doc-6): where they come from and what they must contain.
+"""Source files of the raw lists and of the checks (doc-6): where they come from and what they must contain.
 
 The checksums pin the exact files the raw lists were built from. If a provider publishes
 a new version, the build stops; update the checksum only after checking the licence
@@ -47,6 +47,23 @@ SOURCES = {
             "a new lexical e-resource for Swedish. LREC 2012. DOI 10.23695/6act-rs25"
         ),
         sha256="80495f31a6695a7819cacfa318059fe85b52953b6fbc7d3bfb74fd4be24e7cdb",
+    ),
+}
+
+# Sources the tool only checks against; their data goes neither into a raw list nor into the app.
+CHECK_SOURCES = {
+    "es-verbs": Source(
+        language="es",
+        name="Fred Jehle's Conjugated Spanish Verb Database",
+        file_name="jehle_verb_database.csv",
+        url=(
+            "https://raw.githubusercontent.com/ghidinelli/fred-jehle-spanish-verbs/"
+            "d4710a83f13d3289bbcacd07d901b7bb3577c129/jehle_verb_database.csv"
+        ),
+        page="https://github.com/ghidinelli/fred-jehle-spanish-verbs",
+        license="CC BY-NC-SA 3.0 (license.txt of the repository, checked 2026-12-18)",
+        citation="Fred Jehle's Conjugated Spanish Verb Database, compiled by Brian Ghidinelli",
+        sha256="f77f01d536cd351584051d76902ff8051ab1b945a38e69c7ed02da78ab082ea8",
     ),
 }
 

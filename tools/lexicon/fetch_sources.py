@@ -1,4 +1,4 @@
-"""Download the source files of the raw lists into the private lexicon folder.
+"""Download the source files of the raw lists and checks into the private lexicon folder.
 
 Usage:
     python tools/lexicon/fetch_sources.py --data-dir <folder>
@@ -18,7 +18,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from lexicon_tools.sources import SOURCES, sha256_of  # noqa: E402
+from lexicon_tools.sources import CHECK_SOURCES, SOURCES, sha256_of  # noqa: E402
+
+ALL_SOURCES = (*SOURCES.values(), *CHECK_SOURCES.values())
 
 
 def sources_notice() -> str:
@@ -29,7 +31,7 @@ def sources_notice() -> str:
         "Bei Weitergabe der Daten oder abgeleiteter Daten gelten die Lizenzen unten.",
         "",
     ]
-    for source in SOURCES.values():
+    for source in ALL_SOURCES:
         lines += [
             f"## {source.name} ({source.language})",
             "",
@@ -52,7 +54,7 @@ def main(argv: list[str] | None = None) -> int:
     target = Path(args.data_dir) / "sources"
     target.mkdir(parents=True, exist_ok=True)
     failed = False
-    for source in SOURCES.values():
+    for source in ALL_SOURCES:
         path = target / source.file_name
         if path.is_file() and sha256_of(path) == source.sha256:
             print(f"{source.file_name}: present")

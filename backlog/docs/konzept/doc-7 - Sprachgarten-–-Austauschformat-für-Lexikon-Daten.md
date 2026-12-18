@@ -196,8 +196,8 @@ Die Beispieldateien wurden mit dem Schema und mit P1, P3–P6 geprüft (SG-10.2)
 
 - Schema und Beispiele liegen im öffentlichen Repository unter `tools/lexicon/`. Die Beispiele sind selbst geschrieben, ihre Ränge und Niveaustufen sind ausgedacht.
 - Die echten Lexikon-Dateien beider Sprachen liegen nicht im Repository, sondern in der privaten Ablage (doc-6 Q5). Sie heißen `es.json` und `sv.json` und liegen im Ordner `lexicon/` der privaten Ablage `../Sprachgarten-lexikon/` (SG-10.3, `tools/lexicon/README.md`).
-- Das Testlexikon für CI und Unit-Tests (SG-10.5) nutzt dasselbe Format und kann auf den Beispielen aufbauen. Es hat eine handgeschriebene Grammatik-Datei (`testlexicon/grammar/es.json`) und Formtabellen (`testlexicon/es.forms.json`).
-- Katalog-Dateien liegen im Repository unter `tools/lexicon/grammar/`, Grammatik-Dateien in der privaten Ablage unter `grammar/<sprache>.json`, Formtabellen neben der Lexikon-Datei als `<sprache>.forms.json` (F10).
+- Das Testlexikon für CI und Unit-Tests (SG-10.5) nutzt dasselbe Format und kann auf den Beispielen aufbauen. Es hat eine handgeschriebene Grammatik-Datei (`testlexicon/grammar/es.json`); die Formtabellen erzeugt das Bautool aus `inflection` (SG-58).
+- Katalog-Dateien liegen im Repository unter `tools/lexicon/grammar/`, Grammatik-Dateien in der privaten Ablage unter `grammar/<sprache>.json`. Formtabellen liegen nicht als Datei vor, das Bautool erzeugt sie aus `inflection` (F10, SG-58).
 
 ## F10 – Formatversion 2 (festgelegt mit SG-48, umgesetzt mit SG-57)
 
@@ -239,7 +239,7 @@ Mit den Grammatik-Einheiten (doc-11) braucht das Lexikon neue Angaben. Gründe u
 }
 ```
 
-(Auszug: übrige Pflichtfelder und die Formen des Indefinido weggelassen.) Die Namen der Muster und wie sie die Formen beschreiben, legt das Werkzeug fest, das die Formtabellen erzeugt (SG-58). Bis dahin prüft das Schema nur ihre Schreibweise.
+(Auszug: übrige Pflichtfelder und die Formen des Indefinido weggelassen.) Die Namen der Muster und wie sie die Formen beschreiben, legt `tools/lexicon/lexicon_tools/es_forms.py` fest (SG-58, Liste in `tools/lexicon/README.md`); das Schema prüft nur ihre Schreibweise.
 
 **2. Katalog-Datei (`tools/lexicon/grammar/<sprache>.catalog.json`, im Repo, Schema `grammar-catalog-v1.schema.json`):**
 
@@ -269,16 +269,16 @@ Ein Satz je Einheit hat `text` mit höchstens einer Markierung `[[…]]` (die St
 
 Die Grammatik-Datei ist optional. Fehlt sie, kommt keine Einheit in die App-Datei.
 
-**4. Formtabellen (`<sprache>.forms.json` neben der Lexikon-Datei, Schema `form-tables-v1.schema.json`, Entscheidung des Entwicklers, SG-57):** `formatVersion` (derzeit `1`), `language`, optional `note` und `entries`, eine Zuordnung Eintrags-ID → Zelle → `{"form": …, "units": […]}`. Zellen sind Texte der Form `<bereich>.<person>` wie in doc-11 G15.1 (`pres.1sg`, `indef.3pl`, `ger`, `part`, `sg`, `pl`, `m.sg`, `f.pl`), `units` nennt die Einheiten der Zelle (mindestens eine). Das Bautool übernimmt die Tabellen, wie sie sind; erzeugt werden sie später aus `inflection` (SG-58), das Werkzeug kann sie dann auch direkt an das Bautool übergeben. Tabellen für Einträge, die nicht `enriched` sind, lässt es mit einer Warnung weg.
+**4. Formtabellen (Schema `form-tables-v1.schema.json`, Entscheidung des Entwicklers, SG-57):** `formatVersion` (derzeit `1`), `language`, optional `note` und `entries`, eine Zuordnung Eintrags-ID → Zelle → `{"form": …, "units": […]}`. Zellen sind Texte der Form `<bereich>.<person>` wie in doc-11 G15.1 (`pres.1sg`, `indef.3pl`, `ger`, `part`, `sg`, `pl`, `m.sg`, `f.pl`), `units` nennt die Einheiten der Zelle (mindestens eine). Seit SG-58 erzeugt das Bautool die Tabellen selbst aus `inflection` und liest keine `<sprache>.forms.json` mehr; das Format bleibt für übergebene Tabellen (Tests) und für `check_units.py --forms-out` zur Ansicht. Tabellen für Einträge, die nicht `enriched` sind, lässt es mit einer Warnung weg.
 
 **5. Neue Prüfregeln** (Bautool und Werkzeug, F8):
 
 | Nr. | Regel | Art | Umsetzung |
 |---|---|---|---|
 | P10 | Jede ID in `units` (Beispielsätze, Karten, Sätze je Einheit, Zellen der Formtabellen) steht im Katalog derselben Sprache und ist nicht veraltet; Sätze nennen die Basis-Einheit; ohne Katalog gibt es kein `units` | Fehler | Bautool (SG-57) |
-| P11 | Kennzeichnung passt zur Gegenprüfung (doc-11 G12) | Fehler bei strengen Einheiten, sonst Warnung | Werkzeug (SG-58) |
-| P12 | Jede Abweichung in `forms` ist durch ein Muster in `patterns` erklärt, jedes Muster zeigt sich in mindestens einer Form | Fehler | Werkzeug (SG-58) |
-| P13 | Formtabellen der Verben stimmen mit der Fremdquelle zum Abgleich überein (doc-11 G15.2) | Warnung | Werkzeug (SG-58) |
+| P11 | Kennzeichnung passt zur Gegenprüfung (doc-11 G12) | Fehler bei strengen Einheiten, sonst Warnung | Bautool (Fehler, Warnungen gezählt) und `check_units.py` (voller Bericht, SG-58) |
+| P12 | Jede Abweichung in `forms` ist durch ein Muster in `patterns` erklärt, jedes Muster zeigt sich in mindestens einer Form | Fehler | Bautool und `check_units.py` (SG-58) |
+| P13 | Formtabellen der Verben stimmen mit der Fremdquelle zum Abgleich überein (doc-11 G15.2) | Warnung | `check_units.py` (SG-58) |
 | P14 | Katalog: IDs eindeutig, Positionen aktiver Einheiten eindeutig, Basis-Einheit aktiv, Voraussetzungen zeigen auf vorhandene aktive Einheiten mit kleinerer Position (damit zyklenfrei). Gegenüber der vorigen App-Datei fehlt keine Einheit, eine veraltete wird nicht wieder aktiv, und eine Einheit der vorigen App-Datei fällt nicht heraus (Karte wieder `draft`), außer sie wird veraltet | Fehler | Bautool (SG-57) |
 | P15 | Grammatik-Datei: Einheiten-IDs stehen im Katalog und kommen nur einmal vor; nur aktive Einheiten mit Karte im Stand `reviewed` kommen in die App-Datei, die übrigen meldet das Bautool | Fehler bzw. Meldung | Bautool (SG-57) |
 

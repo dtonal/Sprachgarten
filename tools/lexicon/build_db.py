@@ -11,8 +11,10 @@ the asset in the repository, app/testlexicon-assets/lexicon/lexicon.db.
 
 Grammar units (doc-7 F10): the catalogs come from tools/lexicon/grammar/<language>.catalog.json
 in both cases, the grammar files from <folder>/grammar/<language>.json (test lexicon:
-tools/lexicon/testlexicon/grammar/), the optional form tables from <language>.forms.json next to
-the lexicon files.
+tools/lexicon/testlexicon/grammar/). The form tables are generated from `inflection` (doc-11
+G15.2). The build stops on errors of the cross-check of the labels (P11, strict units) and of the
+patterns (P12); the full report with warnings and the comparison with the verb database (P13)
+comes from check_units.py.
 
 --version is the lexicon version (doc-3 E7) and must be higher than that of an existing output
 file. The input is checked first; on any error nothing is written. See tools/lexicon/README.md.
@@ -51,7 +53,7 @@ def read_input(lexicon_dir: Path, grammar_dir: Path) -> tuple[list[Path], list[d
     files = input_files(lexicon_dir)
     documents = database.read_documents(files)
     languages = [path.stem for path in files]
-    return files, documents, grammar.read_input(languages, CATALOG_DIR, grammar_dir, lexicon_dir)
+    return files, documents, grammar.read_input(languages, CATALOG_DIR, grammar_dir)
 
 
 def main(argv: list[str] | None = None) -> int:
