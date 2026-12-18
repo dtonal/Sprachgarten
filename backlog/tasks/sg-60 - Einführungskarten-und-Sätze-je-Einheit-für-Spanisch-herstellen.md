@@ -4,6 +4,7 @@ title: Einführungskarten und Sätze je Einheit für Spanisch herstellen
 status: To Do
 assignee: []
 created_date: '2026-12-18T07:04:24Z'
+updated_date: '2026-12-18T10:44:15Z'
 labels:
   - lexikon
   - daten
@@ -11,6 +12,7 @@ labels:
 milestone: m-2
 dependencies:
   - SG-58
+  - SG-66
 documentation:
   - >-
     backlog/docs/konzept/doc-11 -
