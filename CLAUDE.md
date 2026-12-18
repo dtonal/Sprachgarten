@@ -48,9 +48,12 @@ Im Emulator prüfen (AVD `Pixel_8_API_35`, passt zu minSdk 35):
 ```
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell am start -W -n de.dtonal.sprachgarten/.MainActivity
-adb exec-out screencap -p > screen.png   # Screenshot als Nachweis, nicht ins Repo
+mkdir -p captures/sg-<nr>
+adb exec-out screencap -p > captures/sg-<nr>/01-<was>.png   # Screenshot als Nachweis
 ./gradlew connectedDebugAndroidTest     # Instrumented-Tests, z. B. Lexikon-Asset der APK
 ```
+
+Screenshots kommen in den Worktree des Tasks unter `captures/sg-<nr>/`, nummeriert und mit sprechendem Namen, nie ins Temp-Verzeichnis: Dateien außerhalb der Arbeitsordner lösen bei jedem Lesen eine Rückfrage aus. `/captures` steht in `.gitignore`, die Bilder landen also nicht im Repo.
 
 UI-Änderungen gelten erst als fertig, wenn sie im Emulator gelaufen sind, nicht schon nach grünem Build.
 
