@@ -122,7 +122,13 @@ class PackageTest(unittest.TestCase):
         self.assertTrue(label.needs_labels(verb), "inflection still missing")
 
     def test_phrases(self):
-        self.assertEqual(label.phrases(lexicon()), ["¿qué tal?"])
+        document = lexicon()
+        document["entries"] += [
+            {"id": "es-000007", "status": "raw", "kind": "phrase", "lemma": "no sé", "rank": 50,
+             "alternatives": ["yo no sé"]},
+            {"id": "es-000008", "status": "deprecated", "kind": "phrase", "lemma": "qué va", "rank": 60},
+        ]
+        self.assertEqual(label.phrases(document), ["no sé", "yo no sé", "¿qué tal?"], "raw too, like the cross-check")
 
 
 class ApplyAnswerTest(unittest.TestCase):

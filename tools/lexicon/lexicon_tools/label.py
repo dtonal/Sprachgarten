@@ -58,8 +58,18 @@ def next_packages(document: dict, busy: set[str], size: int = enrich.DEFAULT_SIZ
 
 
 def phrases(document: dict) -> list[str]:
-    """Lemmas of the enriched fixed phrases; patterns inside them do not count (doc-11 G11.3)."""
-    return sorted(e["lemma"] for e in document["entries"] if e["status"] == "enriched" and e["kind"] == "phrase")
+    """Lemmas and alternatives of the fixed phrases; patterns inside them do not count (doc-11 G11.3).
+
+    Like the cross-check (es_unitcheck.build_lexicon), raw phrases count as well: the lexicon knows
+    them, even if they are not in the app yet.
+    """
+    found = {
+        text
+        for e in document["entries"]
+        if e["status"] != "deprecated" and e["kind"] == "phrase"
+        for text in (e["lemma"], *e.get("alternatives", []))
+    }
+    return sorted(found)
 
 
 def apply_answer(package: dict, answer: dict) -> tuple[dict, list[str]]:

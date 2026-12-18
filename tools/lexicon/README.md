@@ -257,7 +257,7 @@ Die Katalog-Dateien kommen in beiden Fällen aus `tools/lexicon/grammar/`. Für 
 python tools/lexicon/upgrade_format.py --data-dir ../Sprachgarten-lexikon
 ```
 
-Das Skript ändert nur `formatVersion`, legt die alte Datei als `<sprache>.v1.json` daneben und meldet, wie viele Sätze ohne `units` und Einträge ohne `inflection` die Nachanreicherung (SG-59) noch ergänzen muss. Bis dahin lässt sich das echte spanische Lexikon nicht neu bauen, und eine App mit Room-Schema 3 öffnet die alte App-Datei nicht: Für Debug-Builds in der Zeit die Zeile `sprachgarten.lexiconAssets` in `local.properties` auskommentieren, dann nimmt der Build das Testlexikon.
+Das Skript ändert nur `formatVersion`, legt die alte Datei als `<sprache>.v1.json` daneben und meldet, wie viele Sätze ohne `units` und Einträge ohne `inflection` noch fehlen. Die liefert die Nachanreicherung (Abschnitt „Nachanreicherung mit Kennzeichnung und Formangaben“); bis dahin lässt sich die Datei nicht bauen. Das spanische Startpaket ist seit SG-59 (Lexikon-Version 4) gehoben und vollständig gekennzeichnet.
 
 **Ablauf:**
 
