@@ -1,9 +1,11 @@
 ---
 id: SG-68
 title: Emulator-Screenshots im Worktree unter captures/ ablegen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-18T13:39:40Z'
+updated_date: '2026-12-18T13:44:34Z'
 labels:
   - workflow
 dependencies: []
@@ -32,3 +34,11 @@ In CLAUDE.md steht für den Emulator-Nachweis noch `adb exec-out screencap -p > 
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Emulator-Abschnitt in CLAUDE.md: Screenshot-Befehl auf captures/sg-<nr>/ im Worktree umstellen (mkdir -p, nummerierte sprechende Namen), Hinweis: /captures ist ignoriert, nicht ins Repo.
+2. Mit git check-ignore prüfen, dass captures/ ignoriert wird.
+3. Abschluss, Review durch den projektmanager, PR ohne low-risk (CLAUDE.md).
+<!-- SECTION:PLAN:END -->
