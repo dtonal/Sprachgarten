@@ -9,6 +9,13 @@ Usage:
     python tools/lexicon/enrich_batch.py merge   --data-dir <folder> --language es
     python tools/lexicon/enrich_batch.py status  --data-dir <folder> --language es
 
+Follow-up enrichment of enriched entries with units and inflection (format version 2, SG-59):
+    python tools/lexicon/enrich_batch.py prepare --data-dir <folder> --language es --kind label
+    python tools/lexicon/enrich_batch.py submit  --data-dir <folder> --language es --kind label [--dry-run]
+    python tools/lexicon/enrich_batch.py collect --data-dir <folder> --language es
+    python tools/lexicon/enrich_batch.py check   --data-dir <folder> --language es --kind label
+    python tools/lexicon/enrich_batch.py merge   --data-dir <folder> --language es --kind label
+
 The folder may also be given in the environment variable SPRACHGARTEN_LEXICON_DIR.
 `submit` and `collect` call the API with ANTHROPIC_API_KEY. Only the developer runs them, in
 a terminal outside Claude Code with the key set for that terminal session only (CLAUDE.md,
@@ -28,11 +35,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import enrich as enrich_cli  # noqa: E402
-from lexicon_tools import batch, enrich  # noqa: E402
+from lexicon_tools import batch, enrich, label, validate  # noqa: E402
 
 
 class Work(enrich_cli.Paths):
     """Files of the enrichment of one language in the private lexicon folder."""
+
+    def __init__(self, data_dir: Path, language: str):
+        super().__init__(data_dir, language)
+        self.language = language
 
     @property
     def batches_file(self) -> Path:
@@ -67,12 +78,45 @@ class Work(enrich_cli.Paths):
             return "merged"
         return "reviewed"
 
+    # Follow-up enrichment (SG-59): own packages label-NNN next to the packages package-NNN.
+
+    @property
+    def label_log(self) -> Path:
+        return self.work / "label-log.tsv"
+
+    def label_file(self, number: int, part: str) -> Path:
+        return self.work / f"label-{number:03d}.{part}"
+
+    def label_numbers(self) -> list[int]:
+        return sorted(int(p.name[6:9]) for p in self.work.glob("label-[0-9][0-9][0-9].input.json"))
+
+    def label_merged(self) -> set[int]:
+        if not self.label_log.is_file():
+            return set()
+        lines = self.label_log.read_text(encoding="utf-8").splitlines()[1:]
+        return {int(line.split("\t")[0]) for line in lines if line.strip()}
+
+    def label_state(self, number: int) -> str:
+        if number in self.pending("label"):
+            return "labelling"
+        if not self.label_file(number, "output.json").is_file():
+            return "open"
+        return "merged" if number in self.label_merged() else "labelled"
+
+    def catalog(self) -> dict:
+        path = batch.CATALOG_DIR / f"{self.language}.catalog.json"
+        if not path.is_file():
+            raise SystemExit(f"error: no grammar catalog for {self.language}, nothing to label")
+        return _load(path)
+
 
 def _load(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
 def cmd_prepare(work: Work, args) -> int:
+    if args.kind == "label":
+        return cmd_prepare_label(work, args)
     document = _load(work.lexicon)
     busy = {
         e["id"]
@@ -92,10 +136,49 @@ def cmd_prepare(work: Work, args) -> int:
     return 0
 
 
+def cmd_prepare_label(work: Work, args) -> int:
+    """Cut the enriched entries without units or inflection into label packages (SG-59)."""
+    work.catalog()
+    document = _load(work.lexicon)
+    if document["formatVersion"] < 2:
+        print("error: lexicon has format version 1, run upgrade_format.py first", file=sys.stderr)
+        return 1
+    busy = {
+        e["id"]
+        for n in work.label_numbers()
+        if n not in work.label_merged()
+        for e in _load(work.label_file(n, "input.json"))["entries"]
+    }
+    packages = label.next_packages(document, busy, args.size)
+    number = max(work.label_numbers(), default=0)
+    for package in packages:
+        number += 1
+        enrich_cli._write(work.label_file(number, "input.json"), package)
+        sentences = sum(len(e.get("examples", [])) for e in package["entries"])
+        print(f"label package {number}: {len(package['entries'])} entries, {sentences} sentences")
+    if not packages:
+        print("no enriched entries without units or inflection left")
+    return 0
+
+
 def _selected(work: Work, kind: str, limit: int | None) -> list[int]:
-    wanted = "open" if kind == "enrich" else "enriched"
-    numbers = [n for n in work.input_numbers() if work.state(n) == wanted]
+    if kind == "label":
+        numbers = [n for n in work.label_numbers() if work.label_state(n) == "open"]
+    else:
+        wanted = "open" if kind == "enrich" else "enriched"
+        numbers = [n for n in work.input_numbers() if work.state(n) == wanted]
     return numbers[:limit] if limit else numbers
+
+
+def _requests(work: Work, kind: str, numbers: list[int]) -> list[dict]:
+    if kind == "label":
+        phrases = label.phrases(_load(work.lexicon))
+        return [
+            batch.build_request(work.language, kind, n, _load(work.label_file(n, "input.json")), phrases)
+            for n in numbers
+        ]
+    part = "input" if kind == "enrich" else "output"
+    return [batch.build_request(work.language, kind, n, _load(work.package(n, part))) for n in numbers]
 
 
 def cmd_submit(work: Work, args, client=None) -> int:
@@ -103,8 +186,7 @@ def cmd_submit(work: Work, args, client=None) -> int:
     if not numbers:
         print(f"no packages to {args.kind}")
         return 0
-    part = "input" if args.kind == "enrich" else "output"
-    requests = [batch.build_request(args.language, args.kind, n, _load(work.package(n, part))) for n in numbers]
+    requests = _requests(work, args.kind, numbers)
     if args.dry_run:
         target = work.work / f"dry-run-{args.kind}.json"
         enrich_cli._write(target, requests)
@@ -178,6 +260,42 @@ def _handle_review(work: Work, number: int, text: str) -> list[str]:
     return problems
 
 
+def _labelled_others(work: Work, number: int | None) -> list[dict]:
+    """Labelled packages not merged yet, except `number`: context for the cross-check."""
+    return [
+        _load(work.label_file(n, "output.json"))
+        for n in work.label_numbers()
+        if n != number and work.label_state(n) == "labelled"
+    ]
+
+
+def _check_label(work: Work, number: int, catalog: dict) -> tuple[list[str], list[str]]:
+    """Check label package `number` and write the result to label-NNN.check.txt."""
+    result = _load(work.label_file(number, "output.json"))
+    errors, warnings = label.check_result(_load(work.lexicon), result, catalog, _labelled_others(work, number))
+    lines = [f"errors ({len(errors)}):", *[f"  {e}" for e in errors], f"warnings ({len(warnings)}):"]
+    lines += [f"  {w}" for w in warnings]
+    work.label_file(number, "check.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return errors, warnings
+
+
+def _handle_label(work: Work, number: int, text: str) -> list[str]:
+    work.label_file(number, "response.md").write_text(text, encoding="utf-8")
+    answer, notes = batch.extract_answer(text)
+    result, errors = label.apply_answer(_load(work.label_file(number, "input.json")), answer)
+    if errors:
+        return errors
+    enrich_cli._write(work.label_file(number, "output.json"), result)
+    header = f"# Nachanreicherung Paket {number} ({batch.MODEL}, Batch-API)\n\n"
+    work.label_file(number, "notes.md").write_text(header + (notes or "Keine Besonderheiten.") + "\n", encoding="utf-8")
+    check_errors, warnings = _check_label(work, number, work.catalog())
+    print(f"  label package {number}: {len(check_errors)} errors, {len(warnings)} warnings (label-{number:03d}.check.txt)")
+    return []
+
+
+HANDLERS = {"enrich": _handle_enrich, "review": _handle_review, "label": _handle_label}
+
+
 def cmd_collect(work: Work, args, client=None) -> int:
     batches = work.batches()
     open_batches = [b for b in batches if not b["collected"]]
@@ -203,11 +321,11 @@ def cmd_collect(work: Work, args, client=None) -> int:
             cost += batch.estimate_cost(_usage(message))
             if message.stop_reason != "end_turn":
                 outcomes[str(number)] = f"stop_reason {message.stop_reason}"
-                work.file(number, f"{kind}.response.md").write_text(_text(message), encoding="utf-8")
+                target = work.label_file(number, "response.md") if kind == "label" else work.file(number, f"{kind}.response.md")
+                target.write_text(_text(message), encoding="utf-8")
                 continue
             try:
-                handler = _handle_enrich if kind == "enrich" else _handle_review
-                problems = handler(work, number, _text(message))
+                problems = HANDLERS[kind](work, number, _text(message))
             except batch.ResponseError as error:
                 problems = [str(error)]
             outcomes[str(number)] = "; ".join(problems[:5]) if problems else "ok"
@@ -221,7 +339,53 @@ def cmd_collect(work: Work, args, client=None) -> int:
     return 1 if failed else 0
 
 
+def cmd_check(work: Work, args) -> int:
+    """Check the labelled packages again, e.g. after a correction by hand (only --kind label)."""
+    if args.kind != "label":
+        print("error: check works only with --kind label; packages are checked with enrich.py check", file=sys.stderr)
+        return 1
+    catalog = work.catalog()
+    failed = False
+    for number in work.label_numbers():
+        if work.label_state(number) != "labelled":
+            continue
+        errors, warnings = _check_label(work, number, catalog)
+        failed |= bool(errors)
+        print(f"label package {number}: {len(errors)} errors, {len(warnings)} warnings (label-{number:03d}.check.txt)")
+    return 1 if failed else 0
+
+
+def cmd_merge_label(work: Work) -> int:
+    """Merge every labelled package without errors into the lexicon file and log it."""
+    catalog = work.catalog()
+    failed = False
+    for number in work.label_numbers():
+        if work.label_state(number) != "labelled":
+            continue
+        errors, warnings = _check_label(work, number, catalog)
+        if errors:
+            failed = True
+            print(f"label package {number}: {len(errors)} errors, not merged (label-{number:03d}.check.txt)")
+            continue
+        result = _load(work.label_file(number, "output.json"))
+        merged = enrich.merge(_load(work.lexicon), result)
+        file_errors, _ = validate.check(merged)
+        if file_errors:
+            failed = True
+            print(f"label package {number}: merged file invalid, not merged: {file_errors[:5]}")
+            continue
+        enrich_cli._write(work.lexicon, merged)
+        if not work.label_log.is_file():
+            work.label_log.write_text("package\tdate\tentries\twarnings\n", encoding="utf-8")
+        with work.label_log.open("a", encoding="utf-8") as log:
+            log.write(f"{number}\t{datetime.date.today().isoformat()}\t{len(result['entries'])}\t{len(warnings)}\n")
+        print(f"label package {number}: merged into {work.lexicon}, {len(warnings)} warnings")
+    return 1 if failed else 0
+
+
 def cmd_merge(work: Work, args) -> int:
+    if args.kind == "label":
+        return cmd_merge_label(work)
     failed = False
     for number in work.input_numbers():
         if work.state(number) != "reviewed":
@@ -243,9 +407,18 @@ def cmd_status(work: Work, args) -> int:
         states.setdefault(work.state(number), []).append(number)
     for state, numbers in states.items():
         print(f"{state}: {numbers}")
-    cost = sum(b.get("estimatedCost", 0) for b in work.batches())
+    label_states: dict[str, list[int]] = {}
+    for number in work.label_numbers():
+        label_states.setdefault(work.label_state(number), []).append(number)
+    for state, numbers in label_states.items():
+        print(f"label {state}: {numbers}")
+    document = _load(work.lexicon)
+    todo = sum(1 for e in document["entries"] if label.needs_labels(e))
+    if document["formatVersion"] >= 2 and (batch.CATALOG_DIR / f"{work.language}.catalog.json").is_file():
+        print(f"enriched entries without units or inflection: {todo}")
+    cost =sum(b.get("estimatedCost", 0) for b in work.batches())
     print(f"estimated cost so far: {cost:.2f} USD")
-    print(", ".join(f"{name}: {count}" for name, count in enrich.progress(_load(work.lexicon)).items()))
+    print(", ".join(f"{name}: {count}" for name, count in enrich.progress(document).items()))
     return 0
 
 
@@ -253,6 +426,7 @@ COMMANDS = {
     "prepare": cmd_prepare,
     "submit": cmd_submit,
     "collect": cmd_collect,
+    "check": cmd_check,
     "merge": cmd_merge,
     "status": cmd_status,
 }
@@ -272,7 +446,7 @@ def main(argv: list[str] | None = None, client=None) -> int:
     if not args.data_dir:
         parser.error("--data-dir or SPRACHGARTEN_LEXICON_DIR is required")
     if args.command == "submit" and not args.kind:
-        parser.error("submit needs --kind enrich or --kind review")
+        parser.error("submit needs --kind enrich, review or label")
     work = Work(Path(args.data_dir), args.language)
     if not work.lexicon.is_file():
         print(f"error: {work.lexicon} missing, run build_raw.py first", file=sys.stderr)
