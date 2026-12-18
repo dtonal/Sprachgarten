@@ -1,10 +1,11 @@
 ---
 id: SG-48
 title: Grammatik als eigene Lerneinheiten festlegen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-17T06:27:48Z'
-updated_date: '2026-12-18T06:22:16Z'
+updated_date: '2026-12-18T06:38:41Z'
 labels:
   - konzept
   - lernlogik
@@ -79,6 +80,18 @@ Skizze aus dem ursprünglichen Vorschlag für die Konjugation, im Spike zu prüf
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Bestand prüfen: doc-4, doc-7, doc-8, doc-11, Lerner-DB-Schema und Leiterlogik im Code (Übergang ohne destruktive Migration).
+2. Lizenz einer Fremdquelle für Verbformen prüfen (Jehle-Datenbank u. a.) und Herkunft der Formen festlegen.
+3. Entwurf des Modells mit Optionen: Leiter je Typ, Lernstand, Einführungskarte und Check, Kennzeichnung der Sätze mit Gegenprüfung, Freischaltung und Dosierung, Bewertung im Lückensatz, Formatversion 2, Übergang; offene Fragen aus doc-11 G7 (Kaltstart, feste Wendungen, Sätze je Einheit).
+4. Zwischenstand: Grundsatzentscheidungen dem Entwickler vorlegen, bevor die Dokumente geschrieben werden.
+5. doc-11 fortschreiben (Modell der Lerneinheiten), doc-4, doc-7 und doc-8 anpassen und verweisen lassen.
+6. Umsetzungs-Tasks in m-2 auf main anlegen; SG-34 hängt vom Task für die Formatversion 2 ab.
+7. Abschluss: Build-DoD entfällt (nur Dokumente), Review durch projektmanager, PR.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
