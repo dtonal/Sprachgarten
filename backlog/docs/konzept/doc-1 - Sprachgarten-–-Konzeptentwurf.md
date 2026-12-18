@@ -69,7 +69,7 @@ Pro Person und Sprache werden geführt:
   - Stufe auf der Übungsleiter (siehe 8.1)
   - Wiederholungsdaten (Spaced Repetition, z. B. FSRS)
   - Unterscheidung rezeptiv (verstehen) / produktiv (benutzen)
-- **Grammatikwissen** als eigene Einheiten, z. B. spanische Zeitformen, *en/ett*, Verbzweitstellung
+- **Grammatikwissen** als eigene Einheiten, z. B. spanische Zeitformen, *en/ett*, Verbzweitstellung. Katalog und Progression für Spanisch bis A2: doc-11.
 - **Interessenprofil:** Gewichtung von Themen-Tags, abgeleitet aus dem Verhalten
 - **Leistungsdaten:** Trefferquote, Tempo, Tagesform (steuert die Dosierung neuer Inhalte)
 
@@ -183,6 +183,8 @@ Jedes Wort klettert schrittweise:
 - ● Genus nebenbei mitgeprüft (*el/la*, *en/ett*)
 - ○ Umformen („Mach daraus Vergangenheit“, „Sag das höflicher“)
 
+Welche Grammatik-Einheiten es gibt und in welcher Reihenfolge sie drankommen, legt doc-11 fest (SG-54).
+
 ## 9. Sitzungsplanung
 
 Der Lernende gibt nur ein Zeitbudget an (z. B. 20 Minuten). Die App stellt die Sitzung zusammen:
@@ -207,7 +209,7 @@ Der Lernende gibt nur ein Zeitbudget an (z. B. 20 Minuten). Die App stellt die S
 - Lemmatisierer
 - Lexikon
 - Quellenliste
-- Grammatik-Katalog
+- Grammatik-Katalog (für Spanisch: doc-11)
 - Besonderheiten (z. B. Zerlegung von Komposita im Schwedischen: *sjukhus* = *sjuk* + *hus*)
 
 **Kosten und Latenz:** Vokabeltraining und Fortschrittslogik laufen lokal und deterministisch. Das LLM kommt nur dort zum Einsatz, wo es echten Mehrwert bringt (Gespräche, Bewertung freier Antworten, Anreicherung, Generierung).
