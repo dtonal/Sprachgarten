@@ -399,12 +399,17 @@ class SentenceCheck:
             or token.name
             or text in self.lexicon.known_words
             or strip_enclitics(text) in self.lexicon.verb_lemmas
+            or bool(self._imperative_with_pronoun(text))
         )
 
     # --- evidence ---------------------------------------------------------------------------
 
     def add(self, units, level: int, what: str, group: bool = False) -> None:
-        self.evidence.append(Evidence(frozenset(units), level, what, group))
+        """Evidence for `units`: with group, at least one of them is meant; else each of them is."""
+        if group:
+            self.evidence.append(Evidence(frozenset(units), level, what, True))
+        else:
+            self.evidence.extend(Evidence(frozenset([unit]), level, what) for unit in units)
 
     def collect(self) -> None:
         self._form_evidence()
@@ -431,8 +436,7 @@ class SentenceCheck:
             # A singular noun shows gender and article only together with one (casa in en casa).
             level = POSSIBLE if all(r.pos == "noun" and r.cell == "sg" for r in token.readings) else token.level
             if len(sets) == 1:
-                for unit in next(iter(sets)):
-                    self.add([unit], level, what)
+                self.add(next(iter(sets)), level, what)
             else:
                 self.add({u for s in sets for u in s}, level, what, group=True)
 
@@ -560,7 +564,10 @@ class SentenceCheck:
         if imperatives:
             self.add(["es.imperativ.pron"], POSSIBLE, token.original)
             sets = {r.units for r in imperatives}
-            self.add({u for s in sets for u in s}, POSSIBLE, token.original, group=len(sets) > 1)
+            if len(sets) == 1:
+                self.add(next(iter(sets)), POSSIBLE, token.original)  # piénsalo: imperativ.tu and stamm-ie
+            else:
+                self.add({u for s in sets for u in s}, POSSIBLE, token.original, group=True)
         if text in ("a", "al") and following is not None and following.name:
             self.add(["es.praep.a-personal"], POSSIBLE, f"{token.original} {following.original}")
 

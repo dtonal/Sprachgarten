@@ -211,6 +211,10 @@ class NounAndAdjectiveTest(unittest.TestCase):
                          {"m.sg": "este", "f.sg": "esta", "m.pl": "estos", "f.pl": "estas"})
         self.assertEqual(este.cells["m.sg"].units, ["es.det.demonstrativ"])
         self.assertEqual(forms("mi", "determiner", paradigm="determiner")["m.pl"], "mis")
+        self.assertEqual(
+            table("este", "determiner", paradigm="determiner", patterns=["adj-unreg"], forms={"f.sg": "esta"}).errors,
+            ["P12: adj-unreg needs every form besides m.sg, missing ['m.pl', 'f.pl']"],
+        )
         self.assertIn("no unit practises", table("cada", "determiner", paradigm="determiner").errors[0])
 
 

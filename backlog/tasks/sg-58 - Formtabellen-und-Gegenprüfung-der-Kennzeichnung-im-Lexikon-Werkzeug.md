@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-18T07:03:48Z'
-updated_date: '2026-12-18T10:43:32Z'
+updated_date: '2026-12-18T10:49:25Z'
 labels:
   - lexikon
   - lernlogik
@@ -80,6 +80,46 @@ Prüfungen:
 - `python -m unittest discover -s tools/lexicon`: 146 Tests grün.
 - `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint`: BUILD SUCCESSFUL.
 - DoD #4 entfällt: keine UI-Änderung (nur Werkzeug, Testlexikon-Asset und Unit-Test).
+
+### Review SG-58 (Projektmanager, 2026-12-18)
+
+Geprüft: Branch sg-58-formtabellen-gegenpruefung, Stand 8e53e62
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | Hinweis |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | Hinweis |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | blockiert |
+
+Blockierend:
+- K13: Absturz der Gegenprüfung bei Imperativ mit angehängtem Pronomen eines Verbs mit Stammwechsel (`tools/lexicon/lexicon_tools/es_unitcheck.py` Zeile 563 und Zeile 665). `_pronouns` legt die Einheiten der Imperativ-Lesarten mit `group=len(sets) > 1` an. Hat das Wort genau eine Lesart, deren Zelle zwei Einheiten trägt, entsteht ein Evidence-Eintrag mit zwei Einheiten und `group=False`; `check_sentence` entpackt ihn mit `(unit,) = evidence.units` und wirft `ValueError: too many values to unpack`. Zwei Einheiten tragen nach `es_forms._verb_units` (Zeilen 467-469) alle Imperativ-Zellen mit Stammwechsel, z. B. imp.2sg von pensar (stamm-ie) = piensa mit [es.imperativ.tu, es.praes.stamm-ie], ebenso die eingebauten Verben poder (puede, pueda) und querer (quiere). Szenario: Ein angereichertes pensar oder cerrar mit Muster stamm-ie und ein Satz wie „¡Piénsalo bien!“ oder „Ciérrala.“ (typisch für es.imperativ.pron, also für SG-60) → `_imperative_with_pronoun` findet piensa bzw. cierra → `build_db.py` und `check_units.py` brechen mit Traceback ab statt mit einer P11-Meldung. Kein Test deckt Imperativ plus Pronomen ab (test_es_unitcheck.py prüft nur `strip_enclitics(\"dámelo\")`). Behebung z. B. `group=True` bei mehr als einer Einheit bzw. die Einheiten einzeln anlegen wie in `_form_evidence`, dazu ein Test.
+
+Hinweise:
+- K4: `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` eigener Lauf: BUILD SUCCESSFUL. Die Lexikon-Tests konnte der Reviewer nicht selbst ausführen: `python -m unittest discover -s tools/lexicon` scheitert mit der System-Python an `ModuleNotFoundError: No module named jsonschema`, den Aufruf über die venv-Python blockiert der Bash-Wächter. Grundlage ist die Notiz der Umsetzung (146 Tests grün); die CI führt sie beim PR aus.
+- K10: Die Klärung des Widerspruchs in doc-11 G10.3 ist in den Notizen als „Folge-Task zu SG-60“ genannt und in doc-11 G12.2 auf SG-60 verwiesen, SG-60 selbst erwähnt den Punkt aber nicht und ein eigener Task existiert nicht (`backlog search G10.3`). Auf main SG-60 ergänzen oder einen Task anlegen.
+- K13: `grammar.check` ruft `check_labels` (Zeile 280-288) auch auf, wenn `check_grammar` die Grammatik-Datei am Schema abgelehnt hat. Fehlt dort z. B. `units` an einem Satz oder `examples` an einer Karte, wirft `es_unitcheck.check_document` (Zeilen 729, 736) einen KeyError, und die Schema-Fehlermeldung geht im Traceback unter. Geschrieben wird in beiden Fällen nichts; nur die Diagnose leidet. Vorschlag: P11 nur für Sprachen mit gültiger Grammatik-Datei laufen lassen.
+- K13: Bei `adj-unreg` mit unvollständigen `forms` (z. B. nur f.sg „esta“ für „este“) bildet `_gender_forms` die übrigen Zellen nach der Regel (m.pl „estes“), ohne dass P12 oder P13 das bemerken (`es_forms.py` Zeilen 241-250, 574-584). Bei Begleitern gibt es keinen Abgleich mit einer Fremdquelle; eine Prüfung, dass `adj-unreg` alle abweichenden Zellen nennt, würde das abfangen.
+- K13: Kleinigkeit: `check_units.py` Zeile 45 ist ein f-String ohne Platzhalter.
+
+REVIEW-ERGEBNIS: BLOCKIERT
+
+Behebung der Befunde aus dem Review (BLOCKIERT):
+- K13 Absturz: Evidence mit mehreren Einheiten ohne group wird jetzt je Einheit angelegt (SentenceCheck.add); Imperativ mit angehängtem Pronomen und Stammwechsel (piénsalo) stürzt nicht mehr ab und gilt als aufgelöstes Wort. Test test_imperative_with_pronoun_and_stem_change.
+- K13 Hinweis: P11 läuft nur bei gültiger Grammatik-Datei (grammar.check, check_units.py); Test test_an_invalid_grammar_file_gives_its_errors_without_p11.
+- K13 Hinweis: adj-unreg verlangt alle Formen außer m.sg (P12), weil kein Abgleich die Begleiter prüft; Test in test_es_forms.
+- K13 Kleinigkeit: f-String ohne Platzhalter in check_units.py entfernt.
+- K10: Folge-Task SG-66 (Regel für erlaubte Einheiten, doc-11 G10.3) auf main angelegt, SG-60 hängt davon ab.
+- Lexikon-Tests: 148 grün.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

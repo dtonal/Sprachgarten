@@ -414,7 +414,7 @@ Das Werkzeug zerlegt den Satz in Wörter, nimmt feste Wendungen aus (G11.3) und 
 - **Voraussetzungen:** Eine Einheit gilt als gekennzeichnet, wenn eine gekennzeichnete Einheit sie (auch über mehrere Stufen) voraussetzt (G11.1), z. B. `es.verb.ir` bei `es.futur.ir-a`.
 - **Sicherheit der Erkennung:** Mehrdeutige Fundstellen (*la* vor einer Verbform, ein Nomen ohne Artikel, ein Wort, das auch eine Verbform sein kann) zählen nur als möglich. Eine mögliche Fundstelle einer strengen Einheit gibt keinen Fehler.
 - Kontrast-Einheiten und `es.verb.ser-estar-adj` haben keine eigene Erkennung im einzelnen Satz; sie bleiben Hinweise.
-- **Erlaubte Einheiten (G10.3):** Die Regel, dass Sätze je Einheit nur die Einheit, ihre Voraussetzungen und frühere Einheiten nutzen, meldet das Werkzeug vorerst nur als Warnung. Für frühe Einheiten ist sie nicht erfüllbar: Ein Satz zu `es.satz.aussage` (Nummer 1) braucht schon eine Verbform. Die Klärung folgt mit der Herstellung der Sätze je Einheit (SG-60).
+- **Erlaubte Einheiten (G10.3):** Die Regel, dass Sätze je Einheit nur die Einheit, ihre Voraussetzungen und frühere Einheiten nutzen, meldet das Werkzeug vorerst nur als Warnung. Für frühe Einheiten ist sie nicht erfüllbar: Ein Satz zu `es.satz.aussage` (Nummer 1) braucht schon eine Verbform. Die Klärung folgt in SG-66, vor der Herstellung der Sätze je Einheit (SG-60).
 
 **Begründung:** Die Auswertung in SG-54 (G5) hat gezeigt, dass Formen, Signalwörter und Satzzeichen für die meisten Einheiten reichen, Pronomen und Nebensätze aber Mehrdeutigkeiten haben (*lo* als Artikel oder Pronomen, *que* als Relativ- oder Inhaltssatz). Strenge Prüfung nur dort, wo die Regel trägt, verhindert, dass der Bau an Fehlalarmen scheitert.
 

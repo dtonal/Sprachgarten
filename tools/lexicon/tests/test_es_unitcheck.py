@@ -26,6 +26,7 @@ ENTRIES = [
     word("es-000003", "comer", "verb", paradigm="er"),
     word("es-000004", "rojo", "adjective", paradigm="adjective"),
     word("es-000005", "vivir", "verb", "raw"),
+    word("es-000007", "pensar", "verb", paradigm="ar", patterns=["stamm-ie"]),
     {"id": "es-000006", "status": "enriched", "kind": "phrase", "lemma": "por favor", "pos": "phrase"},
 ]
 
@@ -101,6 +102,17 @@ class SentenceTest(unittest.TestCase):
         self.assertEqual(
             self.check("La como.", "es.praes.er-ir"),
             ([], ["P11: es.pron.direkt recognised at 'La como', but not labelled"]),
+        )
+
+    def test_imperative_with_pronoun_and_stem_change(self):
+        # piensa carries es.imperativ.tu and es.praes.stamm-ie in one cell (review SG-58).
+        errors, warnings = self.check("¡[[Piénsalo]] bien!", BASE, "es.imperativ.tu", "es.praes.stamm-ie", "es.imperativ.pron")
+        self.assertEqual(errors, [])
+        self.assertNotIn("es.imperativ.pron", " ".join(warnings))
+        # Imperative and stem change are only possible here (piénsalo is no table form): no error.
+        self.assertEqual(
+            self.check("¡[[Piénsalo]] bien!", BASE),
+            ([], ["P11: es.imperativ.pron recognised at 'Piénsalo', but not labelled"]),
         )
 
     def test_strictness(self):

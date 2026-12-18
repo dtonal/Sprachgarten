@@ -578,6 +578,10 @@ def _gender_table(lemma: str, unit: str, patterns: set[str], forms: dict[str, st
         table.errors.append(f"P12: fem-a does not apply to {lemma!r}")
     if "unveraenderlich" in patterns and shaped == regular:
         table.errors.append(f"P12: unveraenderlich does not change any form of {lemma!r}")
+    missing = [cell for cell in _GENDER_CELLS[1:] if cell not in forms]
+    if "adj-unreg" in patterns and missing:
+        # No outside source checks these forms (P13 covers verbs only): the rule must not fill gaps.
+        table.errors.append(f"P12: adj-unreg needs every form besides m.sg, missing {missing}")
     for cell in _GENDER_CELLS:
         table.cells[cell] = Cell(forms.get(cell, shaped[cell]), [unit])
         if forms.get(cell) == shaped[cell]:

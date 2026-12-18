@@ -42,7 +42,11 @@ def report(document: dict, grammar_input: grammar.GrammarInput, verb_database: P
     catalog = grammar_input.catalogs[language]
     catalog_errors = grammar.check_catalog(catalog, None)
     if catalog_errors:
-        return [f"Catalog errors, nothing else checked:", *catalog_errors], len(catalog_errors)
+        return ["Catalog errors, nothing else checked:", *catalog_errors], len(catalog_errors)
+    grammar_file = grammar_input.grammars.get(language)
+    grammar_errors = grammar.check_grammar(grammar_file, catalog)[0] if grammar_file else []
+    if grammar_errors:
+        return ["Grammar file errors, nothing else checked:", *grammar_errors], len(grammar_errors)
     tables, form_errors, form_warnings = grammar.generate_form_tables(document)
     grammar_input.form_tables[language] = tables
     label_errors, label_warnings = grammar.check_labels(document, grammar_input, catalog)

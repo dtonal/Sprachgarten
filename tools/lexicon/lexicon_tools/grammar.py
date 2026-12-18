@@ -259,10 +259,13 @@ def check(
     for language, document in sorted(lexicons.items()):
         if language not in unchecked:
             errors += [f"[{language}] {e}" for e in check_lexicon(document, valid_catalogs.get(language))]
+    invalid_grammars: set[str] = set()  # P11 reads the grammar file and needs it valid
     for language, grammar_file in sorted(grammar.grammars.items()):
         if language in unchecked:
             continue
         file_errors, file_messages = check_grammar(grammar_file, valid_catalogs.get(language))
+        if file_errors:
+            invalid_grammars.add(language)
         errors += [f"[{language} grammar] {e}" for e in file_errors]
         warnings += [f"[{language} grammar] {m}" for m in file_messages]
     for language, document in sorted(lexicons.items()):
@@ -278,7 +281,7 @@ def check(
         errors += [f"[{language} forms] {e}" for e in file_errors]
         warnings += [f"[{language} forms] {w}" for w in file_warnings]
     for language, document in sorted(lexicons.items()):
-        if language in valid_catalogs and language in LABEL_CHECKS:
+        if language in valid_catalogs and language in LABEL_CHECKS and language not in invalid_grammars:
             label_errors, label_warnings = check_labels(document, grammar, valid_catalogs[language])
             errors += [f"[{language} labels] {e}" for e in label_errors]
             if label_warnings:

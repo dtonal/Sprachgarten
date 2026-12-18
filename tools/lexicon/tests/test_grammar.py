@@ -391,6 +391,16 @@ class FormsInBuildTest(GrammarTest):
             message,
         )
 
+    def test_an_invalid_grammar_file_gives_its_errors_without_p11(self):
+        repository = json.loads(REPO_CATALOG.read_text(encoding="utf-8"))
+        broken = grammar_file(item("es.praes.ar", sentences=[{"text": "Yo [[hablo]].", "translation": "Ich spreche."}]))
+
+        with self.assertRaises(BuildError) as raised:
+            database.build([lexicon()], self.output, 1, grammar=GrammarInput(catalogs={"es": repository}, grammars={"es": broken}))
+
+        self.assertIn("[es grammar]", str(raised.exception))
+        self.assertNotIn("[es labels]", str(raised.exception))
+
     def test_p11_warnings_do_not_stop_the_build_and_are_counted_in_one_line(self):
         example = {"text": "Yo [[hablo]] despacio.", "translation": "Ich spreche langsam.", "units": [BASE, "es.praes.ar"]}
 
