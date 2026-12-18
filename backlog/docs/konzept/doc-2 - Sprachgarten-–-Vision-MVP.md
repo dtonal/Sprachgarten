@@ -62,8 +62,9 @@ Die erste Version ist ein **adaptives Vokabeltraining für Spanisch**. Schwedisc
 
 ## 5. Nach dem MVP (geplant)
 
-Als Erstes nach dem MVP (Abschnitt 8, Meilenstein m-2):
+Als Erstes nach dem MVP (Abschnitt 8, Meilenstein m-2), in dieser Reihenfolge:
 
+- Grammatik als eigene Wissenseinheiten, beginnend mit der Konjugation (seit 17.12.2026 vorgezogen, SG-54 und SG-48). Katalog und Progression für Spanisch bis A2: doc-11.
 - KI-generierte Inhalte, die zum Lernstand passen und vor bzw. zu Beginn einer Sitzung erzeugt werden, z. B. Mini-Geschichten aus dem eigenen Wortschatz mit Antippen zum Nachschlagen. Anbindung und Anbieter entscheidet SG-40 (doc-3 E16), die Regeln für die Inhalte SG-41.
 
 Danach, Reihenfolge noch offen:
@@ -71,7 +72,6 @@ Danach, Reihenfolge noch offen:
 - Echte Artikel über die Textquellen-Pipeline (braucht ein Backend)
 - Gespräche und Mini-Rollenspiele mit dem LLM
 - Übungsleiter Stufe 5 (frei benutzen), Sprechen per Spracherkennung, Diktat, Minimalpaare
-- Grammatik als eigene Wissenseinheiten. Seit 17.12.2026 vorgezogen als erster Teil von m-2, vor den KI-Inhalten (SG-48); Katalog und Progression für Spanisch bis A2: doc-11.
 - Interessenprofil und themenbasierte Wortauswahl
 - Gamification (z. B. Tages-Streak)
 - Schwedisch für Person B: Startpaket des Lexikons aufbereiten (doc-6 Q4), Stimme prüfen, Sprachwahl in der App (SG-33). Kommt erst, wenn die App für Spanisch ausgebaut ist (Abschnitt 8).
@@ -113,3 +113,5 @@ Danach, Reihenfolge noch offen:
 - Das Training bleibt ohne Netz vollständig nutzbar. KI-Inhalte ergänzen die Übungen aus dem Lexikon, sie ersetzen sie nicht.
 - Für das MVP selbst ändert sich nichts: weiterhin ohne Internet-Berechtigung und ohne KI zur Laufzeit.
 - Die Architektur bleibt mehrsprachig (Abschnitt 7). SG-33 (Schwedisch) bleibt im Backlog, mit niedriger Priorität.
+
+**Ergänzung am 17.12.2026 (Entscheidung des Entwicklers in SG-48):** Vor den KI-Inhalten kommt als erster Teil von m-2 die Grammatik als eigene Wissenseinheiten. KI-Inhalte aus dem eigenen Wortschatz brauchen auch das Wissen, welche Grammatik der Lernende schon kann; sonst verlangen sie Formen, die nie eingeführt wurden (Rückmeldung aus SG-28). Die KI-Inhalte bleiben das Key-Feature des Ausbaus. Katalog und Progression: doc-11.

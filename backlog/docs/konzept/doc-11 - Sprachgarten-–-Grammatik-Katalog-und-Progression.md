@@ -98,7 +98,7 @@ Wie in doc-6 gilt: Werden später weitere Quellen herangezogen, kommen sie mit L
 | 25 | `es.futur.ir-a` | Nahe Zukunft mit *ir a* + Infinitiv | Satzbau | A1 | 19, 21 | *Vamos a cenar fuera.* |
 | 26 | `es.pron.usted` | Höfliche Anrede *usted* mit der 3. Person | Kongruenz | A1 | 10 | *¿Es usted la doctora?* |
 | 27 | `es.pron.praep` | Pronomen nach Präposition: mí, ti, conmigo, contigo | Form | A1 | 1 | *¿Vienes conmigo?* |
-| 28 | `es.neg.doppelt` | Doppelte Verneinung: no … nada/nadie/nunca/ni | Satzbau | A1 | 5 | *Nunca bebo café.* |
+| 28 | `es.neg.doppelt` | Doppelte Verneinung: no … nada/nadie/nunca/ni; *nunca* auch vor dem Verb ohne *no* | Satzbau | A1 | 5 | *No bebo nunca café.* |
 | 29 | `es.pron.direkt` | Direkte Objektpronomen lo/la/los/las, me/te/nos vor dem Verb | Satzbau | A1 | 10 | *¿El pan? Lo compro mañana.* |
 | 30 | `es.praep.a-personal` | *a* vor Personen als direktem Objekt | Satzbau | A1 | 10 | *Llamo a mi tía.* |
 | 31 | `es.satz.vergleich` | Vergleich: más/menos … que, tan … como, mejor/peor | Satzbau | A1 | 8 | *Mi hermana es más alta que yo.* |
@@ -136,7 +136,7 @@ Die Reihenfolge in G3 ist die Progression: die Reihenfolge, in der die App neue 
 
 **1. Referenzinventar:** Umfang und Grenze zu B1 folgen dem Grammatikinventar A1–A2 des Instituto Cervantes (G2). Innerhalb von A1 bestätigt das Lehrwerk die Grundordnung: erst *ser*, regelmäßiges Präsens, *hay*/*estar*, dann unregelmäßiges Präsens und pronominale Verben, am Ende das Perfecto.
 
-**2. Häufigkeit in den eigenen Daten (G5):** Wo das Referenzinventar keine Reihenfolge vorgibt, kommt früher, was mehr Sätze des Lexikons nutzbar macht. Deshalb stehen Possessiva (23 % der Sätze), Stammwechsel e → ie (12 %, vor allem *tener* und *querer*) und die unregelmäßige yo-Form (11 %, vor allem *tengo*) in der ersten Hälfte von A1, deutlich vor Einheiten wie *usted* oder doppelter Verneinung (unter 2 %).
+**2. Häufigkeit in den eigenen Daten (G5):** Wo das Referenzinventar keine Reihenfolge vorgibt, kommt früher, was mehr Sätze des Lexikons nutzbar macht. Deshalb stehen Possessiva (23 % der Sätze) im ersten Drittel von A1 und Stammwechsel e → ie (12 %, vor allem *tener* und *querer*) sowie die unregelmäßige yo-Form (11 %, vor allem *tengo*) um die Mitte von A1, deutlich vor Einheiten wie *usted* oder doppelter Verneinung (unter 2 %).
 
 **3. Lernziel von Person A (doc-2 Abschnitt 2):** erst Alltag, später Zeitungstexte und Gespräche. Daraus folgt die Ordnung von A2:
 

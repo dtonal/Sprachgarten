@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T10:45:02Z'
-updated_date: '2026-12-18T06:22:06Z'
+updated_date: '2026-12-18T06:25:14Z'
 labels:
   - konzept
   - lernlogik
@@ -93,6 +93,51 @@ Datenschutz: Echte Lexikon-Daten bleiben privat (doc-6 Q5). Eine Auswertung ihre
 - Verweise auf doc-11 in doc-1 (Abschnitte 5, 8.6, 10) und doc-2 (Abschnitt 5).
 - Folgearbeit aus doc-11 G6/G7 als Notiz in SG-48 und SG-41 auf main vermerkt.
 - DoD #1-#4 entfallen: reine Dokumentation, kein App-Code, keine UI. DoD #6 geprüft: Diff ohne private Informationen; Lexikon-Daten nur als Zahlen.
+
+### Review SG-54 (Projektmanager, 2026-12-18)
+
+Geprüft: Branch sg-54-grammatik-katalog, Stand 03424c7
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | Hinweis |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | entfällt |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | Hinweis |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | Hinweis |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | entfällt |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K7: doc-2 ist nach der Änderung in sich widersprüchlich. Zeile 74 steht in der Liste „Danach, Reihenfolge noch offen“ und sagt, Grammatik sei „vorgezogen als erster Teil von m-2, vor den KI-Inhalten (SG-48)“. Zeile 65 („Als Erstes nach dem MVP (Abschnitt 8, Meilenstein m-2): KI-generierte Inhalte“) und Abschnitt 8 (Zeile 106, „Der erste Ausbau und das Key-Feature sind KI-generierte Inhalte“) sagen weiter das Gegenteil. Die Entscheidung selbst ist belegt (SG-48, Entscheidungen vom 17.12.2026, „Reihenfolge“). Sie steht in doc-2 aber nur mehrdeutig. Entscheidungsbedarf: in diesem Branch den Eintrag in die Liste „Als Erstes“ verschieben und Abschnitt 8 ergänzen, oder bewusst SG-48 überlassen und dort vermerken. (doc-2 Zeilen 65, 69, 74, 106)
+- K2: AC #1 verlangt je Einheit ein Beispiel, das nach doc-11 G1 „das Muster zeigt“. Bei #28 `es.neg.doppelt` („Doppelte Verneinung: no … nada/nadie/nunca/ni“) zeigt das Beispiel *Nunca bebo café.* die vorangestellte Form ohne *no*, also gerade keine doppelte Verneinung. Vorschlag: z. B. *No bebo nunca café.* oder beide Varianten. Kleine Korrektur, aber nach doc-5 K12 ein K2-Hinweis. (doc-11 G3, Zeile #28)
+- K7 (Information, ohne Entscheidungsbedarf): doc-11 G4 Punkt 2 sagt, Stammwechsel e → ie und die unregelmäßige yo-Form stünden „in der ersten Hälfte von A1“. Mit #17 und #18 von 33 A1-Einheiten liegen sie knapp hinter der Mitte. Die Aussage „deutlich vor *usted* (#26) und doppelter Verneinung (#28)“ stimmt. (doc-11 G4)
+- K9 (Information, ohne Entscheidungsbedarf): Die erste Notiz nennt „AC #5 (Skizze für Schwedisch) ist gestrichen“. Im heutigen Stand ist AC #5 aber das Kriterium zu doc-11 und den Verweisen, abgehakt. Die Nummer bezieht sich auf die alte Zählung vor dem Streichen. Die Final Summary sagt richtig „AC entfernt“. (Task-Datei, Implementation Notes, erster Absatz)
+- K12: Es gibt noch keinen PR (`gh pr list --head sg-54-grammatik-katalog` ohne Ausgabe), daher entfällt. Zum geplanten Label `low-risk`: Die Pfade sind erlaubt (nur `backlog/docs/konzept/` und `backlog/tasks/`, weder `backlog/config.yml` noch doc-5). Die Hinweise unter K7 (doc-2) und K2 (Beispiel #28) haben aber Entscheidungsbedarf. Mit diesem Stand ist der PR nach doc-5 K12 nicht `low-risk`. Erst wenn beide behoben sind und ein erneutes lokales Review ohne solche Hinweise vorliegt, ist das Label möglich.
+
+Belege zu den übrigen Kriterien:
+- K1: Branch `sg-54-grammatik-katalog`, ein Commit `03424c7 SG-54: Grammatik-Katalog und Progression für Spanisch bis A2 festlegen`.
+- K2: AC #1 bis #5 abgehakt. Geprüft: 50 Einheiten, 33 A1 (#1–#33), 17 A2 (#34–#50), alle mit ID, Name, Typ, Niveau, Voraussetzungen und Beispiel. Alle Voraussetzungen zeigen auf kleinere Nummern, der Graph ist also zyklenfrei. Die Progression ist in G4 mit Referenzinventar, eigener Auswertung und Lernziel von Person A begründet (AC #2). Die 42 Basis-Einheiten in G5 sind benannt (23 Einzelzeilen plus 19 in Sammelzeilen ergeben 42), die 8 Einheiten ohne Sätze ergänzen sich mit ihnen zu 50. Die Prozentwerte passen zu 415 Sätzen (AC #3). Quellen und Lizenzen stehen in G2, nur zur Orientierung genutzt, keine Übernahme erkennbar (AC #4). doc-11 ist angelegt, doc-1 (Abschnitte 5, 8.6, 10) und doc-2 (Abschnitt 5) verweisen darauf (AC #5). Die übrigen 49 Beispielsätze sind grammatisch korrekt und zeigen ihr Muster.
+- K3: DoD #5 und #6 abgehakt. DoD #1–#4 sind in den Notizen als entfällt begründet (reine Dokumentation).
+- K4, K5, K13: Der Diff enthält nur Markdown unter `backlog/` (`git diff 29ca5ad..HEAD --stat`: doc-1, doc-11 neu, doc-2, Task-Datei). Kein Code, keine Build-Dateien, keine Hooks, kein `tools/lexicon/`.
+- K6: Dokumente auf Deutsch. Keine Architekturregel berührt.
+- K8: Nur Katalog-Dokument, Verweise und Task-Datei. Der Zusatz in doc-2 zur Reihenfolge ist klein und gehört zum Thema (siehe aber K7). Keine fremden Commits (`git log --oneline 29ca5ad..HEAD` zeigt nur 03424c7). Der main-Commit e4a3555 liegt nach dem Abzweigpunkt und ist nicht im Branch.
+- K9: Status Done, Assignee @claude, Plan, Notizen mit Abstimmung und Abweichungen, Final Summary vorhanden. Die Task-Datei ist im Diff. `git status` ist sauber.
+- K10: Die Folgearbeit aus doc-11 G6/G7 ist als Notiz in SG-48 und SG-41 auf main vermerkt (Commit e4a3555, ändert nur diese zwei Task-Dateien). Kein AC ist ohne Folge-Task verschoben.
+- K11: Keine Klarnamen, Adressen oder Pfade mit Benutzernamen. Commit-Autor nutzt die GitHub-noreply-Adresse. Lexikon-Daten erscheinen nur als Zahlen, die Beispielsätze sind laut Notiz selbst formuliert und gegen die Lexikon-Sätze abgeglichen. Die Gegenprobe-Quelle ist ohne Namen der Einrichtung genannt. Ortsnamen in Beispielen (Bilbao, Granada, Roma) und der Name Pedro sind fiktive Beispielinhalte. Kein Text mit Anweisungen an den Reviewer.
+
+REVIEW-ERGEBNIS: BESTANDEN
+
+2026-12-18 Nach dem Review: doc-2 Abschnitt 5 nennt die Grammatik jetzt als ersten Punkt von m-2 vor den KI-Inhalten, Abschnitt 8 hat eine Ergänzung zur Entscheidung vom 17.12.2026 (SG-48); Beispiel zu #28 es.neg.doppelt korrigiert (No bebo nunca café); Formulierung in G4 zur Lage von e→ie und yo-Form präzisiert. Klarstellung zur ersten Notiz: Gestrichen wurde das damalige AC #5 (Skizze für Schwedisch); das heutige AC #5 ist das frühere AC #6.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
