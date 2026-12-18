@@ -1,9 +1,11 @@
 ---
 id: SG-66
 title: Regel für erlaubte Einheiten in Sätzen je Einheit klären (doc-11 G10.3)
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-18T10:44:03Z'
+updated_date: '2026-12-18T12:08:45Z'
 labels:
   - lexikon
   - lernlogik
@@ -36,3 +38,15 @@ doc-11 G10.3 verlangt, dass Sätze je Einheit nur die Einheit, ihre Voraussetzun
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Entscheidungen des Entwicklers (18.12.2026): Grundvorrat-Regel, Grundvorrat = es.verb.ser und es.praes.ar, Verstöße sind Fehler.
+
+1. doc-11: G10.3 Punkt 2 auf die Grundvorrat-Regel umstellen (erlaubt: Einheit, Voraussetzungen, Grundvorrat, frühere Einheiten; mindestens 5 Sätze nur aus Einheit, Voraussetzungen und Grundvorrat), G10.1 Beispiele der Karte entsprechend, G11.2 Ausnahme (Grundvorrat gilt in Übungen und Check der eigenen Einheit als freigeschaltet), G13.2 Zählung, G12 Umsetzungsnotiz (Fehler statt Warnung), Begründung.
+2. Katalog: Feld coreUnits in es.catalog.json und grammar-catalog-v1.schema.json, P14 prüft es (aktiv, nicht die Basis-Einheit, Voraussetzungen nur Basis oder Grundvorrat); doc-7 Katalogtabelle und P14 ergänzen.
+3. es_unitcheck: Catalog kennt den Grundvorrat, allowed_units setzt die Regel um, check_document meldet nicht erlaubte Einheiten und zu wenige Grundsätze als Fehler; Unit-Tests.
+4. Testlexikon: Grammatik-Datei an die Regel anpassen, Testlexikon neu bauen, abhängige App-Tests anpassen.
+5. Build, Tests, spotless, lint, Lexikon-Tests; Review durch projektmanager, PR.
+<!-- SECTION:PLAN:END -->
