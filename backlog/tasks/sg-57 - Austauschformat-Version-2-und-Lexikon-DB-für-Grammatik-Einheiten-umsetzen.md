@@ -1,9 +1,11 @@
 ---
 id: SG-57
 title: Austauschformat Version 2 und Lexikon-DB für Grammatik-Einheiten umsetzen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-18T07:03:44Z'
+updated_date: '2026-12-18T08:20:26Z'
 labels:
   - lexikon
   - lernlogik
@@ -46,3 +48,21 @@ Setzt die Formatversion 2 aus doc-7 F10 um (Entscheidungen in doc-11 G11, G15, S
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Entscheidungen des Entwicklers (18.12.2026):
+- units/inflection sind im Schema v2 optional (erlaubt/verboten je Wortart prüft das Schema); das Bautool verlangt sie für jeden enriched-Eintrag der App-Datei. Das Heben auf v2 setzt nur formatVersion und meldet, was fehlt. Bis SG-59 lässt sich das echte Lexikon nicht neu bauen.
+- units und inflection sind nur für Sprachen mit Katalog-Datei Pflicht. sv wird nur auf formatVersion 2 gehoben, Sätze ohne units.
+- Formtabellen: build() bekommt sie als Parameter (Eintrags-ID -> Zelle -> Form + Einheiten); build_db.py liest sie optional aus <sprache>.forms.json neben der Lexikon-Datei (eigenes Schema). SG-58 erzeugt sie später.
+
+Schritte:
+1. Schemata unter tools/lexicon/schema/: lexicon-format-v2 (units je Satz, inflection je Eintrag), grammar-catalog-v1, grammar-v1 (Karten, Sätze je Einheit), form-tables-v1. validate.py wählt das Schema nach formatVersion.
+2. Katalog tools/lexicon/grammar/es.catalog.json mit allen 50 Einheiten aus doc-11 G3 (Leiter nach G9.1, Kontrast für die drei Kontrast-Einheiten), baseUnit es.satz.aussage.
+3. Bautool: liest Katalog, Grammatik-Datei und Formtabellen; prüft P10, P14 (inkl. Abgleich mit der vorigen App-Datei), P15; verlangt units/inflection bei Sprachen mit Katalog; bricht bei Version 1 mit Hinweis auf das Heben ab. Neues Skript upgrade_format.py hebt eine Datei einmalig von 1 auf 2. build_raw/enrich behalten die Formatversion der Datei.
+4. Lexikon-DB Schemaversion 3: Tabellen grammar_unit, deprecated_unit, unit_card, unit_card_example, unit_sentence, form_cell, Spalte units in example. Room-Entities, DAO, Mapper, Domänenmodell (core.model) und LexiconRepository; Tests.
+5. Testlexikon und Beispiele auf v2: units und inflection, handgeschriebene Grammatik-Datei (einige Einheiten, eine draft-Karte) und Formtabellen für einige Einträge; neu bauen.
+6. doc-7 auf Version 2 als aktuelle Version, README des Werkzeugs, CHANGELOG nur falls spürbar (nicht der Fall).
+7. Build, Unit-Tests, spotless, lint, Python-Tests, Instrumented-Test des Assets.
+<!-- SECTION:PLAN:END -->
