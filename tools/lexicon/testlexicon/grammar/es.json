@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "language": "es",
-  "note": "Self-written grammar file of the test lexicon (SG-57): a few units of every ladder, one card still in draft. Not checked by a native speaker.",
+  "note": "Self-written grammar file of the test lexicon (SG-57, SG-66): a few units of every ladder, one card still in draft, at least 5 sentences per unit that need only the unit, its prerequisites and the core units. Not checked by a native speaker.",
   "units": [
     {
       "unit": "es.satz.aussage",
@@ -18,28 +18,26 @@
             ]
           },
           {
-            "text": "Ana vive en Sevilla.",
-            "translation": "Ana wohnt in Sevilla.",
+            "text": "Soy de Madrid.",
+            "translation": "Ich bin aus Madrid.",
             "units": [
               "es.satz.aussage",
-              "es.praes.er-ir"
+              "es.verb.ser"
             ]
           }
         ]
       },
       "sentences": [
         {
-          "text": "Mi hermano trabaja en un banco.",
-          "translation": "Mein Bruder arbeitet in einer Bank.",
+          "text": "Pedro trabaja en Madrid.",
+          "translation": "Pedro arbeitet in Madrid.",
           "units": [
             "es.satz.aussage",
-            "es.det.possessiv",
-            "es.praes.ar",
-            "es.nomen.genus-artikel"
+            "es.praes.ar"
           ],
           "wrongVariants": [
-            "Mi hermano un banco en trabaja.",
-            "Trabaja en mi hermano un banco."
+            "Pedro en trabaja Madrid.",
+            "Madrid Pedro en trabaja."
           ]
         },
         {
@@ -55,11 +53,27 @@
           ]
         },
         {
-          "text": "Pedro [[vive]] en Madrid.",
-          "translation": "Pedro wohnt in Madrid.",
+          "text": "Ana [[es]] de Sevilla.",
+          "translation": "Ana ist aus Sevilla.",
           "units": [
             "es.satz.aussage",
-            "es.praes.er-ir"
+            "es.verb.ser"
+          ]
+        },
+        {
+          "text": "Mañana hablo con Pedro.",
+          "translation": "Morgen spreche ich mit Pedro.",
+          "units": [
+            "es.satz.aussage",
+            "es.praes.ar"
+          ]
+        },
+        {
+          "text": "Soy estudiante.",
+          "translation": "Ich bin Student.",
+          "units": [
+            "es.satz.aussage",
+            "es.verb.ser"
           ]
         }
       ]
@@ -90,12 +104,12 @@
         },
         "examples": [
           {
-            "text": "El libro está aquí.",
-            "translation": "Das Buch ist hier.",
+            "text": "La casa es de Ana.",
+            "translation": "Das Haus gehört Ana.",
             "units": [
               "es.satz.aussage",
               "es.nomen.genus-artikel",
-              "es.verb.estar"
+              "es.verb.ser"
             ]
           },
           {
@@ -122,6 +136,33 @@
         {
           "text": "[[El]] tren llega tarde.",
           "translation": "Der Zug kommt spät an.",
+          "units": [
+            "es.satz.aussage",
+            "es.nomen.genus-artikel",
+            "es.praes.ar"
+          ]
+        },
+        {
+          "text": "Es [[un]] libro.",
+          "translation": "Das ist ein Buch.",
+          "units": [
+            "es.satz.aussage",
+            "es.nomen.genus-artikel",
+            "es.verb.ser"
+          ]
+        },
+        {
+          "text": "[[La]] casa es de Pedro.",
+          "translation": "Das Haus gehört Pedro.",
+          "units": [
+            "es.satz.aussage",
+            "es.nomen.genus-artikel",
+            "es.verb.ser"
+          ]
+        },
+        {
+          "text": "Compro [[un]] coche.",
+          "translation": "Ich kaufe ein Auto.",
           "units": [
             "es.satz.aussage",
             "es.nomen.genus-artikel",
@@ -203,11 +244,10 @@
           ]
         },
         {
-          "text": "Mi madre [[cocina]] muy bien.",
-          "translation": "Meine Mutter kocht sehr gut.",
+          "text": "Pedro [[cocina]] muy bien.",
+          "translation": "Pedro kocht sehr gut.",
           "units": [
             "es.satz.aussage",
-            "es.det.possessiv",
             "es.praes.ar"
           ]
         },
@@ -221,6 +261,22 @@
           "otherForms": [
             "estudio"
           ]
+        },
+        {
+          "text": "Tú [[hablas]] muy bien.",
+          "translation": "Du sprichst sehr gut.",
+          "units": [
+            "es.satz.aussage",
+            "es.praes.ar"
+          ]
+        },
+        {
+          "text": "Ana y Pedro [[hablan]] español.",
+          "translation": "Ana und Pedro sprechen Spanisch.",
+          "units": [
+            "es.satz.aussage",
+            "es.praes.ar"
+          ]
         }
       ]
     },
@@ -231,23 +287,21 @@
         "rule": "Für einen Zeitraum, der noch andauert (hoy, esta semana), steht das Perfecto. Für einen abgeschlossenen Zeitraum (ayer, el año pasado) steht das Indefinido.",
         "examples": [
           {
-            "text": "Esta mañana [[he desayunado]] en casa.",
-            "translation": "Heute Morgen habe ich zu Hause gefrühstückt.",
+            "text": "Hoy [[he desayunado]] en casa.",
+            "translation": "Heute habe ich zu Hause gefrühstückt.",
             "units": [
               "es.satz.aussage",
               "es.indef.perf-kontrast",
-              "es.perf.regular",
-              "es.det.demonstrativ"
+              "es.perf.regular"
             ]
           },
           {
-            "text": "Ayer [[desayuné]] en un bar.",
-            "translation": "Gestern habe ich in einer Bar gefrühstückt.",
+            "text": "Ayer [[desayuné]] en casa.",
+            "translation": "Gestern habe ich zu Hause gefrühstückt.",
             "units": [
               "es.satz.aussage",
               "es.indef.perf-kontrast",
-              "es.indef.regular",
-              "es.nomen.genus-artikel"
+              "es.indef.regular"
             ]
           }
         ]
@@ -273,6 +327,46 @@
             "es.det.demonstrativ"
           ],
           "contrastForm": "trabajé"
+        },
+        {
+          "text": "Hoy [[he hablado]] con Ana.",
+          "translation": "Heute habe ich mit Ana gesprochen.",
+          "units": [
+            "es.satz.aussage",
+            "es.indef.perf-kontrast",
+            "es.perf.regular"
+          ],
+          "contrastForm": "hablé"
+        },
+        {
+          "text": "Ayer [[hablé]] con Pedro.",
+          "translation": "Gestern habe ich mit Pedro gesprochen.",
+          "units": [
+            "es.satz.aussage",
+            "es.indef.perf-kontrast",
+            "es.indef.regular"
+          ],
+          "contrastForm": "he hablado"
+        },
+        {
+          "text": "Hoy [[he comido]] en casa.",
+          "translation": "Heute habe ich zu Hause gegessen.",
+          "units": [
+            "es.satz.aussage",
+            "es.indef.perf-kontrast",
+            "es.perf.regular"
+          ],
+          "contrastForm": "comí"
+        },
+        {
+          "text": "Ayer [[comí]] en casa.",
+          "translation": "Gestern habe ich zu Hause gegessen.",
+          "units": [
+            "es.satz.aussage",
+            "es.indef.perf-kontrast",
+            "es.indef.regular"
+          ],
+          "contrastForm": "he comido"
         }
       ]
     },
@@ -291,11 +385,10 @@
             ]
           },
           {
-            "text": "Mi padre [[es]] médico.",
-            "translation": "Mein Vater ist Arzt.",
+            "text": "Pedro [[es]] médico.",
+            "translation": "Pedro ist Arzt.",
             "units": [
               "es.satz.aussage",
-              "es.det.possessiv",
               "es.verb.ser"
             ]
           }
@@ -305,6 +398,38 @@
         {
           "text": "Ana [[es]] profesora.",
           "translation": "Ana ist Lehrerin.",
+          "units": [
+            "es.satz.aussage",
+            "es.verb.ser"
+          ]
+        },
+        {
+          "text": "[[Soy]] estudiante.",
+          "translation": "Ich bin Student.",
+          "units": [
+            "es.satz.aussage",
+            "es.verb.ser"
+          ]
+        },
+        {
+          "text": "[[Somos]] de Madrid.",
+          "translation": "Wir sind aus Madrid.",
+          "units": [
+            "es.satz.aussage",
+            "es.verb.ser"
+          ]
+        },
+        {
+          "text": "Tú [[eres]] de Sevilla.",
+          "translation": "Du bist aus Sevilla.",
+          "units": [
+            "es.satz.aussage",
+            "es.verb.ser"
+          ]
+        },
+        {
+          "text": "[[Es]] de Granada.",
+          "translation": "Er ist aus Granada.",
           "units": [
             "es.satz.aussage",
             "es.verb.ser"

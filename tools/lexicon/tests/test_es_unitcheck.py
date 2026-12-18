@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 from lexicon_tools import es_forms, es_unitcheck
-from lexicon_tools.es_unitcheck import Catalog, allowed_units, build_lexicon, check_document, check_sentence
+from lexicon_tools.es_unitcheck import Catalog, allowed_units, basic_units, build_lexicon, check_document, check_sentence
 
 CATALOG_FILE = Path(__file__).resolve().parents[1] / "grammar" / "es.catalog.json"
 BASE = "es.satz.aussage"
@@ -133,35 +133,82 @@ class HelperTest(unittest.TestCase):
 
     def test_allowed_units(self):
         catalog = Catalog.of(json.loads(CATALOG_FILE.read_text(encoding="utf-8")))
-        self.assertEqual(allowed_units("es.praes.ar", catalog, earlier=False), {"es.praes.ar", BASE})
+        self.assertEqual(catalog.core, {"es.verb.ser", "es.praes.ar"})
+        self.assertEqual(allowed_units("es.praes.ar", catalog, earlier=False), {"es.praes.ar", BASE, "es.verb.ser"})
+        self.assertEqual(
+            allowed_units(BASE, catalog, earlier=True),
+            {BASE, "es.verb.ser", "es.praes.ar"},
+            "the first unit of the progression can use the core units",
+        )
         self.assertEqual(
             allowed_units("es.neg.no", catalog, earlier=True),
             {"es.neg.no", BASE, "es.nomen.genus-artikel", "es.verb.ser", "es.praes.ar"},
         )
 
+    def test_basic_units_are_the_unit_its_prerequisites_and_the_core_units(self):
+        catalog = Catalog.of(json.loads(CATALOG_FILE.read_text(encoding="utf-8")))
+        self.assertEqual(
+            basic_units("es.frage.wort", catalog),
+            {"es.frage.wort", "es.frage.janein", BASE, "es.verb.ser", "es.praes.ar"},
+        )
+        without_core = Catalog.of({**json.loads(CATALOG_FILE.read_text(encoding="utf-8")), "coreUnits": []})
+        self.assertEqual(basic_units("es.neg.no", without_core), {"es.neg.no", BASE})
+
+
+def labelled(text: str, *units: str) -> dict:
+    return {"text": text, "translation": "-", "units": [BASE, *units]}
+
 
 class DocumentTest(unittest.TestCase):
-    def test_messages_name_the_place_and_units_beyond_the_progression_warn(self):
-        catalog = json.loads(CATALOG_FILE.read_text(encoding="utf-8"))
+    def setUp(self):
+        self.catalog = json.loads(CATALOG_FILE.read_text(encoding="utf-8"))
+
+    def check(self, grammar_file: dict, entries: list[dict] = ENTRIES) -> tuple[list[str], list[str]]:
+        return check_document({"entries": entries}, grammar_file, self.catalog, tables_of(entries))
+
+    def test_messages_name_the_place_and_units_beyond_the_rule_are_errors(self):
         entries = [
             {**ENTRIES[0], "examples": [{"text": "Yo [[hablo]].", "translation": "-", "units": [BASE]}]},
             *ENTRIES[1:],
         ]
-        sentence = {"text": "No [[hablo]] con usted.", "units": ["es.neg.no", "es.praes.ar", "es.pron.usted"]}
-        grammar_file = {"units": [{"unit": "es.neg.no", "card": {"examples": []}, "sentences": [sentence]}]}
+        basic = labelled("No [[hablo]].", "es.neg.no", "es.praes.ar")
+        earlier = labelled("No [[es]] la casa.", "es.neg.no", "es.verb.ser", "es.nomen.genus-artikel")
+        beyond = labelled("No [[hablo]] con usted.", "es.neg.no", "es.praes.ar", "es.pron.usted")
+        grammar_file = {
+            "units": [
+                {"unit": "es.neg.no", "card": {"examples": [basic, earlier]}, "sentences": [beyond, earlier, *[basic] * 4]}
+            ]
+        }
 
-        errors, warnings = check_document({"entries": entries}, grammar_file, catalog, tables_of(entries))
+        errors, warnings = self.check(grammar_file, entries)
 
         self.assertEqual(
-            errors, ["es-000001 example 0: P11: es.praes.ar recognised at 'hablo', but not labelled | Yo [[hablo]]."]
-        )
-        self.assertEqual(
-            warnings,
+            errors,
             [
-                "es.neg.no sentence 0: needs ['es.pron.usted'], beyond earlier units and prerequisites (doc-11 G10)"
-                " | No [[hablo]] con usted."
+                "es-000001 example 0: P11: es.praes.ar recognised at 'hablo', but not labelled | Yo [[hablo]].",
+                "es.neg.no card example 1: needs ['es.nomen.genus-artikel'], beyond the unit, core and prerequisite"
+                " units (doc-11 G10.3) | No [[es]] la casa.",
+                "es.neg.no sentence 0: needs ['es.pron.usted'], beyond earlier, core and prerequisite units"
+                " (doc-11 G10.3) | No [[hablo]] con usted.",
+                "es.neg.no: 4 sentence(s) need only the unit, its prerequisites and the core units, at least 5 must"
+                " (doc-11 G10.3)",
             ],
         )
+        self.assertEqual(warnings, [])
+
+    def test_the_first_unit_is_satisfiable_with_the_core_units(self):
+        sentences = [
+            labelled("Hablo con Ana.", "es.praes.ar"),
+            labelled("Ana habla bien.", "es.praes.ar"),
+            labelled("Soy Ana.", "es.verb.ser"),
+            labelled("Ana es de Madrid.", "es.verb.ser"),
+            labelled("Por favor, hablo con Ana.", "es.praes.ar"),
+        ]
+        grammar_file = {"units": [{"unit": BASE, "card": {"examples": sentences[:2]}, "sentences": sentences}]}
+
+        errors, _ = self.check(grammar_file)
+
+        self.assertEqual(errors, [])
 
 
 if __name__ == "__main__":

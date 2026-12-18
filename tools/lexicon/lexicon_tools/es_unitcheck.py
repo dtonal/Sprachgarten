@@ -23,6 +23,9 @@ but not recognised. Hint units give warnings. Two refinements (decision of the d
 - Evidence is certain or possible. Possible evidence (a homograph like *como*, *la* before a verb
   form, *mucho* as adverb) never gives an error. If a sentence has words without a form table or
   entry, a strict unit that depends on forms and is labelled but not recognised is only a warning.
+
+Card examples and sentences per unit may need only allowed units, and every unit needs enough
+sentences of the unit, its prerequisites and the core units (doc-11 G10.3, SG-66); both are errors.
 """
 
 from __future__ import annotations
@@ -35,6 +38,10 @@ from lexicon_tools.es_forms import nfc, strip_accents
 
 CERTAIN = 2
 POSSIBLE = 1
+
+# Sentences per unit that need only the unit, its prerequisites and the core units (doc-11 G10.3),
+# so that the unit can be practised even if the order deviates from the progression.
+UNIT_MIN_BASIC_SENTENCES = 5
 
 STRICT_UNITS = frozenset(
     {
@@ -627,6 +634,7 @@ class Catalog:
     units: dict[str, dict]
     base: str
     closure: dict[str, set[str]]
+    core: frozenset[str] = frozenset()
 
     @classmethod
     def of(cls, catalog: dict) -> Catalog:
@@ -642,7 +650,7 @@ class Catalog:
 
         for unit_id in units:
             prerequisites(unit_id)
-        return cls(units, catalog["baseUnit"], closure)
+        return cls(units, catalog["baseUnit"], closure, frozenset(catalog.get("coreUnits", [])))
 
     def strict(self, unit_id: str) -> bool:
         return is_strict(unit_id, self.units.get(unit_id))
@@ -695,10 +703,19 @@ def check_sentence(text: str, labels: list[str], lexicon: Lexicon, catalog: Cata
     return errors, warnings
 
 
-def allowed_units(unit_id: str, catalog: Catalog, earlier: bool) -> set[str]:
-    """Units a sentence of `unit_id` may need: itself, its prerequisites, the base unit and, for
-    sentences per unit, all units earlier in the progression (doc-11 G10.1, G10.3)."""
+def basic_units(unit_id: str, catalog: Catalog) -> set[str]:
+    """Units every sentence of `unit_id` may need: itself, its prerequisites, the base unit and the
+    core units with their prerequisites (doc-11 G10.3)."""
     allowed = {unit_id, catalog.base} | catalog.closure.get(unit_id, set())
+    for core in catalog.core:
+        allowed |= {core} | catalog.closure.get(core, set())
+    return allowed
+
+
+def allowed_units(unit_id: str, catalog: Catalog, earlier: bool) -> set[str]:
+    """Units a sentence of `unit_id` may need: the basic units and, for sentences per unit, all units
+    earlier in the progression (doc-11 G10.1, G10.3)."""
+    allowed = basic_units(unit_id, catalog)
     if earlier:
         position = catalog.units[unit_id]["position"]
         allowed |= {u for u, unit in catalog.units.items() if unit["position"] < position}
@@ -742,6 +759,13 @@ def check_document(
                 run(where, sentence)
                 extra = sorted(set(sentence["units"]) - allowed)
                 if extra:
-                    rule = "earlier units and prerequisites" if earlier else "the unit and its prerequisites"
-                    warnings.append(f"{where}: needs {extra}, beyond {rule} (doc-11 G10) | {sentence['text']}")
+                    rule = "earlier, core and prerequisite units" if earlier else "the unit, core and prerequisite units"
+                    errors.append(f"{where}: needs {extra}, beyond {rule} (doc-11 G10.3) | {sentence['text']}")
+        basic = basic_units(unit_id, catalog)
+        count = sum(1 for sentence in item["sentences"] if set(sentence["units"]) <= basic)
+        if count < UNIT_MIN_BASIC_SENTENCES:
+            errors.append(
+                f"{unit_id}: {count} sentence(s) need only the unit, its prerequisites and the core units,"
+                f" at least {UNIT_MIN_BASIC_SENTENCES} must (doc-11 G10.3)"
+            )
     return errors, warnings

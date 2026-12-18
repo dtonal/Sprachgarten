@@ -115,6 +115,17 @@ def check_catalog(catalog: dict, previous: PreviousUnits | None) -> list[str]:
     base = by_id.get(catalog["baseUnit"])
     if base is None or base["status"] != "active":
         errors.append(f"P14: base unit {catalog['baseUnit']} is missing or deprecated")
+    core = catalog.get("coreUnits", [])
+    for unit_id in core:
+        unit = by_id.get(unit_id)
+        if unit_id == catalog["baseUnit"]:
+            errors.append(f"P14: core unit {unit_id} is the base unit")
+        elif unit is None or unit["status"] != "active":
+            errors.append(f"P14: core unit {unit_id} is missing or deprecated")
+        else:
+            outside = sorted(set(unit["prerequisites"]) - {catalog["baseUnit"], *core})
+            if outside:
+                errors.append(f"P14: core unit {unit_id} needs {outside}, which are neither base nor core units")
     if previous:
         missing = sorted((previous.in_app | previous.deprecated) - by_id.keys())
         if missing:

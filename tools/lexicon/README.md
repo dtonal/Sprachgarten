@@ -275,6 +275,7 @@ Formtabellen und die Prüfung der Kennzeichnung laufen für Sprachen mit Katalog
 
 - **P12:** unbekanntes Muster, Form in `forms`, die kein Muster erklärt, Muster, das sich in keiner Form zeigt, Form aus mehreren Wörtern.
 - **P11:** Fehler bei strengen Einheiten (doc-11 G12.2) in Beispielsätzen, Kartenbeispielen und Sätzen je Einheit (`lexicon_tools/es_unitcheck.py`).
+- **P11, erlaubte Einheiten (doc-11 G10.3):** Kartenbeispiel oder Satz je Einheit mit einer Einheit außerhalb von Einheit, Voraussetzungen und Grundvorrat (`coreUnits` im Katalog), bei Sätzen je Einheit auch außerhalb der früheren Einheiten; weniger als 5 Sätze je Einheit, die nur Einheit, Voraussetzungen und Grundvorrat voraussetzen.
 
 Warnungen von P11 nennt das Bautool nur als Anzahl.
 
