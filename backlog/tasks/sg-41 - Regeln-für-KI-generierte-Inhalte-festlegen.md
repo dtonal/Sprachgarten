@@ -4,7 +4,7 @@ title: Regeln für KI-generierte Inhalte festlegen
 status: To Do
 assignee: []
 created_date: '2026-12-05T19:39:43Z'
-updated_date: '2026-12-18T06:22:17Z'
+updated_date: '2026-12-18T07:04:57Z'
 labels:
   - konzept
   - ki
@@ -69,4 +69,6 @@ Anbindung, Anbieter, Kosten und Schlüsselverwaltung klärt SG-40 (E16); beide k
 2026-12-17 (Entscheidung des Entwicklers): Abhängigkeit zu SG-48 ergänzt. KI-Inhalte aus dem eigenen Wortschatz dürfen nur Formen verwenden, die der Lernende schon kann. Dafür braucht es die Lerneinheiten für Konjugation aus SG-48; die Regeln für die Inhalte bauen darauf auf.
 
 2026-12-18 (aus SG-54): Erzeugte Inhalte dürfen nur freigeschaltete Grammatik-Einheiten voraussetzen und werden mit deren IDs gekennzeichnet (doc-11 G6; Modell der Lerneinheiten in SG-48).
+
+2026-12-18 (aus SG-48): Modell der Lerneinheiten in doc-11 G8-G18. Für KI-Inhalte gilt die Sichtbarkeitsregel (G11.2): erzeugte Sätze dürfen nur freigeschaltete Einheiten voraussetzen und tragen die Kennzeichnung units. Offen für SG-41: ob die Gegenprüfung der Kennzeichnung (G12, heute im Werkzeug unter tools/) für Inhalte zur Laufzeit auch im Sprachmodul der App laufen muss.
 <!-- SECTION:NOTES:END -->
