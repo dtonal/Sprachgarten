@@ -139,11 +139,16 @@ internal class TestLexiconAssetTest {
             val syntax = repository.unitSentences("es.satz.aussage")
             assertEquals(listOf("Yo cocino hoy.", "Hoy yo cocino."), syntax[1].alternativeOrders)
 
-            val forms = repository.formTables(listOf("es-000001", "es-000002"))
+            // The build generates the tables from inflection (SG-58); raw entries get none.
+            val forms = repository.formTables(listOf("es-000001", "es-000009"))
             assertEquals(setOf("es-000001"), forms.keys)
             assertEquals(
                 FormCell("indef.1sg", "hablé", setOf("es.indef.regular")),
                 forms.getValue("es-000001").single { it.cell == "indef.1sg" },
+            )
+            assertEquals(
+                FormCell("perf.3sg", "ha hablado", setOf("es.perf.regular")),
+                forms.getValue("es-000001").single { it.cell == "perf.3sg" },
             )
         }
 
