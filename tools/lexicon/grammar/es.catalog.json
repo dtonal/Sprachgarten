@@ -3,6 +3,7 @@
   "language": "es",
   "note": "Grammar units of Spanish up to A2, self-written after doc-11 G3 (SG-54, SG-48). The order of the list is the progression.",
   "baseUnit": "es.satz.aussage",
+  "coreUnits": ["es.verb.ser", "es.praes.ar"],
   "units": [
     {
       "id": "es.satz.aussage",

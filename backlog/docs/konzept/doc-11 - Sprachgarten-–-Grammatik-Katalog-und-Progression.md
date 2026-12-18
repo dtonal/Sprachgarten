@@ -238,6 +238,7 @@ SG-54 hat vier Fragen an SG-48 übergeben. Sie sind entschieden (Entscheidungen 
 - **Angekommen:** Die Einheit hat ihre Endstufe erreicht und mindestens eine richtige Antwort an einem späteren Lerntag als dem ihrer Freischaltung bekommen (G8). Nur angekommene Einheiten tragen neue Einheiten (G13).
 - **Formtabelle:** die Formen eines Lexikon-Eintrags mit ihren Zellen, z. B. `pres.1pl` → *hablamos* (G15). Jede Zelle nennt die Einheiten, die man für diese Form braucht.
 - **Satz je Einheit:** ein Satz aus der Grammatik-Datei, der für die Übungen einer Einheit geschrieben wurde (G10.3), im Unterschied zu den Beispielsätzen eines Lexikon-Eintrags (doc-7 F6).
+- **Grundvorrat:** wenige frühe Form-Einheiten, die Sätze je Einheit und Beispiele der Einführungskarten immer nutzen dürfen, im Spanischen `es.verb.ser` und `es.praes.ar` (G10.3). Der Katalog führt sie im Feld `coreUnits` (doc-7 F10).
 
 ## G8 – Lernstand einer Einheit
 
@@ -288,7 +289,7 @@ Jede Einheit beginnt mit der Einführungskarte (G10) und steigt dann über die S
 | Kongruenz | Sätze je Einheit, markierte Form aus einer Formtabelle, Ablenker aus anderen Zellen desselben Worts | Formtabellen bekannter Wörter | Sätze je Einheit und sichtbare Beispielsätze bekannter Wörter mit markierter Form aus einer Zelle der Einheit |
 
 - **Ablenker für Formen** sind andere Zellen desselben Worts mit anderem Text (*hablamos* ist Präsens und Indefinido zugleich und taugt deshalb nicht als Ablenker gegeneinander). Bevorzugt werden Zellen aus freigeschalteten Einheiten, weil gerade sie verwechselt werden; reichen sie nicht, kommen beliebige Zellen dazu.
-- **Sätze in Übungen einer Einheit** müssen sichtbar sein (G11): Sie dürfen nur freigeschaltete Einheiten voraussetzen, die geübte eingeschlossen.
+- **Sätze in Übungen einer Einheit** müssen sichtbar sein (G11): Sie dürfen nur freigeschaltete Einheiten voraussetzen, die geübte eingeschlossen. Für die eigenen Sätze je Einheit gilt zusätzlich der Grundvorrat als freigeschaltet (G11.2).
 - **Reicht der Stoff für eine Stufe nicht,** wird die Einheit nicht freigeschaltet (G13.2). Ist sie schon freigeschaltet (z. B. nach einem Lexikon-Update), zeigt die App die Übung der nächstniedrigeren Stufe mit Stoff und bewertet sie wie die eigentliche Stufe, analog zur Hörübung ohne Ton (doc-4 R2).
 
 ### G9.3 Mehrere Einheiten in einer Form
@@ -314,7 +315,7 @@ Eine neue Einheit beginnt immer mit ihrer Einführungskarte (Mischform, Entschei
 | Titel | Name der Einheit (G3) |
 | Regel | ein bis drei Sätze auf Deutsch, ohne Fachbegriffe, die nicht vorher erklärt sind |
 | Tabelle | optional, höchstens 6 Zeilen, z. B. die Endungen des Präsens auf -ar |
-| Beispiele | 2 bis 4 Sätze mit Übersetzung; sie setzen nur die Einheit selbst und ihre Voraussetzungen voraus und nutzen nur häufige Wörter (G10.3) |
+| Beispiele | 2 bis 4 Sätze mit Übersetzung; sie setzen nur die Einheit selbst, ihre Voraussetzungen und den Grundvorrat voraus und nutzen nur häufige Wörter (G10.3) |
 
 - Darunter stehen zwei Knöpfe: **„Verstanden, üben“** und **„Kenne ich schon“**.
 - „Verstanden, üben“ legt den Lernstand an: Stufe 1, Status „im Training“. Eine FSRS-Bewertung gibt es erst mit der ersten Antwort. Danach folgen die Kontakte einer neuen Einheit (G13.4).
@@ -339,7 +340,13 @@ Eine neue Einheit beginnt immer mit ihrer Einführungskarte (Mischform, Entschei
 Karten und Sätze je Einheit entstehen vorab im Werkzeug unter `tools/lexicon/` per LLM, nach dem Muster der Lexikon-Anreicherung (doc-3 E15). Zur Laufzeit ist kein Netz nötig.
 
 1. **Eingabe je Einheit:** Zeile aus dem Katalog (ID, Name, Typ, Beispiel), Namen und Beispiele der Voraussetzungen, die Liste der häufigsten Wörter des Lexikons (Startpaket, nach Rang) und eine Arbeitsanweisung im Repo.
-2. **Erzeugt werden:** die Karte (G10.1) und **15 bis 20 Sätze je Einheit** (`unitSentencesTarget` im Werkzeug) mit Übersetzung, markierter Stelle, den Einheiten, die sie voraussetzen, und je nach Leiter den Ablenkern (G15). Die Sätze setzen nur die Einheit, ihre Voraussetzungen und Einheiten mit kleinerer Nummer in der Progression voraus; mindestens 5 setzen nur die Einheit und ihre Voraussetzungen voraus, damit die Einheit auch bei abweichender Reihenfolge übbar ist.
+2. **Erzeugt werden:** die Karte (G10.1) und **15 bis 20 Sätze je Einheit** (`unitSentencesTarget` im Werkzeug) mit Übersetzung, markierter Stelle, den Einheiten, die sie voraussetzen, und je nach Leiter den Ablenkern (G15). Für die Einheiten, die ein Satz voraussetzen darf, gilt (Entscheidung des Entwicklers vom 18.12.2026):
+   - **Erlaubt** sind die Einheit, ihre Voraussetzungen (auch über mehrere Stufen), der **Grundvorrat** mit dessen Voraussetzungen und Einheiten mit kleinerer Nummer in der Progression. Die Beispiele der Karte dürfen dieselben Einheiten nutzen außer denen mit kleinerer Nummer.
+   - **Grundvorrat** im Spanischen: `es.verb.ser` und `es.praes.ar` (Feld `coreUnits` im Katalog). Eine Einheit des Grundvorrats setzt nur die Basis-Einheit oder andere Einheiten des Grundvorrats voraus (P14).
+   - **Grundsätze:** Mindestens 5 Sätze je Einheit (`UNIT_MIN_BASIC_SENTENCES` im Werkzeug) setzen nur die Einheit, ihre Voraussetzungen und den Grundvorrat voraus, damit die Einheit auch bei abweichender Reihenfolge übbar ist.
+   - **Schwere:** Ein Satz oder Kartenbeispiel mit einer nicht erlaubten Einheit und eine Einheit mit weniger als 5 Grundsätzen sind Fehler der Gegenprüfung (P11, doc-7); der Bau bricht ab.
+
+   **Begründung:** Ohne Grundvorrat ist die Regel für die ersten Einheiten nicht erfüllbar: Jeder Satz braucht eine Verbform, ein Satz zu `es.satz.aussage` (Nummer 1) also schon eine Form aus einer späteren Einheit. Dasselbe gilt für `es.nomen.genus-artikel`, `es.neg.no` und `es.frage.janein`. Mit *ser* und dem Präsens auf -ar lassen sich für jede frühe Einheit einfache Sätze bilden (*Soy de Madrid.*, *No hablo inglés.*, *¿Trabajas hoy?*). Beide Einheiten kommen ohnehin früh (Nummer 3 und 4), das Präsens auf -ar kennt Person A schon (G10.2). Weil die Regel damit erfüllbar ist, ist ein Verstoß ein Fehler und keine Warnung mehr.
 3. **Ablauf:** Batch über die Claude-API wie bei der Anreicherung. Die Befehle mit API-Zugriff (`submit`, `collect`) führt nur der Entwickler aus (CLAUDE.md, Abschnitt „Secrets“). Eine zweite Prüfrunde über die API sieht Karten und Sätze auf sachliche Fehler, unnatürliche Sätze und Abweichungen von `es-ES` durch.
 4. **Automatische Prüfung:** Länge der Teile (Regel höchstens 3 Sätze, Tabelle höchstens 6 Zeilen), Markierung und Ablenker im erwarteten Aufbau, Wörter aus dem Startpaket oder aus einer kleinen Liste von Funktionswörtern (sonst Warnung), Kennzeichnung nach G12.
 5. **Prüfung durch den Entwickler:** Jede Karte wird gelesen: Ist die Regel verständlich und knapp? Passt die Tabelle zur Regel? Zeigen die Beispiele das Muster? Von den Sätzen wird eine Stichprobe gelesen und gegen eine Grammatik oder ein Wörterbuch geprüft. Weil weder der Entwickler noch Person A spanische Texte sicher prüfen können (doc-3 E15), tragen die zweite Prüfrunde und die Gegenprüfung (G12) den größeren Teil.
@@ -361,7 +368,7 @@ Jeder Satz trägt die Liste der Einheiten, die er voraussetzt (Feld `units`, G15
 **Die App zeigt einen Satz nur, wenn alle Einheiten seiner Liste freigeschaltet sind.** Das ist das Gegenstück zur Regel „nur bekannte Wörter plus ein neues“ (doc-1 8.1) für die Grammatik.
 
 - Die Regel gilt überall, wo ein Satz erscheint: Lückensatz der Wortleiter, Übungen der Einheiten, Check, später Texte und KI-Inhalte.
-- Ausnahmen: Die Beispiele der Einführungskarte zeigen gerade die Einheit, die eingeführt wird. Im Check (G10.2) gilt die geprüfte Einheit als freigeschaltet.
+- Ausnahmen: Die Beispiele der Einführungskarte zeigen gerade die Einheit, die eingeführt wird. Im Check (G10.2) gilt die geprüfte Einheit als freigeschaltet. In den Übungen und im Check einer Einheit gilt für ihre eigenen Sätze je Einheit auch der Grundvorrat als freigeschaltet (G10.3); sonst hätten die ersten Einheiten keinen sichtbaren Satz. Für andere Sätze, auch Beispielsätze des Lexikons in denselben Übungen, gilt die Ausnahme nicht.
 - Ein Satz mit einer unbekannten Einheiten-ID (z. B. aus einem neueren Lexikon) wird nie gezeigt.
 - Folge von „alles neu einführen“ (Entscheidung vom 17.12.2026): Nach dem Update ist kein Satz sichtbar, bis die ersten Einheiten freigeschaltet sind, auch nicht für Wörter, die schon auf Stufe 4 standen (Übergang in G16).
 
@@ -414,7 +421,7 @@ Das Werkzeug zerlegt den Satz in Wörter, nimmt feste Wendungen aus (G11.3) und 
 - **Voraussetzungen:** Eine Einheit gilt als gekennzeichnet, wenn eine gekennzeichnete Einheit sie (auch über mehrere Stufen) voraussetzt (G11.1), z. B. `es.verb.ir` bei `es.futur.ir-a`.
 - **Sicherheit der Erkennung:** Mehrdeutige Fundstellen (*la* vor einer Verbform, ein Nomen ohne Artikel, ein Wort, das auch eine Verbform sein kann) zählen nur als möglich. Eine mögliche Fundstelle einer strengen Einheit gibt keinen Fehler.
 - Kontrast-Einheiten und `es.verb.ser-estar-adj` haben keine eigene Erkennung im einzelnen Satz; sie bleiben Hinweise.
-- **Erlaubte Einheiten (G10.3):** Die Regel, dass Sätze je Einheit nur die Einheit, ihre Voraussetzungen und frühere Einheiten nutzen, meldet das Werkzeug vorerst nur als Warnung. Für frühe Einheiten ist sie nicht erfüllbar: Ein Satz zu `es.satz.aussage` (Nummer 1) braucht schon eine Verbform. Die Klärung folgt in SG-66, vor der Herstellung der Sätze je Einheit (SG-60).
+- **Erlaubte Einheiten (G10.3, SG-66):** Nicht erlaubte Einheiten in Sätzen je Einheit oder Kartenbeispielen und zu wenige Grundsätze meldet das Werkzeug als Fehler (bis SG-66 als Warnung, weil die Regel ohne Grundvorrat für frühe Einheiten nicht erfüllbar war).
 
 **Begründung:** Die Auswertung in SG-54 (G5) hat gezeigt, dass Formen, Signalwörter und Satzzeichen für die meisten Einheiten reichen, Pronomen und Nebensätze aber Mehrdeutigkeiten haben (*lo* als Artikel oder Pronomen, *que* als Relativ- oder Inhaltssatz). Strenge Prüfung nur dort, wo die Regel trägt, verhindert, dass der Bau an Fehlalarmen scheitert.
 
@@ -437,7 +444,7 @@ Fehlt einer Einheit der Stoff, wird sie übersprungen; die Reihenfolge darf von 
 Eine Einheit ist freischaltbar, wenn jede Stufe ihrer Leiter Stoff hat (G9.2):
 
 - **Form und Kongruenz:** mindestens 3 bekannte Wörter mit Zellen der Einheit (`unitMinKnownWords`), bei Einheiten mit weniger Wörtern (z. B. `es.verb.ser`) alle. **Bekannt** ist ein Wort ab Stufe 2 (`unitKnownWordMinStage`), also wenn es schon einmal erkannt wurde.
-- **Alle Leitern:** mindestens 5 Sätze für die Stufen mit Satz (`unitMinSentences`), Sätze je Einheit eingeschlossen. Gezählt werden Sätze, die nach der Freischaltung dieser Einheit sichtbar wären.
+- **Alle Leitern:** mindestens 5 Sätze für die Stufen mit Satz (`unitMinSentences`), Sätze je Einheit eingeschlossen. Gezählt werden Sätze, die nach der Freischaltung dieser Einheit sichtbar wären, eigene Sätze je Einheit mit der Ausnahme für den Grundvorrat (G11.2).
 
 **Begründung:** Ohne bekannte Verben ist eine Konjugation nicht übbar (Entscheidung des Entwicklers vom 17.12.2026: „nur Verben, die der Lernende schon kennt“). Stufe 2 statt 3 als Grenze verhindert, dass die Grammatik am Anfang zu lange auf das Wortlernen wartet.
 

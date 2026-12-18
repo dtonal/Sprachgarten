@@ -41,6 +41,7 @@ def catalog(*units: dict) -> dict:
         "formatVersion": 1,
         "language": "es",
         "baseUnit": BASE,
+        "coreUnits": ["es.praes.ar"],
         "units": [
             unit(BASE, 1, "syntax"),
             unit("es.praes.ar", 2, prerequisites=[BASE]),
@@ -64,8 +65,23 @@ def grammar_file(*items: dict) -> dict:
     return {"formatVersion": 1, "language": "es", "units": list(items)}
 
 
+def basic_sentences(unit_id: str) -> list[dict]:
+    """Five sentences that need only the unit, its prerequisites and the core unit es.praes.ar of the
+    test catalog, as doc-11 G10.3 requires for every unit."""
+    if unit_id in (BASE, "es.praes.ar"):
+        one = sentence()
+    elif unit_id == "es.neg.no":
+        one = sentence("Yo no hablo.", [BASE, "es.neg.no", "es.praes.ar"])
+    elif unit_id == "es.kontrast":
+        one = sentence(units=[BASE, "es.kontrast", "es.praes.ar"], contrastForm="hablé")
+    else:
+        one = sentence(units=[BASE, "es.praes.ar", unit_id])
+    return [copy.deepcopy(one) for _ in range(5)]
+
+
 def item(unit_id: str, sentences: list[dict] | None = None, **card_fields) -> dict:
-    return {"unit": unit_id, "card": card(**card_fields), "sentences": sentences or []}
+    """A grammar file item; `sentences` come first, followed by the five basic sentences."""
+    return {"unit": unit_id, "card": card(**card_fields), "sentences": (sentences or []) + basic_sentences(unit_id)}
 
 
 def lexicon(*entries: dict) -> dict:
@@ -156,14 +172,14 @@ class TablesTest(GrammarTest):
             ],
         )
         self.assertEqual(
-            self.query("SELECT * FROM unit_sentence ORDER BY unit_id"),
+            self.query(f"SELECT * FROM unit_sentence WHERE position = 0 AND unit_id != '{BASE}' ORDER BY unit_id"),
             [
                 ("es.kontrast", 0, "Ayer [[hablé]].", "Übersetzung.", f'["{BASE}","es.kontrast"]', "[]", "he hablado", "[]", "[]"),
                 ("es.praes.ar", 0, "Yo [[hablo]].", "Übersetzung.", f'["{BASE}","es.praes.ar"]', '["canto"]', None, "[]", "[]"),
             ],
         )
         self.assertEqual(result.units, {"es": 3})
-        self.assertEqual(result.unit_sentences, {"es": 2})
+        self.assertEqual(result.unit_sentences, {"es": 17}, "5 basic sentences per unit, one more for two units")
         self.assertIn("[es grammar] P15: card of es.neg.no is not reviewed, unit left out of the app file", result.warnings)
 
     def test_a_unit_whose_prerequisite_is_not_in_the_file_gives_a_warning(self):
@@ -258,6 +274,13 @@ class RuleTest(GrammarTest):
                 "P14: prerequisite es.alt of es.praes.ar is missing or deprecated",
             ),
             "base unit": (lambda c: c.update(baseUnit="es.nada"), "P14: base unit es.nada is missing or deprecated"),
+            "core unit missing": (lambda c: c.update(coreUnits=["es.alt"]), "P14: core unit es.alt is missing or deprecated"),
+            "core unit is the base unit": (lambda c: c.update(coreUnits=[BASE]), f"P14: core unit {BASE} is the base unit"),
+            "core unit needs another unit": (
+                lambda c: c.update(coreUnits=["es.kontrast"]),
+                "P14: core unit es.kontrast needs ['es.praes.ar'], which are neither base nor core units",
+            ),
+            "core unit of another language": (lambda c: c.update(coreUnits=["sv.verb"]), "[es catalog] schema: coreUnits/0"),
             "schema": (lambda c: c["units"][1].update(ladder="syntax"), "[es catalog] schema: units/1/ladder"),
         }
         for name, (change, message) in cases.items():
@@ -269,6 +292,7 @@ class RuleTest(GrammarTest):
 
         without = catalog()
         without["units"] = [u for u in without["units"] if u["id"] != "es.praes.ar"]
+        without["coreUnits"] = []
         self.assert_error_kept(
             "P14: unit(s) of lexicon version 1 missing in the catalog: ['es.praes.ar']",
             catalogs={"es": without},
@@ -289,7 +313,8 @@ class RuleTest(GrammarTest):
         deprecated = catalog()
         deprecated["units"][1] = {"id": "es.praes.ar", "status": "deprecated"}
         deprecated["units"][3]["prerequisites"] = [BASE]
-        base_only = {"unit": BASE, "card": card(examples=[sentence(units=[BASE])] * 2), "sentences": []}
+        deprecated["coreUnits"] = []
+        base_only = {"unit": BASE, "card": card(examples=[sentence(units=[BASE])] * 2), "sentences": [sentence(units=[BASE])] * 5}
         self.build(catalogs={"es": deprecated}, grammars=grammar_file(base_only), version=2, documents=[self.plain()])
         self.assertEqual(self.query("SELECT id FROM deprecated_unit ORDER BY id"), [("es.alt",), ("es.praes.ar",)])
 

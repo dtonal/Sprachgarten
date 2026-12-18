@@ -248,6 +248,7 @@ Mit den Grammatik-Einheiten (doc-11) braucht das Lexikon neue Angaben. Gründe u
 | `formatVersion` | ja | Version der Katalog-Datei, derzeit `1` |
 | `language` | ja | `es` oder `sv` |
 | `baseUnit` | ja | Einheit, die jeder Satz voraussetzt (doc-11 G11.1), z. B. `es.satz.aussage` |
+| `coreUnits` | nein | Grundvorrat (doc-11 G10.3): Einheiten, die jeder Satz je Einheit und jedes Beispiel einer Einführungskarte nutzen darf, z. B. `es.verb.ser`; fehlt das Feld, gibt es keinen |
 | `note` | nein | freie Anmerkung |
 | `units` | ja | Liste der Einheiten, in der Reihenfolge der Progression |
 
@@ -259,7 +260,7 @@ Eine Einheit hat `id` (Form nach doc-11 G1, Präfix der Sprache), `status` (`act
 |---|---|---|
 | `unit` | ja | Einheiten-ID aus dem Katalog |
 | `card` | ja | Einführungskarte (doc-11 G10.1): `status` (`draft`, `reviewed`), `rule` (Text), optional `table` mit `header` (Liste von Texten) und `rows` (1 bis 6 Zeilen, je eine Liste von Texten), `examples` (2 bis 4 Sätze mit `text`, `translation`, `units`) |
-| `sentences` | ja | Sätze je Einheit (doc-11 G10.3), darf leer sein |
+| `sentences` | ja | Sätze je Einheit (doc-11 G10.3); das Format erlaubt eine leere Liste, die Gegenprüfung verlangt aber mindestens 5 Sätze, die nur die Einheit, ihre Voraussetzungen und den Grundvorrat voraussetzen (P11) |
 
 Ein Satz je Einheit hat `text` mit höchstens einer Markierung `[[…]]` (die Stelle des Musters), `translation`, `units`, optional `otherForms` und je nach Leiter `contrastForm` (Kontrast: die falsche Gegenform), `wrongVariants` (Satzbau: falsche Varianten des ganzen Satzes) und `altOrders` (Satzbau: weitere richtige Reihenfolgen). Varianten und Reihenfolgen haben keine Markierung. Beispiele der Karte dürfen ohne Markierung sein. Das Bautool prüft:
 
@@ -276,10 +277,10 @@ Die Grammatik-Datei ist optional. Fehlt sie, kommt keine Einheit in die App-Date
 | Nr. | Regel | Art | Umsetzung |
 |---|---|---|---|
 | P10 | Jede ID in `units` (Beispielsätze, Karten, Sätze je Einheit, Zellen der Formtabellen) steht im Katalog derselben Sprache und ist nicht veraltet; Sätze nennen die Basis-Einheit; ohne Katalog gibt es kein `units` | Fehler | Bautool (SG-57) |
-| P11 | Kennzeichnung passt zur Gegenprüfung (doc-11 G12) | Fehler bei strengen Einheiten, sonst Warnung | Bautool (Fehler, Warnungen gezählt) und `check_units.py` (voller Bericht, SG-58) |
+| P11 | Kennzeichnung passt zur Gegenprüfung (doc-11 G12). Sätze je Einheit und Beispiele der Karten nutzen nur erlaubte Einheiten, und jede Einheit hat genug Sätze aus Einheit, Voraussetzungen und Grundvorrat (doc-11 G10.3) | Fehler bei strengen Einheiten und bei Verstößen gegen G10.3, sonst Warnung | Bautool (Fehler, Warnungen gezählt) und `check_units.py` (voller Bericht, SG-58) |
 | P12 | Jede Abweichung in `forms` ist durch ein Muster in `patterns` erklärt, jedes Muster zeigt sich in mindestens einer Form | Fehler | Bautool und `check_units.py` (SG-58) |
 | P13 | Formtabellen der Verben stimmen mit der Fremdquelle zum Abgleich überein (doc-11 G15.2) | Warnung | `check_units.py` (SG-58) |
-| P14 | Katalog: IDs eindeutig, Positionen aktiver Einheiten eindeutig, Basis-Einheit aktiv, Voraussetzungen zeigen auf vorhandene aktive Einheiten mit kleinerer Position (damit zyklenfrei). Gegenüber der vorigen App-Datei fehlt keine Einheit, eine veraltete wird nicht wieder aktiv, und eine Einheit der vorigen App-Datei fällt nicht heraus (Karte wieder `draft`), außer sie wird veraltet | Fehler | Bautool (SG-57) |
+| P14 | Katalog: IDs eindeutig, Positionen aktiver Einheiten eindeutig, Basis-Einheit aktiv, Einheiten des Grundvorrats aktiv, nicht die Basis-Einheit und nur mit Voraussetzungen aus Basis-Einheit und Grundvorrat, Voraussetzungen zeigen auf vorhandene aktive Einheiten mit kleinerer Position (damit zyklenfrei). Gegenüber der vorigen App-Datei fehlt keine Einheit, eine veraltete wird nicht wieder aktiv, und eine Einheit der vorigen App-Datei fällt nicht heraus (Karte wieder `draft`), außer sie wird veraltet | Fehler | Bautool (SG-57) |
 | P15 | Grammatik-Datei: Einheiten-IDs stehen im Katalog und kommen nur einmal vor; nur aktive Einheiten mit Karte im Stand `reviewed` kommen in die App-Datei, die übrigen meldet das Bautool | Fehler bzw. Meldung | Bautool (SG-57) |
 
 Fehlt einer Einheit der App-Datei eine Voraussetzung, weil deren Karte noch nicht geprüft ist, meldet das Bautool eine Warnung.

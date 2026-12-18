@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:sprachgarten:grammar-catalog:1",
   "title": "Sprachgarten grammar catalog, version 1",
-  "description": "Catalog of the grammar units of one language (doc-11 G1, G3; doc-7 F10). Lives in the repository as tools/lexicon/grammar/<language>.catalog.json. Rules a schema cannot express (unique IDs, no ID missing against the previous lexicon file, prerequisites with a smaller position, base unit active) are rule P14 of doc-7 and enforced by the build tool.",
+  "description": "Catalog of the grammar units of one language (doc-11 G1, G3; doc-7 F10). Lives in the repository as tools/lexicon/grammar/<language>.catalog.json. Rules a schema cannot express (unique IDs, no ID missing against the previous lexicon file, prerequisites with a smaller position, base unit active, core units active with prerequisites only among base and core units) are rule P14 of doc-7 and enforced by the build tool.",
   "type": "object",
   "required": ["formatVersion", "language", "baseUnit", "units"],
   "additionalProperties": false,
@@ -13,6 +13,12 @@
     "baseUnit": {
       "description": "The unit every sentence presupposes (doc-11 G11.1), e.g. es.satz.aussage.",
       "$ref": "#/$defs/unitId"
+    },
+    "coreUnits": {
+      "description": "Core units (Grundvorrat, doc-11 G10.3): units every sentence per unit and every card example may use, e.g. es.verb.ser. Missing means none.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/unitId" }
     },
     "units": {
       "type": "array",
@@ -26,6 +32,7 @@
       "then": {
         "properties": {
           "baseUnit": { "pattern": "^es\\." },
+          "coreUnits": { "items": { "pattern": "^es\\." } },
           "units": {
             "items": {
               "properties": {
@@ -42,6 +49,7 @@
       "then": {
         "properties": {
           "baseUnit": { "pattern": "^sv\\." },
+          "coreUnits": { "items": { "pattern": "^sv\\." } },
           "units": {
             "items": {
               "properties": {

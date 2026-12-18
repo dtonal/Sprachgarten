@@ -135,7 +135,10 @@ internal class TestLexiconAssetTest {
             assertEquals(2, card.examples.size)
 
             val contrast = repository.unitSentences("es.indef.perf-kontrast")
-            assertEquals(listOf("he cenado", "trabajé"), contrast.map { it.contrastForm })
+            assertEquals(
+                listOf("he cenado", "trabajé", "hablé", "he hablado", "comí", "he comido"),
+                contrast.map { it.contrastForm },
+            )
             val syntax = repository.unitSentences("es.satz.aussage")
             assertEquals(listOf("Yo cocino hoy.", "Hoy yo cocino."), syntax[1].alternativeOrders)
 

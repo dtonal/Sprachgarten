@@ -374,7 +374,7 @@ class CommandLineTest(TempDirTest):
             "formatVersion": 1,
             "language": "es",
             "units": [
-                {"unit": "es.praes.ar", "card": {"status": "reviewed", "rule": "Regel.", "examples": examples}, "sentences": []}
+                {"unit": "es.praes.ar", "card": {"status": "reviewed", "rule": "Regel.", "examples": examples}, "sentences": examples * 3}
             ],
         }
         (self.dir / "grammar" / "es.json").write_text(json.dumps(grammar_file), encoding="utf-8")
@@ -382,7 +382,7 @@ class CommandLineTest(TempDirTest):
         code, out, _ = self.run_main("--data-dir", str(self.dir), "--version", "1")
 
         self.assertEqual(code, 0)
-        self.assertIn("[es] grammar units: 1, unit sentences: 0, form tables: 1", out)
+        self.assertIn("[es] grammar units: 1, unit sentences: 6, form tables: 1", out)
         asset = self.dir / "app-assets" / "lexicon" / "lexicon.db"
         self.assertEqual(self.query("SELECT id, position FROM grammar_unit", asset), [("es.praes.ar", 4)])
 
