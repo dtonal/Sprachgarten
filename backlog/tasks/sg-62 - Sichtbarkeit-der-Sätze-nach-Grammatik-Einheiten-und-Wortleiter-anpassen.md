@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-18T07:04:32Z'
-updated_date: '2026-12-18T16:58:45Z'
+updated_date: '2026-12-18T17:00:57Z'
 labels:
   - lernlogik
 milestone: m-2
@@ -78,6 +78,37 @@ Prüfung:
 Folgen:
 - Die App-Datei des echten Lexikons in der privaten Ablage hat noch Schema 3. Debug-Builds mit `sprachgarten.lexiconAssets` starten erst nach dem Neubau (`python tools/lexicon/build_db.py --data-dir ../Sprachgarten-lexikon --version 5`), danach Sicherung nach README. Im Worktree ist die Eigenschaft deshalb auskommentiert (wie in SG-57). Spätestens die nächste Auslieferung baut das echte Lexikon neu (doc-10, G16.4).
 - DoD #4: Screenshots liegen im Worktree unter captures/sg-62/, nicht im Repo.
+
+### Review SG-62 (Projektmanager, 2026-12-18)
+
+Geprüft: Branch sg-62-sichtbarkeit-saetze, Stand af6c3e5
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | Hinweis |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | Hinweis |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | Hinweis |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K4: `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` im Worktree: BUILD SUCCESSFUL (Exit 0). `python -m unittest discover -s tools/lexicon` mit dem System-Python scheitert nur an `ModuleNotFoundError: No module named jsonschema` (Umgebung, nicht Code); die venv mit requirements.txt lässt der Bash-Wächter nicht zu. Die Notizen melden 173 Tests OK mit venv, die CI führt die Werkzeug-Tests aus. Vor dem Merge den CI-Lauf abwarten.
+- K7: doc-11 G11.2 bekommt im Branch die Umsetzungsnotiz, dass eine Sprache ohne Einheiten in der Lexikon-DB alle Sätze zeigt. Folge: Mit dem heutigen echten spanischen Lexikon (0 Einheiten, laut Notizen) bleiben nach dem Update alle Lückensätze sichtbar, obwohl G11.2/G16.2 „kein Satz sichtbar“ vorsehen; AC #3 ist nur mit dem Testlexikon nachgewiesen (TestLexiconAssetTest, Emulator). Die Abweichung ist dokumentiert und begründet (sonst hätte Spanisch bis SG-60 nie einen Lückensatz); der Entwickler bestätigt die Auslegung.
+- K10: Der Neubau des echten Lexikons mit Schema 4 und die Sicherung sind offen und nur in Final Summary und Notizen genannt, ohne Folge-Task. Bis dahin starten Debug-Builds mit `sprachgarten.lexiconAssets` nicht (App-Datei hat Schema 3). Laut Notizen fängt spätestens die nächste Auslieferung das ab (doc-10, G16.4).
+- K13: Performance, ohne Entscheidungsbedarf: `TrainingViewModel.showNext` (TrainingViewModel.kt:377-382) liest für jede Übung `unitProgress.allProgress()` komplett und `lexicon.formTables(...)`, auch für Übungen der Stufen 1-3, die weder Sichtbarkeit noch Formtabelle brauchen. Bei der Größe der Daten unkritisch; die Abfragen sind suspend (Room), also nicht auf dem Main-Thread. Logik geprüft ohne Befund: `SentenceVisibility` (unbekannte IDs nie freigeschaltet, auch nicht im Check; leere Liste mit Katalog unsichtbar; Grundvorrat nur bei eigenen Sätzen), `ExerciseBuilder.build` (Stufe 4 ohne sichtbaren Satz ergibt Recall mit stage 4 und replacesGap, kein checkNotNull-Absturz mehr; Endstufe weiter aus allen Lückensätzen), `stageName` in TrainingScreen.kt, `database.py` (core aus catalog.coreUnits, Spalte passt zu Room-Schema 4.json, INTEGER NOT NULL).
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
