@@ -1,9 +1,11 @@
 ---
 id: SG-61
 title: Lernstand je Grammatik-Einheit und Bewertung umsetzen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-18T07:04:28Z'
+updated_date: '2026-12-18T13:07:36Z'
 labels:
   - lernlogik
 milestone: m-2
@@ -44,3 +46,13 @@ Fachlogik und Lerner-DB nach doc-11 G8, G9, G14 und G16.2/G16.3: Lernstand je Ei
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. core.model: UnitProgress (Einheiten-ID, Stufe, FSRS, Status, freigeschaltet am, angekommen am). NearMissCategory wird zu AnswerCategory mit FORM_CONFUSION, AGREEMENT_CONFUSION, OTHER_FORM_OF_WORD, WORD_ORDER, DISTRACTOR_TILE; "falsch" darf Kategorien haben. ExerciseOccasion um NEW_UNIT und CHECK ergänzt, neue Enums ExerciseKind und SentenceSource. AnswerRecord: entryId optional, dazu unitId, exerciseKind, sentenceSource, expectedCell, givenCell.
+2. Lerner-DB Version 3, nur hinzufügend: Tabelle unit_progress, neue Spalten in answer_log (unit_id, exercise_kind, sentence_source, expected_cell, given_cell). Antworten ohne Wort speichern entry_id = '' (NOT NULL bleibt), der Mapper liest das als null (Entscheidung des Entwicklers). Schema 3 exportieren, Migrationstest erweitern. Repository für den Lernstand der Einheiten, forUnit im Antwortprotokoll, DI.
+3. core.learner: LadderRules um die Werte aus doc-11 G17 ergänzen, rulesVersion 3. UnitLadderPolicy: Endstufe je Leiter, Auf- und Abstieg, FSRS, Status, angekommen (G8). Check (G10.2): bestanden Endstufe und Easy, sofort angekommen; nicht bestanden Stufe 1 und Again. Freischaltung über die Einführungskarte. UnitAnswerGrader: getippte Formen nach G14.2, Auswahl, Satzauswahl, Satzpuzzle nach G14.3. Wortleiter: OTHER_FORM_OF_WORD im Lückensatz (G14.4) als Bewertungslogik; die Formtabellen reicht SG-62 durch. Recorder für Antworten zu Einheiten, Grundsatz ein Lernstand je Antwort (G14.1).
+4. Wirksame Stufe (G16.3) als eine Funktion, genutzt von LadderPolicy und ExerciseBuilder. Endstufe 3 für Verben ohne Infinitiv-Satz (G11.4) direkt in ExerciseRules.finalStage (Entscheidung des Entwicklers: gilt sofort, kurzer Emulator-Check, CHANGELOG).
+5. doc-4 R11/R12 und doc-11 nachziehen, Tests, Build, spotless, lint.
+<!-- SECTION:PLAN:END -->
