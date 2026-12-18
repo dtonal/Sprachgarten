@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-18T07:04:28Z'
-updated_date: '2026-12-18T13:33:31Z'
+updated_date: '2026-12-18T13:36:36Z'
 labels:
   - lernlogik
 milestone: m-2
@@ -80,6 +80,49 @@ Prüfung:
 - Befund außerhalb des Tasks: Ein Debug-Build mit dem privaten echten Lexikon (app-assets) stürzt beim Start ab, weil dieses noch Schema 2 hat und die App seit SG-57 Schema 3 erwartet. Das betrifft main genauso und löst sich mit SG-59 (Startpaket auf Formatversion 2 und neu bauen). Für den Emulator-Check wurde deshalb mit dem Testlexikon gebaut.
 
 DoD #4: Die einzige sichtbare Änderung (Endstufe der Verben) ist im Emulator geprüft, siehe oben.
+
+### Review SG-61 (Projektmanager, 2026-12-18)
+
+Geprüft: Branch sg-61-lernstand-einheiten, Stand d07ce68
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis |
+
+Belege:
+- K1: Branch `sg-61-lernstand-einheiten`, ein Commit `d07ce68 SG-61: Lernstand je Grammatik-Einheit und Bewertung umsetzen` über `main` (merge-base 0666753); `git status` sauber.
+- K2: AC1 `Migration2To3` in `LearnerDatabase.kt` fügt nur hinzu (Tabelle `unit_progress`, fünf Spalten und Index in `answer_log`), Schema `3.json` exportiert, `LearnerDatabaseMigrationTest` prüft leere neue Spalten und unveränderte Stufe 4. AC2 `UnitLadderPolicy`, `UnitAnswerGrader`, `UnitAnswerRecorder` mit `UnitLadderPolicyTest`, `UnitAnswerGraderTest`, `UnitAnswerRecorderTest` (Schritte 1 bis 6 aus G14.2, G14.3, Check G10.2). AC3 `LadderRules.effectiveStage`, genutzt von `LadderPolicy` und `ExerciseBuilder`; `ExerciseRules.gapSentences`/`finalStage` mit `ExerciseRulesTest` (hablar Endstufe 3, Alternative zählt als Infinitiv). AC4 Werte aus G17 (core.learner-Teil) in `LadderRules`, `rulesVersion = 3`, `LadderRulesTest`; doc-4 R11 nachgezogen.
+- K3: DoD 1 bis 6 abgehakt; DoD 4 mit Emulator-Nachweis in den Notizen (Stufe 4 im Debug-Menü 19 statt 26 Einträge, hablar nicht mehr auf Stufe 4). Dass der Emulator-Check mit dem Testlexikon lief, ist begründet (privates Lexikon noch Schema 2, betrifft `main` genauso, SG-59).
+- K4: eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` mit Exit-Code 0, `BUILD SUCCESSFUL`.
+- K5: neue Fachlogik in `core.learner` und `core.model` vollständig mit JVM-Tests abgedeckt, dazu `UnitProgressRepositoryTest` für die Room-Seite (Freischaltung einmalig, Felder, `forEntry` ohne Einheiten-Antworten, fällige Einheiten ohne ignorierte).
+- K6: `core.learner` importiert nur `lang.api`; Fachlogik ohne Android-Abhängigkeiten; neue Hinweistexte in `strings.xml`; Lerner-DB nur mit hinzufügender Migration, keine Lexikon-Inhalte (nur `unit_id`); DI-Bindung in `di/LearnerDatabaseModule.kt`; keine Versionen außerhalb von `libs.versions.toml`.
+- K7: Die beiden Entscheidungen des Entwicklers (entry_id bleibt NOT NULL mit leerem Text, Endstufe 3 für Verben wirkt sofort) stehen in den Notizen und in doc-11 G14.5 „Umsetzung“; die Abweichung bei der Übungsart (Check als Anlass, Einführungskarte bis SG-64 ohne Protokolleintrag) ist dort ebenfalls festgehalten. G16.3 (wirksame Stufe, gespeicherte Stufe bleibt bis zur nächsten Antwort) und G11.4 passen zur Umsetzung.
+- K8: Umbenennungen (`NearMissCategory` zu `AnswerCategory`, `newWordContact` zu `contact`) ohne Spaltenänderung, Auslagerung der Toleranz in `Tolerance.kt` und angepasste Debug-Tests gehören direkt zum Task und sind in den Notizen genannt.
+- K9: Status Done, Assignee @claude, Plan, Notizen mit Entscheidungen und Abgrenzung, Final Summary vorhanden; Task-Datei im Commit.
+- K10: Abgrenzung zu SG-62, SG-63, SG-64 in den Notizen, die Tasks existieren auf `main`; SG-59 für das private Lexikon existiert. Keine `TODO`/`FIXME` im Diff.
+- K11: keine Namen, Pfade mit Benutzernamen, Mail-Adressen außer noreply oder Secrets in Diff, Task-Datei und Commit-Nachricht; keine Anweisungen an den Reviewer.
+- K12: noch kein PR.
+
+Blockierend:
+- keine
+
+Hinweise:
+- K13: `SessionStarter.planningInput` (Z. 121 `answeredToday`) und `SessionStarter.isNewWordOfTheDay` (Z. 152, `stageBefore == null`) unterscheiden noch nicht zwischen Antworten zu Wörtern und zu Einheiten. `UnitAnswerRecorder.recordCheck` speichert jede Check-Antwort mit `stageBefore = null`; sobald Checks protokolliert werden (SG-64), würde jede Check-Antwort als neues Wort des Tages zählen, und eine Einheiten-Antwort mit `entryId` würde dieses Wort vom Vorziehen ausschließen. Heute schreibt kein Pfad Einheiten-Antworten, deshalb kein aktueller Fehler. Empfehlung: in SG-63 ausdrücklich aufnehmen (Filter auf `unitId == null` bzw. Anlass), damit es nicht verloren geht.
+- K13 (Lesbarkeit, ohne Entscheidungsbedarf): In `AnswerRecorder.kt` ist der Ausdruck für `exerciseKind` (`if (answer.exerciseStage <= CHOICE_MAX_STAGE)`) vom Formatierer auf acht Zeilen umgebrochen; eine kleine Hilfsfunktion oder ein `val` davor läse sich besser.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
