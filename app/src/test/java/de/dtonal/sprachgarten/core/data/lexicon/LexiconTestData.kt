@@ -25,6 +25,7 @@ internal class LexiconFile(
         examples: List<ExampleEntity> = emptyList(),
         deprecated: List<DeprecatedEntryEntity> = emptyList(),
         sources: List<LexiconSourceEntity> = emptyList(),
+        grammar: GrammarRows = GrammarRows(),
     ): Callable<InputStream> {
         context.deleteDatabase(name)
         val database =
@@ -39,6 +40,18 @@ internal class LexiconFile(
         examples.forEach { db.insert("example", SQLiteDatabase.CONFLICT_ABORT, it.toValues()) }
         deprecated.forEach { db.insert("deprecated_entry", SQLiteDatabase.CONFLICT_ABORT, it.toValues()) }
         sources.forEach { db.insert("lexicon_source", SQLiteDatabase.CONFLICT_ABORT, it.toValues()) }
+        grammar.units.forEach { db.insert("grammar_unit", SQLiteDatabase.CONFLICT_ABORT, it.toValues()) }
+        grammar.deprecated.forEach {
+            db.insert(
+                "deprecated_unit",
+                SQLiteDatabase.CONFLICT_ABORT,
+                values("id" to it.id, "language" to it.language),
+            )
+        }
+        grammar.cards.forEach { db.insert("unit_card", SQLiteDatabase.CONFLICT_ABORT, it.toValues()) }
+        grammar.cardExamples.forEach { db.insert("unit_card_example", SQLiteDatabase.CONFLICT_ABORT, it.toValues()) }
+        grammar.sentences.forEach { db.insert("unit_sentence", SQLiteDatabase.CONFLICT_ABORT, it.toValues()) }
+        grammar.formCells.forEach { db.insert("form_cell", SQLiteDatabase.CONFLICT_ABORT, it.toValues()) }
         database.close()
         val file: File = context.getDatabasePath(name)
         return Callable { FileInputStream(file) }
@@ -70,6 +83,7 @@ internal class LexiconFile(
             "text" to text,
             "translation" to translation,
             "other_forms" to otherForms,
+            "units" to units,
         )
 
     private fun DeprecatedEntryEntity.toValues() =
@@ -88,6 +102,46 @@ internal class LexiconFile(
             "url" to url,
             "citation" to citation,
         )
+
+    private fun GrammarUnitEntity.toValues() =
+        values(
+            "id" to id,
+            "language" to language,
+            "name" to name,
+            "type" to type,
+            "ladder" to ladder,
+            "level" to level,
+            "position" to position,
+            "prerequisites" to prerequisites,
+        )
+
+    private fun UnitCardEntity.toValues() =
+        values("unit_id" to unitId, "rule" to rule, "table_header" to tableHeader, "table_rows" to tableRows)
+
+    private fun UnitCardExampleEntity.toValues() =
+        values(
+            "unit_id" to unitId,
+            "position" to position,
+            "text" to text,
+            "translation" to translation,
+            "units" to units,
+        )
+
+    private fun UnitSentenceEntity.toValues() =
+        values(
+            "unit_id" to unitId,
+            "position" to position,
+            "text" to text,
+            "translation" to translation,
+            "units" to units,
+            "other_forms" to otherForms,
+            "contrast_form" to contrastForm,
+            "wrong_variants" to wrongVariants,
+            "alt_orders" to altOrders,
+        )
+
+    private fun FormCellEntity.toValues() =
+        values("entry_id" to entryId, "cell" to cell, "form" to form, "units" to units)
 
     private fun values(vararg pairs: Pair<String, Any?>) =
         ContentValues().apply {
@@ -143,4 +197,25 @@ internal fun exampleRow(
     text: String,
     translation: String = "Übersetzung",
     otherForms: String = "[]",
-) = ExampleEntity(entryId, position, text, translation, otherForms)
+    units: String = "[]",
+) = ExampleEntity(entryId, position, text, translation, otherForms, units)
+
+/** Rows of the grammar tables (doc-11 G15.1) for [LexiconFile.build]. */
+internal data class GrammarRows(
+    val units: List<GrammarUnitEntity> = emptyList(),
+    val deprecated: List<DeprecatedUnitEntity> = emptyList(),
+    val cards: List<UnitCardEntity> = emptyList(),
+    val cardExamples: List<UnitCardExampleEntity> = emptyList(),
+    val sentences: List<UnitSentenceEntity> = emptyList(),
+    val formCells: List<FormCellEntity> = emptyList(),
+)
+
+/** A grammar unit row with catalog values; defaults describe a Spanish form unit. */
+internal fun unitRow(
+    id: String,
+    position: Int,
+    type: String = "form",
+    ladder: String = type,
+    prerequisites: String = "[]",
+    language: String = id.substringBefore('.'),
+) = GrammarUnitEntity(id, language, "Einheit $id", type, ladder, "A1", position, prerequisites)

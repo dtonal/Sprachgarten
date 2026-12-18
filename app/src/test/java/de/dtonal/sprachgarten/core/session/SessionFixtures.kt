@@ -10,10 +10,14 @@ import de.dtonal.sprachgarten.core.model.AnswerResult
 import de.dtonal.sprachgarten.core.model.EntryKind
 import de.dtonal.sprachgarten.core.model.EntryProgress
 import de.dtonal.sprachgarten.core.model.ExerciseOccasion
+import de.dtonal.sprachgarten.core.model.FormCell
+import de.dtonal.sprachgarten.core.model.GrammarUnit
 import de.dtonal.sprachgarten.core.model.LexiconEntry
 import de.dtonal.sprachgarten.core.model.LexiconSource
 import de.dtonal.sprachgarten.core.model.NewWordDosage
 import de.dtonal.sprachgarten.core.model.SessionRecord
+import de.dtonal.sprachgarten.core.model.UnitCard
+import de.dtonal.sprachgarten.core.model.UnitSentence
 import java.time.Instant
 
 /** A planning day at 10:00 in Berlin (UTC+1 in December). */
@@ -94,6 +98,16 @@ internal class FakeLexicon(
         entries.filter { it.id in ids && it.deprecated }.associate { it.id to null }
 
     override suspend fun sources() = sources
+
+    override suspend fun grammarUnits(language: String) = emptyList<GrammarUnit>()
+
+    override suspend fun deprecatedUnits(ids: Collection<String>) = emptySet<String>()
+
+    override suspend fun unitCard(unitId: String): UnitCard? = null
+
+    override suspend fun unitSentences(unitId: String) = emptyList<UnitSentence>()
+
+    override suspend fun formTables(entryIds: Collection<String>) = emptyMap<String, List<FormCell>>()
 }
 
 internal class FakeProgress : LearningProgressRepository {

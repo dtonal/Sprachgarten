@@ -35,4 +35,21 @@ internal interface LexiconDao {
 
     @Query("SELECT * FROM lexicon_source ORDER BY language, position")
     suspend fun sources(): List<LexiconSourceEntity>
+
+    /** Grammar units of [language] in the order of the progression (doc-11 G4). */
+    @Query("SELECT * FROM grammar_unit WHERE language = :language ORDER BY position")
+    suspend fun units(language: String): List<GrammarUnitEntity>
+
+    @Query("SELECT id FROM deprecated_unit WHERE id IN (:ids)")
+    suspend fun deprecatedUnits(ids: List<String>): List<String>
+
+    @Transaction
+    @Query("SELECT * FROM unit_card WHERE unit_id = :unitId")
+    suspend fun card(unitId: String): UnitCardWithExamples?
+
+    @Query("SELECT * FROM unit_sentence WHERE unit_id = :unitId ORDER BY position")
+    suspend fun unitSentences(unitId: String): List<UnitSentenceEntity>
+
+    @Query("SELECT * FROM form_cell WHERE entry_id IN (:entryIds) ORDER BY entry_id, cell")
+    suspend fun formCells(entryIds: List<String>): List<FormCellEntity>
 }

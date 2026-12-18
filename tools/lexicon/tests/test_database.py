@@ -17,14 +17,20 @@ from pathlib import Path
 
 import build_db
 from lexicon_tools import database
+from lexicon_tools.grammar import GrammarInput
 from lexicon_tools.model import BuildError
 
 TEST_LEXICON = build_db.TEST_LEXICON_DIR
 COMMITTED_ASSET = build_db.TEST_LEXICON_ASSETS / build_db.ASSET
 
 
+def test_input() -> tuple[list[dict], GrammarInput]:
+    _, documents, grammar_input = build_db.read_input(TEST_LEXICON, TEST_LEXICON / "grammar")
+    return documents, grammar_input
+
+
 def test_documents() -> list[dict]:
-    return database.read_documents(build_db.input_files(TEST_LEXICON))
+    return test_input()[0]
 
 
 def latest_room_schema() -> dict:
@@ -42,9 +48,15 @@ def entry(entry_id: str, status: str = "enriched", **fields) -> dict:
     return {key: value for key, value in result.items() if value is not None}
 
 
+def labelled_entry(entry_id: str) -> dict:
+    """An enriched Spanish verb with units and inflection, as the repository catalog requires."""
+    example = {"text": "Yo [[hablo]].", "translation": "Ich spreche.", "units": ["es.satz.aussage", "es.praes.ar"]}
+    return entry(entry_id, inflection={"paradigm": "ar"}, examples=[example])
+
+
 def document(*entries: dict, language: str = "es") -> dict:
     return {
-        "formatVersion": 1,
+        "formatVersion": 2,
         "language": language,
         "variant": {"es": "es-ES", "sv": "sv-SE"}[language],
         "sources": [{"name": "Test", "license": "Apache-2.0"}],
@@ -71,7 +83,8 @@ class RoomSchemaContractTest(TempDirTest):
 
     def setUp(self):
         super().setUp()
-        database.build(test_documents(), self.output, version=1)
+        documents, grammar_input = test_input()
+        database.build(documents, self.output, version=1, grammar=grammar_input)
         self.schema = latest_room_schema()
 
     def test_tables_and_columns_match_the_room_schema(self):
@@ -131,7 +144,8 @@ class TestLexiconTest(TempDirTest):
         self.assertTrue(COMMITTED_ASSET.is_file(), "run: python tools/lexicon/build_db.py --test-lexicon --version <n>")
         version = self.query("SELECT version FROM lexicon_info", COMMITTED_ASSET)[0][0]
 
-        database.build(test_documents(), self.output, version=version)
+        documents, grammar_input = test_input()
+        database.build(documents, self.output, version=version, grammar=grammar_input)
 
         self.assertEqual(
             database.table_contents(COMMITTED_ASSET),
@@ -151,10 +165,28 @@ class TestLexiconTest(TempDirTest):
                 self.assertTrue(any(not p["examples"] for p in phrases), "phrase without gap sentence")
 
     def test_the_test_lexicon_is_valid(self):
-        errors, warnings = database.check(test_documents())
+        documents, grammar_input = test_input()
+        errors, warnings = database.check(documents, grammar=grammar_input)
         self.assertEqual(errors, [])
-        # The Swedish file has no sources on purpose (SG-32 shows that case).
-        self.assertEqual(warnings, ["[sv] P9: entries from a source but no 'sources'"])
+        # The Swedish file has no sources on purpose (SG-32 shows that case), one card is a draft.
+        self.assertEqual(
+            warnings,
+            [
+                "[sv] P9: entries from a source but no 'sources'",
+                "[es grammar] P15: card of es.verb.ser is not reviewed, unit left out of the app file",
+            ],
+        )
+
+    def test_the_test_lexicon_covers_every_ladder_and_form_tables(self):
+        documents, grammar_input = test_input()
+        catalog = {u["id"]: u for u in grammar_input.catalogs["es"]["units"]}
+        units = grammar_input.grammars["es"]["units"]
+        self.assertEqual({catalog[u["unit"]]["ladder"] for u in units}, {"form", "contrast", "syntax", "agreement"})
+        self.assertEqual({u["card"]["status"] for u in units}, {"draft", "reviewed"})
+        tables = grammar_input.form_tables["es"]["entries"]
+        poses = {e["id"]: e.get("pos") for e in documents[0]["entries"]}
+        self.assertEqual({poses[i] for i in tables}, {"verb", "noun", "adjective"})
+        self.assertNotIn("sv", grammar_input.catalogs, "Swedish has no units (SG-57)")
 
 
 class BuildTest(TempDirTest):
@@ -197,8 +229,8 @@ class BuildTest(TempDirTest):
         self.assertEqual(
             self.query("SELECT * FROM example ORDER BY position"),
             [
-                ("es-000001", 0, "Ayer [[hablé]].", "Gestern sprach ich.", '["hablaba"]'),
-                ("es-000001", 1, "Yo [[hablo]].", "Ich spreche.", "[]"),
+                ("es-000001", 0, "Ayer [[hablé]].", "Gestern sprach ich.", '["hablaba"]', "[]"),
+                ("es-000001", 1, "Yo [[hablo]].", "Ich spreche.", "[]", "[]"),
             ],
         )
 
@@ -254,7 +286,11 @@ class InvalidInputTest(TempDirTest):
 
     CASES = {
         "schema": (document(entry("es-000001", meanings=[])), "schema: entries/0/meanings"),
-        "unknown format version": ({**document(entry("es-000001")), "formatVersion": 2}, "unknown formatVersion 2"),
+        "unknown format version": ({**document(entry("es-000001")), "formatVersion": 3}, "unknown formatVersion 3"),
+        "format version 1": (
+            {**document(entry("es-000001")), "formatVersion": 1},
+            "formatVersion 1 is no longer built: lift it once with tools/lexicon/upgrade_format.py",
+        ),
         "P1 duplicate id": (document(entry("es-000001"), entry("es-000001")), "P1: duplicate ID es-000001"),
         "P3 self": (document(entry("es-000001", synonyms=["es-000001"])), "P3: es-000001 lists itself"),
         "P3 missing": (document(entry("es-000001", synonyms=["es-000009"])), "P3: synonym es-000009 of es-000001"),
@@ -309,7 +345,7 @@ class CommandLineTest(TempDirTest):
             (self.dir / "lexicon" / f"{doc['language']}.json").write_text(json.dumps(doc), encoding="utf-8")
 
     def test_data_dir_writes_the_asset_folder(self):
-        self.write_input(document(entry("es-000001")), document(entry("sv-000001"), language="sv"))
+        self.write_input(document(labelled_entry("es-000001")), document(entry("sv-000001"), language="sv"))
 
         code, out, _ = self.run_main("--data-dir", str(self.dir), "--version", "4")
 
@@ -317,6 +353,41 @@ class CommandLineTest(TempDirTest):
         self.assertIn("from es.json, sv.json", out)
         asset = self.dir / "app-assets" / "lexicon" / "lexicon.db"
         self.assertEqual(self.query("SELECT version FROM lexicon_info", asset), [(4,)])
+        self.assertEqual(
+            self.query("SELECT entry_id, units FROM example ORDER BY entry_id", asset),
+            [("es-000001", '["es.satz.aussage","es.praes.ar"]'), ("sv-000001", "[]")],
+        )
+
+    def test_data_dir_reads_the_grammar_file_and_the_repository_catalog(self):
+        self.write_input(document(labelled_entry("es-000001")))
+        (self.dir / "grammar").mkdir()
+        examples = [
+            {"text": "[[Hablo]] español.", "translation": "Ich spreche Spanisch.", "units": ["es.satz.aussage", "es.praes.ar"]}
+        ] * 2
+        grammar_file = {
+            "formatVersion": 1,
+            "language": "es",
+            "units": [
+                {"unit": "es.praes.ar", "card": {"status": "reviewed", "rule": "Regel.", "examples": examples}, "sentences": []}
+            ],
+        }
+        (self.dir / "grammar" / "es.json").write_text(json.dumps(grammar_file), encoding="utf-8")
+
+        code, out, _ = self.run_main("--data-dir", str(self.dir), "--version", "1")
+
+        self.assertEqual(code, 0)
+        self.assertIn("[es] grammar units: 1, unit sentences: 0, form tables: 0", out)
+        asset = self.dir / "app-assets" / "lexicon" / "lexicon.db"
+        self.assertEqual(self.query("SELECT id, position FROM grammar_unit", asset), [("es.praes.ar", 4)])
+
+    def test_units_are_required_for_a_language_with_a_catalog(self):
+        self.write_input(document(entry("es-000001")))
+
+        code, _, err = self.run_main("--data-dir", str(self.dir), "--version", "1")
+
+        self.assertEqual(code, 1)
+        self.assertIn("es-000001: enriched verb without inflection", err)
+        self.assertIn("es-000001 example 0: enriched entry without units", err)
 
     def test_errors_go_to_stderr_with_exit_code_1(self):
         self.write_input(document(entry("es-000001", synonyms=["es-000009"])))

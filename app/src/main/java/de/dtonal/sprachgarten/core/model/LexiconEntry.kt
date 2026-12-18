@@ -54,31 +54,23 @@ data class LexiconEntry(
  * @property text sentence in the target language with the marking
  * @property translation German translation of the whole sentence
  * @property otherForms further forms that fit the gap and count as correct (doc-4 R8.2)
+ * @property units grammar units the sentence presupposes (doc-11 G11.1); empty for languages
+ *   without a grammar catalog
  */
 data class ExampleSentence(
     val text: String,
     val translation: String,
     val otherForms: List<String> = emptyList(),
+    val units: Set<String> = emptySet(),
 ) {
-    private val start = text.indexOf(MARK_START)
-    private val end = text.indexOf(MARK_END, startIndex = start + MARK_START.length)
-
-    init {
-        require(start >= 0 && end > start) { "Sentence needs a marked target [[…]]: $text" }
-        require(text.indexOf(MARK_START, startIndex = end) < 0) { "Sentence has more than one marked target: $text" }
-    }
+    private val marking = requireNotNull(Marking.find(text)) { "Sentence needs a marked target [[…]]: $text" }
 
     /** The marked form as it stands in the sentence (*hablé*). */
-    val form: String get() = text.substring(start + MARK_START.length, end)
+    val form: String get() = marking.form
 
     /** The sentence without the marking, e.g. for speech output. */
-    val plainText: String get() = text.substring(0, start) + form + text.substring(end + MARK_END.length)
+    val plainText: String get() = marking.plainText
 
     /** The sentence with the marked form replaced by [gap]. */
-    fun withGap(gap: String): String = text.substring(0, start) + gap + text.substring(end + MARK_END.length)
-
-    private companion object {
-        const val MARK_START = "[["
-        const val MARK_END = "]]"
-    }
+    fun withGap(gap: String): String = marking.withGap(gap)
 }

@@ -8,7 +8,8 @@ import java.io.InputStream
 import java.util.concurrent.Callable
 
 /**
- * Lexicon database (doc-3 E7, E8): entries of both languages, read-only for the app.
+ * Lexicon database (doc-3 E7, E8): entries of both languages and the grammar units with intro
+ * cards, sentences per unit and form tables (doc-11 G15), read-only for the app.
  *
  * The lexicon tool (SG-10.5) builds the file from the exchange format (doc-7) and the app ships it
  * as asset [ASSET_PATH]. Room copies it on first open; [LexiconInstaller] deletes the copy after
@@ -28,6 +29,12 @@ import java.util.concurrent.Callable
         DeprecatedEntryEntity::class,
         LexiconSourceEntity::class,
         LexiconInfoEntity::class,
+        GrammarUnitEntity::class,
+        DeprecatedUnitEntity::class,
+        UnitCardEntity::class,
+        UnitCardExampleEntity::class,
+        UnitSentenceEntity::class,
+        FormCellEntity::class,
     ],
     version = LexiconDatabase.VERSION,
     exportSchema = true,
@@ -37,7 +44,7 @@ internal abstract class LexiconDatabase : RoomDatabase() {
 
     companion object {
         /** Schema version. Raise it with every schema change; the tool must build the new schema. */
-        const val VERSION = 2
+        const val VERSION = 3
 
         /** File name in the app's database folder; the backup rules leave it out. */
         const val FILE_NAME = "lexicon.db"

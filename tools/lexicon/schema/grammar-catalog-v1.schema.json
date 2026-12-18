@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sprachgarten:grammar-catalog:1",
+  "title": "Sprachgarten grammar catalog, version 1",
+  "description": "Catalog of the grammar units of one language (doc-11 G1, G3; doc-7 F10). Lives in the repository as tools/lexicon/grammar/<language>.catalog.json. Rules a schema cannot express (unique IDs, no ID missing against the previous lexicon file, prerequisites with a smaller position, base unit active) are rule P14 of doc-7 and enforced by the build tool.",
+  "type": "object",
+  "required": ["formatVersion", "language", "baseUnit", "units"],
+  "additionalProperties": false,
+  "properties": {
+    "formatVersion": { "const": 1 },
+    "language": { "enum": ["es", "sv"] },
+    "note": { "$ref": "#/$defs/text" },
+    "baseUnit": {
+      "description": "The unit every sentence presupposes (doc-11 G11.1), e.g. es.satz.aussage.",
+      "$ref": "#/$defs/unitId"
+    },
+    "units": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/unit" }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "language": { "const": "es" } } },
+      "then": {
+        "properties": {
+          "baseUnit": { "pattern": "^es\\." },
+          "units": {
+            "items": {
+              "properties": {
+                "id": { "pattern": "^es\\." },
+                "prerequisites": { "items": { "pattern": "^es\\." } }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "language": { "const": "sv" } } },
+      "then": {
+        "properties": {
+          "baseUnit": { "pattern": "^sv\\." },
+          "units": {
+            "items": {
+              "properties": {
+                "id": { "pattern": "^sv\\." },
+                "prerequisites": { "items": { "pattern": "^sv\\." } }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "text": {
+      "description": "Non-empty text without leading or trailing whitespace.",
+      "type": "string",
+      "pattern": "^\\S(.*\\S)?$"
+    },
+    "unitId": {
+      "description": "Stable unit ID <language>.<area>.<pattern> (doc-11 G1); rules of doc-7 F4 apply: never renamed, reused or removed.",
+      "type": "string",
+      "pattern": "^[a-z]{2}(\\.[a-z0-9]+(-[a-z0-9]+)*)+$"
+    },
+    "unit": {
+      "type": "object",
+      "required": ["id", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/unitId" },
+        "status": { "enum": ["active", "deprecated"] },
+        "name": {
+          "description": "Short German name for the intro card and the progress display.",
+          "$ref": "#/$defs/text"
+        },
+        "type": {
+          "description": "form (Form), syntax (Satzbau) or agreement (Kongruenz), doc-11 G1.",
+          "enum": ["form", "syntax", "agreement"]
+        },
+        "ladder": {
+          "description": "Exercise ladder (doc-11 G9.1): contrast is a form unit without forms of its own.",
+          "enum": ["form", "contrast", "syntax", "agreement"]
+        },
+        "level": { "enum": ["A1", "A2", "B1", "B2", "C1", "C2"] },
+        "position": {
+          "description": "Position in the progression (doc-11 G4), 1 comes first. Unique among active units.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "prerequisites": {
+          "description": "IDs of units that must be unlocked first (doc-11 G1).",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/unitId" }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "active" } } },
+          "then": { "required": ["name", "type", "ladder", "level", "position", "prerequisites"] }
+        },
+        {
+          "if": { "properties": { "type": { "const": "form" } }, "required": ["type"] },
+          "then": { "properties": { "ladder": { "enum": ["form", "contrast"] } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "syntax" } }, "required": ["type"] },
+          "then": { "properties": { "ladder": { "const": "syntax" } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "agreement" } }, "required": ["type"] },
+          "then": { "properties": { "ladder": { "const": "agreement" } } }
+        }
+      ]
+    }
+  }
+}

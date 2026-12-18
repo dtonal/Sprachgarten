@@ -1,5 +1,5 @@
 {
-  "formatVersion": 1,
+  "formatVersion": 2,
   "language": "sv",
   "variant": "sv-SE",
   "note": "Self-written test lexicon for CI, unit tests and the debug app (SG-10.5). Ranks and levels are illustrative, not taken from a source. Deliberately without sources.",

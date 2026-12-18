@@ -9,6 +9,11 @@ Usage:
 variable SPRACHGARTEN_LEXICON_DIR. --test-lexicon reads tools/lexicon/testlexicon/ and writes
 the asset in the repository, app/testlexicon-assets/lexicon/lexicon.db.
 
+Grammar units (doc-7 F10): the catalogs come from tools/lexicon/grammar/<language>.catalog.json
+in both cases, the grammar files from <folder>/grammar/<language>.json (test lexicon:
+tools/lexicon/testlexicon/grammar/), the optional form tables from <language>.forms.json next to
+the lexicon files.
+
 --version is the lexicon version (doc-3 E7) and must be higher than that of an existing output
 file. The input is checked first; on any error nothing is written. See tools/lexicon/README.md.
 """
@@ -22,13 +27,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from lexicon_tools import database  # noqa: E402
+from lexicon_tools import database, grammar  # noqa: E402
+from lexicon_tools.grammar import GrammarInput  # noqa: E402
 from lexicon_tools.model import BuildError  # noqa: E402
 
 LANGUAGES = ("es", "sv")
 ASSET = Path("lexicon") / "lexicon.db"
 TEST_LEXICON_DIR = Path(__file__).resolve().parent / "testlexicon"
 TEST_LEXICON_ASSETS = database.REPO_ROOT / "app" / "testlexicon-assets"
+CATALOG_DIR = Path(__file__).resolve().parent / "grammar"
 
 
 def input_files(directory: Path) -> list[Path]:
@@ -39,6 +46,14 @@ def input_files(directory: Path) -> list[Path]:
     return files
 
 
+def read_input(lexicon_dir: Path, grammar_dir: Path) -> tuple[list[Path], list[dict], GrammarInput]:
+    """Lexicon files, their documents and the grammar input of a build."""
+    files = input_files(lexicon_dir)
+    documents = database.read_documents(files)
+    languages = [path.stem for path in files]
+    return files, documents, grammar.read_input(languages, CATALOG_DIR, grammar_dir, lexicon_dir)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     source = parser.add_mutually_exclusive_group()
@@ -47,14 +62,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--version", type=int, required=True, help="lexicon version, higher than the last build")
     args = parser.parse_args(argv)
     if args.test_lexicon:
-        input_dir, output = TEST_LEXICON_DIR, TEST_LEXICON_ASSETS / ASSET
+        input_dir, grammar_dir, output = TEST_LEXICON_DIR, TEST_LEXICON_DIR / "grammar", TEST_LEXICON_ASSETS / ASSET
     elif args.data_dir:
-        input_dir, output = Path(args.data_dir) / "lexicon", Path(args.data_dir) / "app-assets" / ASSET
+        data_dir = Path(args.data_dir)
+        input_dir, grammar_dir, output = data_dir / "lexicon", data_dir / "grammar", data_dir / "app-assets" / ASSET
     else:
         parser.error("--data-dir, SPRACHGARTEN_LEXICON_DIR or --test-lexicon is required")
     try:
-        files = input_files(input_dir)
-        result = database.build(database.read_documents(files), output, args.version)
+        files, documents, grammar_input = read_input(input_dir, grammar_dir)
+        result = database.build(documents, output, args.version, grammar=grammar_input)
     except BuildError as error:
         print(f"error: {error}", file=sys.stderr)
         return 1

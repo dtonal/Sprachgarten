@@ -51,6 +51,8 @@ internal data class ExampleEntity(
     @ColumnInfo(name = "text") val text: String,
     @ColumnInfo(name = "translation") val translation: String,
     @ColumnInfo(name = "other_forms") val otherForms: String,
+    /** Grammar units the sentence presupposes (doc-11 G11.1), `[]` for languages without a catalog. */
+    @ColumnInfo(name = "units") val units: String,
 )
 
 /** Id of a deprecated entry (doc-7 F4). Kept so the app can tell deprecated ids from missing ones. */
@@ -90,6 +92,100 @@ internal data class LexiconInfoEntity(
         const val SINGLE_ROW_ID = 1
     }
 }
+
+/**
+ * Grammar unit of the catalog (doc-11 G1, doc-7 F10). Only active units with a reviewed intro card
+ * are in the file (P15); `type` and `ladder` hold the catalog values (`form`, `contrast`, …),
+ * `prerequisites` is a JSON array of unit ids.
+ */
+@Entity(
+    tableName = "grammar_unit",
+    indices = [Index("language", "position")],
+)
+internal data class GrammarUnitEntity(
+    @PrimaryKey @ColumnInfo(name = "id") val id: String,
+    @ColumnInfo(name = "language") val language: String,
+    @ColumnInfo(name = "name") val name: String,
+    @ColumnInfo(name = "type") val type: String,
+    @ColumnInfo(name = "ladder") val ladder: String,
+    @ColumnInfo(name = "level") val level: String,
+    @ColumnInfo(name = "position") val position: Int,
+    @ColumnInfo(name = "prerequisites") val prerequisites: String,
+)
+
+/** Id of a deprecated grammar unit, so the app can tell deprecated unit ids from unknown ones. */
+@Entity(tableName = "deprecated_unit")
+internal data class DeprecatedUnitEntity(
+    @PrimaryKey @ColumnInfo(name = "id") val id: String,
+    @ColumnInfo(name = "language") val language: String,
+)
+
+/**
+ * Intro card of a grammar unit (doc-11 G10.1), one per row of [GrammarUnitEntity]. `table_header`
+ * is a JSON array of texts, `table_rows` a JSON array of rows, each a JSON array of texts; both `[]`
+ * when the card has no table.
+ */
+@Entity(tableName = "unit_card")
+internal data class UnitCardEntity(
+    @PrimaryKey @ColumnInfo(name = "unit_id") val unitId: String,
+    @ColumnInfo(name = "rule") val rule: String,
+    @ColumnInfo(name = "table_header") val tableHeader: String,
+    @ColumnInfo(name = "table_rows") val tableRows: String,
+)
+
+/** Example sentence of an intro card, [position] keeps the order of the grammar file from 0. */
+@Entity(
+    tableName = "unit_card_example",
+    primaryKeys = ["unit_id", "position"],
+)
+internal data class UnitCardExampleEntity(
+    @ColumnInfo(name = "unit_id") val unitId: String,
+    @ColumnInfo(name = "position") val position: Int,
+    /** Sentence with at most one marked place `[[…]]`. */
+    @ColumnInfo(name = "text") val text: String,
+    @ColumnInfo(name = "translation") val translation: String,
+    @ColumnInfo(name = "units") val units: String,
+)
+
+/**
+ * Sentence written for the exercises of a grammar unit (doc-11 G10.3), [position] keeps the order of
+ * the grammar file from 0. Lists are JSON arrays; `contrast_form` is only set on the contrast ladder.
+ */
+@Entity(
+    tableName = "unit_sentence",
+    primaryKeys = ["unit_id", "position"],
+)
+internal data class UnitSentenceEntity(
+    @ColumnInfo(name = "unit_id") val unitId: String,
+    @ColumnInfo(name = "position") val position: Int,
+    /** Sentence with at most one marked place `[[…]]`; syntax sentences may have none. */
+    @ColumnInfo(name = "text") val text: String,
+    @ColumnInfo(name = "translation") val translation: String,
+    @ColumnInfo(name = "units") val units: String,
+    @ColumnInfo(name = "other_forms") val otherForms: String,
+    @ColumnInfo(name = "contrast_form") val contrastForm: String?,
+    @ColumnInfo(name = "wrong_variants") val wrongVariants: String,
+    @ColumnInfo(name = "alt_orders") val altOrders: String,
+)
+
+/** One cell of the form table of an entry (doc-11 G15.1), `units` is a JSON array of unit ids. */
+@Entity(
+    tableName = "form_cell",
+    primaryKeys = ["entry_id", "cell"],
+)
+internal data class FormCellEntity(
+    @ColumnInfo(name = "entry_id") val entryId: String,
+    @ColumnInfo(name = "cell") val cell: String,
+    @ColumnInfo(name = "form") val form: String,
+    @ColumnInfo(name = "units") val units: String,
+)
+
+/** An intro card with its examples, read in one transaction. */
+internal data class UnitCardWithExamples(
+    @Embedded val card: UnitCardEntity,
+    @Relation(parentColumn = "unit_id", entityColumn = "unit_id")
+    val examples: List<UnitCardExampleEntity>,
+)
 
 /** An entry with its example sentences, read in one transaction. */
 internal data class EntryWithExamples(

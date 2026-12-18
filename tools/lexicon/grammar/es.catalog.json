@@ -1,0 +1,616 @@
+{
+  "formatVersion": 1,
+  "language": "es",
+  "note": "Grammar units of Spanish up to A2, self-written after doc-11 G3 (SG-54, SG-48). The order of the list is the progression.",
+  "baseUnit": "es.satz.aussage",
+  "units": [
+    {
+      "id": "es.satz.aussage",
+      "status": "active",
+      "name": "Aussagesatz, Subjekt darf fehlen",
+      "type": "syntax",
+      "ladder": "syntax",
+      "level": "A1",
+      "position": 1,
+      "prerequisites": []
+    },
+    {
+      "id": "es.nomen.genus-artikel",
+      "status": "active",
+      "name": "Genus und Artikel el/la/un/una",
+      "type": "agreement",
+      "ladder": "agreement",
+      "level": "A1",
+      "position": 2,
+      "prerequisites": []
+    },
+    {
+      "id": "es.verb.ser",
+      "status": "active",
+      "name": "ser: Herkunft, Beruf, Eigenschaft",
+      "type": "form",
+      "ladder": "form",
+      "level": "A1",
+      "position": 3,
+      "prerequisites": [
+        "es.satz.aussage"
+      ]
+    },
+    {
+      "id": "es.praes.ar",
+      "status": "active",
+      "name": "Präsens der Verben auf -ar, regelmäßig",
+      "type": "form",
+      "ladder": "form",
+      "level": "A1",
+      "position": 4,
+      "prerequisites": [
+        "es.satz.aussage"
+      ]
+    },
+    {
+      "id": "es.neg.no",
+      "status": "active",
+      "name": "Verneinung mit no vor dem Verb",
+      "type": "syntax",
+      "ladder": "syntax",
+      "level": "A1",
+      "position": 5,
+      "prerequisites": [
+        "es.satz.aussage"
+      ]
+    },
+    {
+      "id": "es.frage.janein",
+      "status": "active",
+      "name": "Ja-Nein-Frage",
+      "type": "syntax",
+      "ladder": "syntax",
+      "level": "A1",
+      "position": 6,
+      "prerequisites": [
+        "es.satz.aussage"
+      ]
+    },
+    {
+      "id": "es.nomen.plural",
+      "status": "active",
+      "name": "Plural von Nomen und Artikel",
+      "type": "form",
+      "ladder": "form",
+      "level": "A1",
+      "position": 7,
+      "prerequisites": [
+        "es.nomen.genus-artikel"
+      ]
+    },
+    {
+      "id": "es.adj.kongruenz",
+      "status": "active",
+      "name": "Adjektiv: Endung und Stellung nach dem Nomen",
+      "type": "agreement",
+      "ladder": "agreement",
+      "level": "A1",
+      "position": 8,
+      "prerequisites": [
+        "es.nomen.genus-artikel"
+      ]
+    },
+    {
+      "id": "es.det.possessiv",
+      "status": "active",
+      "name": "Possessiv mi/tu/su/nuestro",
+      "type": "agreement",
+      "ladder": "agreement",
+      "level": "A1",
+      "position": 9,
+      "prerequisites": [
+        "es.nomen.genus-artikel"
+      ]
+    },
+    {
+      "id": "es.praes.er-ir",
+      "status": "active",
+      "name": "Präsens der Verben auf -er und -ir, regelmäßig",
+      "type": "form",
+      "ladder": "form",
+      "level": "A1",
+      "position": 10,
+      "prerequisites": [
+        "es.praes.ar"
+      ]
+    },
+    {
+      "id": "es.frage.wort",
+      "status": "active",
+      "name": "Fragen mit Fragewort",
+      "type": "syntax",
+      "ladder": "syntax",
+      "level": "A1",
+      "position": 11,
+      "prerequisites": [
+        "es.frage.janein"
+      ]
+    },
+    {
+      "id": "es.verb.estar",
+      "status": "active",
+      "name": "estar: Ort und Befinden",
+      "type": "form",
+      "ladder": "form",
+      "level": "A1",
+      "position": 12,
+      "prerequisites": [
+        "es.verb.ser"
+      ]
+    },
+    {
+      "id": "es.verb.hay",
+      "status": "active",
+      "name": "hay im Unterschied zu está",
+      "type": "syntax",
+      "ladder": "syntax",
+      "level": "A1",
+      "position": 13,
+      "prerequisites": [
+        "es.verb.estar"
+      ]
+    },
+    {
+      "id": "es.det.demonstrativ",
+      "status": "active",
+      "name": "Demonstrativ este/ese/aquel, esto/eso",
+      "type": "agreement",
+      "ladder": "agreement",
+      "level": "A1",
+      "position": 14,
+      "prerequisites": [
+        "es.nomen.genus-artikel"
+      ]
+    },
+    {
+      "id": "es.det.mengen",
+      "status": "active",
+      "name": "Mengenwörter mucho/poco/otro/todo/algún/ningún",
+      "type": "agreement",
+      "ladder": "agreement",
+      "level": "A1",
+      "position": 15,
+      "prerequisites": [
+        "es.nomen.plural"
+      ]
+    },
+    {
+      "id": "es.verb.gustar",
+      "status": "active",
+      "name": "Verben wie gustar (me gusta, me gustan)",
+      "type": "syntax",
+      "ladder": "syntax",
+      "level": "A1",
+      "position": 16,
+      "prerequisites": [
+        "es.praes.ar",
+        "es.nomen.plural"
+      ]
+    },
+    {
+      "id": "es.praes.stamm-ie",
+      "status": "active",
+      "name": "Präsens mit Stammwechsel e → ie",
+      "type": "form",
+      "ladder": "form",
+      "level": "A1",
+      "position": 17,
+      "prerequisites": [
+        "es.praes.er-ir"
+      ]
+    },
+    {
+      "id": "es.praes.yo-unreg",
+      "status": "active",
+      "name": "Präsens mit unregelmäßiger yo-Form",
+      "type": "form",
+      "ladder": "form",
+      "level": "A1",
+      "position": 18,
+      "prerequisites": [
+        "es.praes.er-ir"
+      ]
+    },
+    {
+      "id": "es.verb.ir",
+      "status": "active",
+      "name": "ir und a/al",
+      "type": "form",
+      "ladder": "form",
+      "level": "A1",
+      "position": 19,
+      "prerequisites": [
+        "es.praes.ar"
+      ]
+    },
+    {
+      "id": "es.praes.stamm-ue",
+      "status": "active",
+      "name": "Präsens mit Stammwechsel o → ue",
+      "type": "form",
+      "ladder": "form",
+      "level": "A1",
+      "position": 20,
+      "prerequisites": [
+        "es.praes.stamm-ie"
+      ]
+    },
+    {
+      "id": "es.verb.modal-inf",
+      "status": "active",
+      "name": "querer, poder, saber, necesitar + Infinitiv",
+      "type": "syntax",
+      "ladder": "syntax",
+      "level": "A1",
+      "position": 21,
+      "prerequisites": [
+        "es.praes.stamm-ie",
+        "es.praes.stamm-ue"
+      ]
+    },
+    {
+      "id": "es.verb.tener-que",
+      "status": "active",
+      "name": "tener que und hay que + Infinitiv",
+      "type": "syntax",
+      "ladder": "syntax",
+      "level": "A1",
+      "position": 22,
+      "prerequisites": [
+        "es.praes.yo-unreg",
+        "es.verb.modal-inf"
+      ]
+    },
+    {
+      "id": "es.verb.reflexiv",
+      "status": "active",
+      "name": "Reflexive Verben",
+      "type": "form",
+      "ladder": "form",
+      "level": "A1",
+      "position": 23,
+      "prerequisites": [
+        "es.praes.er-ir"
+      ]
+    },
+    {
+      "id": "es.praes.stamm-i",
+      "status": "active",
+      "name": "Präsens mit Stammwechsel e → i",
+      "type": "form",
+      "ladder": "form",
+      "level": "A1",
+      "position": 24,
+      "prerequisites": [
+        "es.praes.stamm-ie"
+      ]
+    },
+    {
+      "id": "es.futur.ir-a",
+      "status": "active",
+      "name": "Nahe Zukunft mit ir a + Infinitiv",
+      "type": "syntax",
+      "ladder": "syntax",
+      "level": "A1",
+      "position": 25,
+      "prerequisites": [
+        "es.verb.ir",
+        "es.verb.modal-inf"
+      ]
+    },
+    {
+      "id": "es.pron.usted",
+      "status": "active",
+      "name": "Höfliche Anrede usted mit der 3. Person",
+      "type": "agreement",
+      "ladder": "agreement",
+      "level": "A1",
+      "position": 26,
+      "prerequisites": [
+        "es.praes.er-ir"
+      ]
+    },
+    {
+      "id": "es.pron.praep",
+      "status": "active",
+      "name": "Pronomen nach Präposition: mí, ti, conmigo, contigo",
+      "type": "form",
+      "ladder": "form",
+      "level": "A1",
+      "position": 27,
+      "prerequisites": [
+        "es.satz.aussage"
+      ]
+    },
+    {
+      "id": "es.neg.doppelt",
+      "status": "active",
+      "name": "Doppelte Verneinung: no … nada/nadie/nunca/ni; nunca auch vor dem Verb ohne no",
+      "type": "syntax",
+      "ladder": "syntax",
+      "level": "A1",
+      "position": 28,
+      "prerequisites": [
+        "es.neg.no"
+      ]
+    },
+    {
+      "id": "es.pron.direkt",
+      "status": "active",
+      "name": "Direkte Objektpronomen lo/la/los/las, me/te/nos vor dem Verb",
+      "type": "syntax",
+      "ladder": "syntax",
+      "level": "A1",
+      "position": 29,
+      "prerequisites": [
+        "es.praes.er-ir"
+      ]
+    },
+    {
+      "id": "es.praep.a-personal",
+      "status": "active",
+      "name": "a vor Personen als direktem Objekt",
+      "type": "syntax",
+      "ladder": "syntax",
+      "level": "A1",
+      "position": 30,
+      "prerequisites": [
+        "es.praes.er-ir"
+      ]
+    },
+    {
+      "id": "es.satz.vergleich",
+      "status": "active",
+      "name": "Vergleich: más/menos … que, tan … como, mejor/peor",
+      "type": "syntax",
+      "ladder": "syntax",
+      "level": "A1",
+      "position": 31,
+      "prerequisites": [
+        "es.adj.kongruenz"
+      ]
+    },
+    {
+      "id": "es.perf.regular",
+      "status": "active",
+      "name": "Perfecto mit regelmäßigem Partizip",
+      "type": "form",
+      "ladder": "form",
+      "level": "A1",
+      "position": 32,
+      "prerequisites": [
+        "es.praes.er-ir"
+      ]
+    },
+    {
+      "id": "es.verb.estar-gerundio",
+      "status": "active",
+      "name": "Verlaufsform estar + Gerundium",
+      "type": "form",
+      "ladder": "form",
+      "level": "A1",
+      "position": 33,
+      "prerequisites": [
+        "es.verb.estar"
+      ]
+    },
+    {
+      "id": "es.pron.indirekt",
+      "status": "active",
+      "name": "Indirekte Objektpronomen le/les, me/te/nos",
+      "type": "syntax",
+      "ladder": "syntax",
+      "level": "A2",
+      "position": 34,
+      "prerequisites": [
+        "es.verb.gustar",
+        "es.pron.direkt"
+      ]
+    },
+    {
+      "id": "es.pron.stellung",
+      "status": "active",
+      "name": "Pronomen bei Infinitiv und Umschreibung (vor dem Verb oder angehängt)",
+      "type": "syntax",
+      "ladder": "syntax",
+      "level": "A2",
+      "position": 35,
+      "prerequisites": [
+        "es.verb.modal-inf",
+        "es.futur.ir-a",
+        "es.pron.direkt"
+      ]
+    },
+    {
+      "id": "es.pron.se-lo",
+      "status": "active",
+      "name": "Zwei Objektpronomen, le wird zu se",
+      "type": "syntax",
+      "ladder": "syntax",
+      "level": "A2",
+      "position": 36,
+      "prerequisites": [
+        "es.pron.indirekt"
+      ]
+    },
+    {
+      "id": "es.satz.inhalt",
+      "status": "active",
+      "name": "Inhaltssatz mit que und indirekte Frage mit si/Fragewort",
+      "type": "syntax",
+      "ladder": "syntax",
+      "level": "A2",
+      "position": 37,
+      "prerequisites": [
+        "es.frage.wort"
+      ]
+    },
+    {
+      "id": "es.satz.kausal-temporal",
+      "status": "active",
+      "name": "Nebensatz mit porque, cuando, aunque im Indikativ",
+      "type": "syntax",
+      "ladder": "syntax",
+      "level": "A2",
+      "position": 38,
+      "prerequisites": [
+        "es.satz.aussage"
+      ]
+    },
+    {
+      "id": "es.satz.si-praes",
+      "status": "active",
+      "name": "Bedingung mit si + Präsens",
+      "type": "syntax",
+      "ladder": "syntax",
+      "level": "A2",
+      "position": 39,
+      "prerequisites": [
+        "es.satz.kausal-temporal"
+      ]
+    },
+    {
+      "id": "es.satz.relativ",
+      "status": "active",
+      "name": "Relativsatz mit que und donde",
+      "type": "syntax",
+      "ladder": "syntax",
+      "level": "A2",
+      "position": 40,
+      "prerequisites": [
+        "es.satz.aussage"
+      ]
+    },
+    {
+      "id": "es.perf.partizip-unreg",
+      "status": "active",
+      "name": "Unregelmäßige Partizipien",
+      "type": "form",
+      "ladder": "form",
+      "level": "A2",
+      "position": 41,
+      "prerequisites": [
+        "es.perf.regular"
+      ]
+    },
+    {
+      "id": "es.indef.regular",
+      "status": "active",
+      "name": "Indefinido, regelmäßig",
+      "type": "form",
+      "ladder": "form",
+      "level": "A2",
+      "position": 42,
+      "prerequisites": [
+        "es.perf.regular"
+      ]
+    },
+    {
+      "id": "es.indef.unreg",
+      "status": "active",
+      "name": "Indefinido, unregelmäßig",
+      "type": "form",
+      "ladder": "form",
+      "level": "A2",
+      "position": 43,
+      "prerequisites": [
+        "es.indef.regular"
+      ]
+    },
+    {
+      "id": "es.indef.perf-kontrast",
+      "status": "active",
+      "name": "Perfecto oder Indefinido (Zeitbezug)",
+      "type": "form",
+      "ladder": "contrast",
+      "level": "A2",
+      "position": 44,
+      "prerequisites": [
+        "es.indef.unreg"
+      ]
+    },
+    {
+      "id": "es.impf",
+      "status": "active",
+      "name": "Imperfecto: Gewohnheit und Beschreibung",
+      "type": "form",
+      "ladder": "form",
+      "level": "A2",
+      "position": 45,
+      "prerequisites": [
+        "es.indef.regular"
+      ]
+    },
+    {
+      "id": "es.impf.kontrast",
+      "status": "active",
+      "name": "Imperfecto oder Indefinido im Erzählen",
+      "type": "form",
+      "ladder": "contrast",
+      "level": "A2",
+      "position": 46,
+      "prerequisites": [
+        "es.indef.unreg",
+        "es.impf"
+      ]
+    },
+    {
+      "id": "es.imperativ.tu",
+      "status": "active",
+      "name": "Bejahter Imperativ tú/vosotros",
+      "type": "form",
+      "ladder": "form",
+      "level": "A2",
+      "position": 47,
+      "prerequisites": [
+        "es.praes.yo-unreg"
+      ]
+    },
+    {
+      "id": "es.imperativ.usted",
+      "status": "active",
+      "name": "Bejahter Imperativ usted/ustedes",
+      "type": "form",
+      "ladder": "form",
+      "level": "A2",
+      "position": 48,
+      "prerequisites": [
+        "es.pron.usted",
+        "es.imperativ.tu"
+      ]
+    },
+    {
+      "id": "es.imperativ.pron",
+      "status": "active",
+      "name": "Pronomen am Imperativ",
+      "type": "syntax",
+      "ladder": "syntax",
+      "level": "A2",
+      "position": 49,
+      "prerequisites": [
+        "es.pron.direkt",
+        "es.imperativ.tu"
+      ]
+    },
+    {
+      "id": "es.verb.ser-estar-adj",
+      "status": "active",
+      "name": "ser oder estar beim Adjektiv",
+      "type": "form",
+      "ladder": "contrast",
+      "level": "A2",
+      "position": 50,
+      "prerequisites": [
+        "es.verb.ser",
+        "es.adj.kongruenz",
+        "es.verb.estar"
+      ]
+    }
+  ]
+}
