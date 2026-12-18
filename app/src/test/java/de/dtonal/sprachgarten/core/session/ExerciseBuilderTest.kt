@@ -137,13 +137,13 @@ class ExerciseBuilderTest {
 
     @Test
     fun `stage 4 shows a usable sentence and avoids the one shown last`() {
-        val first = build(Es.hablar, progress(Es.hablar, 4), lastSentenceIndex = 0) as ExerciseTask.Gap
-        val second = build(Es.hablar, progress(Es.hablar, 4), lastSentenceIndex = 1) as ExerciseTask.Gap
+        val first = build(Es.rojo, progress(Es.rojo, 4), lastSentenceIndex = 0) as ExerciseTask.Gap
+        val second = build(Es.rojo, progress(Es.rojo, 4), lastSentenceIndex = 1) as ExerciseTask.Gap
 
         assertEquals(4, first.finalStage)
         assertEquals(1, first.sentenceIndex)
-        assertEquals("hablo", first.sentence.form)
-        assertEquals("hablar", first.hint)
+        assertEquals("roja", first.sentence.form)
+        assertEquals("rojo", first.hint)
         assertEquals(0, second.sentenceIndex)
     }
 
@@ -168,12 +168,12 @@ class ExerciseBuilderTest {
     @Test
     fun `grades typed answers of stages 3 and 4`() {
         val recall = build(Es.coche, progress(Es.coche, 3))
-        val gap = build(Es.hablar, progress(Es.hablar, 4), lastSentenceIndex = 1)
+        val gap = build(Es.rojo, progress(Es.rojo, 4), lastSentenceIndex = 1)
 
         assertEquals(AnswerResult.CORRECT, builder.grade(recall, "el coche", lexicon).result)
         assertEquals(AnswerResult.OTHER_MATCHING_WORD, builder.grade(recall, "el auto", lexicon).result)
-        assertEquals(AnswerResult.CORRECT, builder.grade(gap, "hablé", lexicon).result)
-        assertEquals(AnswerResult.NEAR_MISS, builder.grade(gap, "hable", lexicon).result)
+        assertEquals(AnswerResult.CORRECT, builder.grade(gap, "rojos", lexicon).result)
+        assertEquals(AnswerResult.NEAR_MISS, builder.grade(gap, "rojso", lexicon).result)
     }
 
     @Test

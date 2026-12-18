@@ -4,12 +4,12 @@ import de.dtonal.sprachgarten.core.learner.AnswerLexicon
 import de.dtonal.sprachgarten.core.learner.ExerciseRules
 import de.dtonal.sprachgarten.core.learner.Grade
 import de.dtonal.sprachgarten.core.learner.LadderRules
+import de.dtonal.sprachgarten.core.model.AnswerCategory
 import de.dtonal.sprachgarten.core.model.AnswerResult
 import de.dtonal.sprachgarten.core.model.EntryProgress
 import de.dtonal.sprachgarten.core.model.ExerciseOccasion
 import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.model.LexiconEntry
-import de.dtonal.sprachgarten.core.model.NearMissCategory
 import de.dtonal.sprachgarten.core.session.Exercise
 import de.dtonal.sprachgarten.core.session.ExerciseBuilder
 import de.dtonal.sprachgarten.core.session.ExerciseTask
@@ -29,7 +29,7 @@ enum class DebugFeedback(
 ) {
     REAL(null),
     CORRECT(Grade.CORRECT),
-    NEAR_MISS(Grade(AnswerResult.NEAR_MISS, setOf(NearMissCategory.TYPO))),
+    NEAR_MISS(Grade(AnswerResult.NEAR_MISS, setOf(AnswerCategory.TYPO))),
     WRONG(Grade.WRONG),
     OTHER_MATCHING_WORD(Grade.OTHER_MATCHING_WORD),
     ;

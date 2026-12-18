@@ -78,6 +78,11 @@
     <string name="training_near_miss_article_missing">Der Artikel fehlt.</string>
     <string name="training_near_miss_article_wrong">Der Artikel stimmt nicht.</string>
     <string name="training_near_miss_lemma_instead_of_form">Gesucht war die Form im Satz, nicht die Grundform.</string>
+    <string name="training_category_form_confusion">Das ist eine andere Form desselben Worts.</string>
+    <string name="training_category_agreement_confusion">Genus oder Zahl passen nicht.</string>
+    <string name="training_category_other_form_of_word">Richtiges Wort, gesucht war aber die Form im Satz.</string>
+    <string name="training_category_word_order">Die Reihenfolge der Wörter stimmt nicht.</string>
+    <string name="training_category_distractor_tile">Ein Wort gehört nicht in den Satz.</string>
     <string name="training_finished_title">Sitzung beendet</string>
     <string name="training_finished_for_today">Fertig für heute: Es gibt gerade nichts mehr zu üben.</string>
     <string name="training_finished_time_up">Die gewählte Zeit ist um.</string>

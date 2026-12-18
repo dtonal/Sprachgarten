@@ -32,6 +32,24 @@ internal interface EntryProgressDao {
     suspend fun countByStatus(): List<StatusCount>
 }
 
+@Dao
+internal interface UnitProgressDao {
+    @Upsert
+    suspend fun upsert(progress: UnitProgressEntity)
+
+    @Query("SELECT * FROM unit_progress WHERE unit_id = :unitId")
+    suspend fun get(unitId: String): UnitProgressEntity?
+
+    @Query("SELECT * FROM unit_progress")
+    suspend fun getAll(): List<UnitProgressEntity>
+
+    @Query("SELECT * FROM unit_progress WHERE status != :excluded AND due_at <= :now ORDER BY due_at")
+    suspend fun due(
+        now: Instant,
+        excluded: LearningStatus = LearningStatus.IGNORED,
+    ): List<UnitProgressEntity>
+}
+
 internal data class StatusCount(
     val status: LearningStatus,
     val count: Int,
@@ -48,8 +66,11 @@ internal interface AnswerLogDao {
     @Query("SELECT * FROM answer_log WHERE answered_at >= :from ORDER BY id")
     suspend fun since(from: Instant): List<AnswerLogEntity>
 
-    @Query("SELECT * FROM answer_log WHERE entry_id = :entryId ORDER BY id")
+    @Query("SELECT * FROM answer_log WHERE entry_id = :entryId AND unit_id IS NULL ORDER BY id")
     suspend fun forEntry(entryId: String): List<AnswerLogEntity>
+
+    @Query("SELECT * FROM answer_log WHERE unit_id = :unitId ORDER BY id")
+    suspend fun forUnit(unitId: String): List<AnswerLogEntity>
 
     @Query("SELECT * FROM answer_log WHERE session_id = :sessionId ORDER BY id")
     suspend fun forSession(sessionId: Long): List<AnswerLogEntity>

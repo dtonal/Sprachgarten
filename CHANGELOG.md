@@ -6,6 +6,8 @@ Jeder Task, der auf dem Gerät etwas spürbar ändert, trägt das unter „Noch 
 
 ## Noch nicht ausgeliefert
 
+- Verben enden in der Wortleiter bei Stufe 3 (Abrufen), außer das Lexikon hat für sie einen Lückensatz mit der Grundform. Verben, die schon auf Stufe 4 standen, bekommen wieder die Übung aus Stufe 3; ihr Lernstand bleibt erhalten. Konjugierte Formen übt die App später in eigenen Grammatik-Übungen (SG-61).
+
 ## 1.2 (Build 3) – 17.12.2026
 
 - Lückensätze zeigen hinter der Lücke die Grundform in Klammern, z. B. „Ayer ___ (hablar) con mi madre.“ So ist klar, welches Wort gesucht ist, auch wenn eine gebeugte Form verlangt wird (SG-46).

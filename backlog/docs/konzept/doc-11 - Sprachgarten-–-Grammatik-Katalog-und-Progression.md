@@ -525,6 +525,14 @@ Zusätzlich zu doc-4 R12 und doc-8 S8 speichert jede Antwort:
 
 Neue Kategorien für „fast richtig“ und „falsch“: `FORM_CONFUSION`, `AGREEMENT_CONFUSION`, `OTHER_FORM_OF_WORD`, `WORD_ORDER`, `DISTRACTOR_TILE`. Bisher hatte nur „fast richtig“ Kategorien (doc-4 R1); ab `rulesVersion` 3 kann auch „falsch“ welche haben.
 
+**Umsetzung (SG-61, Entscheidungen des Entwicklers vom 18.12.2026):**
+
+- `answer_log.entry_id` bleibt `NOT NULL`, damit die Migration nur hinzufügt. Antworten zu einer Einheit ohne Wort speichern dort einen leeren Text; die App liest ihn als „kein Eintrag“. Den Lerngegenstand zeigt `unit_id`: gesetzt heißt Einheit.
+- Die Übungsart kennt Auswahl, Tippen, Satzauswahl und Satzpuzzle. „Check“ steht als Anlass im Protokoll (G10.2), die Übungsart ist die der jeweiligen Übung. Ob die Einführungskarte selbst einen Protokolleintrag bekommt (z. B. für ihre Dauer), regelt die Oberfläche (SG-64); bis dahin legt „Verstanden, üben“ nur den Lernstand an.
+- Ein Check wird erst gespeichert, wenn er entschieden ist, mit allen Antworten in einer Transaktion. Nur die letzte, entscheidende Antwort trägt die FSRS-Bewertung (Easy oder Again); ein abgebrochener Check hinterlässt nichts.
+- „Angekommen“ (G8) setzt eine Antwort mit Ergebnis „richtig“ voraus, „fast richtig“ zählt nicht. Ob die Antwort an einem späteren Lerntag liegt (`unitSettledMinLearningDays`), entscheidet `core.session` (SG-63) und übergibt es der Bewertung.
+- Die Antworten zu einer Einheit zählen bei der Abfrage der Antworten eines Eintrags nicht mit, auch wenn sie dessen Eintrags-ID tragen (G14.1).
+
 Typische Auswertungen: häufigste Verwechslungen je Einheit (welche Zeitform mit welcher), Fehlerquote je Stufe und Leiter, Erfolg der Checks und spätere Fehler nach bestandenem Check, Dauer von Karte und Puzzle gegen die Schätzwerte.
 
 ## G15 – Daten im Lexikon

@@ -5,6 +5,7 @@ import de.dtonal.sprachgarten.core.model.EntryProgress
 import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.model.NewWordDosage
 import de.dtonal.sprachgarten.core.model.SessionRecord
+import de.dtonal.sprachgarten.core.model.UnitProgress
 import java.time.Instant
 
 /** Learning progress per entry (doc-3 E11) and recording of answers. */
@@ -34,6 +35,31 @@ interface LearningProgressRepository {
     ): AnswerRecord
 }
 
+/** Learning progress per grammar unit (doc-11 G8) and recording of answers to units. */
+interface UnitProgressRepository {
+    /** Progress of [unitId], or null if the unit is not unlocked yet (doc-11 G8). */
+    suspend fun progress(unitId: String): UnitProgress?
+
+    suspend fun allProgress(): List<UnitProgress>
+
+    /** Units due at [now], earliest due first, without ignored ones (doc-11 G13.4). */
+    suspend fun due(now: Instant): List<UnitProgress>
+
+    /** Stores the progress of a unit unlocked with its intro card (doc-11 G10.1); fails if it exists. */
+    suspend fun unlock(progress: UnitProgress)
+
+    /**
+     * Stores the new [progress] of a unit and appends [answers] to the answer log in one
+     * transaction (doc-8 S6). Usually one answer; a check stores all its answers at once when it is
+     * decided (doc-11 G10.2), so an interrupted check leaves nothing behind. Returns [answers] with
+     * their database ids.
+     */
+    suspend fun recordAnswers(
+        progress: UnitProgress,
+        answers: List<AnswerRecord>,
+    ): List<AnswerRecord>
+}
+
 /** Read access to the append-only answer log (doc-4 R12). Answers are written by [LearningProgressRepository.recordAnswer]. */
 interface AnswerLogRepository {
     /** The newest [limit] answers, newest first (doc-8 S4.1). */
@@ -42,8 +68,14 @@ interface AnswerLogRepository {
     /** Answers given at or after [from], oldest first (e.g. one learning day, doc-8 S4.3). */
     suspend fun since(from: Instant): List<AnswerRecord>
 
-    /** All answers to [entryId], oldest first (e.g. to recompute FSRS, doc-3 E10). */
+    /**
+     * All word ladder answers to [entryId], oldest first (e.g. to recompute FSRS, doc-3 E10). Answers
+     * to a unit that practised the word do not count for it (doc-11 G14.1).
+     */
     suspend fun forEntry(entryId: String): List<AnswerRecord>
+
+    /** All answers to grammar unit [unitId], oldest first (doc-11 G9.4, G14.5). */
+    suspend fun forUnit(unitId: String): List<AnswerRecord>
 
     suspend fun forSession(sessionId: Long): List<AnswerRecord>
 }

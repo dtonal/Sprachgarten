@@ -84,6 +84,8 @@ internal object Es {
             examples =
                 listOf(
                     ExampleSentence("Mi padre [[trabaja]] en un banco.", "Mein Vater arbeitet in einer Bank."),
+                    // The infinitive sentence gives the verb stage 4 on the word ladder (doc-11 G11.4).
+                    ExampleSentence("Hoy no quiero [[trabajar]].", "Heute will ich nicht arbeiten."),
                 ),
         )
     val hablar =
@@ -150,6 +152,20 @@ internal object Es {
             PartOfSpeech.NOUN,
             listOf("der Student / die Studentin"),
             genders = listOf(Gender.MASCULINE, Gender.FEMININE),
+        )
+
+    /** Not in [all]: an adjective with two gap sentences whose forms differ from the lemma. */
+    val rojo =
+        word(
+            "es-000016",
+            "rojo",
+            PartOfSpeech.ADJECTIVE,
+            listOf("rot"),
+            examples =
+                listOf(
+                    ExampleSentence("Tengo dos coches [[rojos]].", "Ich habe zwei rote Autos."),
+                    ExampleSentence("La casa es [[roja]].", "Das Haus ist rot."),
+                ),
         )
     val all =
         listOf(

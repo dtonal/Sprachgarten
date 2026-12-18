@@ -1,13 +1,15 @@
 package de.dtonal.sprachgarten.core.learner
 
 import de.dtonal.sprachgarten.core.data.learner.LearningProgressRepository
+import de.dtonal.sprachgarten.core.model.AnswerCategory
 import de.dtonal.sprachgarten.core.model.AnswerRecord
 import de.dtonal.sprachgarten.core.model.AnswerResult
 import de.dtonal.sprachgarten.core.model.EntryProgress
+import de.dtonal.sprachgarten.core.model.ExerciseKind
 import de.dtonal.sprachgarten.core.model.ExerciseOccasion
 import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.model.ListeningMode
-import de.dtonal.sprachgarten.core.model.NearMissCategory
+import de.dtonal.sprachgarten.core.model.SentenceSource
 import de.dtonal.sprachgarten.core.srs.FsrsScheduler
 import de.dtonal.sprachgarten.core.srs.Rating
 import kotlinx.coroutines.test.runTest
@@ -56,7 +58,25 @@ class AnswerRecorderTest {
             assertEquals(progress.card.stability, record.stabilityAfter)
             assertEquals(7, record.rulesVersion)
             assertEquals(listOf(4L, 1_800L), listOf(record.sessionId, record.responseTimeMillis))
-            assertEquals(ExerciseOccasion.NEW_WORD to 1, record.occasion to record.newWordContact)
+            assertEquals(ExerciseOccasion.NEW_WORD to 1, record.occasion to record.contact)
+            assertEquals(ExerciseKind.CHOICE, record.exerciseKind)
+            assertNull(record.unitId)
+            assertNull(record.sentenceSource)
+        }
+
+    @Test
+    fun `typed answers and gap sentences are logged with kind and source (doc-11 G14_5)`() =
+        runTest {
+            recorder.record(answer(Grade.CORRECT))
+            val otherForm = Grade(AnswerResult.NEAR_MISS, setOf(AnswerCategory.OTHER_FORM_OF_WORD), "pres.1sg")
+            val (record, _) =
+                recorder.record(
+                    answer(otherForm, exerciseStage = 3, answeredAt = NOW.plusSeconds(60)).copy(sentenceIndex = 1),
+                )
+
+            assertEquals(ExerciseKind.TYPING, record.exerciseKind)
+            assertEquals(SentenceSource.ENTRY_EXAMPLE to 1, record.sentenceSource to record.sentenceIndex)
+            assertEquals("pres.1sg", record.givenCell)
         }
 
     @Test
@@ -82,7 +102,7 @@ class AnswerRecorderTest {
     fun `every answer updates progress and appends to the log`() =
         runTest {
             recorder.record(answer(Grade.CORRECT))
-            val nearMiss = Grade(AnswerResult.NEAR_MISS, setOf(NearMissCategory.ARTICLE_MISSING))
+            val nearMiss = Grade(AnswerResult.NEAR_MISS, setOf(AnswerCategory.ARTICLE_MISSING))
             val (record, progress) =
                 recorder.record(
                     answer(nearMiss, exerciseStage = 2, answeredAt = NOW.plusSeconds(60)),
@@ -92,7 +112,7 @@ class AnswerRecorderTest {
             assertEquals(2, record.stageBefore)
             assertEquals(3, progress.stage)
             assertEquals(Rating.HARD, record.rating)
-            assertEquals(setOf(NearMissCategory.ARTICLE_MISSING), record.nearMissCategories)
+            assertEquals(setOf(AnswerCategory.ARTICLE_MISSING), record.categories)
             assertEquals(progress, repository.progress(Es.casa.id))
         }
 

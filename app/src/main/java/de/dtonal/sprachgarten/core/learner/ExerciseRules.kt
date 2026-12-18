@@ -2,11 +2,12 @@ package de.dtonal.sprachgarten.core.learner
 
 import de.dtonal.sprachgarten.core.model.ExampleSentence
 import de.dtonal.sprachgarten.core.model.LexiconEntry
+import de.dtonal.sprachgarten.core.model.PartOfSpeech
 import de.dtonal.sprachgarten.lang.api.LanguageModule
 import javax.inject.Inject
 import kotlin.random.Random
 
-/** Final stage of an entry and choice of the gap sentence (doc-4 R2, R8.1, R10). */
+/** Final stage of an entry and choice of the gap sentence (doc-4 R2, R8.1, R10, doc-11 G11.4). */
 class ExerciseRules
     @Inject
     constructor(
@@ -22,20 +23,41 @@ class ExerciseRules
             language: LanguageModule,
         ): List<Int> = entry.examples.indices.filter { isUsable(entry.examples[it], language) }
 
-        /** Final stage: the highest stage, or one below it without a usable sentence (R2, R10). */
+        /**
+         * Indices of the sentences of [entry] for the gap exercise of the word ladder: the usable ones
+         * (R8.1), for a verb only those whose marked form is its infinitive, the lemma or an
+         * alternative (doc-11 G11.4). Sentences with a conjugated verb serve the form units.
+         */
+        fun gapSentences(
+            entry: LexiconEntry,
+            language: LanguageModule,
+        ): List<Int> {
+            val usable = usableSentences(entry, language)
+            if (entry.partOfSpeech != PartOfSpeech.VERB) return usable
+            val lemmaForms = AnswerLexicon.lemmaForms(entry, language)
+            return usable.filter {
+                TextNormalizer.normalize(entry.examples[it].form, language, entry.partOfSpeech) in lemmaForms
+            }
+        }
+
+        /**
+         * Final stage: the highest stage if the entry has a gap sentence, otherwise one below it
+         * (R2, R10); for a verb without an infinitive sentence `verbFinalStageWithoutInfinitiveSentence`
+         * (doc-11 G11.4).
+         */
         fun finalStage(
             entry: LexiconEntry,
             language: LanguageModule,
         ): Int =
-            if (usableSentences(entry, language).isEmpty()) {
-                (rules.maxStage - 1).coerceAtLeast(rules.minStage)
-            } else {
-                rules.maxStage
+            when {
+                gapSentences(entry, language).isNotEmpty() -> rules.maxStage
+                entry.partOfSpeech == PartOfSpeech.VERB -> rules.verbFinalStageWithoutInfinitiveSentence
+                else -> (rules.maxStage - 1).coerceAtLeast(rules.minStage)
             }
 
         /**
-         * Picks a usable sentence at random, if possible not [lastIndex], the one shown last in this
-         * session (R8.1). Null if the entry has no usable sentence.
+         * Picks a gap sentence ([gapSentences]) at random, if possible not [lastIndex], the one shown
+         * last in this session (R8.1). Null if the entry has none.
          */
         fun pickSentence(
             entry: LexiconEntry,
@@ -43,7 +65,7 @@ class ExerciseRules
             lastIndex: Int?,
             random: Random = Random.Default,
         ): Int? {
-            val usable = usableSentences(entry, language)
+            val usable = gapSentences(entry, language)
             val candidates = usable.filter { it != lastIndex }.ifEmpty { usable }
             return if (candidates.isEmpty()) null else candidates.random(random)
         }

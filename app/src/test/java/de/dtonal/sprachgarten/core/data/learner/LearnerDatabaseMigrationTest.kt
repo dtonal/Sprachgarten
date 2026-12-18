@@ -61,15 +61,23 @@ internal class LearnerDatabaseMigrationTest {
             insertMarkerAnswer(name)
 
             val database = openWithRoom(name)
-            // Columns added later (e.g. listening_mode, SG-51) are null for answers logged before.
+            // Columns added later (listening_mode, SG-51; unit columns, SG-61) are null for answers logged before.
             val markerKept =
                 database.openHelper.writableDatabase
                     .query(
-                        "SELECT COUNT(*) FROM answer_log WHERE entry_id = '$MARKER_ENTRY' AND listening_mode IS NULL",
+                        "SELECT COUNT(*) FROM answer_log WHERE entry_id = '$MARKER_ENTRY' AND listening_mode IS NULL " +
+                            "AND unit_id IS NULL AND exercise_kind IS NULL AND sentence_source IS NULL " +
+                            "AND expected_cell IS NULL AND given_cell IS NULL",
                     ).use { cursor -> cursor.moveToFirst() && cursor.getInt(0) == 1 }
+            val markerProgressKept =
+                database.openHelper.writableDatabase
+                    .query("SELECT COUNT(*) FROM entry_progress WHERE entry_id = '$MARKER_ENTRY' AND stage = 4")
+                    .use { cursor -> cursor.moveToFirst() && cursor.getInt(0) == 1 }
             database.close()
 
             assertTrue("Answers from schema version $version are lost", markerKept)
+            // doc-11 G16.3: the stored stage stays as it is, even for a verb whose final stage is now 3.
+            assertTrue("Progress from schema version $version is lost or changed", markerProgressKept)
         }
     }
 
@@ -114,7 +122,7 @@ internal class LearnerDatabaseMigrationTest {
     }
 
     /**
-     * Inserts one answer with the columns of schema version 1. A migration may add columns (with
+     * Inserts one answer and one progress on stage 4 with the columns of schema version 1. A migration may add columns (with
      * defaults) but must keep these, so the insert stays valid for every later version.
      */
     private fun insertMarkerAnswer(name: String) {
@@ -125,6 +133,13 @@ internal class LearnerDatabaseMigrationTest {
                     result, near_miss_categories, response_time_millis, rating, stage_before, stage_after,
                     stability_after, rules_version, occasion, new_word_contact)
                 VALUES ('$MARKER_ENTRY', NULL, 0, 1, NULL, '', 'CORRECT', '', 0, 'GOOD', NULL, 2, 1.0, 1, 'NEW_WORD', 1)
+                """.trimIndent(),
+            )
+            db.execSQL(
+                """
+                INSERT INTO entry_progress (entry_id, stage, status, fsrs_state, fsrs_step, stability, difficulty,
+                    due_at, last_review_at)
+                VALUES ('$MARKER_ENTRY', 4, 'MASTERED', 'REVIEW', NULL, 30.0, 5.0, 0, 0)
                 """.trimIndent(),
             )
         }

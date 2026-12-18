@@ -33,8 +33,9 @@ class DebugExercisesTest {
 
     @Test
     fun `stage 4 only asks entries with a usable sentence`() {
-        // ¿qué tal? has a sentence, but it is the whole phrase and so not usable (doc-4 R8.1).
-        assertEquals(listOf(Es.trabajar, Es.hablar, Es.tenerGanas), exercises.candidates(Es.all, 4, language))
+        // ¿qué tal? has a sentence, but it is the whole phrase and so not usable (doc-4 R8.1). hablar
+        // has only sentences with a conjugated form and ends on stage 3 (doc-11 G11.4).
+        assertEquals(listOf(Es.trabajar, Es.tenerGanas), exercises.candidates(Es.all, 4, language))
     }
 
     @Test(expected = IllegalArgumentException::class)
@@ -64,7 +65,7 @@ class DebugExercisesTest {
     fun `build asks the chosen stage, also for an entry never learned`() {
         val listen = exercises.build(Es.casa, 2, language, Es.all, speechAvailable = true, random = Random(1))
         val recall = exercises.build(Es.casa, 3, language, Es.all, speechAvailable = true, random = Random(1))
-        val gap = exercises.build(Es.hablar, 4, language, Es.all, speechAvailable = true, random = Random(1))
+        val gap = exercises.build(Es.trabajar, 4, language, Es.all, speechAvailable = true, random = Random(1))
 
         assertEquals(2, listen.stage)
         assertTrue((listen as ExerciseTask.Choice).audioOnly)

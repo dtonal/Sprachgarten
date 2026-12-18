@@ -51,7 +51,7 @@ internal fun answer(
     sentenceIndex = null,
     input = "x",
     result = result,
-    nearMissCategories = emptySet(),
+    categories = emptySet(),
     responseTimeMillis = 2_000,
     rating = null,
     stageBefore = stageBefore,
@@ -59,7 +59,7 @@ internal fun answer(
     stabilityAfter = null,
     rulesVersion = 1,
     occasion = if (stageBefore == null) ExerciseOccasion.NEW_WORD else ExerciseOccasion.DUE,
-    newWordContact = if (stageBefore == null) 1 else null,
+    contact = if (stageBefore == null) 1 else null,
     listeningMode = null,
 )
 
@@ -140,7 +140,9 @@ internal class FakeAnswerLog(
 
     override suspend fun since(from: Instant) = progress.log.filter { !it.answeredAt.isBefore(from) }
 
-    override suspend fun forEntry(entryId: String) = progress.log.filter { it.entryId == entryId }
+    override suspend fun forEntry(entryId: String) = progress.log.filter { it.entryId == entryId && it.unitId == null }
+
+    override suspend fun forUnit(unitId: String) = progress.log.filter { it.unitId == unitId }
 
     override suspend fun forSession(sessionId: Long) = progress.log.filter { it.sessionId == sessionId }
 }
