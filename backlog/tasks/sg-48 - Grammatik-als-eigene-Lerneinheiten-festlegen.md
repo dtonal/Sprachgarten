@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T06:27:48Z'
-updated_date: '2026-12-18T07:05:40Z'
+updated_date: '2026-12-18T07:07:56Z'
 labels:
   - konzept
   - lernlogik
@@ -111,6 +111,42 @@ Skizze aus dem ursprünglichen Vorschlag für die Konjugation, im Spike zu prüf
 - doc-4 (Endstufe der Verben, Ersatzübung, Sichtbarkeit, OTHER_FORM_OF_WORD, rulesVersion 3, Protokoll), doc-7 (neuer Abschnitt F10 Formatversion 2 mit Katalog- und Grammatik-Datei und Prüfregeln P10-P15), doc-8 (Einheiten in Planung, Trefferquote, Zusammenfassung, Sitzungsdaten, Konfiguration) und doc-3 E11 (Ergänzung) verweisen auf doc-11.
 - Umsetzungs-Tasks SG-57 bis SG-65 in m-2 auf main angelegt (Commit auf main); SG-34 hängt jetzt von SG-57 und SG-59 statt von SG-48 ab; Notizen in SG-34 und SG-41.
 - DoD #1-#4 entfallen: reine Dokumentation, kein App-Code, keine UI. DoD #6 geprüft: keine privaten Informationen, keine Lexikon-Inhalte (Beispiele selbst formuliert).
+
+### Review SG-48 (Projektmanager, 2026-12-18)
+
+Geprüft: Branch sg-48-grammatik-einheiten, Stand 9d2b56d
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | entfällt |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | Hinweis |
+| K8 Kein Scope Creep | Hinweis |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | entfällt |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K7: Endstufe der Verben uneinheitlich formuliert. doc-4 R2 (Absatz „Verben (ab rulesVersion 3)“) verlangt für Endstufe 4 einen „brauchbaren“ Satz mit Infinitiv, doc-11 G11.4 (Zeile 380) einen „sichtbaren“. Hängt die Endstufe an der Sichtbarkeit, ändert sie sich mit jeder Freischaltung; das widerspricht G11.4 Punkt 3 („Die Endstufe ändert sich dadurch nicht“) und der wirksamen Stufe in G16.3. Vermutlich ist „brauchbar“ gemeint; vor SG-62 vereinheitlichen.
+- K7: Gegenprüfung mit möglichem Fehlalarm. G12.1 Punkt 3 erkennt Artikel aus festen Listen (el, la, los, las ...), und `es.nomen.genus-artikel` sowie `es.nomen.plural` sind in G12.2 streng (Bau bricht ab). la/los/las sind aber auch direkte Objektpronomen (G3 Nr. 29, Beispiel „Lo compro mañana“). Ein Satz wie „La compro mañana.“ ohne Artikel-Kennzeichnung würde als Fehler gewertet. Die Begründung in G12.2 nennt die Mehrdeutigkeit von lo, regelt sie für die strengen Artikel-Einheiten aber nicht. Für SG-58 klären.
+- K7: Stoff für Kongruenz-Einheiten. G9.2 nennt für Kongruenz Stufe 2 „Formtabellen bekannter Wörter“, G13.2 verlangt bekannte Wörter (unitMinKnownWords) aber nur für die Leiter „Form“. Eine Kongruenz-Einheit könnte so ohne bekannte Wörter freigeschaltet werden und auf Stufe 2 keinen Stoff haben (dann greift nur die Ersatzregel aus G9.2).
+- K7: Status „ignoriert“ bei Einheiten offen. G8 übernimmt die Status aus doc-4 R5 einschließlich „ignoriert“, regelt aber nicht, wie eine Einheit ignoriert wird und ob eine ignorierte, nie angekommene Einheit ihre Nachfolger (G13.1 Bedingung 2) dauerhaft sperrt.
+- K8: Eigene Ergänzung über die Entscheidungen des Entwicklers hinaus: Kontrast-Einheiten mit Endstufe 2 und eigener Leiter „Kontrast“ (doc-11 G9.1, G17 unitFinalStage, doc-7 F10 Feld ladder). In den Notizen offen als „zur Prüfung durch den Entwickler“ genannt; der Entwickler sollte sie beim Merge bewusst abnehmen.
+- K10: Umsetzungs-Tasks SG-57 bis SG-65 und die Notizen in SG-34 und SG-41 liegen korrekt auf main (Commit 814d125, lokal geprüft mit git log main), nicht im Branch. Ob 814d125 schon gepusht ist, war mit den zulässigen Befehlen nicht prüfbar; nur Information.
+- K7 (Kleinigkeit): doc-8 S4.1, die neue Aufzählung „Antworten im Check ...“ folgt auf einen Punkt mit abschließendem Satzpunkt, die übrigen Unterpunkte enden mit Komma.
+
+REVIEW-ERGEBNIS: BESTANDEN
+
+2026-12-18 Nach dem Review: K7-Hinweise behoben: Endstufe der Verben hängt an einem brauchbaren (nicht sichtbaren) Infinitiv-Satz (doc-11 G11.4, jetzt gleich mit doc-4 R2); la/los/las vor einer Verbform zählen in der Gegenprüfung nicht als Artikel (G12.1); Stoff-Bedingung mit bekannten Wörtern gilt auch für Kongruenz (G13.2); Status ignoriert für Einheiten reserviert ohne Bedienung (G8); Zeichensetzung in doc-8 S4.1. Offen zur Abnahme durch den Entwickler: Kontrast-Leiter (K8). Task-Commit 814d125 auf main ist gepusht.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

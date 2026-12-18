@@ -253,6 +253,7 @@ Pro Einheit und Lerner führt die Lerner-DB, analog zum Eintrag (doc-3 E11):
 | angekommen am | Zeitpunkt, zu dem die Einheit angekommen ist; danach unverändert |
 
 - **Unbekannt** heißt: kein Lernstand, also nicht freigeschaltet. Gespeichert wird der Status wie bei Einträgen nicht.
+- **Ignoriert** bleibt wie bei Einträgen reserviert (doc-4 R5): Es gibt keine Bedienung dafür, und die App setzt den Status nicht selbst. Wird er später eingeführt, ist mit ihm zu regeln, ob eine ignorierte Einheit ihre Nachfolger sperrt (G13.1).
 - **Sitzt** gilt wie bei Einträgen: Stufe = Endstufe und FSRS-Stabilität ≥ 21 Tage (`masteredMinStabilityDays`).
 - **Angekommen** ist ein einmaliges Ereignis. Fällt die Einheit später zurück, bleibt sie angekommen; ihre Wiederholung regelt FSRS. So wird eine Einheit, die neue Einheiten schon getragen hat, nicht nachträglich zur Sperre.
 - **Ein Lernstand je Einheit:** Eine Einheit hat viele Übungsgegenstände (Verben, Personen, Sätze). Ihr Wissen wird trotzdem als ein Stand geführt, weil das Muster gelernt wird, nicht die einzelne Form. Welche Form oder welcher Satz drankommt, wählt die App bei jeder Übung neu (G9.4).
@@ -377,7 +378,7 @@ Feste Wendungen sind Vokabeln ohne Einheit und werden als Ganzes gelernt (Entsch
 
 ### G11.4 Folgen für die Wortleiter
 
-- **Verben:** Die Wortleiter endet bei Stufe 3 (Entscheidung des Entwicklers vom 17.12.2026). Ausnahme: Hat das Verb einen sichtbaren Beispielsatz, dessen markierte Form der Infinitiv ist (Lemma oder Alternative), ist seine Endstufe 4. Sätze mit konjugierter Form dienen den Form-Einheiten (G9.2).
+- **Verben:** Die Wortleiter endet bei Stufe 3 (Entscheidung des Entwicklers vom 17.12.2026). Ausnahme: Hat das Verb einen brauchbaren Beispielsatz (doc-4 R8.1), dessen markierte Form der Infinitiv ist (Lemma oder Alternative), ist seine Endstufe 4. Sätze mit konjugierter Form dienen den Form-Einheiten (G9.2).
 - **Andere Wörter und Wendungen:** Endstufe 4 wie bisher, wenn das Lexikon einen brauchbaren Satz hat (doc-4 R2, R8.1).
 - **Stufe 4 ohne sichtbaren Satz:** Steht ein Eintrag auf Stufe 4, aber keiner seiner brauchbaren Sätze ist sichtbar, zeigt die App die Übung aus Stufe 3 und bewertet sie wie Stufe 4, analog zur Hörübung ohne Ton (doc-4 R2). Die Endstufe ändert sich dadurch nicht, ein „sitzt“ bleibt also stabil, wenn später Einheiten dazukommen.
 - Die Stufen 1–3 brauchen keinen Satz. Das Wortlernen läuft deshalb vom ersten Tag an ungebremst, auch wenn noch kaum Sätze sichtbar sind.
@@ -392,7 +393,7 @@ Das Werkzeug zerlegt den Satz in Wörter, nimmt feste Wendungen aus (G11.3) und 
 
 1. **Formen aus den Formtabellen** aller Einträge (G15), auch Formen aus zwei Wörtern (*he hablado*, *me ducho*). Jede gefundene Form liefert die Einheiten ihrer Zelle. Gehört ein Wort zu mehreren Zellen mit unterschiedlichen Einheiten (*hablamos*: Präsens oder Indefinido), muss mindestens eine dieser Einheiten in der Liste stehen.
 2. **Signalwörter und Satzzeichen**, z. B. `¿…?` (Frage; mit Fragewort am Anfang `es.frage.wort`, sonst `es.frage.janein`), *no* vor einem Verb, *nada/nadie/nunca/ni*, *hay*, *más/menos … que*, *usted*, Formen von *ir a* + Infinitiv, *tener que/hay que* + Infinitiv, *estar* + Gerundium.
-3. **Artikel und Begleiter** aus festen Listen (*el, la, un, una*; *los, las, unos, unas*; Possessiva, Demonstrativa, Mengenwörter).
+3. **Artikel und Begleiter** aus festen Listen (*el, la, un, una*; *los, las, unos, unas*; Possessiva, Demonstrativa, Mengenwörter). *la, los, las* direkt vor einer Verbform aus einer Formtabelle gelten nicht als Artikel, sondern als Kandidat für `es.pron.direkt` (Hinweis), damit *La compro mañana.* keinen Fehler bei den Artikel-Einheiten auslöst.
 
 ### G12.2 Strenge und Hinweise
 
@@ -426,7 +427,7 @@ Fehlt einer Einheit der Stoff, wird sie übersprungen; die Reihenfolge darf von 
 
 Eine Einheit ist freischaltbar, wenn jede Stufe ihrer Leiter Stoff hat (G9.2):
 
-- **Form:** mindestens 3 bekannte Wörter mit Zellen der Einheit (`unitMinKnownWords`), bei Einheiten mit weniger Wörtern (z. B. `es.verb.ser`) alle. **Bekannt** ist ein Wort ab Stufe 2 (`unitKnownWordMinStage`), also wenn es schon einmal erkannt wurde.
+- **Form und Kongruenz:** mindestens 3 bekannte Wörter mit Zellen der Einheit (`unitMinKnownWords`), bei Einheiten mit weniger Wörtern (z. B. `es.verb.ser`) alle. **Bekannt** ist ein Wort ab Stufe 2 (`unitKnownWordMinStage`), also wenn es schon einmal erkannt wurde.
 - **Alle Leitern:** mindestens 5 Sätze für die Stufen mit Satz (`unitMinSentences`), Sätze je Einheit eingeschlossen. Gezählt werden Sätze, die nach der Freischaltung dieser Einheit sichtbar wären.
 
 **Begründung:** Ohne bekannte Verben ist eine Konjugation nicht übbar (Entscheidung des Entwicklers vom 17.12.2026: „nur Verben, die der Lernende schon kennt“). Stufe 2 statt 3 als Grenze verhindert, dass die Grammatik am Anfang zu lange auf das Wortlernen wartet.
