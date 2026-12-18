@@ -145,7 +145,7 @@ Jeder Task läuft auf einem eigenen Branch in einem eigenen Git-Worktree und end
 7. **Aufräumen** nach dem Merge (SG-67): Den Branch räumt Claude Code auf, den Worktree-Ordner der Entwickler per Hand, wann es ihm passt, auch gesammelt für mehrere Tasks. Claude Code löscht keine Worktree-Ordner und ruft `git worktree remove` nicht auf. Ein Worktree, der noch liegt, stört nicht: Der nächste Task zweigt von `main` in einem eigenen Worktree ab.
    Branch aufräumen (Claude Code, mit `git -C`, damit die Sitzung den Ordner nicht wechseln muss):
    ```
-   git -C ../Sprachgarten-worktrees/<branch> switch --detach
+   git -C <Hauptordner>/../Sprachgarten-worktrees/<branch> switch --detach
    git -C <Hauptordner> branch -D <branch>
    git -C <Hauptordner> pull --ff-only
    git -C <Hauptordner> fetch --prune
