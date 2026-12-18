@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-18T07:03:44Z'
-updated_date: '2026-12-18T09:04:44Z'
+updated_date: '2026-12-18T09:06:55Z'
 labels:
   - lexikon
   - lernlogik
@@ -82,6 +82,37 @@ Umsetzung (18.12.2026):
 - Prüfungen: assembleDebug, testDebugUnitTest, spotlessCheck, lint (nur bestehende Versions-Hinweise), python -m unittest discover -s tools/lexicon (101 Tests), connectedDebugAndroidTest (4 Tests grün). Emulator: App startet mit dem neuen Testlexikon, Sitzung beginnt (Screenshot außerhalb des Repos). Dafür musste eine Sprachgarten-Installation mit anderer Signatur vom Emulator deinstalliert werden (mit Zustimmung des Entwicklers).
 - DoD 4: keine UI-Änderung; Startprüfung im Emulator trotzdem gemacht.
 - CHANGELOG: entfällt, auf dem Gerät nicht spürbar (Lexikon-Schema kommt erst mit der gemeinsamen Auslieferung, doc-11 G16.4).
+
+### Review SG-57 (Projektmanager, 2026-12-18)
+
+Geprüft: Branch sg-57-format-v2-grammatik, Stand bd988af
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | Hinweis |
+| K5 Tests für Fachlogik | Hinweis |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K4: `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` im Worktree: BUILD SUCCESSFUL. Die Werkzeug-Tests konnte der Reviewer nicht selbst grün sehen: Der Bash-Wächter lässt nur `python -m unittest discover -s tools/lexicon` zu, nicht den Interpreter aus der venv; das System-Python hat kein `jsonschema` und bricht mit `ModuleNotFoundError` ab (Umgebungsproblem, kein Befund am Code). Die Notizen nennen 101 grüne Werkzeug-Tests; die CI führt sie beim PR erneut aus, ihr Ergebnis vor dem Merge ansehen.
+- K5: `Marking.find` (core/model/Marking.kt) hat einen neuen Fehlerpfad „Unclosed marking“ (z. B. `Ayer [[hablé.`), den weder `UnitSentenceTest` noch `ExampleSentenceTest` abdeckt. Verhalten bleibt eine IllegalArgumentException wie zuvor; reiner Randfall-Hinweis.
+- K13: `upgrade_format.py` Zeilen 41-42: Zwischen `os.replace(path, copy)` und `os.replace(temporary, path)` fehlt bei einem Fehler im zweiten Schritt (z. B. Datei durch Sync gesperrt) die Datei `es.json`; ein erneuter Lauf verweigert dann wegen der vorhandenen `es.v1.json`. Daten gehen nicht verloren (alte Datei als .v1.json, neue als .tmp), Wiederherstellung ist Handarbeit. Nur Robustheit, kein Entscheidungsbedarf.
+- K13: Sonst ohne Befund gelesen: grammar.py (P10, P14 inkl. Abgleich mit der vorigen App-Datei, P15, Felder je Leiter, Formtabellen), upgrade.py, database.py (read_previous liest Schema-2-Dateien ohne Einheiten-Tabellen korrekt, Grammatikprüfung erst nach fehlerfreier Formatprüfung, Formtabellen nur für angereicherte Einträge), validate.py, build_db.py, build_raw.py; App: Entities, DAO (alle Zugriffe suspend, Kartenbeispiele per @Transaction), Mapper, Repository (Chunking wie bisher), Domänenmodell. Mehrfach-Markierungen schließt zusätzlich das Schema grammar-v1 aus, ein Absturz beim Lesen der Sätze ist damit nicht zu erwarten.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
