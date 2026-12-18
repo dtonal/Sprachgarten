@@ -171,6 +171,8 @@ Zusätzlich speichert die Lerner-DB (ergänzt mit SG-21):
 
 Der Status „unbekannt“ wird nicht gespeichert: Ein Eintrag ohne Lernstand ist unbekannt.
 
+**Ergänzung (SG-48, 18.12.2026):** Grammatik-Einheiten sind eigene Lerngegenstände mit einem Lernstand derselben Art (Stufe, ein FSRS-Stand, Status) in einer eigenen Tabelle der Lerner-DB. Jede Antwort ändert genau einen Lernstand. Einzelheiten in doc-11 G8 und G14.
+
 **Begründung für das Antwortprotokoll:** Die FSRS-Parameter sollen optimiert werden, sobald genug eigene Daten vorliegen (E10), und die Regeln aus doc-4 und doc-8 sollen nach den ersten Wochen anhand echter Antworten nachjustiert werden. Beides braucht jede einzelne Antwort; was nicht von Anfang an protokolliert wird, lässt sich später nicht nachholen.
 
 **Begründung:** Ein Stand pro Eintrag hält Modell und Sitzungsplanung einfach. Eine Trennung nach rezeptiv/produktiv wird erst mit Stufe 5 und Gesprächen relevant und lässt sich dann ergänzen.

@@ -9,9 +9,11 @@ tags:
 ---
 # Sprachgarten – Grammatik-Katalog und Progression
 
-*Ergebnis von SG-54 · Grundlage: doc-1 (5, 8.6, 10), doc-2 (2, 5), doc-6, doc-8 · Status: Katalog für Spanisch bis A2 entschieden (18.12.2026); SG-48 schreibt dieses Dokument mit dem Modell der Lerneinheiten fort*
+*Ergebnis von SG-54 (G1–G7) und SG-48 (G8–G18) · Grundlage: doc-1 (5, 8.6, 10), doc-2 (2, 5), doc-4, doc-6, doc-7, doc-8 · Status: Katalog für Spanisch bis A2 entschieden (18.12.2026); Modell der Lerneinheiten entschieden als Startstand (18.12.2026), wird nach den ersten Wochen Nutzung nachjustiert*
 
-Bisher lernt die App nur Wörter. Sätze setzen aber Grammatik voraus: Zeitformen, Verneinung, Fragen, Wortstellung, Kongruenz. Die erste Nutzung (SG-28) hat gezeigt, dass Lückensätze Formen verlangten, die nie eingeführt waren (Übergangslösung SG-47). doc-1 und doc-2 sehen Grammatik als eigene Wissenseinheiten mit einem Katalog pro Sprachmodul vor. Dieses Dokument legt den Katalog für Spanisch bis A2 fest: welche Einheiten es gibt, wie sie aufeinander aufbauen und in welcher Reihenfolge sie drankommen. Wie eine Einheit eingeführt, geübt und im Lernermodell geführt wird, legt SG-48 fest.
+Bisher lernt die App nur Wörter. Sätze setzen aber Grammatik voraus: Zeitformen, Verneinung, Fragen, Wortstellung, Kongruenz. Die erste Nutzung (SG-28) hat gezeigt, dass Lückensätze Formen verlangten, die nie eingeführt waren (Übergangslösung SG-47). doc-1 und doc-2 sehen Grammatik als eigene Wissenseinheiten mit einem Katalog pro Sprachmodul vor. Der erste Teil dieses Dokuments (G1–G7) legt den Katalog für Spanisch bis A2 fest: welche Einheiten es gibt, wie sie aufeinander aufbauen und in welcher Reihenfolge sie drankommen. Der zweite Teil (G8–G18) legt fest, wie eine Einheit im Lernermodell geführt, eingeführt, geübt, bewertet und freigeschaltet wird, welche Sätze die App zeigen darf und welche Daten das Lexikon dafür liefert.
+
+Wie in doc-4 und doc-8 sind alle Zahlen Startwerte. Sie stehen als benannte Konfiguration in G17.
 
 Schwedisch ist nicht Teil dieses Dokuments (Entscheidung des Entwicklers, 18.12.2026).
 
@@ -37,13 +39,13 @@ Jede Einheit hat:
 | Voraussetzungen | IDs der Einheiten, die vorher freigeschaltet sein müssen |
 | Beispiel | ein selbst formulierter Satz, der das Muster zeigt |
 
-**Typen:** Der Typ sagt, worin das Muster besteht. Er ist ein Hinweis für SG-48, welche Übungsformen passen (Skizze aus SG-48).
+**Typen:** Der Typ sagt, worin das Muster besteht, und bestimmt die Übungsleiter der Einheit (G9).
 
 - **Form:** die richtige Wortform bilden oder auswählen, z. B. Konjugation, Partizip, Wahl zwischen *ser* und *estar*, Perfecto oder Indefinido. Passende Übungen: Form erkennen, Form bilden, Form im Satz.
 - **Satzbau:** Stellung und Aufbau des Satzes, z. B. Verneinung, Fragen, Stellung der Pronomen, Nebensätze. Passende Übungen: Satzpuzzle, Umformen (doc-1 Abschnitte 8.5 und 8.6).
 - **Kongruenz:** Übereinstimmung in Genus und Numerus, z. B. Artikel, Adjektiv, Possessiv. Passende Übung: im Satz mitprüfen (doc-1 Abschnitt 8.6).
 
-**Stabile IDs:** Sobald der Lernstand Einheiten speichert (SG-48), gelten für ihre IDs dieselben Regeln wie für Eintrags-IDs (doc-7 F4): nie umbenennen, nie neu vergeben. Bis dahin dürfen sich IDs in diesem Dokument noch ändern.
+**Stabile IDs:** Lernstand (G8), Antwortprotokoll (G14) und die Kennzeichnung der Sätze (G11) verweisen auf die IDs. Seit SG-48 gelten für sie deshalb dieselben Regeln wie für Eintrags-IDs (doc-7 F4): nie umbenennen, nie neu vergeben, nie löschen. Eine Einheit, die entfällt, bleibt als veraltet im Katalog; eine neue Einheit bekommt eine neue ID. Die Position in der Progression und der Name dürfen sich ändern.
 
 **Abgrenzung zum Lexikon:** Präpositionen, Konjunktionen und Adverbien in ihrer Grundbedeutung sind Wörter, keine Einheiten (*para* „für“, *porque* „weil“). Eine Einheit entsteht erst, wo ein Muster über das einzelne Wort hinausgeht, z. B. der Nebensatz mit *porque* oder das *a* vor Personen als Objekt.
 
@@ -126,7 +128,7 @@ Wie in doc-6 gilt: Werden später weitere Quellen herangezogen, kommen sie mit L
 
 - Futur, Konditional, Plusquamperfekt und alle Formen des Subjunktivs: im Referenzinventar erst ab B1. Damit entfällt auch der verneinte Imperativ, der den Subjunktiv braucht.
 - *por* und *para* sowie andere Präpositionen: Wörter im Lexikon, keine Einheiten (G1). Eine Einheit zum Unterschied *por*/*para* kann mit B1 dazukommen.
-- Ausrufe mit *¡Qué …!*, Uhrzeit, Datum und Wetter (*hace frío*): feste Wendungen. Wie sie behandelt werden, ist eine offene Frage für SG-48 (G7).
+- Ausrufe mit *¡Qué …!*, Uhrzeit, Datum und Wetter (*hace frío*): feste Wendungen, die als Ganzes gelernt werden (G11.3).
 
 ---
 
@@ -146,7 +148,7 @@ Die Reihenfolge in G3 ist die Progression: die Reihenfolge, in der die App neue 
 - Der Imperativ (47–49) steht am Schluss: Für das Lesen und für Gespräche unter Bekannten ist er weniger wichtig als die Vergangenheit, im Alltag reichen anfangs Fragen mit *¿Puedes …?*.
 - *ser*/*estar* beim Adjektiv (50) braucht viele bekannte Adjektive und beide Verben sicher und kommt deshalb zuletzt.
 
-Die Progression ist ein Startstand. Die Freischaltung selbst ist adaptiv (SG-48, in Anlehnung an doc-8): Die nächste Einheit kommt erst, wenn die vorige sitzt und genug passende Wörter bekannt sind. Die Reihenfolge darf deshalb von der Nummer abweichen, solange die Voraussetzungen erfüllt sind.
+Die Progression ist ein Startstand. Die Freischaltung selbst ist adaptiv (G13): Die nächste Einheit kommt erst, wenn die vorige angekommen ist und genug Übungsstoff mit bekannten Wörtern da ist. Die Reihenfolge darf deshalb von der Nummer abweichen, solange die Voraussetzungen erfüllt sind.
 
 ---
 
@@ -208,16 +210,416 @@ Am Anfang gibt es also nur wenige Sätze für Übungen mit Satzbezug (Kaltstart,
 
 ## G6 – Folgen für andere Tasks
 
-- **SG-48 (Lerneinheiten):** übernimmt Katalog und IDs, legt Einführung, Leiter, Freischaltung und Lernstand je Einheit fest und schreibt dieses Dokument fort.
-- **Neue Formatversion des Lexikons (doc-7 F7):** jeder Satz bekommt die IDs der Einheiten, die er voraussetzt. Die Liste der Einheiten liefert das Sprachmodul bzw. die Lexikon-DB.
-- **SG-34 (weitere Pakete):** reichert erst mit der neuen Formatversion an, wie in SG-48 entschieden.
-- **SG-41 (KI-Inhalte):** erzeugte Sätze dürfen nur freigeschaltete Einheiten voraussetzen und werden mit ihnen gekennzeichnet.
+- **SG-48 (Lerneinheiten):** hat Katalog und IDs übernommen und das Modell der Lerneinheiten in G8–G18 festgelegt. Die Umsetzungs-Tasks stehen in G18.
+- **Neue Formatversion des Lexikons (doc-7 F10):** jeder Satz bekommt die IDs der Einheiten, die er voraussetzt (G11), Wörter bekommen ihre Formen (G15). Katalog, Einführungskarten und Sätze je Einheit stehen in einer eigenen Grammatik-Datei (G15).
+- **SG-34 (weitere Pakete):** reichert erst mit der neuen Formatversion an (Entscheidung des Entwicklers vom 17.12.2026) und hängt deshalb von SG-57 und SG-59 ab.
+- **SG-41 (KI-Inhalte):** erzeugte Sätze dürfen nur freigeschaltete Einheiten voraussetzen und werden mit ihnen gekennzeichnet (G11). Ob die Gegenprüfung (G12) dafür auch im Sprachmodul der App laufen muss, entscheidet SG-41.
 
 ---
 
-## G7 – Offene Fragen für SG-48
+## G7 – Offene Fragen aus SG-54 und ihre Antworten
 
-1. **Kaltstart:** Nach 10 Einheiten sind erst 29 % der Sätze nutzbar (G5). Wie überbrückt die App den Anfang? Möglich sind z. B. eine schnelle Folge der ersten Einheiten oder Übungen ohne Satz auf den unteren Leiterstufen.
-2. **Feste Wendungen:** Setzen Einträge wie *me llamo*, *tengo … años* oder *¿qué tal?* ihre Einheiten voraus oder gelten sie als Vokabel ohne Einheit? Das betrifft auch Uhrzeit, Wetter und Ausrufe (G3).
-3. **Sätze je Einheit:** Die Anreicherung erzeugt Sätze je Wort. Für Einheiten mit wenigen oder keinen Sätzen (G5) braucht es eigene Sätze je Einheit, z. B. 15 bis 20 aus häufigen Wörtern, erzeugt im Werkzeug unter `tools/` wie die Einführungskarten.
-4. **Automatische Gegenprüfung:** Welche Einheiten lassen sich an einem Satz maschinell erkennen (Zeitform, Verneinung, Fragezeichen, Pronomen), damit die Kennzeichnung geprüft werden kann? Die Auswertung in G5 zeigt, dass einfache Regeln für viele Einheiten reichen, für Pronomen und Nebensätze aber eine Prüfung von Hand nötig war.
+SG-54 hat vier Fragen an SG-48 übergeben. Sie sind entschieden (Entscheidungen des Entwicklers vom 18.12.2026):
+
+1. **Kaltstart:** Beides zusammen: eigene Sätze je Einheit (Punkt 3) und eine Anlaufphase, in der Einheiten schneller freigeschaltet werden (G13.3). Ein bestandener Check nach „kenne ich schon“ zählt nicht gegen das Limit (G10.2). Die Wortleiter ist nicht blockiert, weil die Stufen 1–3 keinen Satz brauchen (G11.4).
+2. **Feste Wendungen:** gelten als Vokabel ohne Einheit und werden als Ganzes gelernt (Chunk). Ein Satz setzt für die Wendung selbst keine Einheit voraus (G11.3).
+3. **Sätze je Einheit:** Jede Einheit bekommt eigene Sätze aus häufigen Wörtern, erzeugt im Werkzeug unter `tools/` und vom Entwickler geprüft wie die Einführungskarten (G10.3, G15).
+4. **Automatische Gegenprüfung:** Das Werkzeug erkennt einen Teil der Einheiten an Formen und Signalwörtern und prüft die Kennzeichnung streng; die übrigen meldet es als Hinweis für die Stichprobe (G12).
+
+---
+
+**Teil 2 – Modell der Lerneinheiten (SG-48)**
+
+**Begriffe:**
+
+- **Lerngegenstand:** etwas, für das die Lerner-DB einen eigenen Lernstand führt: ein Lexikon-Eintrag (doc-4) oder eine Einheit (G8).
+- **Wort und Form sind zwei Lernziele** (Entscheidung des Entwicklers vom 17.12.2026): Die Wortleiter prüft, ob man das Wort kennt; die Einheit prüft, ob man das Muster beherrscht. Beide haben getrennte Lernstände.
+- **Freigeschaltet:** Die Einheit hat einen Lernstand, sie wurde also eingeführt (G10). Erst dann darf die App Sätze zeigen, die sie voraussetzen (G11).
+- **Angekommen:** Die Einheit hat ihre Endstufe erreicht und mindestens eine richtige Antwort an einem späteren Lerntag als dem ihrer Freischaltung bekommen (G8). Nur angekommene Einheiten tragen neue Einheiten (G13).
+- **Formtabelle:** die Formen eines Lexikon-Eintrags mit ihren Zellen, z. B. `pres.1pl` → *hablamos* (G15). Jede Zelle nennt die Einheiten, die man für diese Form braucht.
+- **Satz je Einheit:** ein Satz aus der Grammatik-Datei, der für die Übungen einer Einheit geschrieben wurde (G10.3), im Unterschied zu den Beispielsätzen eines Lexikon-Eintrags (doc-7 F6).
+
+## G8 – Lernstand einer Einheit
+
+Pro Einheit und Lerner führt die Lerner-DB, analog zum Eintrag (doc-3 E11):
+
+| Feld | Bedeutung |
+|---|---|
+| Einheiten-ID | stabile ID aus dem Katalog (G1) |
+| Stufe | aktuelle Stufe auf der Leiter der Einheit, 1 bis zur Endstufe (G9) |
+| FSRS-Stand | ein Wiederholungsstand je Einheit, nicht je Form oder Satz |
+| Status | *unbekannt*, *im Training*, *sitzt*, *ignoriert* wie doc-4 R5 |
+| freigeschaltet am | Zeitpunkt der Einführung |
+| angekommen am | Zeitpunkt, zu dem die Einheit angekommen ist; danach unverändert |
+
+- **Unbekannt** heißt: kein Lernstand, also nicht freigeschaltet. Gespeichert wird der Status wie bei Einträgen nicht.
+- **Sitzt** gilt wie bei Einträgen: Stufe = Endstufe und FSRS-Stabilität ≥ 21 Tage (`masteredMinStabilityDays`).
+- **Angekommen** ist ein einmaliges Ereignis. Fällt die Einheit später zurück, bleibt sie angekommen; ihre Wiederholung regelt FSRS. So wird eine Einheit, die neue Einheiten schon getragen hat, nicht nachträglich zur Sperre.
+- **Ein Lernstand je Einheit:** Eine Einheit hat viele Übungsgegenstände (Verben, Personen, Sätze). Ihr Wissen wird trotzdem als ein Stand geführt, weil das Muster gelernt wird, nicht die einzelne Form. Welche Form oder welcher Satz drankommt, wählt die App bei jeder Übung neu (G9.4).
+
+**Begründung:** Derselbe Aufbau wie beim Eintrag hält Lernermodell, Sitzungsplanung und Fortschrittsanzeige einheitlich: FSRS bestimmt, wann die Einheit dran ist, die Stufe, welche Übung kommt. „Sitzt“ wäre als Bedingung für neue Einheiten zu langsam (mindestens drei Wochen je Einheit, bei 50 Einheiten über ein Jahr nur für die Freischaltung). „Angekommen“ verlangt stattdessen, dass das Muster über Nacht hält.
+
+## G9 – Leiter je Typ
+
+### G9.1 Stufen
+
+Jede Einheit beginnt mit der Einführungskarte (G10) und steigt dann über die Stufen ihrer Leiter. Die Leiter hängt vom Typ ab (G1). Kontrast-Einheiten sind Form-Einheiten, die zwischen zwei schon bekannten Formen wählen lassen und keine eigenen Formen haben: `es.indef.perf-kontrast`, `es.impf.kontrast`, `es.verb.ser-estar-adj`. Der Katalog führt sie mit der Leiter „Kontrast“ (G15).
+
+| Stufe | Form | Kontrast | Satzbau | Kongruenz |
+|---|---|---|---|---|
+| 1 Erkennen | Form auswählen: *hablar · nosotros · Präsens* → vier Formen desselben Worts | im Satz zwischen zwei Formen wählen: *Ayer (he cenado / cené) con Pedro.* | richtigen Satz aus drei Varianten wählen, deutsche Übersetzung als Vorgabe | passende Form im Satz auswählen: *unas flores (rojo / roja / rojos / rojas)* |
+| 2 Bilden | Form tippen: *hablar · nosotros · Präsens* → ___ | Lücke im Satz tippen, Grundform als Hinweis | Satzpuzzle: Wortkacheln in die richtige Reihenfolge bringen, deutsche Übersetzung als Vorgabe | Form tippen in einer kurzen Wortgruppe: *flores + rojo* → ___ |
+| 3 Im Satz | Lücke im Satz tippen, Grundform als Hinweis: *Ayer ___ (hablar) con mi madre.* | – | Satzpuzzle mit ein bis zwei zusätzlichen falschen Kacheln (z. B. ein überzähliges *no*) | Lücke im Satz tippen, Grundform als Hinweis |
+| Endstufe | 3 | 2 | 3 | 3 |
+
+- **Auf- und Abstieg, FSRS-Bewertung und Status** wie doc-4 R2, R3 und R5: richtig und fast richtig eine Stufe hoch, falsch eine Stufe runter (mindestens 1), Good/Hard/Again. Es gibt keine Selbsteinschätzung.
+- **Kein Ton auf den Stufen der Einheit:** Die Übungen sind Lese- und Schreibübungen. Nach der Antwort liest die App den vollständigen Satz vor, wenn „Ohne Ton“ aus ist (doc-4 R2).
+- **Lückensatz einer Einheit:** Die Lücke ist die Stelle, an der das Muster der Einheit sitzt (die markierte Form, G15). Die Grundform als Hinweis folgt doc-4 R8.1. Damit wandert der Lückensatz mit konjugierter Form von der Wortleiter in die Einheit (Entscheidung des Entwicklers vom 17.12.2026).
+- **Satzpuzzle:** Die Kacheln sind die Wörter des Satzes; Satzzeichen hängen am Wort davor, der Großbuchstabe am Satzanfang entfällt. Die Kacheln erscheinen gemischt, nie in der richtigen Reihenfolge.
+
+### G9.2 Übungsstoff je Stufe
+
+| Leiter | Stufe 1 | Stufe 2 | Stufe 3 |
+|---|---|---|---|
+| Form | Formtabellen bekannter Wörter (G13.2): eine Zelle der Einheit, drei Ablenker aus anderen Zellen desselben Worts | wie Stufe 1 | Sätze je Einheit und sichtbare Beispielsätze bekannter Wörter, deren markierte Form eine Zelle der Einheit ist |
+| Kontrast | Sätze je Einheit mit markierter Form und der Gegenform (G15) | dieselben Sätze | – |
+| Satzbau | Sätze je Einheit mit falschen Varianten (G15) | Sätze je Einheit und sichtbare Beispielsätze, die die Einheit voraussetzen | Sätze je Einheit mit falschen Varianten (für die falschen Kacheln) |
+| Kongruenz | Sätze je Einheit, markierte Form aus einer Formtabelle, Ablenker aus anderen Zellen desselben Worts | Formtabellen bekannter Wörter | Sätze je Einheit und sichtbare Beispielsätze bekannter Wörter mit markierter Form aus einer Zelle der Einheit |
+
+- **Ablenker für Formen** sind andere Zellen desselben Worts mit anderem Text (*hablamos* ist Präsens und Indefinido zugleich und taugt deshalb nicht als Ablenker gegeneinander). Bevorzugt werden Zellen aus freigeschalteten Einheiten, weil gerade sie verwechselt werden; reichen sie nicht, kommen beliebige Zellen dazu.
+- **Sätze in Übungen einer Einheit** müssen sichtbar sein (G11): Sie dürfen nur freigeschaltete Einheiten voraussetzen, die geübte eingeschlossen.
+- **Reicht der Stoff für eine Stufe nicht,** wird die Einheit nicht freigeschaltet (G13.2). Ist sie schon freigeschaltet (z. B. nach einem Lexikon-Update), zeigt die App die Übung der nächstniedrigeren Stufe mit Stoff und bewertet sie wie die eigentliche Stufe, analog zur Hörübung ohne Ton (doc-4 R2).
+
+### G9.3 Mehrere Einheiten in einer Form
+
+Eine Form kann mehrere Einheiten voraussetzen: *me despierto* braucht `es.verb.reflexiv` und `es.praes.stamm-ie`. Die Zelle nennt dann beide (G15). In den Übungen einer Einheit kommen nur Formen vor, deren übrige Einheiten freigeschaltet sind. Eine Antwort zählt nur für die geübte Einheit (G14.1).
+
+### G9.4 Auswahl innerhalb einer Einheit
+
+- Bei jeder Übung wählt die App ein Wort, eine Zelle oder einen Satz neu aus dem Stoff der Stufe.
+- Bevorzugt werden Gegenstände, die zuletzt falsch beantwortet wurden (aus dem Antwortprotokoll, G14.3), sonst zufällig. Derselbe Gegenstand kommt in einer Sitzung nicht zweimal.
+- Bei Form-Einheiten wechseln Wort und Person, damit nicht eine Form auswendig gelernt wird.
+
+**Begründung:** Erkennen vor Bilden vor Anwenden entspricht der Wortleiter (doc-1 8.1) und hält die Einheit in der Zone „fast schon gekonnt“. Für Satzbau ist Tippen eines ganzen Satzes schwer automatisch zu bewerten (doc-3 E12); das Satzpuzzle prüft die Stellung eindeutig und offline (doc-1 8.5). Kongruenz wird im Satz mitgeprüft (doc-1 8.6), braucht aber ein eigenes Erkennen, weil Endungen leicht überlesen werden. Kontrast-Einheiten haben keine eigenen Formen, die man isoliert bilden könnte; ihre Leiter ist deshalb kürzer.
+
+## G10 – Einführungskarte und „kenne ich schon“
+
+### G10.1 Einführungskarte
+
+Eine neue Einheit beginnt immer mit ihrer Einführungskarte (Mischform, Entscheidung des Entwicklers vom 17.12.2026). Die Karte enthält:
+
+| Teil | Inhalt |
+|---|---|
+| Titel | Name der Einheit (G3) |
+| Regel | ein bis drei Sätze auf Deutsch, ohne Fachbegriffe, die nicht vorher erklärt sind |
+| Tabelle | optional, höchstens 6 Zeilen, z. B. die Endungen des Präsens auf -ar |
+| Beispiele | 2 bis 4 Sätze mit Übersetzung; sie setzen nur die Einheit selbst und ihre Voraussetzungen voraus und nutzen nur häufige Wörter (G10.3) |
+
+- Darunter stehen zwei Knöpfe: **„Verstanden, üben“** und **„Kenne ich schon“**.
+- „Verstanden, üben“ legt den Lernstand an: Stufe 1, Status „im Training“. Eine FSRS-Bewertung gibt es erst mit der ersten Antwort. Danach folgen die Kontakte einer neuen Einheit (G13.4).
+- Die Beispiele werden auf Knopfdruck vorgelesen, nicht automatisch.
+- Nach der Freischaltung lässt sich die Karte jederzeit wieder öffnen: in den Übungen der Einheit über „Regel ansehen“, nach jeder falschen Antwort einer Einheit und in einer Übersicht der freigeschalteten Einheiten.
+- Ausführliche Grammatik-Erklärungen bleiben außerhalb der App (Entscheidung des Entwicklers vom 17.12.2026).
+
+### G10.2 „Kenne ich schon“ mit kurzem Check
+
+„Kenne ich schon“ ist keine reine Selbstauskunft, sondern startet einen Check:
+
+- Der Check besteht aus **einer Übung je Stufe** der Leiter (bei Kontrast zwei, sonst drei), jede mit einem anderen Gegenstand. Er nutzt den Stoff aus G9.2.
+- **Bestanden**, wenn alle Antworten richtig oder fast richtig sind: Lernstand auf der Endstufe, FSRS-Bewertung **Easy**, Status „im Training“, die Einheit ist sofort angekommen. Weitere Kontakte in dieser Sitzung gibt es nicht.
+- **Nicht bestanden** nach der ersten falschen Antwort: Der Check endet, die App zeigt die Lösung und noch einmal die Karte. Der Lernstand beginnt auf Stufe 1 mit der FSRS-Bewertung **Again**, danach folgen die Kontakte einer neuen Einheit.
+- Ein bestandener Check zählt nicht gegen die Zahl neuer Einheiten (G13.3), höchstens **3 Checks pro Sitzung** (`maxUnitChecksPerSession`).
+- Antworten im Check werden mit dem Anlass „Check“ protokolliert (G14.3) und zählen nicht für die Trefferquote (doc-8 S4.1), wie der Erstkontakt mit einem Wort.
+
+**Begründung:** Person A kennt einige Basis-Einheiten schon (Aussagesatz, Artikel, Präsens auf -ar). Weil alles neu eingeführt wird (Entscheidung vom 17.12.2026), soll Bekanntes schnell durchlaufen, aber nicht ungeprüft, denn eine freigeschaltete Einheit gibt Sätze frei. Drei Übungen kosten unter einer Minute. Im Unterschied zu Wörtern (doc-4 R4) gilt deshalb Easy erst nach dem Check.
+
+### G10.3 Herstellung von Karten und Sätzen je Einheit
+
+Karten und Sätze je Einheit entstehen vorab im Werkzeug unter `tools/lexicon/` per LLM, nach dem Muster der Lexikon-Anreicherung (doc-3 E15). Zur Laufzeit ist kein Netz nötig.
+
+1. **Eingabe je Einheit:** Zeile aus dem Katalog (ID, Name, Typ, Beispiel), Namen und Beispiele der Voraussetzungen, die Liste der häufigsten Wörter des Lexikons (Startpaket, nach Rang) und eine Arbeitsanweisung im Repo.
+2. **Erzeugt werden:** die Karte (G10.1) und **15 bis 20 Sätze je Einheit** (`unitSentencesTarget` im Werkzeug) mit Übersetzung, markierter Stelle, den Einheiten, die sie voraussetzen, und je nach Leiter den Ablenkern (G15). Die Sätze setzen nur die Einheit, ihre Voraussetzungen und Einheiten mit kleinerer Nummer in der Progression voraus; mindestens 5 setzen nur die Einheit und ihre Voraussetzungen voraus, damit die Einheit auch bei abweichender Reihenfolge übbar ist.
+3. **Ablauf:** Batch über die Claude-API wie bei der Anreicherung. Die Befehle mit API-Zugriff (`submit`, `collect`) führt nur der Entwickler aus (CLAUDE.md, Abschnitt „Secrets“). Eine zweite Prüfrunde über die API sieht Karten und Sätze auf sachliche Fehler, unnatürliche Sätze und Abweichungen von `es-ES` durch.
+4. **Automatische Prüfung:** Länge der Teile (Regel höchstens 3 Sätze, Tabelle höchstens 6 Zeilen), Markierung und Ablenker im erwarteten Aufbau, Wörter aus dem Startpaket oder aus einer kleinen Liste von Funktionswörtern (sonst Warnung), Kennzeichnung nach G12.
+5. **Prüfung durch den Entwickler:** Jede Karte wird gelesen: Ist die Regel verständlich und knapp? Passt die Tabelle zur Regel? Zeigen die Beispiele das Muster? Von den Sätzen wird eine Stichprobe gelesen und gegen eine Grammatik oder ein Wörterbuch geprüft. Weil weder der Entwickler noch Person A spanische Texte sicher prüfen können (doc-3 E15), tragen die zweite Prüfrunde und die Gegenprüfung (G12) den größeren Teil.
+6. **Freigabe:** Eine Karte hat den Stand `draft` oder `reviewed`. Erst der Entwickler setzt `reviewed`. Das Bautool übernimmt nur Einheiten mit geprüfter Karte in die Lexikon-DB; eine Einheit ohne geprüfte Karte gibt es in der App nicht.
+
+## G11 – Kennzeichnung der Sätze und Sichtbarkeit
+
+### G11.1 Kennzeichnung
+
+Jeder Satz trägt die Liste der Einheiten, die er voraussetzt (Feld `units`, G15). Das gilt für Beispielsätze im Lexikon, Sätze je Einheit, Beispiele auf Einführungskarten und später für KI-Inhalte (SG-41).
+
+- Die Liste nennt jede Einheit, deren Muster im Satz vorkommt (Definition in G1), auch mehrere Zeitformen und Pronomen.
+- `es.satz.aussage` steht in jedem Satz, auch in Fragen, weil es die Grundlage aller anderen Einheiten ist.
+- Voraussetzungen der genannten Einheiten müssen nicht zusätzlich in der Liste stehen; sie sind durch die Freischaltung schon erfüllt (G13).
+- Eine leere Liste ist nicht erlaubt.
+
+### G11.2 Sichtbarkeitsregel
+
+**Die App zeigt einen Satz nur, wenn alle Einheiten seiner Liste freigeschaltet sind.** Das ist das Gegenstück zur Regel „nur bekannte Wörter plus ein neues“ (doc-1 8.1) für die Grammatik.
+
+- Die Regel gilt überall, wo ein Satz erscheint: Lückensatz der Wortleiter, Übungen der Einheiten, Check, später Texte und KI-Inhalte.
+- Ausnahmen: Die Beispiele der Einführungskarte zeigen gerade die Einheit, die eingeführt wird. Im Check (G10.2) gilt die geprüfte Einheit als freigeschaltet.
+- Ein Satz mit einer unbekannten Einheiten-ID (z. B. aus einem neueren Lexikon) wird nie gezeigt.
+- Folge von „alles neu einführen“ (Entscheidung vom 17.12.2026): Nach dem Update ist kein Satz sichtbar, bis die ersten Einheiten freigeschaltet sind, auch nicht für Wörter, die schon auf Stufe 4 standen (Übergang in G16).
+
+### G11.3 Feste Wendungen
+
+Feste Wendungen sind Vokabeln ohne Einheit und werden als Ganzes gelernt (Entscheidung des Entwicklers vom 18.12.2026). Das betrifft Einträge wie *me llamo*, *tener … años*, *¿qué tal?*, Uhrzeit (*¿qué hora es?*), Wetter (*hace frío*) und Ausrufe (*¡qué bien!*).
+
+- Das Muster innerhalb einer Wendung zählt nicht für die Kennzeichnung. *Me llamo Ana.* setzt nur `es.satz.aussage` voraus, nicht `es.verb.reflexiv`.
+- Das gilt überall, wo die Wendung in einer Form steht, die das Lexikon für sie kennt (Lemma oder markierte Form in ihren eigenen Beispielsätzen). Das Werkzeug erkennt solche Stellen und nimmt sie von der Gegenprüfung aus (G12).
+- Muster außerhalb der Wendung zählen wie sonst: *No me llamo Ana.* setzt zusätzlich `es.neg.no` voraus.
+- Die Wendung selbst durchläuft die Wortleiter wie bisher (doc-4 R10). Ihre Stufe 4 braucht einen sichtbaren Satz.
+
+**Begründung:** Wendungen werden im Alltag früh gebraucht, lange bevor ihr Muster als Einheit an der Reihe ist (*me llamo* vor den reflexiven Verben, Position 23). Lernende speichern sie als Ganzes. Würden sie ihre Einheiten voraussetzen, wären viele Sätze mit Alltagswendungen erst spät nutzbar und der Kaltstart würde schwerer.
+
+### G11.4 Folgen für die Wortleiter
+
+- **Verben:** Die Wortleiter endet bei Stufe 3 (Entscheidung des Entwicklers vom 17.12.2026). Ausnahme: Hat das Verb einen sichtbaren Beispielsatz, dessen markierte Form der Infinitiv ist (Lemma oder Alternative), ist seine Endstufe 4. Sätze mit konjugierter Form dienen den Form-Einheiten (G9.2).
+- **Andere Wörter und Wendungen:** Endstufe 4 wie bisher, wenn das Lexikon einen brauchbaren Satz hat (doc-4 R2, R8.1).
+- **Stufe 4 ohne sichtbaren Satz:** Steht ein Eintrag auf Stufe 4, aber keiner seiner brauchbaren Sätze ist sichtbar, zeigt die App die Übung aus Stufe 3 und bewertet sie wie Stufe 4, analog zur Hörübung ohne Ton (doc-4 R2). Die Endstufe ändert sich dadurch nicht, ein „sitzt“ bleibt also stabil, wenn später Einheiten dazukommen.
+- Die Stufen 1–3 brauchen keinen Satz. Das Wortlernen läuft deshalb vom ersten Tag an ungebremst, auch wenn noch kaum Sätze sichtbar sind.
+
+## G12 – Automatische Gegenprüfung der Kennzeichnung
+
+Die Kennzeichnung entsteht bei der Anreicherung und beim Erzeugen der Sätze je Einheit durch das LLM. Das Werkzeug unter `tools/lexicon/` prüft sie gegen eigene Regeln, damit Prüfungen wie in SG-47 kein Handbetrieb bleiben. Die Regeln sind sprachspezifisch und liegen im Werkzeug, nicht in der App.
+
+### G12.1 Erkennung
+
+Das Werkzeug zerlegt den Satz in Wörter, nimmt feste Wendungen aus (G11.3) und sucht:
+
+1. **Formen aus den Formtabellen** aller Einträge (G15), auch Formen aus zwei Wörtern (*he hablado*, *me ducho*). Jede gefundene Form liefert die Einheiten ihrer Zelle. Gehört ein Wort zu mehreren Zellen mit unterschiedlichen Einheiten (*hablamos*: Präsens oder Indefinido), muss mindestens eine dieser Einheiten in der Liste stehen.
+2. **Signalwörter und Satzzeichen**, z. B. `¿…?` (Frage; mit Fragewort am Anfang `es.frage.wort`, sonst `es.frage.janein`), *no* vor einem Verb, *nada/nadie/nunca/ni*, *hay*, *más/menos … que*, *usted*, Formen von *ir a* + Infinitiv, *tener que/hay que* + Infinitiv, *estar* + Gerundium.
+3. **Artikel und Begleiter** aus festen Listen (*el, la, un, una*; *los, las, unos, unas*; Possessiva, Demonstrativa, Mengenwörter).
+
+### G12.2 Strenge und Hinweise
+
+| Klasse | Einheiten | Regel | Folge |
+|---|---|---|---|
+| streng | Zeitformen und Konjugation (`es.praes.*`, `es.perf.*`, `es.indef.*` außer Kontrast, `es.impf`, `es.imperativ.tu`, `es.imperativ.usted`, `es.verb.estar-gerundio`), `es.verb.ser`, `es.verb.estar`, `es.verb.ir`, `es.verb.hay`, `es.neg.no`, `es.neg.doppelt`, `es.frage.*`, `es.nomen.genus-artikel`, `es.nomen.plural`, `es.det.*`, `es.futur.ir-a`, `es.verb.tener-que`, `es.pron.usted`, `es.satz.aussage` | erkannt, aber nicht gekennzeichnet → Fehler; gekennzeichnet, aber nicht erkannt → Fehler | Bau bricht ab |
+| Hinweis | Pronomen (`es.pron.direkt`, `es.pron.indirekt`, `es.pron.stellung`, `es.pron.se-lo`, `es.pron.praep`, `es.imperativ.pron`), Nebensätze (`es.satz.*` außer Aussage), `es.praep.a-personal`, `es.verb.gustar`, `es.verb.reflexiv`, `es.verb.modal-inf`, `es.adj.kongruenz`, Kontrast-Einheiten | Abweichung in einer der beiden Richtungen | Warnung im Bericht, Stichprobe von Hand |
+
+- Unbekannte Einheiten-IDs und IDs einer anderen Sprache sind immer ein Fehler.
+- Eine Form, die in keiner Formtabelle steht und wie ein Verb aussieht, meldet das Werkzeug als Warnung (fehlende Formtabelle oder Tippfehler).
+- Bei Sätzen je Einheit prüft das Werkzeug zusätzlich, dass die eigene Einheit gekennzeichnet ist und nur erlaubte Einheiten vorkommen (G10.3).
+- Die Einordnung in streng und Hinweis ist ein Startstand. Zeigt der Bericht, dass eine Regel verlässlich ist, wird die Einheit streng.
+
+**Begründung:** Die Auswertung in SG-54 (G5) hat gezeigt, dass Formen, Signalwörter und Satzzeichen für die meisten Einheiten reichen, Pronomen und Nebensätze aber Mehrdeutigkeiten haben (*lo* als Artikel oder Pronomen, *que* als Relativ- oder Inhaltssatz). Strenge Prüfung nur dort, wo die Regel trägt, verhindert, dass der Bau an Fehlalarmen scheitert.
+
+## G13 – Freischaltung und Sitzungsplanung
+
+Ergänzt doc-8. Was dort für neue Wörter gilt, gilt hier entsprechend für neue Einheiten.
+
+### G13.1 Nächste Einheit
+
+Die nächste Einheit ist die erste in der Progression (G3), die
+
+1. noch nicht freigeschaltet ist,
+2. deren Voraussetzungen alle angekommen sind (G8) und
+3. deren Stoff reicht (G13.2).
+
+Fehlt einer Einheit der Stoff, wird sie übersprungen; die Reihenfolge darf von der Nummer abweichen (G4). Der Lernende wählt die Einheit nicht selbst.
+
+### G13.2 Stoff
+
+Eine Einheit ist freischaltbar, wenn jede Stufe ihrer Leiter Stoff hat (G9.2):
+
+- **Form:** mindestens 3 bekannte Wörter mit Zellen der Einheit (`unitMinKnownWords`), bei Einheiten mit weniger Wörtern (z. B. `es.verb.ser`) alle. **Bekannt** ist ein Wort ab Stufe 2 (`unitKnownWordMinStage`), also wenn es schon einmal erkannt wurde.
+- **Alle Leitern:** mindestens 5 Sätze für die Stufen mit Satz (`unitMinSentences`), Sätze je Einheit eingeschlossen. Gezählt werden Sätze, die nach der Freischaltung dieser Einheit sichtbar wären.
+
+**Begründung:** Ohne bekannte Verben ist eine Konjugation nicht übbar (Entscheidung des Entwicklers vom 17.12.2026: „nur Verben, die der Lernende schon kennt“). Stufe 2 statt 3 als Grenze verhindert, dass die Grammatik am Anfang zu lange auf das Wortlernen wartet.
+
+### G13.3 Wann eine neue Einheit kommt
+
+Beim Planen einer Sitzung (doc-8 S2) kommt eine neue Einheit dazu, wenn alle Bedingungen erfüllt sind:
+
+1. **Die zuletzt freigeschaltete Einheit ist angekommen** (G8).
+2. **Trefferquote** der letzten auswertbaren Antworten (doc-8 S4.1, Wörter und Einheiten zusammen) mindestens 80 % (`accuracyLowerThreshold`), sobald es mindestens 20 auswertbare Antworten gibt.
+3. **Keine Überlast:** Die fälligen Wiederholungen füllen weniger als 80 % des Budgets (doc-8 S3, `newWordsBlockedDueShare`).
+4. **Tageslimit:** höchstens 1 neue Einheit pro Lerntag (`maxNewUnitsPerDay`).
+
+**Anlaufphase:** Solange weniger als 10 Einheiten freigeschaltet sind (`unitRampUpCount`), gelten Bedingung 1 und 4 abgeschwächt:
+
+- Die zuletzt freigeschaltete Einheit muss nur ihre Endstufe erreicht haben, der spätere Lerntag entfällt.
+- Bis zu 2 neue Einheiten pro Sitzung (`maxNewUnitsPerSessionRampUp`) und 4 pro Lerntag (`maxNewUnitsPerDayRampUp`).
+- Bedingung 2 gilt erst ab 20 auswertbaren Antworten, in der ersten Sitzung also nicht.
+
+Ein bestandener Check (G10.2) zählt nicht gegen diese Limits. Sein Platz wird mit der nächsten freischaltbaren Einheit gefüllt, höchstens bis `maxUnitChecksPerSession`.
+
+**Begründung:** Nach 10 Einheiten sind erst 29 % der Lexikon-Sätze nutzbar (G5). Die Anlaufphase bringt die ersten Basis-Einheiten in wenigen Sitzungen, Sätze je Einheit liefern Stoff für jede davon, und bekannte Einheiten lassen sich per Check überspringen (Entscheidung des Entwicklers vom 18.12.2026). Danach sorgt das Tageslimit dafür, dass jede Einheit über Nacht hält, bevor die nächste kommt.
+
+### G13.4 Einbau in die Sitzung
+
+- **Neue Einheit vor neuen Wörtern:** Eine neue Einheit wird vor den neuen Wörtern eingeplant, weil sie Sätze freigibt. Ihre geschätzte Dauer verringert den Platz für neue Wörter (doc-8 S4.3, Punkt 3). Passt sie nicht ins Budget, entfällt sie in dieser Sitzung.
+- **Position:** Die Einführungskarte kommt nach den ersten 3 Übungen der Sitzung (`unitIntroAfterExercises`), damit die Sitzung mit bekannten Übungen anfängt, und bei kurzen Sitzungen spätestens nach einem Drittel.
+- **Kontakte:** Eine neue Einheit bekommt in ihrer ersten Sitzung bis zu 3 Kontakte nach der Karte (`maxContactsNewUnit`), mit Abstand nach doc-8 S5. Bei richtigen Antworten steigt sie so von Stufe 1 bis zur Endstufe. Es gelten dieselben Regeln wie für neue Wörter (doc-8 S5.2).
+- **Wiederholungen:** Fällige Einheiten werden mit den fälligen Einträgen zusammen nach Abrufwahrscheinlichkeit sortiert (doc-8 S2.1) und folgen denselben Regeln für Überlast, Wiederholung nach „falsch“ und Vorziehen (doc-8 S3, S5, S7). Eine fällige Einheit bekommt eine Übung auf ihrer aktuellen Stufe.
+- **Geschätzte Dauer** (doc-8 S1): Einführungskarte 60 Sekunden (`estimatedSecondsIntroCard`), Auswahl 8 und Tippen 15 Sekunden wie bisher, Satzpuzzle 20 Sekunden (`estimatedSecondsPuzzle`).
+- **Zusammenfassung** (doc-8 S6): Einheiten erscheinen in eigenen Zeilen „Grammatik neu“, „Grammatik schon gekannt“ (bestandener Check) und „braucht noch Übung“ mit ihrem Namen.
+- **Sitzungsdaten** (doc-8 S8): zusätzlich Zahl der neuen Einheiten, der Checks und der bestandenen Checks je Sitzung.
+
+## G14 – Bewertung und Antwortprotokoll
+
+### G14.1 Grundsatz
+
+**Jede Antwort ändert genau einen Lernstand: den des geübten Lerngegenstands** (Entscheidung des Entwicklers vom 18.12.2026). Übungen einer Einheit ändern nur die Einheit, auch wenn ein Verb als Hinweis vorgegeben ist. Übungen der Wortleiter ändern nur das Wort, auch wenn der Satz Einheiten enthält.
+
+**Begründung:** Das trennt Wort- und Formwissen sauber (der Anlass von SG-48). Eine Gutschrift für das Verb im Lückensatz der Einheit wäre nicht verdient, weil das Verb vorgegeben ist; ein Abzug für die Einheit bei einer Wortübung wäre ungerecht, weil die Form dort nicht geprüft wird.
+
+### G14.2 Bewertung getippter Formen
+
+Für getippte Antworten in Übungen der Einheiten gilt die Reihenfolge aus doc-4 R6.2 mit diesen Schritten:
+
+1. Eingabe stimmt nach Normalisierung (doc-4 R6.1) mit einer akzeptierten Antwort überein (Form der Zelle, im Satz auch die weiteren passenden Formen, doc-7 F6) → **richtig**.
+2. Eingabe ist eine **andere Zelle desselben Worts** → **falsch**, Kategorie `FORM_CONFUSION`. Protokolliert werden die erwartete und die getippte Zelle (*hablo* statt *hablé*: `pres.1sg` statt `indef.1sg`). Weil dieser Schritt vor der Toleranz kommt, ist *hablo* für *habló* ein Formfehler und kein Akzentfehler: Der Akzent unterscheidet hier die Zeitform.
+3. Eingabe ist das **Lemma**, und es ist keine akzeptierte Antwort → **falsch**, Kategorie `LEMMA_INSTEAD_OF_FORM`. In der Einheit ist die Form das Gelernte; anders als im Lückensatz der Wortleiter (doc-4 R8.2) ist das deshalb kein „fast richtig“.
+4. Eingabe ist ein **anderer Eintrag** des Lexikons → **falsch** (doc-4 R6.2 Schritt 3).
+5. Eingabe liegt in der **Toleranz** (doc-4 R6.3: `DIACRITIC`, `TYPO`) → **fast richtig**.
+6. Sonst **falsch**.
+
+Bei Kongruenz heißt die Kategorie in Schritt 2 `AGREEMENT_CONFUSION` (*roja* statt *rojas*: `f.sg` statt `f.pl`).
+
+### G14.3 Weitere Übungsarten
+
+| Übung | richtig | falsch, Kategorie |
+|---|---|---|
+| Auswahl einer Form (Form, Kontrast, Kongruenz) | gesuchte Option | andere Option; `FORM_CONFUSION` bzw. `AGREEMENT_CONFUSION` mit der gewählten Zelle |
+| Auswahl eines Satzes (Satzbau) | richtiger Satz | falsche Variante, ohne Kategorie |
+| Satzpuzzle | Reihenfolge wie im Satz oder wie eine erlaubte andere Reihenfolge (G15) | andere Reihenfolge `WORD_ORDER`; falsche Kachel verwendet `DISTRACTOR_TILE` |
+
+Auswahl und Satzpuzzle kennen kein „fast richtig“.
+
+### G14.4 Lückensatz der Wortleiter
+
+doc-4 R8 bleibt für die Wortleiter gültig (Nomen, Adjektive, Wendungen und Verben mit Infinitiv im Satz) mit einer Ergänzung: Tippt der Lernende eine **andere Form desselben Worts** aus dessen Formtabelle (*casa* statt *casas*), ist die Antwort **fast richtig** mit der Kategorie `OTHER_FORM_OF_WORD`. Das Wort ist abgerufen; die Form prüft die Einheit. Das entspricht dem heutigen `LEMMA_INSTEAD_OF_FORM`.
+
+### G14.5 Antwortprotokoll
+
+Zusätzlich zu doc-4 R12 und doc-8 S8 speichert jede Antwort:
+
+- **Lerngegenstand:** Eintrag oder Einheit. Bei Übungen einer Einheit stehen die Einheiten-ID und, wenn ein Wort geübt wurde, auch dessen Eintrags-ID im Protokoll.
+- **Übungsart:** Auswahl, Tippen, Satzauswahl, Satzpuzzle, Einführungskarte, Check.
+- **Satz:** Beispielsatz eines Eintrags (Eintrags-ID und Position) oder Satz je Einheit (Einheiten-ID und Position).
+- **Zellen:** erwartete Zelle und bei `FORM_CONFUSION`/`AGREEMENT_CONFUSION` die gewählte oder getippte Zelle.
+- **Anlass** (doc-8 S8) um zwei Werte erweitert: neue Einheit (mit Nummer des Kontakts) und Check.
+- `rulesVersion` 3 (doc-4 R11).
+
+Neue Kategorien für „fast richtig“ und „falsch“: `FORM_CONFUSION`, `AGREEMENT_CONFUSION`, `OTHER_FORM_OF_WORD`, `WORD_ORDER`, `DISTRACTOR_TILE`. Bisher hatte nur „fast richtig“ Kategorien (doc-4 R1); ab `rulesVersion` 3 kann auch „falsch“ welche haben.
+
+Typische Auswertungen: häufigste Verwechslungen je Einheit (welche Zeitform mit welcher), Fehlerquote je Stufe und Leiter, Erfolg der Checks und spätere Fehler nach bestandenem Check, Dauer von Karte und Puzzle gegen die Schätzwerte.
+
+## G15 – Daten im Lexikon
+
+Die Änderungen am Austauschformat stehen in doc-7 F10 (Formatversion 2, neue Katalog- und Grammatik-Datei). Hier der Überblick und die Herkunft der Formen.
+
+### G15.1 Was das Lexikon liefert
+
+| Daten | Datei | Inhalt |
+|---|---|---|
+| Kennzeichnung | Lexikon-Datei (`es.json`), Feld `units` je Beispielsatz | Einheiten, die der Satz voraussetzt (G11) |
+| Formen | Lexikon-Datei, Feld `inflection` je Eintrag | Formenklasse, Muster und Abweichungen von der Regel; das Werkzeug erzeugt daraus die vollständige Formtabelle |
+| Katalog | Katalog-Datei `tools/lexicon/grammar/es.catalog.json` (Repo) | je Einheit ID, Name, Typ, Leiter, Niveau, Position, Voraussetzungen, Status (`active`, `deprecated`) |
+| Einführungskarten | Grammatik-Datei `grammar/es.json` (private Ablage), je Einheit | Regel, Tabelle, Beispiele, Stand `draft`/`reviewed` (G10) |
+| Sätze je Einheit | Grammatik-Datei, je Einheit | Satz mit markierter Stelle, Übersetzung, `units`, weitere passende Formen und je nach Leiter Gegenform (Kontrast), falsche Varianten (Satzbau) oder erlaubte andere Reihenfolgen (Satzpuzzle) |
+
+- **Zellen** sind Texte der Form `<bereich>.<person>`, z. B. `pres.1sg`, `indef.3pl`, `impf.1pl`, `perf.2sg`, `imp.2sg`, `ger`, `part`; bei Nomen `sg`, `pl`; bei Adjektiven und Begleitern `m.sg`, `f.sg`, `m.pl`, `f.pl`. Die Liste der Zellen und ihre Anzeige (*nosotros · Präsens*) liefert das Sprachmodul (G18). Erzeugt werden nur Zellen, die eine Einheit des Katalogs braucht.
+- **Einheiten je Zelle** ordnet das Werkzeug zu, nicht das LLM: aus Formenklasse und Muster (z. B. *tener*: `pres.1sg` → `es.praes.yo-unreg`, `pres.2sg` → `es.praes.stamm-ie`, `pres.1pl` → `es.praes.er-ir`).
+- Der **Katalog** ist selbst formuliert (G3) und liegt im Repo, auch weil das Testlexikon ihn braucht. Karten und Sätze je Einheit liegen wie die Beispielsätze in der privaten Ablage (doc-6 Q5); ins Repo kommt nur eine handgeschriebene Beispiel-Grammatik-Datei für das Testlexikon.
+- Die **Lexikon-DB** bekommt Tabellen für Katalog, Karten, Sätze je Einheit und Formtabellen sowie die Kennzeichnung je Beispielsatz (neue Schemaversion, doc-3 E8).
+
+### G15.2 Herkunft der Formen
+
+Entscheidung des Entwicklers vom 18.12.2026:
+
+1. **Regelmäßige Formen** erzeugt das Werkzeug nach den Regeln des Spanischen aus Lemma und Formenklasse (Verben `ar`, `er`, `ir`; Plural; Adjektivendungen). Das Perfecto entsteht aus *haber* und dem Partizip.
+2. **Unregelmäßige Formen** liefert die LLM-Anreicherung: die Muster (z. B. `stamm-ie`, `yo-unreg`) und die Formen, die von der Regel abweichen. Das Werkzeug prüft, dass jede Abweichung durch ein Muster erklärt ist.
+3. **Abgleich mit einer Fremdquelle:** Das Werkzeug vergleicht die Formtabellen der Verben mit der Verbdatenbank von Fred Jehle (rund 600 vollständig konjugierte Verben) und meldet Abweichungen als Warnung; der Entwickler entscheidet. Verben, die dort fehlen, kommen in die Stichprobe.
+
+**Lizenzprüfung der Fremdquelle:** Die Jehle-Datenbank wird in mehreren Aufbereitungen auf GitHub und npm verbreitet und steht laut deren Paketangaben und einem Datensatz-Spiegel unter **CC BY-NC-SA 3.0** (Namensnennung, nicht kommerziell, Weitergabe unter gleichen Bedingungen). Das sind dieselben Bedingungen wie bei ELELex (doc-6 Q2). Sie wird nur zur Prüfung im Werkzeug genutzt: Die Datei liegt in der privaten Ablage, ihre Daten gehen weder in die App noch ins Repo. Vor dem Download bestätigt der Umsetzungs-Task die Lizenz anhand der Lizenzdatei der gewählten Aufbereitung und trägt die Quelle in doc-6 ein. Verworfen wurde verbecc (Code unter LGPL-3.0): Seine spanischen Daten stammen aus einem anderen Projekt, dessen Datenlizenz nicht geklärt ist.
+
+**Begründung:** Regeln sind für regelmäßige Formen fehlerfrei und kosten nichts. Das LLM kennt die Unregelmäßigkeiten, kann sich aber vertun; der Abgleich mit einer unabhängigen Quelle fängt das ab, ohne deren Daten auszuliefern. Die Formen ganz aus der Fremdquelle zu übernehmen, würde Verben außerhalb ihrer rund 600 nicht abdecken und die Lizenz in die App tragen.
+
+## G16 – Übergang
+
+### G16.1 Lexikon
+
+- Das Startpaket wird auf Formatversion 2 gehoben: Ein Schritt im Werkzeug ergänzt die neuen Felder, eine Batch-Anreicherung liefert Kennzeichnung und Formenklassen für die vorhandenen Einträge. IDs, Bedeutungen und Sätze bleiben unverändert.
+- Die Einschränkung aus SG-47 (Verbsätze nur im Präsens und Infinitiv) entfällt für neue Sätze, weil jeder Satz gekennzeichnet ist. Bestehende Sätze bleiben.
+- Der Hinweis mit der Grundform (SG-46, doc-4 R8.1) bleibt im Lückensatz der Wortleiter und gilt auch im Lückensatz der Einheiten (G9.1).
+
+### G16.2 Lerner-DB
+
+- **Nur hinzufügende Migration:** eine neue Tabelle für den Lernstand der Einheiten (G8) und neue Spalten im Antwortprotokoll (G14.5), die für alte Antworten leer bleiben. Keine Zeile wird geändert oder gelöscht (doc-3 E7).
+- **Keine Einheit ist nach dem Update freigeschaltet.** Alle Einheiten werden neu eingeführt (Entscheidung vom 17.12.2026); die erste Sitzung beginnt mit `es.satz.aussage` und der Anlaufphase (G13.3). Bekannte Einheiten lassen sich per Check überspringen (G10.2).
+
+### G16.3 Einträge auf Stufe 4
+
+Die gespeicherte Stufe bleibt, wie sie ist. Die App rechnet mit der **wirksamen Stufe** = kleinerer Wert aus gespeicherter Stufe und Endstufe:
+
+- **Verben ohne Infinitiv-Satz** haben die Endstufe 3 (G11.4). Ein Verb mit gespeicherter Stufe 4 hat die wirksame Stufe 3 und bekommt die Übung aus Stufe 3. Status: „sitzt“, wenn die wirksame Stufe die Endstufe ist und die Stabilität reicht (doc-4 R5). Bei der nächsten Antwort wird die neue Stufe aus der wirksamen Stufe berechnet und gespeichert, z. B. bleibt sie nach „richtig“ bei 3.
+- **Andere Einträge auf Stufe 4** behalten die Endstufe 4. Solange keiner ihrer Sätze sichtbar ist, bekommen sie die Ersatzübung aus G11.4.
+- Der FSRS-Stand bleibt unverändert. Er beschreibt weiter, wie gut das Wort sitzt.
+- Die Wirkung ist eine reine Berechnungsregel ab `rulesVersion` 3, kein Umschreiben der Lerner-DB.
+
+### G16.4 Auslieferung
+
+Lexikon-DB mit der neuen Schemaversion und App mit dem neuen Lernermodell gehen in derselben Version auf die Geräte. Die Prüfliste aus doc-10 gilt: Migration der Lerner-DB, unveränderte Eintrags-IDs, neue `rulesVersion`.
+
+## G17 – Konfiguration
+
+Die Schwellwerte liegen wie in doc-4 R11 und doc-8 S9 als benannte Konfiguration vor: Werte für Leiter und Bewertung in `core.learner` (mit `rulesVersion`), Werte für Freischaltung und Planung in `core.session` (mit `sessionRulesVersion`). Beide Versionen steigen mit der Umsetzung.
+
+| Name | Startwert | Regel | Ort |
+|---|---|---|---|
+| `unitFinalStage` | 3 (Kontrast 2) | G9.1 | `core.learner` |
+| `unitRatingKnownAlready` | Easy | G10.2 | `core.learner` |
+| `unitRatingCheckFailed` | Again | G10.2 | `core.learner` |
+| `lemmaInsteadOfFormInUnitIsNearMiss` | false | G14.2 | `core.learner` |
+| `otherFormOfWordIsNearMiss` | true | G14.4 | `core.learner` |
+| `verbFinalStageWithoutInfinitiveSentence` | 3 | G11.4 | `core.learner` |
+| `maxUnitChecksPerSession` | 3 | G10.2, G13.3 | `core.session` |
+| `unitMinKnownWords` | 3 | G13.2 | `core.session` |
+| `unitKnownWordMinStage` | 2 | G13.2 | `core.session` |
+| `unitMinSentences` | 5 | G13.2 | `core.session` |
+| `unitSettledMinLearningDays` | 1 | G8, G13.3 | `core.session` |
+| `maxNewUnitsPerDay` | 1 | G13.3 | `core.session` |
+| `unitRampUpCount` | 10 | G13.3 | `core.session` |
+| `maxNewUnitsPerSessionRampUp` | 2 | G13.3 | `core.session` |
+| `maxNewUnitsPerDayRampUp` | 4 | G13.3 | `core.session` |
+| `unitIntroAfterExercises` | 3 | G13.4 | `core.session` |
+| `maxContactsNewUnit` | 3 | G13.4 | `core.session` |
+| `estimatedSecondsIntroCard` | 60 | G13.4 | `core.session` |
+| `estimatedSecondsPuzzle` | 20 | G13.4 | `core.session` |
+
+Werte des Werkzeugs (z. B. 15 bis 20 Sätze je Einheit, Grenzen für Karten) stehen in dessen Arbeitsanweisung, nicht in der App.
+
+## G18 – Aufteilung und Umsetzung
+
+### G18.1 Kern, Sprachmodul und Lexikon
+
+Der Kern bleibt sprachunabhängig (doc-2 Abschnitt 7). Er kennt nur „Einheit mit Typ, Leiter, Voraussetzungen, Karte und Stoff“:
+
+| Teil | Aufgabe |
+|---|---|
+| Kern (`core.model`, `core.learner`, `core.session`) | Lernstand je Einheit, Leiter, Bewertung nach G14, Sichtbarkeitsregel, Freischaltung und Planung. Einheiten-IDs und Zellen sind für ihn undurchsichtige Texte. |
+| Lexikon-DB | Katalog, Karten, Sätze je Einheit, Formtabellen mit Einheiten je Zelle, Kennzeichnung der Beispielsätze |
+| Sprachmodul (`lang.api`, `lang.es`) | Anzeige der Zellen (*nosotros · Präsens*), Zerlegung eines Satzes in Kacheln (Satzzeichen, Großschreibung am Satzanfang) |
+| Werkzeug (`tools/lexicon/`) | Formen nach Regeln, Einheiten je Zelle, Gegenprüfung (G12), Abgleich mit der Fremdquelle, Herstellung von Karten und Sätzen je Einheit |
+
+Sprachspezifische Regeln zum Bilden von Formen braucht die App nicht, weil das Lexikon die fertigen Tabellen liefert.
+
+### G18.2 Umsetzungs-Tasks (Meilenstein m-2)
+
+Angelegt mit SG-48:
+
+1. **SG-57** Austauschformat Version 2 und Lexikon-DB: Schemata für Lexikon- und Grammatik-Datei, Bautool, neue Tabellen, Testlexikon (doc-7 F10).
+2. **SG-58** Formen und Gegenprüfung im Werkzeug: Formen nach Regeln, Einheiten je Zelle, Gegenprüfung, Abgleich mit der Jehle-Datenbank samt Lizenzbestätigung.
+3. **SG-59** Startpaket auf Formatversion 2 heben: Arbeitsanweisung für Kennzeichnung und Formen, Batch, Prüfung, Übernahme, Sicherung.
+4. **SG-60** Einführungskarten und Sätze je Einheit herstellen: Arbeitsanweisung, Batch, zweite Prüfrunde, Prüfung durch den Entwickler.
+5. **SG-61** Lernstand je Einheit und Bewertung: Lerner-DB-Migration, Modell, Leiter, Bewertung nach G14, Antwortprotokoll, wirksame Stufe (G16.3).
+6. **SG-62** Sichtbarkeit der Sätze und Wortleiter: Sichtbarkeitsregel, Endstufe der Verben, Ersatzübung auf Stufe 4.
+7. **SG-63** Freischaltung und Sitzungsplanung mit Einheiten (G13), Zusammenfassung und Sitzungsdaten.
+8. **SG-64** Oberfläche für Einführungskarte, Check und Übungen der Form-, Kontrast- und Kongruenz-Einheiten.
+9. **SG-65** Oberfläche für Satzbau: Satzauswahl und Satzpuzzle.

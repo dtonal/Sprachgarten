@@ -9,11 +9,13 @@ tags:
 ---
 # Sprachgarten – Regeln für Übungsleiter und Wiederholung
 
-*Ergebnis von SG-11 · Grundlage: doc-1 (8.1), doc-2 (#4–#6), doc-3 (E10–E12) · Status: entschieden als Startstand (02.12.2026), wird nach den ersten Wochen Nutzung nachjustiert*
+*Ergebnis von SG-11 · Grundlage: doc-1 (8.1), doc-2 (#4–#6), doc-3 (E10–E12) · Status: entschieden als Startstand (02.12.2026), wird nach den ersten Wochen Nutzung nachjustiert; ergänzt um die Grammatik-Einheiten aus doc-11 (SG-48, 18.12.2026)*
 
 Dieses Dokument legt fest, was nach einer einzelnen Antwort mit einem Lexikon-Eintrag passiert und wie die Übungen der Stufen 1–4 bewertet werden. Umgesetzt wird es in SG-23 (`core.learner`), die sprachspezifischen Teile in SG-19 (`lang.api`). Die Zusammenstellung ganzer Sitzungen (Zeitbudget, Mischung, Wiederholung innerhalb einer Sitzung, Dosierung) regelt SG-18 in doc-8 „Regeln für Sitzungsplanung und Dosierung“.
 
 Alle Zahlen sind Startwerte. Sie stehen als benannte Konfiguration in R11 und lassen sich ohne Änderung der Logik anpassen.
+
+**Grammatik-Einheiten:** Neben den Lexikon-Einträgen gibt es Grammatik-Einheiten als eigene Lerngegenstände mit eigener Leiter, eigenem FSRS-Stand und eigener Bewertung. Sie stehen in doc-11 (G8–G18). Dieses Dokument regelt weiter die Wortleiter; wo sich durch die Einheiten etwas ändert, verweist es auf doc-11. Grundsatz: Jede Antwort ändert genau einen Lernstand, den des geübten Gegenstands (doc-11 G14.1).
 
 ---
 
@@ -29,7 +31,7 @@ Jede Antwort wird automatisch (doc-3 E12) in genau eine Ergebnisklasse eingeordn
 | **anderes passendes Wort** | Stufe 3: Eingabe ist ein anderer Eintrag mit passender Bedeutung (R7.3) | `el auto` statt `el coche` |
 | **kenne ich schon** | Stufe 1, nur beim ersten Kontakt mit einem Eintrag (R4) | – |
 
-Bei „fast richtig“ wird zusätzlich festgehalten, welche Abweichungen vorlagen (Kategorien in R6.3), damit sich die Toleranz später anhand des Antwortprotokolls nachjustieren lässt.
+Bei „fast richtig“ wird zusätzlich festgehalten, welche Abweichungen vorlagen (Kategorien in R6.3), damit sich die Toleranz später anhand des Antwortprotokolls nachjustieren lässt. Ab `rulesVersion` 3 können auch falsche Antworten eine Kategorie haben, z. B. die Verwechslung zweier Formen in einer Grammatik-Einheit (doc-11 G14).
 
 Nach jeder Antwort zeigt die App das Ergebnis. Bei „fast richtig“, „falsch“ und „anderes passendes Wort“ zeigt sie die gesuchte Lösung (Darstellung in SG-26).
 
@@ -44,6 +46,10 @@ Nach jeder Antwort zeigt die App das Ergebnis. Bei „fast richtig“, „falsch
 | kenne ich schon | direkt auf Stufe 3 |
 
 **Endstufe:** Ein Eintrag hat die Endstufe 4, wenn er mindestens einen brauchbaren Beispielsatz für den Lückensatz hat (R8.1). Sonst ist seine Endstufe 3. Das betrifft vor allem feste Wendungen, die selbst schon ein ganzer Satz sind (R10).
+
+**Verben (ab `rulesVersion` 3, doc-11 G11.4):** Die Wortleiter eines Verbs endet bei Stufe 3. Endstufe 4 hat ein Verb nur, wenn es einen brauchbaren Satz hat, dessen markierte Form der Infinitiv ist. Den Lückensatz mit konjugierter Form übt die Grammatik-Einheit der Form. Ein Verb mit gespeicherter Stufe 4 rechnet mit der wirksamen Stufe 3 (doc-11 G16.3).
+
+**Stufe 4 ohne sichtbaren Satz (ab `rulesVersion` 3):** Die App zeigt nur Sätze, deren Grammatik-Einheiten freigeschaltet sind (doc-11 G11.2). Ist keiner der brauchbaren Sätze eines Eintrags auf Stufe 4 sichtbar, zeigt sie die Übung aus Stufe 3 und bewertet sie wie Stufe 4, wie bei der Hörübung ohne Ton unten. Die Endstufe ändert sich dadurch nicht.
 
 **Stufe 2 ohne Sprachausgabe:** In zwei Fällen wird statt der Hörübung die Übung aus Stufe 1 gezeigt. Bewertet wird sie wie Stufe 2, der Eintrag bleibt also nicht hängen.
 
@@ -125,6 +131,7 @@ Die Eingabe ist fast richtig, wenn sie sich von einer akzeptierten Antwort nur d
 | `ARTICLE_MISSING` | Nomen ohne Artikel eingegeben (Stufe 3, R7.2) | `casa` für *la casa* |
 | `ARTICLE_WRONG` | Nomen mit falschem Artikel (Stufe 3, R7.2) | `el casa`, `en hus` |
 | `LEMMA_INSTEAD_OF_FORM` | Stufe 4: Grundform statt der gebeugten Form im Satz (R8.2) | `hablar` für *hablé* |
+| `OTHER_FORM_OF_WORD` | Stufe 4, ab `rulesVersion` 3: eine andere Form desselben Worts aus seiner Formtabelle (doc-11 G14.4) | `casa` für *casas* |
 
 Kategorien dürfen zusammentreffen (z. B. `casa` ohne Akzent und ohne Artikel); das Ergebnis bleibt „fast richtig“. Der Tippfehler-Abstand wird erst nach der Akzentfaltung gemessen, ein fehlender Akzent zählt also nicht zusätzlich als Tippfehler.
 
@@ -177,14 +184,16 @@ Zu einer deutschen Bedeutung kann es mehrere passende Wörter geben (*das Auto*:
 - Der Satz wird erst **nach** der Antwort vorgelesen, weil das Audio sonst die Lösung verrät.
 - Hat ein Eintrag mehrere Sätze, wird zufällig gewählt, aber nicht derselbe Satz wie beim letzten Mal in dieser Sitzung.
 - **Brauchbar** ist ein Satz, wenn er eine deutsche Übersetzung hat und die markierte Stelle kürzer als der ganze Satz ist.
+- **Sichtbar** (ab `rulesVersion` 3) muss er außerdem sein: Alle Grammatik-Einheiten, die er voraussetzt, sind freigeschaltet (doc-11 G11.2). Gewählt wird nur unter sichtbaren Sätzen; gibt es keinen, gilt die Ersatzübung aus R2.
 
-**Begründung zur Grundform als Hinweis:** Verben werden auf den Stufen 1–3 nur in der Grundform gelernt. Ohne Hinweis musste der Lernende in Stufe 4 das Wort abrufen und zugleich eine Konjugation bilden, die die App nie eingeführt hat; das wirkte in der ersten Nutzung (SG-28) wie Raten. Mit dem Hinweis wird aus „abrufen und raten“ „Form im Kontext bilden“ (doc-1 8.6). Das Abrufen des Worts prüft weiterhin Stufe 3. Die Bewertung bleibt unverändert (R8.2): Eine andere falsche Form desselben Verbs zählt als falsch. Das ist eine Übergangslösung (SG-46), bis der Spike zur Konjugation als eigene Lerneinheiten (m-2) über die Leiter für Verben entscheidet.
+**Begründung zur Grundform als Hinweis:** Verben werden auf den Stufen 1–3 nur in der Grundform gelernt. Ohne Hinweis musste der Lernende in Stufe 4 das Wort abrufen und zugleich eine Konjugation bilden, die die App nie eingeführt hat; das wirkte in der ersten Nutzung (SG-28) wie Raten. Mit dem Hinweis wird aus „abrufen und raten“ „Form im Kontext bilden“ (doc-1 8.6). Das Abrufen des Worts prüft weiterhin Stufe 3. Die Bewertung bleibt unverändert (R8.2): Eine andere falsche Form desselben Verbs zählt als falsch. Das war eine Übergangslösung (SG-46). SG-48 hat entschieden (doc-11): Der Lückensatz mit konjugierter Form gehört zur Grammatik-Einheit, die Wortleiter der Verben endet bei Stufe 3 (R2), und der Hinweis mit der Grundform gilt auch im Lückensatz der Einheiten (doc-11 G9.1).
 
 ### R8.2 Eingabe und Bewertung
 
 - Getippt wird die **Form, die im Satz steht** (z. B. *hablé* in „Ayer ___ con mi madre.“), nicht das Lemma und keine Auswahl (Entscheidung des Entwicklers).
 - Akzeptierte Antworten sind die markierte Form und die im Lexikon zur Lücke angegebenen weiteren passenden Formen (z. B. wenn mehrere Zeitformen grammatisch und inhaltlich passen).
 - Toleranz wie R6. Tippt der Lernende das Lemma und unterscheidet es sich von der Form, ist die Antwort fast richtig (`LEMMA_INSTEAD_OF_FORM`).
+- Ab `rulesVersion` 3: Tippt er eine andere Form desselben Worts aus dessen Formtabelle, ist die Antwort ebenfalls fast richtig (`OTHER_FORM_OF_WORD`, doc-11 G14.4). Das Wort ist abgerufen, die Form prüft die Grammatik-Einheit.
 - Synonym-Prüfung (R6.2 Schritt 2) entfällt; der Satz legt das Wort fest.
 
 **Begründung:** Die Form im Satz zu tippen übt Konjugation und Beugung im Kontext (doc-1 8.6, zentral fürs Spanische). Das Lexikon muss dafür nur die Form an der markierten Stelle kennen, die nach SG-10.2 AC #4 ohnehin markiert wird, keine vollständigen Konjugationstabellen.
@@ -232,7 +241,7 @@ Alle Schwellwerte liegen an **einer** Stelle als benannte Konfiguration in `core
 
 | Name | Startwert | Regel |
 |---|---|---|
-| `rulesVersion` | 2 | R11, R12 (2: Grundform als Hinweis im Lückensatz, R8.1) |
+| `rulesVersion` | 2 | R11, R12 (2: Grundform als Hinweis im Lückensatz, R8.1; 3 mit der Umsetzung der Grammatik-Einheiten, doc-11) |
 | `minStage` | 1 | R2 |
 | `maxStage` | 4 | R2 |
 | `stepsUpOnCorrect` | 1 | R2 |
@@ -258,6 +267,8 @@ Alle Schwellwerte liegen an **einer** Stelle als benannte Konfiguration in `core
 
 Sprachspezifische Tabellen (Akzentfaltung, Artikel) sind keine Schwellwerte, sondern Teil der Sprachmodule (R6.4).
 
+Die Werte für Leiter und Bewertung der Grammatik-Einheiten stehen in doc-11 G17 und kommen in dieselbe Konfiguration.
+
 ## R12 – Antwortprotokoll als Grundlage zum Nachjustieren
 
 Damit die Regeln nach den ersten Wochen anhand echter Daten angepasst werden können, schreibt jede Antwort einen Eintrag ins Antwortprotokoll der Lerner-DB (Umsetzung SG-21). Benötigt werden:
@@ -269,6 +280,7 @@ Damit die Regeln nach den ersten Wochen anhand echter Daten angepasst werden kö
 - FSRS-Bewertung, Stufe vorher und nachher, Stabilität nachher
 - `rulesVersion`
 - bei Stufe 2, wie die Übung gezeigt wurde: gehört, ohne Stimme oder mit „Ohne Ton“ (R2, ab SG-51; bei älteren Antworten leer)
+- ab `rulesVersion` 3: Lerngegenstand (Eintrag oder Grammatik-Einheit), Übungsart, Herkunft des Satzes, erwartete und gewählte Zelle bei Formfehlern (doc-11 G14.5)
 
 Typische Auswertungen: Anteil „fast richtig“ je Kategorie, Fehlerquote je Stufe, Fehlerquote in Stufe 2 mit und ohne Ton, Fehlstarts nach „kenne ich schon“ (R4), Zusammenhang zwischen Antwortzeit und späterem Behalten (R3).
 
@@ -291,4 +303,4 @@ Aus diesen Regeln folgen für das Austauschformat (SG-10.2) und die Aufbereitung
 - **LLM als Prüfer zur Laufzeit:** Im MVP nicht, weil Training immer offline funktionieren muss (doc-3 E18), die App keinen Key hat (E15), jede Antwort Wartezeit bekäme und eine schwankende Bewertung die FSRS-Planung verfälscht. Stattdessen liefert das LLM bei der Aufbereitung einmalig erlaubte Alternativen, Synonyme und weitere passende Formen, gegen die offline geprüft wird.
 - **Muster nach dem MVP, sobald Übungen zur Laufzeit erzeugt werden** (z. B. neue Lückensätze aus dem eigenen Wortschatz, Mini-Geschichten): Bei der Vorbereitung erzeugt das LLM über `core.ai` (E16) die Übung zusammen mit den akzeptierten Antworten. Die App speichert beides lokal und bewertet offline nach denselben Regeln (R6). Ohne Netz greift sie auf die Übungen aus dem Lexikon zurück.
 - **Einspruch bei Grenzfällen:** Ein „Doch richtig“-Knopf oder eine nachträgliche Prüfung durch das LLM, wenn eine Antwort als falsch gewertet wurde. Erst sinnvoll mit `core.ai`.
-- **Antwortzeit** als Easy-Signal (R3), **Einführungskarte** für neue Einträge (R3), **Gutschrift** für getippte Synonyme (R7.3): Entscheidung nach Auswertung des Antwortprotokolls.
+- **Antwortzeit** als Easy-Signal (R3), **Einführungskarte** für neue Einträge (R3), **Gutschrift** für getippte Synonyme (R7.3): Entscheidung nach Auswertung des Antwortprotokolls. Grammatik-Einheiten haben eine Einführungskarte (doc-11 G10); für Wörter bleibt es beim Erstkontakt ohne Karte.

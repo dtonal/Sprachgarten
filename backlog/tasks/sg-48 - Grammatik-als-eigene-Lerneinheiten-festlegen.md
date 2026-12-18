@@ -1,11 +1,11 @@
 ---
 id: SG-48
 title: Grammatik als eigene Lerneinheiten festlegen
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T06:27:48Z'
-updated_date: '2026-12-18T06:38:41Z'
+updated_date: '2026-12-18T07:05:40Z'
 labels:
   - konzept
   - lernlogik
@@ -60,15 +60,15 @@ Skizze aus dem ursprünglichen Vorschlag für die Konjugation, im Spike zu prüf
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Das Modell der Grammatik-Einheiten ist festgelegt: Lernstand, Leiter mit Übungsarten je Typ (Form, Satzbau, Kongruenz) und Bewertung, und es passt zum Katalog aus SG-54
-- [ ] #2 Einführungskarte und „kenne ich schon“ mit kurzem Check sind festgelegt, inklusive Herstellung der Karten per LLM vorab und ihrer Prüfung durch den Entwickler
-- [ ] #3 Die Kennzeichnung der Sätze mit den vorausgesetzten Einheiten und die Regel, welche Sätze die App zeigen darf, sind festgelegt, inklusive einer automatischen Gegenprüfung der Kennzeichnung
-- [ ] #4 Die Regeln für das Freischalten neuer Einheiten und ihren Einbau in Sitzungsplanung und Zeitbudget sind mit doc-8 abgestimmt
-- [ ] #5 Die Bewertung im Lückensatz ist festgelegt: welche Antwort welchen Lernstand (Wort oder Einheit) ändert, und welche neuen Fehlerkategorien das Antwortprotokoll führt
-- [ ] #6 Die Änderungen am Austauschformat (neue Formatversion: Einheiten je Satz, Verbformen, Einführungskarten) und die Herkunft der Verbformen sind festgelegt, inklusive Lizenzprüfung einer möglichen Fremdquelle
-- [ ] #7 Der Übergang nach „alles neu einführen“ ist festgelegt, insbesondere für Verben auf Stufe 4, ohne destruktive Migration der Lerner-DB
-- [ ] #8 Die Regeln stehen im neuen Konzeptdokument zur Grammatik (gemeinsam mit SG-54); doc-4, doc-7 und doc-8 verweisen darauf und sind angepasst
-- [ ] #9 Die Umsetzungs-Tasks sind im Meilenstein m-2 angelegt, und SG-34 hängt vom Task für die neue Formatversion ab statt von diesem Spike
+- [x] #1 Das Modell der Grammatik-Einheiten ist festgelegt: Lernstand, Leiter mit Übungsarten je Typ (Form, Satzbau, Kongruenz) und Bewertung, und es passt zum Katalog aus SG-54
+- [x] #2 Einführungskarte und „kenne ich schon“ mit kurzem Check sind festgelegt, inklusive Herstellung der Karten per LLM vorab und ihrer Prüfung durch den Entwickler
+- [x] #3 Die Kennzeichnung der Sätze mit den vorausgesetzten Einheiten und die Regel, welche Sätze die App zeigen darf, sind festgelegt, inklusive einer automatischen Gegenprüfung der Kennzeichnung
+- [x] #4 Die Regeln für das Freischalten neuer Einheiten und ihren Einbau in Sitzungsplanung und Zeitbudget sind mit doc-8 abgestimmt
+- [x] #5 Die Bewertung im Lückensatz ist festgelegt: welche Antwort welchen Lernstand (Wort oder Einheit) ändert, und welche neuen Fehlerkategorien das Antwortprotokoll führt
+- [x] #6 Die Änderungen am Austauschformat (neue Formatversion: Einheiten je Satz, Verbformen, Einführungskarten) und die Herkunft der Verbformen sind festgelegt, inklusive Lizenzprüfung einer möglichen Fremdquelle
+- [x] #7 Der Übergang nach „alles neu einführen“ ist festgelegt, insbesondere für Verben auf Stufe 4, ohne destruktive Migration der Lerner-DB
+- [x] #8 Die Regeln stehen im neuen Konzeptdokument zur Grammatik (gemeinsam mit SG-54); doc-4, doc-7 und doc-8 verweisen darauf und sind angepasst
+- [x] #9 Die Umsetzungs-Tasks sind im Meilenstein m-2 angelegt, und SG-34 hängt vom Task für die neue Formatversion ab statt von diesem Spike
 <!-- AC:END -->
 
 ## Definition of Done
@@ -77,8 +77,8 @@ Skizze aus dem ursprünglichen Vorschlag für die Konjugation, im Spike zu prüf
 - [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
 - [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
 - [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
-- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
-- [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
+- [x] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [x] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -97,4 +97,24 @@ Skizze aus dem ursprünglichen Vorschlag für die Konjugation, im Spike zu prüf
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-18 (aus SG-54): Katalog und Progression für Spanisch bis A2 stehen in doc-11 (50 Einheiten mit IDs, Typ, Niveau, Voraussetzungen). SG-48 übernimmt Katalog und IDs und schreibt doc-11 fort. Offene Fragen für SG-48 in doc-11 G7: Kaltstart (nach 10 Einheiten erst 29 % der Sätze des Startpakets nutzbar), Umgang mit festen Wendungen, eigene Sätze je Einheit für Einheiten ohne oder mit wenigen Sätzen (8 Einheiten haben im Startpaket keine), automatische Gegenprüfung der Kennzeichnung. Schwedisch bleibt außen vor (Entscheidung des Entwicklers vom 18.12.2026).
+
+2026-12-18 Zwischenstand und Entscheidungen des Entwicklers:
+- Lizenzprüfung Fremdquelle für Verbformen: Die Verbdatenbank von Fred Jehle (ca. 600 vollständig konjugierte Verben, mehrere Aufbereitungen auf GitHub/npm) steht laut Paketangaben und Datensatz-Spiegel unter CC BY-NC-SA 3.0, also unter denselben Bedingungen wie ELELex. verbecc (Code LGPL-3.0) leitet seine spanischen Daten aus mlconjug ab; deren Datenlizenz ist ungeklärt, daher verworfen.
+- Kaltstart: beides, eigene Sätze je Einheit (per LLM im Werkzeug, vom Entwickler geprüft) und schnellere Freischaltung in einer Anlaufphase; ein bestandener Check nach "kenne ich schon" zählt nicht gegen das Limit.
+- Feste Wendungen: als Chunk, also Vokabel ohne Einheit; ein Satz setzt für die Wendung selbst keine Einheit voraus.
+- Herkunft der Formen: regelmäßige nach Regeln im Werkzeug, unregelmäßige aus der LLM-Anreicherung, Abgleich mit der Jehle-Datenbank nur als Prüfung im Werkzeug (privat, nicht in App und Repo).
+- Bewertung: Jede Antwort ändert genau einen Lernstand, den des geübten Gegenstands. Eine andere Form desselben Verbs im Lückensatz einer Einheit ist ein Formfehler mit protokollierter Verwechslung.
+
+2026-12-18 Umsetzung:
+- doc-11 fortgeschrieben (Teil 2, G8-G18): Lernstand je Einheit mit "angekommen" statt "sitzt" als Bedingung für neue Einheiten, Leitern je Typ (Form, Kontrast, Satzbau, Kongruenz) mit Übungsstoff, Einführungskarte und Check, Herstellung von Karten und Sätzen je Einheit, Kennzeichnung und Sichtbarkeitsregel, feste Wendungen als Chunk, Wortleiter der Verben bis Stufe 3 mit Ersatzübung, Gegenprüfung (streng/Hinweis), Freischaltung mit Anlaufphase und Einbau in die Sitzung, Bewertung und neue Kategorien, Daten im Lexikon und Herkunft der Formen samt Lizenzprüfung, Übergang ohne destruktive Migration (wirksame Stufe), Konfiguration, Aufteilung Kern/Sprachmodul/Werkzeug. G6/G7 aktualisiert (offene Fragen beantwortet), G1 (stabile IDs ab jetzt) und G4 angepasst.
+- Eigene Ergänzung über die vier Entscheidungen hinaus, zur Prüfung durch den Entwickler: Kontrast-Einheiten (perf-kontrast, impf.kontrast, ser-estar-adj) mit kürzerer Leiter (Endstufe 2), weil sie keine eigenen Formen haben.
+- doc-4 (Endstufe der Verben, Ersatzübung, Sichtbarkeit, OTHER_FORM_OF_WORD, rulesVersion 3, Protokoll), doc-7 (neuer Abschnitt F10 Formatversion 2 mit Katalog- und Grammatik-Datei und Prüfregeln P10-P15), doc-8 (Einheiten in Planung, Trefferquote, Zusammenfassung, Sitzungsdaten, Konfiguration) und doc-3 E11 (Ergänzung) verweisen auf doc-11.
+- Umsetzungs-Tasks SG-57 bis SG-65 in m-2 auf main angelegt (Commit auf main); SG-34 hängt jetzt von SG-57 und SG-59 statt von SG-48 ab; Notizen in SG-34 und SG-41.
+- DoD #1-#4 entfallen: reine Dokumentation, kein App-Code, keine UI. DoD #6 geprüft: keine privaten Informationen, keine Lexikon-Inhalte (Beispiele selbst formuliert).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Modell der Grammatik-Einheiten in doc-11 (Teil 2, G8-G18) festgelegt: eigener Lernstand je Einheit (Stufe, FSRS, Status, angekommen), Leitern je Typ mit Erkennen/Bilden/Im Satz bzw. Satzauswahl und Satzpuzzle, Einführungskarte mit Check bei 'kenne ich schon' (Easy nur nach bestandenem Check), Karten und 15-20 Sätze je Einheit per LLM im Werkzeug mit Prüfung durch den Entwickler, Kennzeichnung jedes Satzes mit units und Sichtbarkeitsregel, feste Wendungen als Chunk, Gegenprüfung im Werkzeug (streng/Hinweis), Freischaltung nach Progression mit Anlaufphase (bis 10 Einheiten) und Tageslimit, Grundsatz 'eine Antwort ändert genau einen Lernstand' mit FORM_CONFUSION u. a., Formatversion 2 (doc-7 F10), Formen nach Regeln plus LLM mit Abgleich gegen die Jehle-Datenbank (CC BY-NC-SA 3.0, nur private Prüfung), Übergang über wirksame Stufe ohne Umschreiben der Lerner-DB. doc-3, doc-4, doc-7 und doc-8 angepasst. Umsetzungs-Tasks SG-57 bis SG-65 in m-2; SG-34 hängt von SG-57 und SG-59 ab.
+<!-- SECTION:FINAL_SUMMARY:END -->
