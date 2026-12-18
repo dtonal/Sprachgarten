@@ -7,6 +7,7 @@ Jeder Task, der auf dem Gerät etwas spürbar ändert, trägt das unter „Noch 
 ## Noch nicht ausgeliefert
 
 - Verben enden in der Wortleiter bei Stufe 3 (Abrufen), außer das Lexikon hat für sie einen Lückensatz mit der Grundform. Verben, die schon auf Stufe 4 standen, bekommen wieder die Übung aus Stufe 3; ihr Lernstand bleibt erhalten. Konjugierte Formen übt die App später in eigenen Grammatik-Übungen (SG-61).
+- Wortschatz Version 4: dieselben 299 spanischen Wörter, Wendungen und Sätze, jetzt mit Angaben zu Grammatik und Wortformen für die kommenden Grammatik-Übungen. Beim Üben ändert sich dadurch noch nichts; der Lernstand bleibt erhalten (SG-59).
 
 ## 1.2 (Build 3) – 17.12.2026
 

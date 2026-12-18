@@ -104,6 +104,30 @@ class SentenceTest(unittest.TestCase):
             ([], ["P11: es.pron.direkt recognised at 'La como', but not labelled"]),
         )
 
+    def test_derived_forms_and_words_without_table_are_only_possible_evidence(self):
+        # SG-59: cansado is a participle only of the raw verb cansar; mucho is also an adverb entry
+        # without a table. Neither may give an error for a strict unit.
+        entries = [
+            *ENTRIES,
+            word("es-000010", "cansar", "verb", "raw"),
+            word("es-000011", "mucho", "determiner", paradigm="determiner"),
+            word("es-000012", "mucho", "adverb"),
+        ]
+        lexicon = build_lexicon({"entries": entries}, tables_of(entries))
+        errors, _ = check_sentence("Hoy [[hablo]] muy cansado.", [BASE, "es.praes.ar"], lexicon, self.catalog)
+        self.assertEqual(errors, [])
+        errors, _ = check_sentence("[[Como]] mucho.", [BASE, "es.praes.er-ir"], lexicon, self.catalog)
+        self.assertEqual(errors, [])
+        self.assertEqual(
+            check_sentence("[[Como]] mucho.", [BASE, "es.praes.er-ir", "es.det.mengen"], lexicon, self.catalog)[0],
+            [],
+            "labelling a possible unit is no error either",
+        )
+        # Without the raw verb and the adverb the same forms stay certain evidence.
+        strict = build_lexicon({"entries": entries[:-1]}, tables_of(entries))
+        errors, _ = check_sentence("[[Como]] mucho.", [BASE, "es.praes.er-ir"], strict, self.catalog)
+        self.assertEqual(errors, ["P11: es.det.mengen recognised at 'mucho', but not labelled"])
+
     def test_imperative_with_pronoun_and_stem_change(self):
         # piensa carries es.imperativ.tu and es.praes.stamm-ie in one cell (review SG-58).
         errors, warnings = self.check("¡[[Piénsalo]] bien!", BASE, "es.imperativ.tu", "es.praes.stamm-ie", "es.imperativ.pron")

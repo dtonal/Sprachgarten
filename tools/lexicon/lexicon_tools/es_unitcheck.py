@@ -21,7 +21,8 @@ but not recognised. Hint units give warnings. Two refinements (decision of the d
 - A unit counts as labelled if it or a unit that has it as a (transitive) prerequisite is in the
   labels: *Vamos a cenar* with `es.futur.ir-a` needs no `es.verb.ir`.
 - Evidence is certain or possible. Possible evidence (a homograph like *como*, *la* before a verb
-  form, *mucho* as adverb) never gives an error. If a sentence has words without a form table or
+  form, *mucho* as adverb) never gives an error. Forms derived for raw entries and single words that
+  are also an entry without form table are possible only (SG-59). If a sentence has words without a form table or
   entry, a strict unit that depends on forms and is labelled but not recognised is only a warning.
 
 Card examples and sentences per unit may need only allowed units, and every unit needs enough
@@ -144,6 +145,7 @@ class Reading:
     pos: str
     cell: str
     units: tuple[str, ...]
+    derived: bool = False  # from regular rules for a raw entry, not from an enriched table
 
     @property
     def finite(self) -> bool:
@@ -189,17 +191,20 @@ class Lexicon:
     imperatives: dict[str, list[Reading]] = field(default_factory=dict)
     known_words: set[str] = field(default_factory=set)
     verb_lemmas: set[str] = field(default_factory=set)
+    # Single words that are also an entry without form table (adverb mucho, interjection gracias):
+    # a form reading of such a word is only possible evidence.
+    plain_words: set[str] = field(default_factory=set)
     phrases: list[tuple[str, ...]] = field(default_factory=list)
     longest: int = 1
 
-    def add_table(self, entry: str, lemma: str, pos: str, cells: dict[str, dict]) -> None:
+    def add_table(self, entry: str, lemma: str, pos: str, cells: dict[str, dict], derived: bool = False) -> None:
         if pos == "verb":
             self.verb_lemmas.add(lemma[:-2] if lemma.endswith("se") else lemma)
         for cell, value in cells.items():
             key = tuple(words(value["form"]))
             if not key:
                 continue
-            reading = Reading(entry, lemma, pos, cell, tuple(value["units"]))
+            reading = Reading(entry, lemma, pos, cell, tuple(value["units"]), derived)
             readings = self.forms.setdefault(key, [])
             if reading not in readings:
                 readings.append(reading)
@@ -233,14 +238,21 @@ def build_lexicon(document: dict, tables: dict[str, dict[str, dict]]) -> Lexicon
                     lexicon.phrases.append(tokens)
             continue
         table = tables.get(entry["id"])
+        derived = False
         if table is None and entry["status"] != "enriched":
             inflection = es_forms.derived_inflection(entry)
             if inflection:
                 generated = es_forms.generate({**entry, "inflection": inflection})
                 table = generated.as_json() if not generated.errors else None
+                derived = True
         if table:
-            lexicon.add_table(entry["id"], lemma, entry["pos"], table)
+            lexicon.add_table(entry["id"], lemma, entry["pos"], table, derived)
             with_table.add((lemma, entry["pos"]))
+        else:
+            for text in (lemma, *entry.get("alternatives", [])):
+                tokens = words(text)
+                if len(tokens) == 1:
+                    lexicon.plain_words.add(tokens[0])
     for lemma, inflection in es_forms.BUILTIN_VERBS.items():
         if (lemma, "verb") not in with_table:
             generated = es_forms.generate({"lemma": lemma, "pos": "verb", "inflection": inflection})
@@ -441,7 +453,13 @@ class SentenceCheck:
             what = " ".join(t.original for t in self.tokens[index : token.span_end])
             sets = {r.units for r in token.readings}
             # A singular noun shows gender and article only together with one (casa in en casa).
-            level = POSSIBLE if all(r.pos == "noun" and r.cell == "sg" for r in token.readings) else token.level
+            # Forms derived for raw entries and words that are also an entry without form table
+            # are homographs as well (cansado, tarde, mucho as adverb, gracias): doc-11 G12.
+            level = token.level
+            if all(r.pos == "noun" and r.cell == "sg" for r in token.readings):
+                level = POSSIBLE
+            elif all(r.derived for r in token.readings) or (index + 1 == token.span_end and token.text in self.lexicon.plain_words):
+                level = POSSIBLE
             if len(sets) == 1:
                 self.add(next(iter(sets)), level, what)
             else:

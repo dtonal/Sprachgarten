@@ -212,7 +212,28 @@ python tools/lexicon/enrich_batch.py status  --data-dir ../Sprachgarten-lexikon 
 6. `merge` übernimmt alle geprüften Pakete in `lexicon/<sprache>.json`, wie `enrich.py merge`. Ein Paket, das schon vor der Prüfrunde übernommen war (das Probepaket), wird mit den Korrekturen erneut übernommen.
 7. Sicherung aktualisieren (Abschnitt „Sicherung“).
 
-`status` zeigt den Stand jedes Pakets (`open`, `enriching`, `enriched`, `reviewing`, `reviewed`, `merged`) und die geschätzten Kosten aller abgeholten Batches. Die Batch-IDs und Ergebnisse je Paket stehen in `enrichment/<sprache>/batches.json`. Abgerechnet wird nach der Anthropic-Console, nicht nach der Schätzung.
+Für Spanisch enthält der Prompt seit SG-59 auch den Katalog (`grammar/es.catalog.json`) und die Abschnitte G1, G3, G11 und G12 aus doc-11: Neue Pakete werden gleich mit Kennzeichnung und Formangaben angereichert (Arbeitsanweisung, Abschnitt „Kennzeichnung und Formangaben“).
+
+### Nachanreicherung mit Kennzeichnung und Formangaben
+
+Einträge, die vor Formatversion 2 angereichert wurden, bekommen `units` je Satz und `inflection` nachträglich (doc-7 F10, doc-11 G16.1, SG-59). Das geht nur für Sprachen mit Katalog und erst, wenn die Datei auf Version 2 gehoben ist (`upgrade_format.py`).
+
+```
+python tools/lexicon/enrich_batch.py prepare --data-dir ../Sprachgarten-lexikon --language es --kind label
+python tools/lexicon/enrich_batch.py submit  --data-dir ../Sprachgarten-lexikon --language es --kind label [--dry-run]
+python tools/lexicon/enrich_batch.py collect --data-dir ../Sprachgarten-lexikon --language es
+python tools/lexicon/enrich_batch.py check   --data-dir ../Sprachgarten-lexikon --language es --kind label
+python tools/lexicon/enrich_batch.py merge   --data-dir ../Sprachgarten-lexikon --language es --kind label
+```
+
+1. `prepare --kind label` schneidet alle angereicherten Einträge, denen `units` an einem Satz oder ein nötiges `inflection` fehlt, nach Rang in Pakete `label-NNN.input.json` (je 50 Einträge, `--size`). Sie haben eigene Nummern neben den Paketen `package-NNN`.
+2. `submit --kind label` schickt die offenen Pakete ab. Der Prompt besteht aus Arbeitsanweisung, doc-7, Beispieldatei, Katalog, dem Auszug aus doc-11 und `enrichment/nachanreicherung.md`; die Nachricht nennt zusätzlich die festen Wendungen des Lexikons (doc-11 G11.3). Wie oben führt nur der Entwickler `submit` und `collect` aus.
+3. Das Modell antwortet nur mit `id`, `inflection` und einer Liste `units` je Satz. `collect` setzt sie in die Einträge ein; IDs, Bedeutungen und Sätze bleiben dadurch unverändert. Passt die Antwort nicht zum Paket (fehlende oder fremde IDs, falsche Zahl der Listen, ungültiges JSON), bleibt das Paket offen und geht mit dem nächsten `submit` erneut raus. Sonst entstehen `label-NNN.output.json`, der Bericht `label-NNN.notes.md` und das Prüfergebnis `label-NNN.check.txt`.
+4. Die Prüfung läuft über das ganze Lexikon mit allen abgeholten Paketen: Schema, P10, P12 (Formtabellen aus `inflection`) und P11 (Gegenprüfung der Kennzeichnung) sind Fehler, die übrigen Meldungen von P11 und der Formtabellen Warnungen. Fehler werden in `label-NNN.output.json` von Hand behoben, nur in `units` und `inflection`; `check --kind label` prüft erneut.
+5. `merge --kind label` übernimmt jedes Paket ohne Fehler in `lexicon/<sprache>.json` und vermerkt es in `label-log.tsv`. Es prüft vorher, dass sich außer `units` und `inflection` nichts geändert hat.
+6. `check_units.py` schreibt den vollständigen Bericht mit dem Abgleich P13 und der Abdeckung entlang der Progression (doc-11 G5), danach Sicherung aktualisieren.
+
+`status` zeigt den Stand jedes Pakets (`open`, `enriching`, `enriched`, `reviewing`, `reviewed`, `merged`, für die Nachanreicherung `label open`, `label labelling`, `label labelled`, `label merged`) und die geschätzten Kosten aller abgeholten Batches. Die Batch-IDs und Ergebnisse je Paket stehen in `enrichment/<sprache>/batches.json`. Abgerechnet wird nach der Anthropic-Console, nicht nach der Schätzung.
 
 ## Lexikon-Datei für die App bauen
 
@@ -236,7 +257,7 @@ Die Katalog-Dateien kommen in beiden Fällen aus `tools/lexicon/grammar/`. Für 
 python tools/lexicon/upgrade_format.py --data-dir ../Sprachgarten-lexikon
 ```
 
-Das Skript ändert nur `formatVersion`, legt die alte Datei als `<sprache>.v1.json` daneben und meldet, wie viele Sätze ohne `units` und Einträge ohne `inflection` die Nachanreicherung (SG-59) noch ergänzen muss. Bis dahin lässt sich das echte spanische Lexikon nicht neu bauen, und eine App mit Room-Schema 3 öffnet die alte App-Datei nicht: Für Debug-Builds in der Zeit die Zeile `sprachgarten.lexiconAssets` in `local.properties` auskommentieren, dann nimmt der Build das Testlexikon.
+Das Skript ändert nur `formatVersion`, legt die alte Datei als `<sprache>.v1.json` daneben und meldet, wie viele Sätze ohne `units` und Einträge ohne `inflection` noch fehlen. Die liefert die Nachanreicherung (Abschnitt „Nachanreicherung mit Kennzeichnung und Formangaben“); bis dahin lässt sich die Datei nicht bauen. Das spanische Startpaket ist seit SG-59 (Lexikon-Version 4) gehoben und vollständig gekennzeichnet.
 
 **Ablauf:**
 
@@ -286,7 +307,7 @@ python tools/lexicon/check_units.py --data-dir ../Sprachgarten-lexikon [--forms-
 python tools/lexicon/check_units.py --test-lexicon [--jehle <csv>]
 ```
 
-Mit `--data-dir` schreibt das Skript den Bericht nach `lexicon/<sprache>.units-report.txt` in der privaten Ablage, weil er Sätze zitiert. Er enthält P12, alle P11-Fehler und -Warnungen für die Stichprobe von Hand und den Abgleich P13: Die Verbtabellen werden mit `sources/jehle_verb_database.csv` verglichen, Abweichungen sind Warnungen, Verben, die dort fehlen, stehen in einer eigenen Liste. Die Datenbank lädt `fetch_sources.py` (Lizenz und Prüfsumme in doc-6 Q6, `sources/QUELLEN.md`). Sie bleibt in der privaten Ablage und wird mit ihr gesichert (Abschnitt „Sicherung“); ins Repo oder in die App kommt nichts aus ihr. `--forms-out` schreibt die erzeugten Tabellen zur Ansicht im Format von `form-tables-v1.schema.json`. Exit-Code 1 bei Fehlern.
+Mit `--data-dir` schreibt das Skript den Bericht nach `lexicon/<sprache>.units-report.txt` in der privaten Ablage, weil er Sätze zitiert. Er enthält P12, alle P11-Fehler und -Warnungen für die Stichprobe von Hand und den Abgleich P13: Die Verbtabellen werden mit `sources/jehle_verb_database.csv` verglichen, Abweichungen sind Warnungen, Verben, die dort fehlen, stehen in einer eigenen Liste. Die Datenbank lädt `fetch_sources.py` (Lizenz und Prüfsumme in doc-6 Q6, `sources/QUELLEN.md`). Sie bleibt in der privaten Ablage und wird mit ihr gesichert (Abschnitt „Sicherung“); ins Repo oder in die App kommt nichts aus ihr. Am Ende steht die Abdeckung (doc-11 G5): Sätze je Einheit und Anteil der Sätze, die nach den ersten n Einheiten der Progression nutzbar sind; diese Zahlen enthalten keine Sätze und dürfen in doc-11. `--forms-out` schreibt die erzeugten Tabellen zur Ansicht im Format von `form-tables-v1.schema.json`. Exit-Code 1 bei Fehlern.
 
 **Muster** (`inflection.patterns`, doc-7 F10):
 

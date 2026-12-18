@@ -11,7 +11,8 @@ For every language with a grammar catalog and form rules (currently es) the scri
   unit (P11, errors for strict units, warnings for the manual sample),
 - compares the verb tables with Fred Jehle's verb database (P13, warnings) and lists the verbs it
   lacks. The database is <folder>/sources/jehle_verb_database.csv (fetch_sources.py); with
-  --test-lexicon only if --jehle names it.
+  --test-lexicon only if --jehle names it,
+- counts the sentences per unit and the share usable along the progression (doc-11 G5).
 
 With --data-dir the report goes to <folder>/lexicon/<language>.units-report.txt; it quotes the
 sentences and therefore stays in the private storage (doc-6 Q5). --forms-out writes the generated
@@ -29,7 +30,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import build_db  # noqa: E402
-from lexicon_tools import es_jehle, grammar, validate  # noqa: E402
+from lexicon_tools import coverage, es_jehle, grammar, validate  # noqa: E402
 from lexicon_tools.model import BuildError  # noqa: E402
 from lexicon_tools.sources import CHECK_SOURCES  # noqa: E402
 
@@ -78,6 +79,7 @@ def report(document: dict, grammar_input: grammar.GrammarInput, verb_database: P
             f"Verbs missing in the verb database, for the manual sample ({len(comparison.missing)}):",
             *[f"  {m}" for m in comparison.missing],
         ]
+    lines += ["", *coverage.coverage(document, catalog).lines()]
     return lines, len(form_errors) + len(label_errors)
 
 

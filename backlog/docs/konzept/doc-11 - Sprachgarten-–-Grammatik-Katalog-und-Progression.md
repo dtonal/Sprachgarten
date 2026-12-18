@@ -138,7 +138,7 @@ Die Reihenfolge in G3 ist die Progression: die Reihenfolge, in der die App neue 
 
 **1. Referenzinventar:** Umfang und Grenze zu B1 folgen dem Grammatikinventar A1–A2 des Instituto Cervantes (G2). Innerhalb von A1 bestätigt das Lehrwerk die Grundordnung: erst *ser*, regelmäßiges Präsens, *hay*/*estar*, dann unregelmäßiges Präsens und pronominale Verben, am Ende das Perfecto.
 
-**2. Häufigkeit in den eigenen Daten (G5):** Wo das Referenzinventar keine Reihenfolge vorgibt, kommt früher, was mehr Sätze des Lexikons nutzbar macht. Deshalb stehen Possessiva (23 % der Sätze) im ersten Drittel von A1 und Stammwechsel e → ie (12 %, vor allem *tener* und *querer*) sowie die unregelmäßige yo-Form (11 %, vor allem *tengo*) um die Mitte von A1, deutlich vor Einheiten wie *usted* oder doppelter Verneinung (unter 2 %).
+**2. Häufigkeit in den eigenen Daten (G5):** Wo das Referenzinventar keine Reihenfolge vorgibt, kommt früher, was mehr Sätze des Lexikons nutzbar macht. Deshalb stehen Possessiva (23 % der Sätze) im ersten Drittel von A1 und Stammwechsel e → ie (11 %, vor allem *tener* und *querer*) sowie die unregelmäßige yo-Form (9 %, vor allem *tengo*) um die Mitte von A1, deutlich vor Einheiten wie *usted* oder doppelter Verneinung (unter 2 %).
 
 **3. Lernziel von Person A (doc-2 Abschnitt 2):** erst Alltag, später Zeitungstexte und Gespräche. Daraus folgt die Ordnung von A2:
 
@@ -154,7 +154,7 @@ Die Progression ist ein Startstand. Die Freischaltung selbst ist adaptiv (G13): 
 
 ## G5 – Auswertung des Startpakets und Basis-Einheiten
 
-**Methode:** Ein einmaliges Skript (nicht im Repo) hat allen 415 Beispielsätzen der 299 angereicherten Einträge des Startpakets die Einheiten zugeordnet, die sie voraussetzen. Grundlage waren reguläre Ausdrücke und eine Liste der vorkommenden Verben mit ihrer Konjugationsklasse und ihren Unregelmäßigkeiten. Alle Treffer wurden von Hand nachgeprüft und korrigiert. Die Zahlen sind belastbare Näherungswerte, keine vollständige grammatische Analyse.
+**Methode:** Die erste Zählung (SG-54) machte ein einmaliges Skript (nicht im Repo): Es hat allen 415 Beispielsätzen der 299 angereicherten Einträge des Startpakets die Einheiten zugeordnet, die sie voraussetzen. Grundlage waren reguläre Ausdrücke und eine Liste der vorkommenden Verben mit ihrer Konjugationsklasse und ihren Unregelmäßigkeiten. Alle Treffer wurden von Hand nachgeprüft und korrigiert. Die Zahlen sind belastbare Näherungswerte, keine vollständige grammatische Analyse. Die Zahlen unten stammen seit SG-59 aus der Kennzeichnung im Lexikon (`units`, geprüft nach G12), Bericht von `tools/lexicon/check_units.py`; die Verschiebungen gegenüber der ersten Zählung kommen vor allem von festen Wendungen (G11.3), deren Muster nicht zählen.
 
 **Einschränkung:** Seit SG-47 stehen Verben im Lückensatz nur im Präsens oder Infinitiv. Die eigenen Daten zeigen deshalb gut, welche Einheiten des Präsens häufig sind, sagen aber wenig über die Reihenfolge der Vergangenheitsformen. Die begründet G4 mit Referenzinventar und Lernziel.
 
@@ -163,36 +163,35 @@ Die Progression ist ein Startstand. Die Freischaltung selbst ist adaptiv (G13): 
 | Einheit | Sätze | Anteil |
 |---|---|---|
 | `es.satz.aussage` | 415 | 100 % |
-| `es.praes.er-ir` | 182 | 44 % |
-| `es.nomen.genus-artikel` | 181 | 44 % |
-| `es.praes.ar` | 141 | 34 % |
+| `es.nomen.genus-artikel` | 165 | 40 % |
+| `es.praes.ar` | 108 | 26 % |
 | `es.det.possessiv` | 95 | 23 % |
-| `es.adj.kongruenz` | 68 | 16 % |
-| `es.nomen.plural` | 64 | 15 % |
-| `es.verb.ser` | 61 | 15 % |
-| `es.praes.stamm-ie` | 49 | 12 % |
-| `es.det.mengen` | 46 | 11 % |
-| `es.praes.yo-unreg` | 45 | 11 % |
-| `es.neg.no` | 42 | 10 % |
+| `es.nomen.plural` | 72 | 17 % |
+| `es.adj.kongruenz` | 70 | 17 % |
+| `es.praes.er-ir` | 69 | 17 % |
+| `es.verb.ser` | 59 | 14 % |
+| `es.praes.stamm-ie` | 46 | 11 % |
 | `es.det.demonstrativ` | 37 | 9 % |
+| `es.praes.yo-unreg` | 36 | 9 % |
+| `es.neg.no` | 35 | 8 % |
 | `es.frage.janein` | 33 | 8 % |
-| `es.frage.wort` | 32 | 8 % |
-| `es.praes.stamm-ue` | 27 | 7 % |
-| `es.verb.modal-inf` | 24 | 6 % |
+| `es.det.mengen` | 29 | 7 % |
+| `es.praes.stamm-ue` | 28 | 7 % |
+| `es.verb.modal-inf` | 23 | 6 % |
+| `es.frage.wort` | 21 | 5 % |
 | `es.verb.gustar` | 20 | 5 % |
-| `es.pron.direkt` | 19 | 5 % |
-| `es.verb.ir` | 18 | 4 % |
-| `es.verb.estar` | 14 | 3 % |
-| `es.pron.indirekt` | 13 | 3 % |
-| `es.verb.reflexiv` | 11 | 3 % |
-| `es.pron.praep`, `es.verb.hay`, `es.neg.doppelt`, `es.praep.a-personal`, `es.verb.tener-que` | je 7 | je 2 % |
-| `es.praes.stamm-i`, `es.satz.inhalt` | je 6 | je 1 % |
-| `es.futur.ir-a`, `es.perf.regular`, `es.satz.vergleich` | je 4 | je 1 % |
-| `es.satz.relativ`, `es.satz.kausal-temporal` | je 3 | unter 1 % |
+| `es.pron.direkt`, `es.pron.indirekt` | je 16 | je 4 % |
+| `es.verb.ir` | 14 | 3 % |
+| `es.verb.estar`, `es.pron.praep` | je 10 | je 2 % |
+| `es.verb.hay`, `es.praes.stamm-i` | je 7 | je 2 % |
+| `es.verb.reflexiv`, `es.neg.doppelt`, `es.praep.a-personal`, `es.satz.inhalt` | je 6 | je 1 % |
+| `es.satz.vergleich` | 5 | 1 % |
+| `es.futur.ir-a`, `es.perf.regular`, `es.satz.relativ` | je 4 | je 1 % |
+| `es.satz.kausal-temporal` | 3 | 1 % |
 | `es.pron.stellung` | 2 | unter 1 % |
-| `es.indef.regular`, `es.indef.unreg`, `es.satz.si-praes`, `es.imperativ.tu`, `es.pron.usted`, `es.verb.estar-gerundio` | je 1 | unter 1 % |
+| `es.verb.tener-que`, `es.pron.usted`, `es.verb.estar-gerundio`, `es.satz.si-praes`, `es.indef.regular`, `es.indef.unreg`, `es.imperativ.tu` | je 1 | je unter 1 % |
 
-Ein Satz setzt im Mittel etwa 4 Einheiten voraus (1 bis 8).
+Ein Satz setzt im Mittel etwa 3,6 Einheiten voraus (1 bis 7).
 
 **Sätze über das Präsens hinaus:** 7 Sätze setzen Perfecto (4), Indefinido (2) oder Imperativ (1) voraus, obwohl ihr Zielwort kein Verb ist. SG-47 hat nur Verb-Lückensätze eingeschränkt. Weil alle Einheiten neu eingeführt werden (Entscheidung vom 17.12.2026), bleiben diese Sätze gesperrt, bis die Einheit freigeschaltet ist.
 
@@ -202,7 +201,7 @@ Ein Satz setzt im Mittel etwa 4 Einheiten voraus (1 bis 8).
 
 | freigeschaltet | 5 | 10 | 15 | 20 | 25 | 31 | 33 (Ende A1) | 40 | 50 |
 |---|---|---|---|---|---|---|---|---|---|
-| nutzbare Sätze | 9 % | 29 % | 47 % | 71 % | 81 % | 92 % | 93 % | 99 % | 100 % |
+| nutzbare Sätze | 12 % | 35 % | 50 % | 73 % | 81 % | 91 % | 92 % | 99 % | 100 % |
 
 Am Anfang gibt es also nur wenige Sätze für Übungen mit Satzbezug (Kaltstart, G7).
 
@@ -419,7 +418,7 @@ Das Werkzeug zerlegt den Satz in Wörter, nimmt feste Wendungen aus (G11.3) und 
 - Das Bautool erzeugt die Formtabellen aus `inflection`, prüft P12 und P11 und bricht bei Fehlern ab; Warnungen zählt es nur. Den vollen Bericht mit allen Warnungen und dem Abgleich P13 schreibt `tools/lexicon/check_units.py` in die private Ablage (`lexicon/<sprache>.units-report.txt`), weil er Sätze zitiert.
 - **Lücken:** Für Einträge ohne Formtabelle (`raw`) leitet das Werkzeug die regelmäßigen Formen aus dem Lemma ab, und es kennt eingebaute Verben (*ser, estar, ir, haber, tener, poder, querer, saber* u. a.), beides nur zur Erkennung, nicht für die App. Bleiben im Satz Wörter ohne Formtabelle, wird „gekennzeichnet, aber nicht erkannt“ bei strengen Form-Einheiten zur Warnung, weil die fehlende Tabelle die Ursache sein kann.
 - **Voraussetzungen:** Eine Einheit gilt als gekennzeichnet, wenn eine gekennzeichnete Einheit sie (auch über mehrere Stufen) voraussetzt (G11.1), z. B. `es.verb.ir` bei `es.futur.ir-a`.
-- **Sicherheit der Erkennung:** Mehrdeutige Fundstellen (*la* vor einer Verbform, ein Nomen ohne Artikel, ein Wort, das auch eine Verbform sein kann) zählen nur als möglich. Eine mögliche Fundstelle einer strengen Einheit gibt keinen Fehler.
+- **Sicherheit der Erkennung:** Mehrdeutige Fundstellen (*la* vor einer Verbform, ein Nomen ohne Artikel, ein Wort, das auch eine Verbform sein kann) zählen nur als möglich. Eine mögliche Fundstelle einer strengen Einheit gibt keinen Fehler. Seit SG-59 (Entscheidung des Entwicklers vom 18.12.2026) gilt das auch für Formen, die das Werkzeug nur für nicht angereicherte Einträge aus den Regeln ableitet (*cansado* als Partizip von *cansar*), und für Wörter, die zugleich ein Eintrag ohne Formtabelle sind (*mucho* als Adverb, *gracias*).
 - Kontrast-Einheiten und `es.verb.ser-estar-adj` haben keine eigene Erkennung im einzelnen Satz; sie bleiben Hinweise.
 - **Erlaubte Einheiten (G10.3, SG-66):** Nicht erlaubte Einheiten in Sätzen je Einheit oder Kartenbeispielen und zu wenige Grundsätze meldet das Werkzeug als Fehler (bis SG-66 als Warnung, weil die Regel ohne Grundvorrat für frühe Einheiten nicht erfüllbar war).
 
