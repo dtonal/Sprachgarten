@@ -1,9 +1,11 @@
 ---
 id: SG-58
 title: Formtabellen und Gegenprüfung der Kennzeichnung im Lexikon-Werkzeug
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-18T07:03:48Z'
+updated_date: '2026-12-18T09:54:12Z'
 labels:
   - lexikon
   - lernlogik
@@ -44,3 +46,14 @@ Werkzeug unter tools/lexicon/ nach doc-11 G12 und G15.2: Formtabellen aus inflec
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Formen (lexicon_tools/forms_es.py): Formtabellen aus inflection nach Regeln des Spanischen. Verben ar/er/ir (Präsens, Indefinido, Imperfecto, Partizip, Perfecto aus haber + Partizip, Gerundium, Imperativ tú/vosotros/usted/ustedes), reflexive Verben auf -se, Nomen (Plural), Adjektive und Begleiter (Genus, Numerus). Muster mit festen Namen, Einheiten je Zelle, Rechtschreibregeln (c/qu, g/gu, z/c, y zwischen Vokalen, Akzente).
+2. P12: jede Abweichung in forms durch ein Muster erklärt, jedes Muster zeigt sich in einer Form.
+3. Gegenprüfung (lexicon_tools/unitcheck_es.py, P11 nach doc-11 G12): Zerlegung, feste Wendungen ausnehmen, Formen aus Tabellen (auch raw-Einträge und feste Hilfsverben nur für die Erkennung), Signalwörter, Begleiter. Streng = Fehler, Hinweis = Warnung; Voraussetzungen gelabelter Einheiten gelten als erfüllt (G11.1). Wörter ohne Formtabelle machen "nicht erkannt" bei Form-Einheiten zur Warnung (Entscheidung des Entwicklers, 18.12.2026).
+4. Einbindung: build_db.py erzeugt die Tabellen aus inflection statt es.forms.json zu lesen, prüft P12 und P11 und bricht bei Fehlern ab (Entscheidung des Entwicklers). Neues Skript check_units.py mit vollständigem Bericht und Jehle-Abgleich.
+5. Jehle: Lizenz anhand license.txt bestätigen, Quelle in doc-6, Datei per fetch_sources.py in die private Ablage, Abgleich P13 als Warnung, README (Ablage, Sicherung).
+6. Testlexikon anpassen (inflection, Kennzeichnung), es.forms.json entfernen, Asset neu bauen; doc-7 F10 und doc-11 nachziehen; Unit-Tests.
+<!-- SECTION:PLAN:END -->
