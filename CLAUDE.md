@@ -141,21 +141,21 @@ Jeder Task läuft auf einem eigenen Branch in einem eigenen Git-Worktree und end
    ```
    Die Beschreibung folgt `.github/pull_request_template.md` und wird als Datei im Scratchpad übergeben, nicht im Repo. Bei einem `low-risk`-PR kommt `--label low-risk` dazu, danach `gh pr merge <nr> --auto --squash` (Grundregeln).
 6. **Review und Merge** durch den Entwickler (Squash). Änderungswünsche werden im selben Branch umgesetzt.
-   Bei einem `low-risk`-PR wartet die Sitzung im Hintergrund auf den Merge, z. B. mit `gh pr checks <nr> --watch --required` und danach `gh pr view <nr> --json state`. Ist der PR `MERGED`, räumt dieselbe Sitzung auf (Schritt 7). Wurde sie im Worktree gestartet, führt sie die Befehle mit `git -C <Hauptordner>` aus. Lässt sich der Ordner nur wegen der eigenen Sitzung nicht löschen, nennt sie dem Entwickler die restlichen Befehle. Bleibt ein Check rot, behebt sie die Befunde (Grundregeln).
-7. **Aufräumen** (im Hauptordner; eine Sitzung, die im Worktree gestartet wurde, vorher beenden, eine im Hauptordner gestartete Sitzung kehrt in den Hauptordner zurück):
+   Bei einem `low-risk`-PR wartet die Sitzung im Hintergrund auf den Merge, z. B. mit `gh pr checks <nr> --watch --required` und danach `gh pr view <nr> --json state`. Ist der PR `MERGED`, räumt dieselbe Sitzung den Branch auf (Schritt 7). Bleibt ein Check rot, behebt sie die Befunde (Grundregeln).
+7. **Aufräumen** nach dem Merge (SG-67): Den Branch räumt Claude Code auf, den Worktree-Ordner der Entwickler per Hand, wann es ihm passt, auch gesammelt für mehrere Tasks. Claude Code löscht keine Worktree-Ordner und ruft `git worktree remove` nicht auf. Ein Worktree, der noch liegt, stört nicht: Der nächste Task zweigt von `main` in einem eigenen Worktree ab.
+   Branch aufräumen (Claude Code, mit `git -C`, damit die Sitzung den Ordner nicht wechseln muss):
+   ```
+   git -C <Hauptordner>/../Sprachgarten-worktrees/<branch> switch --detach
+   git -C <Hauptordner> branch -D <branch>
+   git -C <Hauptordner> pull --ff-only
+   git -C <Hauptordner> fetch --prune
+   ```
+   Git löscht keinen Branch, der in einem Worktree ausgecheckt ist; `switch --detach` löst ihn deshalb vorher vom Worktree, der Ordner bleibt mit demselben Stand liegen. `-D` ist nötig, weil Git squash-gemergte Branches nicht als gemergt erkennt. Hat der Worktree nicht committete Änderungen, lässt Claude Code ihn unverändert und fragt den Entwickler.
+   Worktree-Ordner aufräumen (Entwickler, im Hauptordner, aus einem Terminal, das nicht im Worktree steht):
    ```
    git worktree remove ../Sprachgarten-worktrees/<branch>
-   git branch -D <branch>
-   git pull --ff-only
-   git fetch --prune
    ```
-   `-D` ist nötig, weil Git squash-gemergte Branches nicht als gemergt erkennt.
-   Meldet `git worktree remove`, dass der Ordner sich nicht löschen lässt, hält ihn ein Prozess als Arbeitsverzeichnis offen (siehe Stolperfallen). Dann der Reihe nach:
-   1. Die eigene Sitzung muss außerhalb des Worktrees stehen, dann den Ordner erneut löschen. Das reicht meistens.
-   2. Hält ihn dann noch etwas fest, waren es Gradle- oder Kotlin-Daemon oder der adb-Server. `./gradlew --stop` beendet alle Gradle-Daemons des Rechners, `adb kill-server` trennt den Emulator für alle Sitzungen. Beides erst ausführen, wenn geklärt ist, dass keine andere Sitzung gerade baut oder den Emulator nutzt; im Zweifel den Entwickler fragen. Beide starten beim nächsten Build bzw. adb-Aufruf von selbst neu.
-   3. Den leeren Ordner löschen und `git worktree prune` ausführen.
-
-   Meldet `git worktree remove` dagegen „Filename too long“, sind Pfade im `build`-Ordner länger, als Windows erlaubt. Git hat den Worktree dann meist schon abgemeldet (`git worktree list` prüfen). Den restlichen Ordner in PowerShell mit dem Präfix für lange Pfade und ausgeschriebenem Pfad löschen, danach `git worktree prune`:
+   Lässt sich der Ordner nicht löschen, hält ihn ein Prozess als Arbeitsverzeichnis offen: eine Claude-Code-Sitzung, die noch im Worktree läuft, ein Gradle- oder Kotlin-Daemon (`./gradlew --stop`) oder der adb-Server (`adb kill-server`). Meldet Git „Filename too long“, sind Pfade im `build`-Ordner zu lang; Git hat den Worktree dann meist schon abgemeldet (`git worktree list`), der Rest geht in PowerShell mit dem Präfix für lange Pfade, danach `git worktree prune`:
    ```
    Remove-Item -LiteralPath "\\?\D:\workspace\android\Sprachgarten-worktrees\<branch>" -Recurse -Force
    ```
@@ -209,14 +209,14 @@ Weitere Regeln aus dem öffentlichen Repo:
   - In der Anthropic-Console begrenzt ein Ausgabenlimit die Kosten. Der Key dient nur diesem Zweck. Wird er nicht mehr gebraucht oder ist er möglicherweise offengelegt, widerruft ihn der Entwickler dort.
 - Sicherung: Keystore und Passwörter liegen zusätzlich in einer Passwortmanager-Datenbank, die regelmäßig auf einen getrennten Datenträger kopiert wird. Geht der Schlüssel verloren, lassen sich keine Updates mehr über die installierte App installieren.
 - Die Verwaltung von Keys für KI und Cloud-Sprachausgabe nach dem MVP wird mit E16 in doc-3 entschieden.
-- Löschen nur nach Rückfrage (SG-36): `ask`-Regeln in `.claude/settings.json` lassen `rm`, `rmdir`, `git clean` und `git worktree remove` (Bash und PowerShell, auch ohne `--force`, also bei jedem Aufräumen in Schritt 7) sowie `Remove-Item` mit seinen Aliasen (PowerShell) immer den Entwickler bestätigen, auch im Auto-Modus und in verketteten Befehlen. In einem headless Lauf (`claude -p`) werden sie abgelehnt. Grenzen: Die Regeln prüfen nur den Befehlstext; Löschen über Skripte (z. B. Python), `bash -c` oder `/bin/rm` erkennen sie nicht. Eine Sandbox als echte Schreibgrenze gibt es unter nativem Windows nicht (nur macOS, Linux, WSL2). Claude Code nutzt in Löschbefehlen deshalb nur ausgeschriebene Pfade ohne Variablen und sieht sich das Ziel vorher an.
+- Löschen nur nach Rückfrage (SG-36): `ask`-Regeln in `.claude/settings.json` lassen `rm`, `rmdir`, `git clean` und `git worktree remove` (Bash und PowerShell, auch ohne `--force`) sowie `Remove-Item` mit seinen Aliasen (PowerShell) immer den Entwickler bestätigen, auch im Auto-Modus und in verketteten Befehlen. In einem headless Lauf (`claude -p`) werden sie abgelehnt. Grenzen: Die Regeln prüfen nur den Befehlstext; Löschen über Skripte (z. B. Python), `bash -c` oder `/bin/rm` erkennen sie nicht. Eine Sandbox als echte Schreibgrenze gibt es unter nativem Windows nicht (nur macOS, Linux, WSL2). Claude Code nutzt in Löschbefehlen deshalb nur ausgeschriebene Pfade ohne Variablen und sieht sich das Ziel vorher an.
 
 ## Stolperfallen
 
 - AGP 9 bringt Kotlin mit: kein `org.jetbrains.kotlin.android`-Plugin hinzufügen.
 - Annotation-Processing (Hilt, später Room) über KSP, nicht kapt. KSP-Versionen hängen nicht mehr an der Kotlin-Version.
 - Die Gradle-Daemon-JVM ist in `gradle/gradle-daemon-jvm.properties` festgelegt und wird über die Toolchain geladen.
-- Lässt sich ein Worktree-Ordner nicht löschen („Device or resource busy“, „Permission denied“), hält ihn noch ein Prozess als Arbeitsverzeichnis offen: meist der adb-Server, ein Gradle- oder Kotlin-Daemon oder eine Claude-Code-Sitzung, die noch im Worktree läuft. Vorgehen in Schritt 7: zuerst die eigene Sitzung aus dem Worktree holen, Daemons und adb-Server nur beenden, wenn keine andere Sitzung sie gerade braucht. `git worktree remove` hat den Worktree in dem Fall meist schon abgemeldet.
-- „Filename too long“ beim Löschen eines Worktrees kommt von zu langen Pfaden im `build`-Ordner, nicht von einem Prozess. Vorgehen in Schritt 7.
+- Lässt sich ein Worktree-Ordner nicht löschen („Device or resource busy“, „Permission denied“), hält ihn noch ein Prozess als Arbeitsverzeichnis offen: meist der adb-Server, ein Gradle- oder Kotlin-Daemon oder eine Claude-Code-Sitzung, die noch im Worktree läuft. Den Ordner räumt der Entwickler per Hand auf (Schritt 7); Daemons und adb-Server nur beenden, wenn keine andere Sitzung sie gerade braucht.
+- „Filename too long“ beim Löschen eines Worktrees kommt von zu langen Pfaden im `build`-Ordner, nicht von einem Prozess (Schritt 7).
 - `adb` muss im PATH liegen (`<Android-SDK>/platform-tools`), sonst funktionieren die Emulator-Befehle oben nicht.
 - In Windows PowerShell 5.1 gelten typografische Anführungszeichen („ “) als Stringgrenzen. `backlog`-Aufrufe mit deutschem Text deshalb über die Bash oder mit Text aus einer Datei ausführen, sonst wird das Argument zerlegt.
