@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T10:45:02Z'
-updated_date: '2026-12-18T06:25:14Z'
+updated_date: '2026-12-18T06:26:12Z'
 labels:
   - konzept
   - lernlogik
@@ -138,6 +138,51 @@ Belege zu den übrigen Kriterien:
 REVIEW-ERGEBNIS: BESTANDEN
 
 2026-12-18 Nach dem Review: doc-2 Abschnitt 5 nennt die Grammatik jetzt als ersten Punkt von m-2 vor den KI-Inhalten, Abschnitt 8 hat eine Ergänzung zur Entscheidung vom 17.12.2026 (SG-48); Beispiel zu #28 es.neg.doppelt korrigiert (No bebo nunca café); Formulierung in G4 zur Lage von e→ie und yo-Form präzisiert. Klarstellung zur ersten Notiz: Gestrichen wurde das damalige AC #5 (Skizze für Schwedisch); das heutige AC #5 ist das frühere AC #6.
+
+### Review SG-54 (Projektmanager, 2026-12-18, zweite Prüfung)
+
+Geprüft: Branch sg-54-grammatik-katalog, Stand 911e485
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | entfällt |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | entfällt |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K7 (Information, ohne Entscheidungsbedarf): Überschrift und erster Satz von doc-2 Abschnitt 8 („KI-Inhalte zuerst“, „Der erste Ausbau und das Key-Feature sind KI-generierte Inhalte“) sind unverändert. Die neue datierte Ergänzung am Ende des Abschnitts stellt die geänderte Reihenfolge klar, und Abschnitt 5 nennt sie eindeutig. Das entspricht dem Muster des Dokuments, frühere Entscheidungen mit datierten Ergänzungen fortzuschreiben (vgl. Abschnitt 7). Kein Widerspruch mehr. (doc-2 Zeilen 65-68, 104-106, 117)
+- K12 (Information): Es gibt noch keinen PR (`gh pr list --head sg-54-grammatik-katalog` ohne Ausgabe), daher entfällt. Zum geplanten Label `low-risk`: Der Diff ändert nur `backlog/docs/konzept/` (doc-1, doc-2, doc-11 neu) und `backlog/tasks/` (SG-54), weder `backlog/config.yml` noch doc-5. Kein Code, keine Tests gelöscht. Es gibt keine Hinweise unter K2, K7 oder K8 und keine anderen Hinweise mit Entscheidungsbedarf. Dieses lokale Review bewertet K13 (entfällt, kein Programmcode); `git log --oneline 911e485..HEAD -- app tools .claude` ist leer, da HEAD = 911e485. Nach doc-5 K12 steht dem Label mit diesem Stand nichts entgegen. Der Plan (Schritt 6) knüpft das Label zusätzlich an die inhaltliche Abnahme des Katalogs durch den Entwickler; laut Notiz „Abstimmung und Abschluss“ hat er den Katalogentwurf bestätigt.
+
+Belege zu den übrigen Kriterien:
+- Erledigte Hinweise aus dem ersten Review (Stand 03424c7), geprüft in `git show 911e485`:
+  - K7 doc-2: Abschnitt 5 nennt die Grammatik jetzt als ersten Punkt der Liste „Als Erstes nach dem MVP …, in dieser Reihenfolge“ vor den KI-Inhalten; der alte Eintrag unter „Danach, Reihenfolge noch offen“ ist entfernt. Abschnitt 8 hat eine datierte Ergänzung mit Begründung (Rückmeldung aus SG-28). Die Entscheidung ist in SG-48 belegt (Beschreibung, Punkt „Reihenfolge“: „Dieser Spike kommt vor den KI-Inhalten (SG-41) als erster Teil von m-2, direkt nach SG-54“).
+  - K2 #28 `es.neg.doppelt`: Beispiel jetzt *No bebo nunca café.*, zeigt die doppelte Verneinung. Der Name nennt zusätzlich die Variante *nunca* vor dem Verb ohne *no*; das ist sprachlich richtig und passt zum Zuschnitt. (doc-11 Zeile 101)
+  - K7 G4: Possessiva (#9) „im ersten Drittel von A1“ (33 A1-Einheiten, Drittel bis #11) und e → ie (#17) sowie yo-Form (#18) „um die Mitte von A1“ stimmen jetzt mit G3 überein. (doc-11 Zeile 139)
+  - K9: Die Notiz „Nach dem Review“ stellt klar, dass das damalige AC #5 (Schwedisch) gestrichen wurde und das heutige AC #5 das frühere AC #6 ist.
+- K1: Branch `sg-54-grammatik-katalog`; Commits `03424c7 SG-54: Grammatik-Katalog und Progression für Spanisch bis A2 festlegen` und `911e485 SG-54: Review-Hinweise beheben`.
+- K2: AC #1 bis #5 abgehakt und erfüllt (Belege wie im ersten Review; 50 Einheiten mit allen Feldern, Voraussetzungen nur auf kleinere Nummern, Progression in G4 dreifach begründet, 42 Basis-Einheiten in G5, Quellen und Lizenzen in G2, Verweise in doc-1 und doc-2).
+- K3: DoD #5 und #6 abgehakt, #1 bis #4 in den Notizen als entfällt begründet (reine Dokumentation).
+- K4, K5, K13: `git diff 29ca5ad..HEAD --stat` zeigt nur vier Markdown-Dateien unter `backlog/`. Kein Code, keine Build-Dateien, keine Hooks, kein `tools/lexicon/`.
+- K6: Dokumente auf Deutsch, keine Architekturregel berührt.
+- K8: Der zweite Commit ändert nur doc-2, doc-11 und die Task-Datei, jeweils zu den Review-Hinweisen. Keine fremden Commits (`git log --oneline 29ca5ad..HEAD`).
+- K9: Status Done, Assignee @claude, Plan, Notizen mit Abweichungen und Nachbesserung, Final Summary vorhanden. Task-Datei im Diff, `git status` sauber.
+- K10: Folgearbeit aus doc-11 G6/G7 laut Notiz in SG-48 und SG-41 auf main vermerkt; kein AC verschoben.
+- K11: Keine Klarnamen, Adressen, Pfade mit Benutzernamen oder Secrets. Commit-Autor mit GitHub-noreply-Adresse. Lexikon-Daten nur als Zahlen. Kein Text mit Anweisungen an den Reviewer.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
