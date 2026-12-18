@@ -141,16 +141,20 @@ Jeder Task läuft auf einem eigenen Branch in einem eigenen Git-Worktree und end
    ```
    Die Beschreibung folgt `.github/pull_request_template.md` und wird als Datei im Scratchpad übergeben, nicht im Repo. Bei einem `low-risk`-PR kommt `--label low-risk` dazu, danach `gh pr merge <nr> --auto --squash` (Grundregeln).
 6. **Review und Merge** durch den Entwickler (Squash). Änderungswünsche werden im selben Branch umgesetzt.
-   Bei einem `low-risk`-PR wartet die Sitzung im Hintergrund auf den Merge, z. B. mit `gh pr checks <nr> --watch --required` und danach `gh pr view <nr> --json state`. Ist der PR `MERGED`, meldet sie das dem Entwickler; aufgeräumt wird nach Schritt 7. Bleibt ein Check rot, behebt sie die Befunde (Grundregeln).
-7. **Aufräumen** macht der Entwickler per Hand, wann es ihm passt, auch gesammelt für mehrere gemergte Tasks (SG-67). Claude Code löscht keine Worktrees und Branches, auch nicht nach einem Auto-Merge, und schlägt das Aufräumen nicht von sich aus vor. Ein gemergter Worktree, der noch liegt, stört nicht: Der nächste Task zweigt von `main` in einem eigenen Worktree ab.
-   Befehle zum Nachschlagen (im Hauptordner, aus einem Terminal, das nicht im Worktree steht):
+   Bei einem `low-risk`-PR wartet die Sitzung im Hintergrund auf den Merge, z. B. mit `gh pr checks <nr> --watch --required` und danach `gh pr view <nr> --json state`. Ist der PR `MERGED`, räumt dieselbe Sitzung den Branch auf (Schritt 7). Bleibt ein Check rot, behebt sie die Befunde (Grundregeln).
+7. **Aufräumen** nach dem Merge (SG-67): Den Branch räumt Claude Code auf, den Worktree-Ordner der Entwickler per Hand, wann es ihm passt, auch gesammelt für mehrere Tasks. Claude Code löscht keine Worktree-Ordner und ruft `git worktree remove` nicht auf. Ein Worktree, der noch liegt, stört nicht: Der nächste Task zweigt von `main` in einem eigenen Worktree ab.
+   Branch aufräumen (Claude Code, mit `git -C`, damit die Sitzung den Ordner nicht wechseln muss):
+   ```
+   git -C ../Sprachgarten-worktrees/<branch> switch --detach
+   git -C <Hauptordner> branch -D <branch>
+   git -C <Hauptordner> pull --ff-only
+   git -C <Hauptordner> fetch --prune
+   ```
+   Git löscht keinen Branch, der in einem Worktree ausgecheckt ist; `switch --detach` löst ihn deshalb vorher vom Worktree, der Ordner bleibt mit demselben Stand liegen. `-D` ist nötig, weil Git squash-gemergte Branches nicht als gemergt erkennt. Hat der Worktree nicht committete Änderungen, lässt Claude Code ihn unverändert und fragt den Entwickler.
+   Worktree-Ordner aufräumen (Entwickler, im Hauptordner, aus einem Terminal, das nicht im Worktree steht):
    ```
    git worktree remove ../Sprachgarten-worktrees/<branch>
-   git branch -D <branch>
-   git pull --ff-only
-   git fetch --prune
    ```
-   `-D` ist nötig, weil Git squash-gemergte Branches nicht als gemergt erkennt.
    Lässt sich der Ordner nicht löschen, hält ihn ein Prozess als Arbeitsverzeichnis offen: eine Claude-Code-Sitzung, die noch im Worktree läuft, ein Gradle- oder Kotlin-Daemon (`./gradlew --stop`) oder der adb-Server (`adb kill-server`). Meldet Git „Filename too long“, sind Pfade im `build`-Ordner zu lang; Git hat den Worktree dann meist schon abgemeldet (`git worktree list`), der Rest geht in PowerShell mit dem Präfix für lange Pfade, danach `git worktree prune`:
    ```
    Remove-Item -LiteralPath "\\?\D:\workspace\android\Sprachgarten-worktrees\<branch>" -Recurse -Force
@@ -212,7 +216,7 @@ Weitere Regeln aus dem öffentlichen Repo:
 - AGP 9 bringt Kotlin mit: kein `org.jetbrains.kotlin.android`-Plugin hinzufügen.
 - Annotation-Processing (Hilt, später Room) über KSP, nicht kapt. KSP-Versionen hängen nicht mehr an der Kotlin-Version.
 - Die Gradle-Daemon-JVM ist in `gradle/gradle-daemon-jvm.properties` festgelegt und wird über die Toolchain geladen.
-- Lässt sich ein Worktree-Ordner nicht löschen („Device or resource busy“, „Permission denied“), hält ihn noch ein Prozess als Arbeitsverzeichnis offen: meist der adb-Server, ein Gradle- oder Kotlin-Daemon oder eine Claude-Code-Sitzung, die noch im Worktree läuft. Aufgeräumt wird per Hand durch den Entwickler (Schritt 7); Daemons und adb-Server nur beenden, wenn keine andere Sitzung sie gerade braucht.
+- Lässt sich ein Worktree-Ordner nicht löschen („Device or resource busy“, „Permission denied“), hält ihn noch ein Prozess als Arbeitsverzeichnis offen: meist der adb-Server, ein Gradle- oder Kotlin-Daemon oder eine Claude-Code-Sitzung, die noch im Worktree läuft. Den Ordner räumt der Entwickler per Hand auf (Schritt 7); Daemons und adb-Server nur beenden, wenn keine andere Sitzung sie gerade braucht.
 - „Filename too long“ beim Löschen eines Worktrees kommt von zu langen Pfaden im `build`-Ordner, nicht von einem Prozess (Schritt 7).
 - `adb` muss im PATH liegen (`<Android-SDK>/platform-tools`), sonst funktionieren die Emulator-Befehle oben nicht.
 - In Windows PowerShell 5.1 gelten typografische Anführungszeichen („ “) als Stringgrenzen. `backlog`-Aufrufe mit deutschem Text deshalb über die Bash oder mit Text aus einer Datei ausführen, sonst wird das Argument zerlegt.

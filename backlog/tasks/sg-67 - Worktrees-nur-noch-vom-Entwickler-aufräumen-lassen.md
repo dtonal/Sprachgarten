@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-18T11:33:35Z'
-updated_date: '2026-12-18T11:35:33Z'
+updated_date: '2026-12-18T11:41:46Z'
 labels:
   - workflow
 dependencies: []
@@ -21,8 +21,8 @@ Beim Aufräumen nach dem Merge (CLAUDE.md, Schritt 7) gibt es oft Probleme: gesp
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [x] #1 CLAUDE.md Schritt 7 beschreibt das Aufräumen als Handarbeit des Entwicklers; Claude Code führt git worktree remove und git branch -D nicht aus
-- [x] #2 Schritt 6 (low-risk-PR) endet nach dem Merge mit einer Meldung an den Entwickler statt mit dem Aufräumen
+- [x] #1 CLAUDE.md Schritt 7: Den Worktree-Ordner räumt der Entwickler per Hand auf, Claude Code führt git worktree remove nicht aus; den Branch räumt Claude Code weiter auf (vorher git switch --detach im Worktree)
+- [x] #2 Schritt 6 (low-risk-PR) räumt nach dem Merge nur den Branch auf, nicht den Worktree-Ordner
 - [x] #3 Verweise auf das Aufräumen durch Claude Code (Abschnitt Secrets, Stolperfallen) sind angepasst
 <!-- AC:END -->
 
@@ -92,10 +92,12 @@ Hinweise:
 - keine
 
 REVIEW-ERGEBNIS: BESTANDEN
+
+Nachtrag nach Rückmeldung des Entwicklers (18.12.2026): Gemeint war nur der Worktree-Ordner. Den Branch löscht Claude Code weiter. Weil Git keinen Branch löscht, der in einem Worktree ausgecheckt ist, löst Claude Code ihn vorher mit git switch --detach vom Worktree; der Ordner bleibt bis zum Aufräumen durch den Entwickler liegen. AC #1 und #2 entsprechend umformuliert, Schritt 6 und 7 angepasst.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-Worktrees und Branches räumt nach dem Merge nur noch der Entwickler per Hand auf, wann es ihm passt. CLAUDE.md Schritt 6 und 7 sowie die Verweise in Secrets und Stolperfallen sind angepasst; die Befehle bleiben als Nachschlagehilfe für den Entwickler.
+Den Worktree-Ordner räumt nach dem Merge nur noch der Entwickler per Hand auf, wann es ihm passt. Den Branch löscht Claude Code weiter, nachdem es ihn mit git switch --detach vom Worktree gelöst hat. CLAUDE.md Schritt 6 und 7 sowie die Verweise in Secrets und Stolperfallen sind angepasst.
 <!-- SECTION:FINAL_SUMMARY:END -->
