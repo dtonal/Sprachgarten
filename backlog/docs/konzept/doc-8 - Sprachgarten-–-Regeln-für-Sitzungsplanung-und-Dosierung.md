@@ -9,11 +9,13 @@ tags:
 ---
 # Sprachgarten – Regeln für Sitzungsplanung und Dosierung
 
-*Ergebnis von SG-18 · Grundlage: doc-1 (9), doc-2 (#8–#10), doc-3 (E10–E12), doc-4 · Status: entschieden als Startstand (03.12.2026), wird nach den ersten Wochen Nutzung nachjustiert*
+*Ergebnis von SG-18 · Grundlage: doc-1 (9), doc-2 (#8–#10), doc-3 (E10–E12), doc-4 · Status: entschieden als Startstand (03.12.2026), wird nach den ersten Wochen Nutzung nachjustiert; ergänzt um die Grammatik-Einheiten aus doc-11 (SG-48, 18.12.2026)*
 
 Dieses Dokument legt fest, wie aus einem Zeitbudget eine Sitzung wird: welche Einträge in welcher Reihenfolge drankommen, wie viele neue Wörter dazukommen und was bei Fehlern, Überlast und Abbruch passiert. Umgesetzt wird es in SG-25 (`core.session`). Was nach einer einzelnen Antwort mit einem Eintrag passiert (Leiterstufe, FSRS-Bewertung, Status), regelt doc-4. Jede Antwort in einer Sitzung, auch eine Wiederholung in derselben Sitzung, wird nach doc-4 R2 und R3 verarbeitet.
 
 Grundprinzip aus doc-1: Der Lernende wählt nur die Dauer, die App entscheidet, was dran ist. Alle Zahlen sind Startwerte. Sie stehen als benannte Konfiguration in S9 und lassen sich ohne Änderung der Logik anpassen.
+
+**Grammatik-Einheiten:** Neben Einträgen plant die Sitzung Grammatik-Einheiten ein (doc-11). Fällige Einheiten zählen als fällige Wiederholungen und folgen den Regeln dieses Dokuments; wann eine neue Einheit dazukommt und wie sie eingebaut wird, regelt doc-11 G13. Wo dieses Dokument von Einträgen spricht, gilt es für Einheiten entsprechend, außer es ist ausdrücklich anders gesagt.
 
 **Begriffe:**
 
@@ -42,8 +44,9 @@ Grundprinzip aus doc-1: Der Lernende wählt nur die Dauer, die App entscheidet, 
 
 ### S2.1 Was eingeplant wird
 
-1. **Fällige Wiederholungen**, sortiert nach Abrufwahrscheinlichkeit aufsteigend (größtes Vergessensrisiko zuerst). Wie viele, regelt S3.
-2. **Neue Wörter** in der Reihenfolge des Häufigkeitsrangs (doc-2 #8), häufigste zuerst. Wie viele, regelt S4.
+1. **Fällige Wiederholungen** von Einträgen und Grammatik-Einheiten zusammen, sortiert nach Abrufwahrscheinlichkeit aufsteigend (größtes Vergessensrisiko zuerst). Wie viele, regelt S3.
+2. **Eine neue Grammatik-Einheit**, wenn die Bedingungen aus doc-11 G13.3 erfüllt sind, in der Anlaufphase bis zu zwei. Ihre Einführungskarte steht nach den ersten Übungen (doc-11 G13.4).
+3. **Neue Wörter** in der Reihenfolge des Häufigkeitsrangs (doc-2 #8), häufigste zuerst. Wie viele, regelt S4.
 
 Einträge mit Status „ignoriert“ (doc-4 R5) und im Lexikon als veraltet markierte Einträge werden nie als neue Wörter eingeplant; ignorierte auch nie als Wiederholung. Jeder Eintrag erscheint mit der Übung seiner aktuellen Leiterstufe.
 
@@ -69,7 +72,8 @@ Einträge mit Status „ignoriert“ (doc-4 R5) und im Lexikon als veraltet mark
 - **Auswertbar** ist jede Antwort außer:
   - dem Erstkontakt mit einem Eintrag (Stufe 1 bei Status „unbekannt“; dort wird oft geraten, doc-4 R3),
   - „kenne ich schon“,
-  - „anderes passendes Wort“.
+  - „anderes passendes Wort“,
+  - Antworten im Check einer Grammatik-Einheit nach „kenne ich schon“ (doc-11 G10.2).
   Der zweite und dritte Kontakt mit einem neuen Wort in derselben Sitzung (S5.2) ist auswertbar. Er zeigt gerade, ob die neuen Wörter zu viele werden.
 - **Treffer** sind „richtig“ und „fast richtig“, Fehler ist „falsch“.
 
@@ -97,7 +101,7 @@ Die Zahl neuer Wörter einer Sitzung ist das Minimum aus:
 
 1. `newWordsPer10Min` × Budget in Minuten ÷ 10, kaufmännisch gerundet (bei 5 Minuten und Wert 5: 3),
 2. dem restlichen **Tageslimit**: höchstens **20** neue Wörter pro Lerntag (`maxNewWordsPerDay`), über alle Sitzungen des Tages,
-3. dem Platz, den S3 nach den Wiederholungen lässt (geschätzte Dauer eines neuen Worts: alle Kontakte aus S5.2, also 8 + 8 + 15 Sekunden),
+3. dem Platz, den S3 nach den Wiederholungen und einer neuen Grammatik-Einheit lässt (geschätzte Dauer eines neuen Worts: alle Kontakte aus S5.2, also 8 + 8 + 15 Sekunden; Dauer einer neuen Einheit: doc-11 G13.4),
 4. der Zahl noch unbekannter Einträge im Lexikon.
 
 Als neues Wort des Tages zählt jeder Eintrag, der seinen Erstkontakt hatte, außer er wurde mit „kenne ich schon“ beantwortet.
@@ -156,6 +160,7 @@ Jede Antwort, auch die zweite oder dritte zum selben Eintrag am selben Tag, geht
   - **sitzt jetzt**: Wörter, die vor ihrer ersten Antwort der Sitzung nicht „sitzt“ waren und nach ihrer letzten „sitzt“ sind (doc-4 R5),
   - **braucht noch Übung**: Wörter mit mindestens einer falschen Antwort in der Sitzung, auch wenn sie danach richtig beantwortet wurden,
   - **schon gekannt**: Wörter, die mit „Kenne ich schon“ beantwortet wurden (doc-4 R4).
+  - Grammatik-Einheiten in eigenen Zeilen: neu eingeführt, schon gekannt (bestandener Check) und braucht noch Übung (doc-11 G13.4).
 
   Jedes Wort steht mit der Form aus den Übungen und seiner deutschen Hauptbedeutung da, in der Reihenfolge der ersten Antwort. Ein Wort kann in mehreren Gruppen stehen, z. B. ein neues Wort, das falsch beantwortet wurde. Leere Gruppen entfallen. Es gibt keine Punkte, Serien, Rekorde oder Vergleiche mit früheren Sitzungen (doc-2, Nicht-Ziele).
 
@@ -178,7 +183,8 @@ Weitere neue Wörter kommen in dieser Phase nicht dazu; ihre Zahl ist mit S4.3 f
 Damit sich diese Regeln wie die aus doc-4 anhand echter Daten anpassen lassen, speichert die Lerner-DB zusätzlich zum Antwortprotokoll (doc-4 R12):
 
 - **pro Sitzung:** Start, Ende, gewähltes Budget, aktive Zeit, Grund des Endes (regulär, vom Lernenden beendet, Zeitüberschreitung im Hintergrund), Zahl der eingeplanten fälligen Wiederholungen und der dabei nicht eingeplanten fälligen Einträge, Zahl neuer Wörter, Wert von `newWordsPer10Min` vor und nach der Anpassung, `sessionRulesVersion`
-- **pro Antwort** zusätzlich zu doc-4 R12: Sitzungs-ID und **Anlass** der Übung: fällige Wiederholung, neues Wort (mit Nummer des Kontakts), Wiederholung nach „falsch“, Wiederholung nach „anderes passendes Wort“, vorgezogen (S7)
+- **pro Antwort** zusätzlich zu doc-4 R12: Sitzungs-ID und **Anlass** der Übung: fällige Wiederholung, neues Wort (mit Nummer des Kontakts), Wiederholung nach „falsch“, Wiederholung nach „anderes passendes Wort“, vorgezogen (S7); mit den Grammatik-Einheiten zusätzlich neue Einheit (mit Nummer des Kontakts) und Check (doc-11 G14.5)
+- **pro Sitzung** mit den Grammatik-Einheiten zusätzlich: Zahl der neuen Einheiten, der Checks und der bestandenen Checks (doc-11 G13.4)
 
 Typische Auswertungen: geschätzte gegen tatsächliche Dauer je Stufe (S1), wie oft und wie stark die Überlast-Regel greift (S3), Verlauf von Trefferquote und `newWordsPer10Min` (S4), Erfolg beim zweiten und dritten Kontakt neuer Wörter (S5.2), Anteil abgebrochener Sitzungen (S6).
 
@@ -214,6 +220,8 @@ Alle Schwellwerte liegen an **einer** Stelle als benannte Konfiguration in `core
 | `maxContactsNewWord` | 3 | S4.3, S5.2 |
 | `maxRepeatsAfterSynonym` | 1 | S5.3 |
 | `backgroundTimeoutMinutes` | 10 | S6 |
+
+Die Werte für Freischaltung und Planung der Grammatik-Einheiten stehen in doc-11 G17 und kommen in dieselbe Konfiguration; `sessionRulesVersion` steigt mit ihrer Umsetzung.
 
 ## S10 – Bewusst nicht im MVP
 
