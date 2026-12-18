@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-18T10:44:03Z'
-updated_date: '2026-12-18T12:17:43Z'
+updated_date: '2026-12-18T12:19:55Z'
 labels:
   - lexikon
   - lernlogik
@@ -67,6 +67,40 @@ DoD:
 - CHANGELOG: entfällt, auf dem Gerät ändert sich nichts.
 
 Prüfungen: assembleDebug, testDebugUnitTest, spotlessCheck, lint grün; Lexikon-Tests (150) und Hook-Tests grün.
+
+### Review SG-66 (Projektmanager, 2026-12-18)
+
+Geprüft: Branch sg-66-erlaubte-einheiten, Stand 62420f5
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | Hinweis |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | Hinweis |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt (noch kein PR; nicht low-risk, siehe Hinweis) |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K4: Eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` -> BUILD SUCCESSFUL (Aufgaben UP-TO-DATE aus dem Lauf der Sitzung auf demselben Stand). Die Lexikon-Tests konnte der Reviewer nicht selbst bestätigen: Der Aufruf über das venv (`../../Sprachgarten-venv/Scripts/python -m unittest ...`) wird vom Bash-Wächter blockiert, `python -m unittest discover -s tools/lexicon` mit dem System-Python scheitert nur an `ModuleNotFoundError: No module named jsonschema`. Die Notizen nennen 150 grüne Lexikon-Tests; die CI des PRs muss das bestätigen. Kein Befund am Code, nur fehlender eigener Nachweis.
+- K10: Die Notizen verschieben die App-Seite der Grundvorrat-Ausnahme auf SG-62 und SG-63 und halten fest, dass `coreUnits` bisher nicht in der Lexikon-DB steht und SG-62 entscheidet, wie die App den Grundvorrat erfährt. SG-62 und SG-63 nennen weder den Grundvorrat noch diese offene Frage (`backlog task view 62 --plain`, Suche nach Grundvorrat/coreUnits nur in SG-66). doc-11 G11.2 und G13.2 tragen die Regel zwar, ein Satz in SG-62 auf main (z. B. Akzeptanzkriterium zur Ausnahme und zum Transport von `coreUnits` in die Lexikon-DB, ggf. mit Schema-Änderung und Tool-Anpassung) würde verhindern, dass der Punkt verloren geht.
+- K13: `check_document` in `tools/lexicon/lexicon_tools/es_unitcheck.py` (Zeilen 764-770) verlangt die 5 Grundsätze für jede Einheit der Grammatik-Datei, auch für Einheiten mit Karte im Stand `draft`, die nach P15 gar nicht in die App-Datei kommen. Das entspricht dem Wortlaut von doc-11 G10.3 Punkt 2 und doc-7 P11 und ist damit kein Fehler. Folge für SG-60: Eine Einheit, deren Sätze noch nicht fertig sind, lässt den ganzen Bau abbrechen. Reine Information für die Herstellung; die Tests decken das Verhalten ab (`test_grammar.item` ergänzt für die draft-Einheit es.neg.no ebenfalls Grundsätze).
+- K12 (Bewertung für den PR): Der PR darf nicht `low-risk` sein. Der Diff ändert `app/testlexicon-assets/lexicon/lexicon.db`; dieser Pfad liegt außerhalb der erlaubten Pfade aus doc-5 K12 (`app/src/main/` außer Manifest, `app/src/test/`, `app/src/androidTest/`, `tools/` außer requirements, `backlog/` außer config.yml und doc-5, README.md). Mit Label wäre das ein blockierender Befund im Claude-Review. Alle übrigen Dateien lägen in erlaubten Pfaden.
+- K7 (Information, ohne Entscheidungsbedarf): Die Statuszeilen von doc-11 und doc-7 nennen die Änderung durch SG-66 nicht; die Entscheidung selbst ist in G10.3 mit Datum und Begründung festgehalten.
+
+Geprüft im Einzelnen: AC1 doc-11 G10.3 Punkt 2 mit Grundvorrat-Regel, Begründung und Folgeänderungen in G7, G9.2, G10.1, G11.2, G12.2, G13.2; AC2 `basic_units`/`allowed_units` mit Tests `test_allowed_units` (erste Einheit erfüllbar) und `test_basic_units_are_the_unit_its_prerequisites_and_the_core_units`; AC3 Schwere Fehler in doc-11 G10.3/G12.2 und doc-7 P11, umgesetzt in `check_document` (errors statt warnings) und getestet in `test_messages_name_the_place_and_units_beyond_the_rule_are_errors`. P14 für `coreUnits` in `grammar.py` mit vier neuen Fällen in `RuleTest` und Schema-Erweiterung je Sprache. Testlexikon neu gebaut, `TestLexiconAssetTest` an die neuen Gegenformen angepasst (Erweiterung, keine Lockerung). Keine Imports aus `lang.es`/`lang.sv`, keine UI-Texte, keine Versionsangaben im Diff. Beispielsätze nutzen nur erfundene Vornamen und Städtenamen.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
