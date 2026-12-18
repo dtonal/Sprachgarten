@@ -4,7 +4,7 @@ title: Grammatik als eigene Lerneinheiten festlegen
 status: To Do
 assignee: []
 created_date: '2026-12-17T06:27:48Z'
-updated_date: '2026-12-17T10:45:30Z'
+updated_date: '2026-12-18T06:22:16Z'
 labels:
   - konzept
   - lernlogik
@@ -79,3 +79,9 @@ Skizze aus dem ursprünglichen Vorschlag für die Konjugation, im Spike zu prüf
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-18 (aus SG-54): Katalog und Progression für Spanisch bis A2 stehen in doc-11 (50 Einheiten mit IDs, Typ, Niveau, Voraussetzungen). SG-48 übernimmt Katalog und IDs und schreibt doc-11 fort. Offene Fragen für SG-48 in doc-11 G7: Kaltstart (nach 10 Einheiten erst 29 % der Sätze des Startpakets nutzbar), Umgang mit festen Wendungen, eigene Sätze je Einheit für Einheiten ohne oder mit wenigen Sätzen (8 Einheiten haben im Startpaket keine), automatische Gegenprüfung der Kennzeichnung. Schwedisch bleibt außen vor (Entscheidung des Entwicklers vom 18.12.2026).
+<!-- SECTION:NOTES:END -->
