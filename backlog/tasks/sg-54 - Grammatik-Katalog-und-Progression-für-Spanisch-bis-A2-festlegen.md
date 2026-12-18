@@ -1,11 +1,11 @@
 ---
 id: SG-54
 title: Grammatik-Katalog und Progression für Spanisch bis A2 festlegen
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T10:45:02Z'
-updated_date: '2026-12-18T06:04:37Z'
+updated_date: '2026-12-18T06:22:06Z'
 labels:
   - konzept
   - lernlogik
@@ -18,6 +18,9 @@ documentation:
   - >-
     backlog/docs/konzept/doc-8 -
     Sprachgarten-–-Regeln-für-Sitzungsplanung-und-Dosierung.md
+  - >-
+    backlog/docs/konzept/doc-11 -
+    Sprachgarten-–-Grammatik-Katalog-und-Progression.md
 priority: high
 type: spike
 ordinal: 45000
@@ -46,11 +49,11 @@ Datenschutz: Echte Lexikon-Daten bleiben privat (doc-6 Q5). Eine Auswertung ihre
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Der Katalog der Grammatik-Einheiten für Spanisch bis A2 ist festgelegt: je Einheit Name, Typ (Form, Satzbau oder Kongruenz), Niveau, vorausgesetzte Einheiten und ein Beispiel
-- [ ] #2 Die Reihenfolge der Einheiten (Progression) ist festgelegt und begründet mit Referenzinventar, Häufigkeit in den eigenen Daten und dem Lernziel von Person A
-- [ ] #3 Die Einheiten, die die heutigen Sätze des Startpakets voraussetzen (Basis-Einheiten), sind benannt
-- [ ] #4 Die genutzten Quellen und ihre Lizenzen sind geprüft und dokumentiert; keine geschützten Texte sind übernommen
-- [ ] #5 Das Ergebnis steht im neuen Konzeptdokument zur Grammatik, das SG-48 fortschreibt; doc-1 und doc-2 verweisen darauf
+- [x] #1 Der Katalog der Grammatik-Einheiten für Spanisch bis A2 ist festgelegt: je Einheit Name, Typ (Form, Satzbau oder Kongruenz), Niveau, vorausgesetzte Einheiten und ein Beispiel
+- [x] #2 Die Reihenfolge der Einheiten (Progression) ist festgelegt und begründet mit Referenzinventar, Häufigkeit in den eigenen Daten und dem Lernziel von Person A
+- [x] #3 Die Einheiten, die die heutigen Sätze des Startpakets voraussetzen (Basis-Einheiten), sind benannt
+- [x] #4 Die genutzten Quellen und ihre Lizenzen sind geprüft und dokumentiert; keine geschützten Texte sind übernommen
+- [x] #5 Das Ergebnis steht im neuen Konzeptdokument zur Grammatik, das SG-48 fortschreibt; doc-1 und doc-2 verweisen darauf
 <!-- AC:END -->
 
 ## Definition of Done
@@ -59,8 +62,8 @@ Datenschutz: Echte Lexikon-Daten bleiben privat (doc-6 Q5). Eine Auswertung ihre
 - [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
 - [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
 - [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
-- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
-- [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
+- [x] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [x] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -78,4 +81,22 @@ Datenschutz: Echte Lexikon-Daten bleiben privat (doc-6 Q5). Eine Auswertung ihre
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-18 (Entscheidung des Entwicklers beim Start): Schwedisch bleibt ab jetzt außen vor. AC #5 (Skizze für Schwedisch) ist gestrichen; der Katalog behandelt nur Spanisch.
+
+2026-12-18 Zwischenstand:
+- Quellen: PCIC-Grammatikinventar A1-A2 (cvc.cervantes.es, "Reservados todos los derechos", nur Orientierung; A1 und A2 sind dort gemeinsam ausgewiesen). Gegenprobe: A1-Programm eines Universitäts-Sprachenzentrums auf Basis von "Aula Internacional Plus 1" (Reihenfolge: hay/estar, unregelmäßiges Präsens, pronominale Verben, OD-Pronomen, Perfecto, poder/saber + Inf.). Eine Studie zur Häufigkeit der Zeitformen (Troya Déniz 2007) war nicht abrufbar; es werden keine Zahlen daraus verwendet.
+- Auswertung: einmaliges Skript im Scratchpad (Regex + Verblexikon), alle 415 Sätze des Startpakets, Treffer von Hand nachgeprüft. 42 Einheiten kommen vor; 7 Sätze setzen Perfecto, Indefinido oder Imperativ voraus. Abdeckung entlang der Progression: 10 Einheiten -> 29 %, 20 -> 71 %, 31 -> 92 %.
+- Nächster Schritt: Katalogentwurf dem Entwickler vorlegen.
+
+2026-12-18 Abstimmung und Abschluss:
+- Der Entwickler hat den Katalogentwurf (50 Einheiten, Zuschnitt, Reihenfolge der Zeitformen in A2) und den Umgang mit festen Wendungen (offene Frage für SG-48) bestätigt.
+- doc-11 "Grammatik-Katalog und Progression" angelegt: G1 Aufbau einer Einheit (ID-Schema, Typen), G2 Quellen und Lizenzen, G3 Katalog, G4 Progression, G5 Auswertung des Startpakets und Basis-Einheiten (nur Zahlen, keine Lexikon-Inhalte), G6 Folgen, G7 offene Fragen für SG-48. Beispielsätze selbst formuliert und automatisch gegen die Lexikon-Sätze abgeglichen (keine Übernahme).
+- Verweise auf doc-11 in doc-1 (Abschnitte 5, 8.6, 10) und doc-2 (Abschnitt 5).
+- Folgearbeit aus doc-11 G6/G7 als Notiz in SG-48 und SG-41 auf main vermerkt.
+- DoD #1-#4 entfallen: reine Dokumentation, kein App-Code, keine UI. DoD #6 geprüft: Diff ohne private Informationen; Lexikon-Daten nur als Zahlen.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Grammatik-Katalog für Spanisch bis A2 in neuem doc-11 festgelegt: 50 Einheiten (33 A1, 17 A2) mit stabiler ID, Typ (Form/Satzbau/Kongruenz), Niveau, Voraussetzungen und selbst formuliertem Beispiel. Progression begründet mit dem PCIC-Grammatikinventar (nur Orientierung, alle Rechte vorbehalten), einem A1-Lehrplan als Gegenprobe, der Häufigkeit in den 415 Sätzen des Startpakets und dem Lernziel von Person A (Perfecto Ende A1, Indefinido vor Imperfecto, Imperativ zuletzt). 42 Einheiten sind Basis-Einheiten des Startpakets; 8 Einheiten haben dort keine Sätze. Abdeckungskurve zeigt Kaltstart-Problem (10 Einheiten -> 29 % der Sätze nutzbar). Offene Fragen für SG-48 in G7 (Kaltstart, feste Wendungen, Sätze je Einheit, automatische Gegenprüfung). Schwedisch auf Entscheidung des Entwicklers gestrichen (AC entfernt). doc-1 und doc-2 verweisen auf doc-11.
+<!-- SECTION:FINAL_SUMMARY:END -->

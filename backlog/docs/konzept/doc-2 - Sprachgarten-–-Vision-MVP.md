@@ -71,7 +71,7 @@ Danach, Reihenfolge noch offen:
 - Echte Artikel über die Textquellen-Pipeline (braucht ein Backend)
 - Gespräche und Mini-Rollenspiele mit dem LLM
 - Übungsleiter Stufe 5 (frei benutzen), Sprechen per Spracherkennung, Diktat, Minimalpaare
-- Grammatik als eigene Wissenseinheiten
+- Grammatik als eigene Wissenseinheiten. Seit 17.12.2026 vorgezogen als erster Teil von m-2, vor den KI-Inhalten (SG-48); Katalog und Progression für Spanisch bis A2: doc-11.
 - Interessenprofil und themenbasierte Wortauswahl
 - Gamification (z. B. Tages-Streak)
 - Schwedisch für Person B: Startpaket des Lexikons aufbereiten (doc-6 Q4), Stimme prüfen, Sprachwahl in der App (SG-33). Kommt erst, wenn die App für Spanisch ausgebaut ist (Abschnitt 8).
