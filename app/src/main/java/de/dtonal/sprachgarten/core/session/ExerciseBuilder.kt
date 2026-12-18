@@ -143,8 +143,8 @@ class ExerciseBuilder
         ): ExerciseTask {
             require(exercise.entryId == entry.id) { "Exercise for ${exercise.entryId}, not ${entry.id}." }
             val finalStage = exerciseRules.finalStage(entry, language)
-            // Like LadderPolicy: a lexicon update can lower the final stage, never ask above it.
-            val stage = progress?.stage?.coerceIn(rules.minStage, finalStage) ?: rules.minStage
+            // Effective stage like LadderPolicy (doc-11 G16.3): never ask above the final stage.
+            val stage = rules.effectiveStage(progress?.stage, finalStage)
             val word = language.displayForm(entry.lemma, entry.partOfSpeech, entry.genders, entry.articles)
             val wordSpeech = language.speechText(entry.lemma, entry.partOfSpeech, entry.genders, entry.articles)
 

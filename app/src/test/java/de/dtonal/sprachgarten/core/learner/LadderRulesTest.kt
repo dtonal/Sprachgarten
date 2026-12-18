@@ -10,7 +10,7 @@ class LadderRulesTest {
     fun `defaults are the start values of doc-4 R11`() {
         val rules = LadderRules.DEFAULT
 
-        assertEquals(2, rules.rulesVersion)
+        assertEquals(3, rules.rulesVersion)
         assertEquals(1 to 4, rules.minStage to rules.maxStage)
         assertEquals(listOf(1, 1, 1), listOf(rules.stepsUpOnCorrect, rules.stepsUpOnNearMiss, rules.stepsDownOnWrong))
         assertEquals(3, rules.knownAlreadyStage)
@@ -44,6 +44,29 @@ class LadderRulesTest {
     }
 
     @Test
+    fun `defaults for grammar units are the start values of doc-11 G17`() {
+        val rules = LadderRules.DEFAULT
+
+        assertEquals(3 to 2, rules.unitFinalStage to rules.unitFinalStageContrast)
+        assertEquals(Rating.EASY to Rating.AGAIN, rules.unitRatingKnownAlready to rules.unitRatingCheckFailed)
+        assertEquals(
+            false to true,
+            rules.lemmaInsteadOfFormInUnitIsNearMiss to rules.otherFormOfWordIsNearMiss,
+        )
+        assertEquals(3, rules.verbFinalStageWithoutInfinitiveSentence)
+    }
+
+    @Test
+    fun `effective stage is the stored stage at most the final stage`() {
+        val rules = LadderRules.DEFAULT
+
+        assertEquals(1, rules.effectiveStage(null, 4))
+        assertEquals(2, rules.effectiveStage(2, 4))
+        // doc-11 G16.3: a verb stored on stage 4 without an infinitive sentence counts as stage 3.
+        assertEquals(3, rules.effectiveStage(4, 3))
+    }
+
+    @Test
     fun `typo distance depends on the length of the expected answer`() {
         val rules = LadderRules.DEFAULT
 
@@ -55,5 +78,7 @@ class LadderRulesTest {
         assertThrows(IllegalArgumentException::class.java) { LadderRules(minStage = 5) }
         assertThrows(IllegalArgumentException::class.java) { LadderRules(knownAlreadyStage = 5) }
         assertThrows(IllegalArgumentException::class.java) { LadderRules(typoShortMaxLength = 9) }
+        assertThrows(IllegalArgumentException::class.java) { LadderRules(verbFinalStageWithoutInfinitiveSentence = 5) }
+        assertThrows(IllegalArgumentException::class.java) { LadderRules(unitFinalStageContrast = 0) }
     }
 }

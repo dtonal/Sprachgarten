@@ -3,8 +3,10 @@ package de.dtonal.sprachgarten.core.learner
 import de.dtonal.sprachgarten.core.data.learner.LearningProgressRepository
 import de.dtonal.sprachgarten.core.model.AnswerRecord
 import de.dtonal.sprachgarten.core.model.EntryProgress
+import de.dtonal.sprachgarten.core.model.ExerciseKind
 import de.dtonal.sprachgarten.core.model.ExerciseOccasion
 import de.dtonal.sprachgarten.core.model.ListeningMode
+import de.dtonal.sprachgarten.core.model.SentenceSource
 import java.time.Instant
 import javax.inject.Inject
 
@@ -30,7 +32,7 @@ data class GivenAnswer(
 )
 
 /**
- * Processes one answer: applies the ladder rules and stores the new progress together with the
+ * Processes one answer of the word ladder: applies the ladder rules and stores the new progress together with the
  * answer log entry in one transaction (doc-4 R12, doc-8 S6).
  */
 class AnswerRecorder
@@ -53,7 +55,7 @@ class AnswerRecorder
                     sentenceIndex = answer.sentenceIndex,
                     input = answer.input,
                     result = answer.grade.result,
-                    nearMissCategories = answer.grade.nearMissCategories,
+                    categories = answer.grade.categories,
                     responseTimeMillis = answer.responseTimeMillis,
                     rating = update.rating,
                     stageBefore = before?.stage,
@@ -61,9 +63,24 @@ class AnswerRecorder
                     stabilityAfter = update.progress.card.stability,
                     rulesVersion = rules.rulesVersion,
                     occasion = answer.occasion,
-                    newWordContact = answer.newWordContact,
+                    contact = answer.newWordContact,
                     listeningMode = answer.listeningMode,
+                    exerciseKind =
+                        if (answer.exerciseStage <=
+                            CHOICE_MAX_STAGE
+                        ) {
+                            ExerciseKind.CHOICE
+                        } else {
+                            ExerciseKind.TYPING
+                        },
+                    sentenceSource = answer.sentenceIndex?.let { SentenceSource.ENTRY_EXAMPLE },
+                    givenCell = answer.grade.givenCell,
                 )
             return progressRepository.recordAnswer(update.progress, record) to update.progress
+        }
+
+        private companion object {
+            /** Stages 1 and 2 choose a meaning, stages 3 and 4 are typed (doc-4 R2). */
+            const val CHOICE_MAX_STAGE = 2
         }
     }

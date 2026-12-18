@@ -241,7 +241,7 @@ Alle Schwellwerte liegen an **einer** Stelle als benannte Konfiguration in `core
 
 | Name | Startwert | Regel |
 |---|---|---|
-| `rulesVersion` | 2 | R11, R12 (2: Grundform als Hinweis im Lückensatz, R8.1; 3 mit der Umsetzung der Grammatik-Einheiten, doc-11) |
+| `rulesVersion` | 3 | R11, R12 (2: Grundform als Hinweis im Lückensatz, R8.1; 3: Grammatik-Einheiten, Endstufe der Verben und Kategorien bei „falsch“, doc-11, SG-61) |
 | `minStage` | 1 | R2 |
 | `maxStage` | 4 | R2 |
 | `stepsUpOnCorrect` | 1 | R2 |
@@ -267,7 +267,7 @@ Alle Schwellwerte liegen an **einer** Stelle als benannte Konfiguration in `core
 
 Sprachspezifische Tabellen (Akzentfaltung, Artikel) sind keine Schwellwerte, sondern Teil der Sprachmodule (R6.4).
 
-Die Werte für Leiter und Bewertung der Grammatik-Einheiten stehen in doc-11 G17 und kommen in dieselbe Konfiguration.
+Die Werte für Leiter und Bewertung der Grammatik-Einheiten stehen in doc-11 G17 und liegen seit SG-61 in derselben Konfiguration (`LadderRules`): `unitFinalStage` 3 und `unitFinalStageContrast` 2, `unitRatingKnownAlready`, `unitRatingCheckFailed`, `lemmaInsteadOfFormInUnitIsNearMiss`, `otherFormOfWordIsNearMiss`, `verbFinalStageWithoutInfinitiveSentence`.
 
 ## R12 – Antwortprotokoll als Grundlage zum Nachjustieren
 

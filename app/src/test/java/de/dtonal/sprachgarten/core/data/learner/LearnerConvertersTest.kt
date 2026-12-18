@@ -1,6 +1,6 @@
 package de.dtonal.sprachgarten.core.data.learner
 
-import de.dtonal.sprachgarten.core.model.NearMissCategory
+import de.dtonal.sprachgarten.core.model.AnswerCategory
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -21,7 +21,7 @@ class LearnerConvertersTest {
 
     @Test
     fun `categories are stored as sorted enum names`() {
-        val categories = setOf(NearMissCategory.TYPO, NearMissCategory.DIACRITIC)
+        val categories = setOf(AnswerCategory.TYPO, AnswerCategory.DIACRITIC)
         val text = converters.categoriesToText(categories)
 
         assertEquals("DIACRITIC,TYPO", text)
@@ -31,12 +31,12 @@ class LearnerConvertersTest {
     @Test
     fun `no categories are stored as empty text`() {
         assertEquals("", converters.categoriesToText(emptySet()))
-        assertEquals(emptySet<NearMissCategory>(), converters.textToCategories(""))
+        assertEquals(emptySet<AnswerCategory>(), converters.textToCategories(""))
     }
 
     @Test
     fun `all categories round trip`() {
-        val all = NearMissCategory.entries.toSet()
+        val all = AnswerCategory.entries.toSet()
         assertEquals(all, converters.textToCategories(converters.categoriesToText(all)))
     }
 }

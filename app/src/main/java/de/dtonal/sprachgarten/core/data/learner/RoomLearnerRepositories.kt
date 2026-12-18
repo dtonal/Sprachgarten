@@ -6,6 +6,7 @@ import de.dtonal.sprachgarten.core.model.EntryProgress
 import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.model.NewWordDosage
 import de.dtonal.sprachgarten.core.model.SessionRecord
+import de.dtonal.sprachgarten.core.model.UnitProgress
 import java.time.Instant
 import javax.inject.Inject
 
@@ -38,6 +39,7 @@ internal class RoomLearningProgressRepository
             progress: EntryProgress,
             answer: AnswerRecord,
         ): AnswerRecord {
+            require(answer.unitId == null) { "Answers to unit ${answer.unitId} are recorded with its progress." }
             require(answer.entryId == progress.entryId) {
                 "Answer for ${answer.entryId} does not match progress of ${progress.entryId}."
             }
@@ -54,6 +56,50 @@ internal class RoomLearningProgressRepository
         }
     }
 
+internal class RoomUnitProgressRepository
+    @Inject
+    constructor(
+        private val database: LearnerDatabase,
+    ) : UnitProgressRepository {
+        private val progressDao = database.unitProgressDao()
+        private val answerLogDao = database.answerLogDao()
+
+        override suspend fun progress(unitId: String): UnitProgress? = progressDao.get(unitId)?.toModel()
+
+        override suspend fun allProgress(): List<UnitProgress> = progressDao.getAll().map { it.toModel() }
+
+        override suspend fun due(now: Instant): List<UnitProgress> = progressDao.due(now).map { it.toModel() }
+
+        override suspend fun unlock(progress: UnitProgress) {
+            requireKnown(progress)
+            database.withTransaction {
+                check(progressDao.get(progress.unitId) == null) { "Unit ${progress.unitId} is already unlocked." }
+                progressDao.upsert(progress.toEntity())
+            }
+        }
+
+        override suspend fun recordAnswers(
+            progress: UnitProgress,
+            answers: List<AnswerRecord>,
+        ): List<AnswerRecord> {
+            requireKnown(progress)
+            require(answers.isNotEmpty()) { "No answer to record for unit ${progress.unitId}." }
+            answers.forEach { answer ->
+                require(answer.unitId == progress.unitId) {
+                    "Answer for unit ${answer.unitId} does not match progress of ${progress.unitId}."
+                }
+                require(answer.id == 0L) { "Answer ${answer.id} is already stored." }
+            }
+            return database.withTransaction {
+                progressDao.upsert(progress.toEntity())
+                answers.map { it.copy(id = answerLogDao.insert(it.toEntity())) }
+            }
+        }
+
+        private fun requireKnown(progress: UnitProgress) =
+            require(progress.status != LearningStatus.UNKNOWN) { "A unit with progress is never UNKNOWN (doc-11 G8)." }
+    }
+
 internal class RoomAnswerLogRepository
     @Inject
     constructor(
@@ -66,6 +112,8 @@ internal class RoomAnswerLogRepository
         override suspend fun since(from: Instant): List<AnswerRecord> = dao.since(from).map { it.toModel() }
 
         override suspend fun forEntry(entryId: String): List<AnswerRecord> = dao.forEntry(entryId).map { it.toModel() }
+
+        override suspend fun forUnit(unitId: String): List<AnswerRecord> = dao.forUnit(unitId).map { it.toModel() }
 
         override suspend fun forSession(sessionId: Long): List<AnswerRecord> =
             dao.forSession(sessionId).map { it.toModel() }

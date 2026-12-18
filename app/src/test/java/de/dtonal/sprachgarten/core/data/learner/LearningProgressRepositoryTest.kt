@@ -1,8 +1,8 @@
 package de.dtonal.sprachgarten.core.data.learner
 
+import de.dtonal.sprachgarten.core.model.AnswerCategory
 import de.dtonal.sprachgarten.core.model.AnswerResult
 import de.dtonal.sprachgarten.core.model.LearningStatus
-import de.dtonal.sprachgarten.core.model.NearMissCategory
 import de.dtonal.sprachgarten.core.srs.FsrsCard
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -67,7 +67,7 @@ internal class LearningProgressRepositoryTest : LearnerDatabaseTest() {
         runTest {
             val nearMiss =
                 answer("es-000001", result = AnswerResult.NEAR_MISS).copy(
-                    nearMissCategories = setOf(NearMissCategory.DIACRITIC, NearMissCategory.ARTICLE_MISSING),
+                    categories = setOf(AnswerCategory.DIACRITIC, AnswerCategory.ARTICLE_MISSING),
                 )
             val synonym = answer("es-000001", result = AnswerResult.OTHER_MATCHING_WORD, rating = null)
 

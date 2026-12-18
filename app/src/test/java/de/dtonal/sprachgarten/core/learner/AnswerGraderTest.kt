@@ -1,16 +1,19 @@
 package de.dtonal.sprachgarten.core.learner
 
+import de.dtonal.sprachgarten.core.model.AnswerCategory
+import de.dtonal.sprachgarten.core.model.AnswerCategory.ARTICLE_MISSING
+import de.dtonal.sprachgarten.core.model.AnswerCategory.ARTICLE_WRONG
+import de.dtonal.sprachgarten.core.model.AnswerCategory.DIACRITIC
+import de.dtonal.sprachgarten.core.model.AnswerCategory.LEMMA_INSTEAD_OF_FORM
+import de.dtonal.sprachgarten.core.model.AnswerCategory.TYPO
 import de.dtonal.sprachgarten.core.model.AnswerResult
 import de.dtonal.sprachgarten.core.model.ExampleSentence
-import de.dtonal.sprachgarten.core.model.NearMissCategory
-import de.dtonal.sprachgarten.core.model.NearMissCategory.ARTICLE_MISSING
-import de.dtonal.sprachgarten.core.model.NearMissCategory.ARTICLE_WRONG
-import de.dtonal.sprachgarten.core.model.NearMissCategory.DIACRITIC
-import de.dtonal.sprachgarten.core.model.NearMissCategory.LEMMA_INSTEAD_OF_FORM
-import de.dtonal.sprachgarten.core.model.NearMissCategory.TYPO
+import de.dtonal.sprachgarten.core.model.FormCell
+import de.dtonal.sprachgarten.core.model.PartOfSpeech
 import de.dtonal.sprachgarten.lang.es.SpanishLanguageModule
 import de.dtonal.sprachgarten.lang.sv.SwedishLanguageModule
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class AnswerGraderTest {
@@ -18,7 +21,16 @@ class AnswerGraderTest {
     private val es = AnswerLexicon(Es.all, SpanishLanguageModule)
     private val sv = AnswerLexicon(Sv.all, SwedishLanguageModule)
 
-    private fun nearMiss(vararg categories: NearMissCategory) = Grade(AnswerResult.NEAR_MISS, categories.toSet())
+    private fun nearMiss(vararg categories: AnswerCategory) = Grade(AnswerResult.NEAR_MISS, categories.toSet())
+
+    @Test
+    fun `categories belong to near misses and wrong answers only`() {
+        Grade(AnswerResult.WRONG, setOf(AnswerCategory.WORD_ORDER))
+        Grade(AnswerResult.WRONG, setOf(AnswerCategory.FORM_CONFUSION), "pres.1sg")
+        assertThrows(IllegalArgumentException::class.java) { Grade(AnswerResult.NEAR_MISS) }
+        assertThrows(IllegalArgumentException::class.java) { Grade(AnswerResult.CORRECT, setOf(TYPO)) }
+        assertThrows(IllegalArgumentException::class.java) { Grade(AnswerResult.WRONG, setOf(TYPO), "pres.1sg") }
+    }
 
     // Stages 1 and 2
 
@@ -205,10 +217,58 @@ class AnswerGraderTest {
     }
 
     @Test
-    fun `lemma instead of the form is wrong when configured`() {
+    fun `lemma instead of the form is wrong when configured, with its category`() {
         val strict = AnswerGrader(LadderRules(lemmaInsteadOfFormIsNearMiss = false))
 
-        assertEquals(Grade.WRONG, strict.gradeGap(Es.hablar, ayer, "hablar", es))
+        assertEquals(
+            Grade(AnswerResult.WRONG, setOf(LEMMA_INSTEAD_OF_FORM)),
+            strict.gradeGap(Es.hablar, ayer, "hablar", es),
+        )
+    }
+
+    // Stage 4: doc-11 G14.4
+
+    private val hablarCells =
+        listOf(
+            FormCell("pres.1sg", "hablo", setOf("es.praes.ar")),
+            FormCell("pres.1pl", "hablamos", setOf("es.praes.ar")),
+            FormCell("indef.1sg", "hablé", setOf("es.indef.ar")),
+            FormCell("indef.3sg", "habló", setOf("es.indef.ar")),
+        )
+
+    @Test
+    fun `another form of the same word in the gap is a near miss`() {
+        assertEquals(
+            Grade(AnswerResult.NEAR_MISS, setOf(AnswerCategory.OTHER_FORM_OF_WORD), "pres.1pl"),
+            grader.gradeGap(Es.hablar, ayer, "hablamos", es, hablarCells),
+        )
+        // Without the form table the same input is simply wrong.
+        assertEquals(Grade.WRONG, grader.gradeGap(Es.hablar, ayer, "hablamos", es))
+    }
+
+    @Test
+    fun `the expected form and its tolerance win over another cell`() {
+        assertEquals(Grade.CORRECT, grader.gradeGap(Es.hablar, ayer, "hablé", es, hablarCells))
+        // hable is no cell; it is hablé without the accent.
+        assertEquals(nearMiss(DIACRITIC), grader.gradeGap(Es.hablar, ayer, "hable", es, hablarCells))
+    }
+
+    @Test
+    fun `another form is wrong with its category when configured`() {
+        val strict = AnswerGrader(LadderRules(otherFormOfWordIsNearMiss = false))
+
+        assertEquals(
+            Grade(AnswerResult.WRONG, setOf(AnswerCategory.OTHER_FORM_OF_WORD), "pres.1sg"),
+            strict.gradeGap(Es.hablar, ayer, "hablo", es, hablarCells),
+        )
+    }
+
+    @Test
+    fun `a form of the word that is also another entry is no other entry`() {
+        val homonym = word("es-000099", "hablo", PartOfSpeech.NOUN, listOf("Sprechweise"))
+        val lexicon = AnswerLexicon(Es.all + homonym, SpanishLanguageModule)
+
+        assertEquals(AnswerResult.NEAR_MISS, grader.gradeGap(Es.hablar, ayer, "hablo", lexicon, hablarCells).result)
     }
 
     @Test

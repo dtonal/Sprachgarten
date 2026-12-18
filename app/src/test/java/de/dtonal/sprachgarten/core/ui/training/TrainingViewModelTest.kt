@@ -170,7 +170,7 @@ internal class TrainingViewModelTest {
         assertEquals(3_000, logged.responseTimeMillis)
         assertEquals(sessions.stored.single().id, logged.sessionId)
         assertEquals(ExerciseOccasion.NEW_WORD, logged.occasion)
-        assertEquals(1, logged.newWordContact)
+        assertEquals(1, logged.contact)
         assertEquals(2, progress.stored.getValue(Es.casa.id).stage)
     }
 
@@ -284,7 +284,7 @@ internal class TrainingViewModelTest {
         val viewModel = viewModel()
         viewModel.start(5)
 
-        viewModel.submit("trabaja")
+        viewModel.submit("trabajar")
 
         assertEquals(
             AnswerResult.CORRECT,
@@ -397,7 +397,7 @@ internal class TrainingViewModelTest {
         viewModel.readAloud()
         assertTrue(speech.spoken.isEmpty())
 
-        viewModel.submit("trabja")
+        viewModel.submit("trabjar")
 
         assertEquals(
             AnswerResult.NEAR_MISS,
@@ -406,7 +406,7 @@ internal class TrainingViewModelTest {
                 ?.result,
         )
         assertEquals(task.sentenceIndex, progress.log.single().sentenceIndex)
-        assertEquals(listOf("Mi padre trabaja en un banco." to spanish), speech.spoken)
+        assertEquals(listOf("Hoy no quiero trabajar." to spanish), speech.spoken)
     }
 
     @Test

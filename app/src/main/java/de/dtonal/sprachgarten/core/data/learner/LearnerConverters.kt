@@ -1,7 +1,7 @@
 package de.dtonal.sprachgarten.core.data.learner
 
 import androidx.room.TypeConverter
-import de.dtonal.sprachgarten.core.model.NearMissCategory
+import de.dtonal.sprachgarten.core.model.AnswerCategory
 import java.time.Instant
 
 /**
@@ -17,12 +17,12 @@ internal class LearnerConverters {
     fun millisToInstant(millis: Long?): Instant? = millis?.let(Instant::ofEpochMilli)
 
     @TypeConverter
-    fun categoriesToText(categories: Set<NearMissCategory>): String =
+    fun categoriesToText(categories: Set<AnswerCategory>): String =
         categories.sortedBy { it.ordinal }.joinToString(SEPARATOR) { it.name }
 
     @TypeConverter
-    fun textToCategories(text: String): Set<NearMissCategory> =
-        if (text.isEmpty()) emptySet() else text.split(SEPARATOR).map(NearMissCategory::valueOf).toSet()
+    fun textToCategories(text: String): Set<AnswerCategory> =
+        if (text.isEmpty()) emptySet() else text.split(SEPARATOR).map(AnswerCategory::valueOf).toSet()
 
     private companion object {
         const val SEPARATOR = ","

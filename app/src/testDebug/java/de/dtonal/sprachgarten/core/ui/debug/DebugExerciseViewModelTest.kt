@@ -61,20 +61,20 @@ internal class DebugExerciseViewModelTest {
         assertEquals(Es.all.size, viewModel.picker.value.candidateCount)
 
         viewModel.selectStage(4)
-        assertEquals(listOf(Es.trabajar, Es.hablar, Es.tenerGanas), viewModel.picker.value.matches)
+        assertEquals(listOf(Es.trabajar, Es.tenerGanas), viewModel.picker.value.matches)
 
-        viewModel.updateQuery("habl")
-        assertEquals(listOf(Es.hablar), viewModel.picker.value.matches)
+        viewModel.updateQuery("trab")
+        assertEquals(listOf(Es.trabajar), viewModel.picker.value.matches)
     }
 
     @Test
     fun `starts stage 4 directly with the chosen entry`() {
         val viewModel = viewModel()
 
-        viewModel.startWith(4, DebugFeedback.REAL, "hablar")
+        viewModel.startWith(4, DebugFeedback.REAL, "trabajar")
 
         val task = viewModel.question.task as ExerciseTask.Gap
-        assertEquals(Es.hablar.id, task.entry.id)
+        assertEquals(Es.trabajar.id, task.entry.id)
         assertEquals(4, task.stage)
     }
 

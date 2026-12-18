@@ -54,8 +54,8 @@ class LadderPolicy
                 }
             }
 
-            // A lexicon update can lower the final stage (no usable sentence left); never stay above it.
-            val stageBefore = progress?.stage?.coerceIn(rules.minStage, finalStage) ?: rules.minStage
+            // The new stage starts from the effective stage (doc-11 G16.3), never above the final stage.
+            val stageBefore = rules.effectiveStage(progress?.stage, finalStage)
             val stage =
                 when (result) {
                     AnswerResult.CORRECT -> stageBefore + rules.stepsUpOnCorrect

@@ -48,7 +48,7 @@ internal fun answer(
     sentenceIndex = null,
     input = "das Haus",
     result = result,
-    nearMissCategories = emptySet(),
+    categories = emptySet(),
     responseTimeMillis = 2_345,
     rating = rating,
     stageBefore = 1,
@@ -56,7 +56,7 @@ internal fun answer(
     stabilityAfter = 3.17,
     rulesVersion = 1,
     occasion = ExerciseOccasion.DUE,
-    newWordContact = null,
+    contact = null,
     listeningMode = null,
 )
 

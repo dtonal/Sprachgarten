@@ -21,7 +21,7 @@ internal class AnswerLogRepositoryTest : LearnerDatabaseTest() {
     }
 
     private suspend fun record(answer: AnswerRecord): AnswerRecord =
-        progressRepository.recordAnswer(progress(answer.entryId), answer)
+        progressRepository.recordAnswer(progress(checkNotNull(answer.entryId)), answer)
 
     @Test
     fun `every field of an answer is stored`() =
@@ -36,7 +36,7 @@ internal class AnswerLogRepositoryTest : LearnerDatabaseTest() {
                     stabilityAfter = null,
                     rulesVersion = 3,
                     occasion = ExerciseOccasion.NEW_WORD,
-                    newWordContact = 2,
+                    contact = 2,
                 )
             val listened =
                 answer("sv-000043", sessionId = sessionId).copy(

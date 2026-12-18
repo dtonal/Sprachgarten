@@ -3,12 +3,13 @@ package de.dtonal.sprachgarten.core.learner
 import de.dtonal.sprachgarten.core.srs.Rating
 
 /**
- * All thresholds of the exercise ladder rules in one place (doc-4 R11). The logic in this package
- * reads only these names, so the rules can be tuned without changing code. Raise [rulesVersion]
- * with every change; it is written to the answer log (doc-4 R12).
+ * All thresholds of the exercise ladder rules in one place (doc-4 R11), including those of the
+ * grammar units (doc-11 G17, `core.learner` part). The logic in this package reads only these
+ * names, so the rules can be tuned without changing code. Raise [rulesVersion] with every change;
+ * it is written to the answer log (doc-4 R12).
  */
 data class LadderRules(
-    val rulesVersion: Int = 2,
+    val rulesVersion: Int = 3,
     // R2: ladder
     val minStage: Int = 1,
     val maxStage: Int = 4,
@@ -38,12 +39,29 @@ data class LadderRules(
     val distractorRankWindow: Int = 200,
     val distractorLookalikeMax: Int = 1,
     val distractorLookalikeMaxDistance: Int = 2,
+    // doc-11 G11.4, G16.3: word ladder of verbs
+    val verbFinalStageWithoutInfinitiveSentence: Int = 3,
+    // doc-11 G9.1: ladder of a grammar unit
+    val unitFinalStage: Int = 3,
+    val unitFinalStageContrast: Int = 2,
+    // doc-11 G10.2: check after "kenne ich schon"
+    val unitRatingKnownAlready: Rating = Rating.EASY,
+    val unitRatingCheckFailed: Rating = Rating.AGAIN,
+    // doc-11 G14.2, G14.4
+    val lemmaInsteadOfFormInUnitIsNearMiss: Boolean = false,
+    val otherFormOfWordIsNearMiss: Boolean = true,
 ) {
     init {
         require(minStage in 1..maxStage) { "minStage must be between 1 and maxStage." }
         require(knownAlreadyStage in minStage..maxStage) { "knownAlreadyStage must be a valid stage." }
         require(typoShortMaxLength <= typoMediumMaxLength) { "typoShortMaxLength must not exceed typoMediumMaxLength." }
         require(distractorCount >= 0 && distractorRankWindow > 0) { "Distractor settings must not be negative." }
+        require(verbFinalStageWithoutInfinitiveSentence in minStage..maxStage) {
+            "verbFinalStageWithoutInfinitiveSentence must be a valid stage."
+        }
+        require(unitFinalStage >= minStage && unitFinalStageContrast >= minStage) {
+            "Unit final stages must not be below minStage."
+        }
     }
 
     /** Highest typing error distance tolerated for an expected answer of [length] characters (R6.3). */
@@ -54,8 +72,18 @@ data class LadderRules(
             else -> typoMaxDistanceLong
         }
 
+    /**
+     * Effective stage of an entry or unit (doc-11 G16.3): the stored [stage], at most [finalStage],
+     * or the lowest stage on first contact. A lexicon update or a lower final stage (verbs without an
+     * infinitive sentence) never asks above the final stage; the stored stage stays as it is.
+     */
+    fun effectiveStage(
+        stage: Int?,
+        finalStage: Int,
+    ): Int = stage?.coerceIn(minStage, finalStage) ?: minStage
+
     companion object {
-        /** Start values from doc-4 R11. */
+        /** Start values from doc-4 R11 and doc-11 G17. */
         val DEFAULT = LadderRules()
     }
 }

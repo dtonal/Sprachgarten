@@ -21,6 +21,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 @Database(
     entities = [
         EntryProgressEntity::class,
+        UnitProgressEntity::class,
         SessionEntity::class,
         AnswerLogEntity::class,
         NewWordDosageEntity::class,
@@ -32,6 +33,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 internal abstract class LearnerDatabase : RoomDatabase() {
     abstract fun entryProgressDao(): EntryProgressDao
 
+    abstract fun unitProgressDao(): UnitProgressDao
+
     abstract fun answerLogDao(): AnswerLogDao
 
     abstract fun sessionDao(): SessionDao
@@ -39,13 +42,13 @@ internal abstract class LearnerDatabase : RoomDatabase() {
     abstract fun newWordDosageDao(): NewWordDosageDao
 
     companion object {
-        const val VERSION = 2
+        const val VERSION = 3
 
         /** File name in the app's database folder; the backup rules refer to it. */
         const val FILE_NAME = "learner.db"
 
         /** All migrations, one from each older version to the next. Never remove one. */
-        val MIGRATIONS: List<Migration> = listOf(Migration1To2)
+        val MIGRATIONS: List<Migration> = listOf(Migration1To2, Migration2To3)
 
         /** Opens the learner database file. No destructive fallback (doc-3 E7). */
         fun open(context: Context): LearnerDatabase =
@@ -66,5 +69,26 @@ internal abstract class LearnerDatabase : RoomDatabase() {
 internal object Migration1To2 : Migration(1, 2) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE answer_log ADD COLUMN listening_mode TEXT")
+    }
+}
+
+/**
+ * Version 3 (SG-61, doc-11 G16.2): learning progress per grammar unit and the new answer log columns
+ * (doc-11 G14.5). Only adds to the schema; existing rows stay as they are, new columns are null.
+ */
+internal object Migration2To3 : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `unit_progress` (`unit_id` TEXT NOT NULL, `stage` INTEGER NOT NULL, " +
+                "`status` TEXT NOT NULL, `fsrs_state` TEXT NOT NULL, `fsrs_step` INTEGER, `stability` REAL, " +
+                "`difficulty` REAL, `due_at` INTEGER NOT NULL, `last_review_at` INTEGER, " +
+                "`unlocked_at` INTEGER NOT NULL, `settled_at` INTEGER, PRIMARY KEY(`unit_id`))",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_unit_progress_due_at` ON `unit_progress` (`due_at`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_unit_progress_status` ON `unit_progress` (`status`)")
+        listOf("unit_id", "exercise_kind", "sentence_source", "expected_cell", "given_cell").forEach {
+            db.execSQL("ALTER TABLE answer_log ADD COLUMN `$it` TEXT")
+        }
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_answer_log_unit_id` ON `answer_log` (`unit_id`)")
     }
 }

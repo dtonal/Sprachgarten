@@ -15,7 +15,9 @@ import de.dtonal.sprachgarten.core.data.learner.RoomAnswerLogRepository
 import de.dtonal.sprachgarten.core.data.learner.RoomLearningProgressRepository
 import de.dtonal.sprachgarten.core.data.learner.RoomNewWordDosageRepository
 import de.dtonal.sprachgarten.core.data.learner.RoomSessionRepository
+import de.dtonal.sprachgarten.core.data.learner.RoomUnitProgressRepository
 import de.dtonal.sprachgarten.core.data.learner.SessionRepository
+import de.dtonal.sprachgarten.core.data.learner.UnitProgressRepository
 import javax.inject.Singleton
 
 /** Provides the learner database (doc-3 E7) and binds its repositories. */
@@ -24,6 +26,9 @@ import javax.inject.Singleton
 internal abstract class LearnerDatabaseModule {
     @Binds
     abstract fun learningProgress(impl: RoomLearningProgressRepository): LearningProgressRepository
+
+    @Binds
+    abstract fun unitProgress(impl: RoomUnitProgressRepository): UnitProgressRepository
 
     @Binds
     abstract fun answerLog(impl: RoomAnswerLogRepository): AnswerLogRepository

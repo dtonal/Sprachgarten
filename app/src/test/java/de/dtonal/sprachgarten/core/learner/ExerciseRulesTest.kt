@@ -13,9 +13,40 @@ class ExerciseRulesTest {
     private val es = SpanishLanguageModule
 
     @Test
-    fun `entry with a usable sentence has final stage 4`() {
-        assertEquals(4, exercises.finalStage(Es.hablar, es))
+    fun `entry with a gap sentence has final stage 4`() {
+        assertEquals(4, exercises.finalStage(Es.rojo, es))
         assertEquals(4, exercises.finalStage(Es.tenerGanas, es))
+        assertEquals(4, exercises.finalStage(Es.trabajar, es))
+    }
+
+    @Test
+    fun `a verb without an infinitive sentence ends on stage 3`() {
+        // doc-11 G11.4: hablar has usable sentences, but only with conjugated forms.
+        assertEquals(listOf(0, 1), exercises.usableSentences(Es.hablar, es))
+        assertEquals(emptyList<Int>(), exercises.gapSentences(Es.hablar, es))
+        assertEquals(3, exercises.finalStage(Es.hablar, es))
+        assertEquals(
+            2,
+            ExerciseRules(LadderRules(verbFinalStageWithoutInfinitiveSentence = 2)).finalStage(Es.hablar, es),
+        )
+    }
+
+    @Test
+    fun `a verb asks only its infinitive sentences in the gap`() {
+        assertEquals(listOf(1), exercises.gapSentences(Es.trabajar, es))
+        assertEquals(1, exercises.pickSentence(Es.trabajar, es, lastIndex = 1))
+        assertNull(exercises.pickSentence(Es.hablar, es, lastIndex = null))
+    }
+
+    @Test
+    fun `an alternative of the lemma counts as infinitive`() {
+        val verb =
+            Es.trabajar.copy(
+                alternatives = listOf("currar"),
+                examples = listOf(ExampleSentence("Mañana tengo que [[currar]].", "Morgen muss ich arbeiten.")),
+            )
+
+        assertEquals(4, exercises.finalStage(verb, es))
     }
 
     @Test
@@ -34,15 +65,15 @@ class ExerciseRulesTest {
 
     @Test
     fun `final stage follows maxStage`() {
-        assertEquals(3, ExerciseRules(LadderRules(maxStage = 3, knownAlreadyStage = 3)).finalStage(Es.hablar, es))
+        assertEquals(3, ExerciseRules(LadderRules(maxStage = 3, knownAlreadyStage = 3)).finalStage(Es.rojo, es))
     }
 
     @Test
     fun `the sentence shown last is not picked again if there is another`() {
         repeat(20) { seed ->
-            assertEquals(1, exercises.pickSentence(Es.hablar, es, lastIndex = 0, random = Random(seed)))
+            assertEquals(1, exercises.pickSentence(Es.rojo, es, lastIndex = 0, random = Random(seed)))
         }
-        assertEquals(0, exercises.pickSentence(Es.trabajar, es, lastIndex = 0))
+        assertEquals(0, exercises.pickSentence(Es.tenerGanas, es, lastIndex = 0))
         assertNull(exercises.pickSentence(Es.casa, es, lastIndex = null))
     }
 
@@ -52,7 +83,7 @@ class ExerciseRulesTest {
             (0 until 50)
                 .map {
                     exercises.pickSentence(
-                        Es.hablar,
+                        Es.rojo,
                         es,
                         lastIndex = null,
                         random = Random(it),

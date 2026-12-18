@@ -64,12 +64,12 @@ import androidx.compose.ui.unit.dp
 import de.dtonal.sprachgarten.R
 import de.dtonal.sprachgarten.core.audio.SpeechAvailability
 import de.dtonal.sprachgarten.core.learner.Grade
+import de.dtonal.sprachgarten.core.model.AnswerCategory
 import de.dtonal.sprachgarten.core.model.AnswerResult
 import de.dtonal.sprachgarten.core.model.EntryKind
 import de.dtonal.sprachgarten.core.model.ExampleSentence
 import de.dtonal.sprachgarten.core.model.ExerciseOccasion
 import de.dtonal.sprachgarten.core.model.LexiconEntry
-import de.dtonal.sprachgarten.core.model.NearMissCategory
 import de.dtonal.sprachgarten.core.model.PartOfSpeech
 import de.dtonal.sprachgarten.core.model.SessionEndReason
 import de.dtonal.sprachgarten.core.session.Exercise
@@ -486,9 +486,9 @@ private fun FeedbackPanel(
                     Text(stringResource(R.string.training_your_answer, input))
                 }
                 Text(stringResource(R.string.training_solution, solution(task)), fontWeight = FontWeight.Bold)
-                feedback.grade.nearMissCategories.sortedBy { it.ordinal }.forEach {
+                feedback.grade.categories.sortedBy { it.ordinal }.forEach {
                     Text(
-                        stringResource(nearMissHint(it)),
+                        stringResource(categoryHint(it)),
                     )
                 }
             } else if (task is ExerciseTask.Choice) {
@@ -646,13 +646,18 @@ private fun stageName(stage: Int): Int =
         else -> R.string.training_stage_context
     }
 
-private fun nearMissHint(category: NearMissCategory): Int =
+private fun categoryHint(category: AnswerCategory): Int =
     when (category) {
-        NearMissCategory.DIACRITIC -> R.string.training_near_miss_diacritic
-        NearMissCategory.TYPO -> R.string.training_near_miss_typo
-        NearMissCategory.ARTICLE_MISSING -> R.string.training_near_miss_article_missing
-        NearMissCategory.ARTICLE_WRONG -> R.string.training_near_miss_article_wrong
-        NearMissCategory.LEMMA_INSTEAD_OF_FORM -> R.string.training_near_miss_lemma_instead_of_form
+        AnswerCategory.DIACRITIC -> R.string.training_near_miss_diacritic
+        AnswerCategory.TYPO -> R.string.training_near_miss_typo
+        AnswerCategory.ARTICLE_MISSING -> R.string.training_near_miss_article_missing
+        AnswerCategory.ARTICLE_WRONG -> R.string.training_near_miss_article_wrong
+        AnswerCategory.LEMMA_INSTEAD_OF_FORM -> R.string.training_near_miss_lemma_instead_of_form
+        AnswerCategory.FORM_CONFUSION -> R.string.training_category_form_confusion
+        AnswerCategory.AGREEMENT_CONFUSION -> R.string.training_category_agreement_confusion
+        AnswerCategory.OTHER_FORM_OF_WORD -> R.string.training_category_other_form_of_word
+        AnswerCategory.WORD_ORDER -> R.string.training_category_word_order
+        AnswerCategory.DISTRACTOR_TILE -> R.string.training_category_distractor_tile
     }
 
 private const val GAP_MARK = "\u0000"
