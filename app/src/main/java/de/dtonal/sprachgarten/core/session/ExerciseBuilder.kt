@@ -6,8 +6,10 @@ import de.dtonal.sprachgarten.core.learner.DistractorPicker
 import de.dtonal.sprachgarten.core.learner.ExerciseRules
 import de.dtonal.sprachgarten.core.learner.Grade
 import de.dtonal.sprachgarten.core.learner.LadderRules
+import de.dtonal.sprachgarten.core.learner.SentenceVisibility
 import de.dtonal.sprachgarten.core.model.EntryProgress
 import de.dtonal.sprachgarten.core.model.ExampleSentence
+import de.dtonal.sprachgarten.core.model.FormCell
 import de.dtonal.sprachgarten.core.model.LexiconEntry
 import de.dtonal.sprachgarten.core.model.ListeningMode
 import de.dtonal.sprachgarten.lang.api.LanguageModule
@@ -74,6 +76,8 @@ sealed interface ExerciseTask {
      *
      * @property hint distinguishes entries with the same main meaning, e.g. "schnell (Adverb)"
      * @property withArticle nouns are typed with their article (doc-4 R7.2)
+     * @property replacesGap shown instead of stage 4 because none of the entry's gap sentences is
+     *   visible yet; graded as stage 4 (doc-11 G11.4), like stage 2 without sound (doc-4 R2)
      */
     data class Recall(
         override val exercise: Exercise,
@@ -85,6 +89,7 @@ sealed interface ExerciseTask {
         val meaning: String,
         val hint: String?,
         val withArticle: Boolean,
+        val replacesGap: Boolean = false,
     ) : ExerciseTask
 
     /**
@@ -93,6 +98,8 @@ sealed interface ExerciseTask {
      *
      * @property sentenceIndex index of [sentence] in the entry's examples, logged with the answer
      * @property hint base form shown next to the gap, null if it equals the form (R8.1)
+     * @property wordCells form table of the entry (doc-11 G15.1), empty if it has none; another form
+     *   from it is a near miss (doc-11 G14.4)
      */
     data class Gap(
         override val exercise: Exercise,
@@ -104,6 +111,7 @@ sealed interface ExerciseTask {
         val sentenceIndex: Int,
         val sentence: ExampleSentence,
         val hint: String?,
+        val wordCells: List<FormCell> = emptyList(),
     ) : ExerciseTask
 }
 
@@ -129,6 +137,9 @@ class ExerciseBuilder
          *   stage 1 as without a voice (R2)
          * @param lastSentenceIndex sentence of [entry] shown last in this session, avoided in stage 4
          *   if the entry has another one (R8.1)
+         * @param visibility which sentences may be shown (doc-11 G11.2); stage 4 without a visible
+         *   gap sentence shows the stage-3 exercise and grades it as stage 4 (G11.4)
+         * @param wordCells form table of [entry], used to grade the gap (doc-11 G14.4)
          */
         fun build(
             exercise: Exercise,
@@ -139,6 +150,8 @@ class ExerciseBuilder
             speechAvailable: Boolean,
             soundOff: Boolean,
             lastSentenceIndex: Int?,
+            visibility: SentenceVisibility,
+            wordCells: List<FormCell> = emptyList(),
             random: Random = Random.Default,
         ): ExerciseTask {
             require(exercise.entryId == entry.id) { "Exercise for ${exercise.entryId}, not ${entry.id}." }
@@ -147,6 +160,12 @@ class ExerciseBuilder
             val stage = rules.effectiveStage(progress?.stage, finalStage)
             val word = language.displayForm(entry.lemma, entry.partOfSpeech, entry.genders, entry.articles)
             val wordSpeech = language.speechText(entry.lemma, entry.partOfSpeech, entry.genders, entry.articles)
+            val sentenceIndex =
+                if (stage > STAGE_RECALL) {
+                    exerciseRules.pickSentence(entry, language, lastSentenceIndex, visibility, random)
+                } else {
+                    null
+                }
 
             return when {
                 stage <= STAGE_LISTEN -> {
@@ -165,7 +184,8 @@ class ExerciseBuilder
                     )
                 }
 
-                stage == STAGE_RECALL -> {
+                // doc-11 G11.4: stage 4 without a visible sentence asks like stage 3.
+                stage == STAGE_RECALL || sentenceIndex == null -> {
                     ExerciseTask.Recall(
                         exercise = exercise,
                         entry = entry,
@@ -177,14 +197,11 @@ class ExerciseBuilder
                         hint = entry.hint,
                         withArticle =
                             entry.isNoun && language.acceptedArticles(entry.genders, entry.articles).isNotEmpty(),
+                        replacesGap = stage > STAGE_RECALL,
                     )
                 }
 
                 else -> {
-                    val index =
-                        checkNotNull(exerciseRules.pickSentence(entry, language, lastSentenceIndex, random)) {
-                            "Final stage $finalStage of ${entry.id} needs a usable sentence."
-                        }
                     ExerciseTask.Gap(
                         exercise = exercise,
                         entry = entry,
@@ -192,9 +209,10 @@ class ExerciseBuilder
                         finalStage = finalStage,
                         word = word,
                         wordSpeech = wordSpeech,
-                        sentenceIndex = index,
-                        sentence = entry.examples[index],
-                        hint = exerciseRules.gapHint(entry, entry.examples[index], language),
+                        sentenceIndex = sentenceIndex,
+                        sentence = entry.examples[sentenceIndex],
+                        hint = exerciseRules.gapHint(entry, entry.examples[sentenceIndex], language),
+                        wordCells = wordCells,
                     )
                 }
             }
@@ -202,7 +220,9 @@ class ExerciseBuilder
 
         /**
          * Grades [input] to [task]: the chosen option in stages 1 and 2, the typed text in stages 3
-         * and 4 (R6–R9). "Kenne ich schon" is not graded here, it is [Grade.KNOWN_ALREADY].
+         * and 4 (R6–R9). The substitute for stage 4 is graded like the stage-3 exercise it shows; it
+         * counts as stage 4 through [ExerciseTask.stage] (doc-11 G11.4). "Kenne ich schon" is not
+         * graded here, it is [Grade.KNOWN_ALREADY].
          */
         fun grade(
             task: ExerciseTask,
@@ -212,7 +232,7 @@ class ExerciseBuilder
             when (task) {
                 is ExerciseTask.Choice -> grader.gradeChoice(task.entry, input)
                 is ExerciseTask.Recall -> grader.gradeRecall(task.entry, input, lexicon)
-                is ExerciseTask.Gap -> grader.gradeGap(task.entry, task.sentence, input, lexicon)
+                is ExerciseTask.Gap -> grader.gradeGap(task.entry, task.sentence, input, lexicon, task.wordCells)
             }
 
         /** The learner's choice comes first: with the sound off, a voice would not be used anyway. */

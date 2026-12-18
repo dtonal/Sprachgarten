@@ -113,6 +113,7 @@ internal class LexiconFile(
             "level" to level,
             "position" to position,
             "prerequisites" to prerequisites,
+            "core" to if (core) 1 else 0,
         )
 
     private fun UnitCardEntity.toValues() =
@@ -218,4 +219,5 @@ internal fun unitRow(
     ladder: String = type,
     prerequisites: String = "[]",
     language: String = id.substringBefore('.'),
-) = GrammarUnitEntity(id, language, "Einheit $id", type, ladder, "A1", position, prerequisites)
+    core: Boolean = false,
+) = GrammarUnitEntity(id, language, "Einheit $id", type, ladder, "A1", position, prerequisites, core)

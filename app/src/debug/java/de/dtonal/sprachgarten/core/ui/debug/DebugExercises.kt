@@ -4,10 +4,12 @@ import de.dtonal.sprachgarten.core.learner.AnswerLexicon
 import de.dtonal.sprachgarten.core.learner.ExerciseRules
 import de.dtonal.sprachgarten.core.learner.Grade
 import de.dtonal.sprachgarten.core.learner.LadderRules
+import de.dtonal.sprachgarten.core.learner.SentenceVisibility
 import de.dtonal.sprachgarten.core.model.AnswerCategory
 import de.dtonal.sprachgarten.core.model.AnswerResult
 import de.dtonal.sprachgarten.core.model.EntryProgress
 import de.dtonal.sprachgarten.core.model.ExerciseOccasion
+import de.dtonal.sprachgarten.core.model.FormCell
 import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.model.LexiconEntry
 import de.dtonal.sprachgarten.core.session.Exercise
@@ -113,6 +115,7 @@ class DebugExercises
          * passed to the builder exists only here and is never stored.
          *
          * @param all entries of the language, the pool for distractors
+         * @param wordCells form table of [entry], so the gap is graded as in the training (doc-11 G14.4)
          */
         fun build(
             entry: LexiconEntry,
@@ -120,6 +123,7 @@ class DebugExercises
             language: LanguageModule,
             all: Collection<LexiconEntry>,
             speechAvailable: Boolean,
+            wordCells: List<FormCell> = emptyList(),
             random: Random = Random.Default,
         ): ExerciseTask {
             require(stage in stages) { "Stage $stage is not on the ladder $stages." }
@@ -134,6 +138,9 @@ class DebugExercises
                 // The test screen has no "ohne Ton"; it shows the exercises as they come with sound.
                 soundOff = false,
                 lastSentenceIndex = null,
+                // The test screen shows every exercise, whatever units are unlocked (doc-11 G11.2).
+                visibility = SentenceVisibility.EVERYTHING,
+                wordCells = wordCells,
                 random = random,
             )
         }

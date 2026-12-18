@@ -7,7 +7,9 @@ import de.dtonal.sprachgarten.core.learner.Es
 import de.dtonal.sprachgarten.core.learner.ExerciseRules
 import de.dtonal.sprachgarten.core.learner.Grade
 import de.dtonal.sprachgarten.core.learner.LadderRules
+import de.dtonal.sprachgarten.core.model.AnswerCategory
 import de.dtonal.sprachgarten.core.model.AnswerResult
+import de.dtonal.sprachgarten.core.model.FormCell
 import de.dtonal.sprachgarten.core.session.ExerciseBuilder
 import de.dtonal.sprachgarten.core.session.ExerciseTask
 import de.dtonal.sprachgarten.lang.es.SpanishLanguageModule
@@ -73,6 +75,19 @@ class DebugExercisesTest {
         assertTrue(recall is ExerciseTask.Recall)
         assertTrue(gap is ExerciseTask.Gap)
         assertEquals(4, gap.stage)
+    }
+
+    @Test
+    fun `stage 4 shows a sentence whatever units it needs and grades with the form table`() {
+        // The test screen ignores the visibility rule (doc-11 G11.2) but grades like the training (G14.4).
+        val trabajar = Es.trabajar.copy(examples = Es.trabajar.examples.map { it.copy(units = setOf("es.neu")) })
+        val cells = listOf(FormCell("inf", "trabajar", emptySet()), FormCell("pres.1sg", "trabajo", emptySet()))
+        val gap = exercises.build(trabajar, 4, language, Es.all, speechAvailable = true, wordCells = cells)
+
+        assertTrue(gap is ExerciseTask.Gap)
+        val grade = exercises.grade(gap, "trabajo", lexicon, DebugFeedback.REAL)
+        assertEquals(AnswerResult.NEAR_MISS, grade.result)
+        assertEquals(setOf(AnswerCategory.OTHER_FORM_OF_WORD), grade.categories)
     }
 
     @Test

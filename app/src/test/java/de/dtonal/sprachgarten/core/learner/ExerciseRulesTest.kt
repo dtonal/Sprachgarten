@@ -1,6 +1,9 @@
 package de.dtonal.sprachgarten.core.learner
 
 import de.dtonal.sprachgarten.core.model.ExampleSentence
+import de.dtonal.sprachgarten.core.model.GrammarUnit
+import de.dtonal.sprachgarten.core.model.UnitLadder
+import de.dtonal.sprachgarten.core.model.UnitType
 import de.dtonal.sprachgarten.lang.es.SpanishLanguageModule
 import de.dtonal.sprachgarten.lang.sv.SwedishLanguageModule
 import org.junit.Assert.assertEquals
@@ -11,6 +14,7 @@ import kotlin.random.Random
 class ExerciseRulesTest {
     private val exercises = ExerciseRules(LadderRules.DEFAULT)
     private val es = SpanishLanguageModule
+    private val all = SentenceVisibility.EVERYTHING
 
     @Test
     fun `entry with a gap sentence has final stage 4`() {
@@ -34,8 +38,8 @@ class ExerciseRulesTest {
     @Test
     fun `a verb asks only its infinitive sentences in the gap`() {
         assertEquals(listOf(1), exercises.gapSentences(Es.trabajar, es))
-        assertEquals(1, exercises.pickSentence(Es.trabajar, es, lastIndex = 1))
-        assertNull(exercises.pickSentence(Es.hablar, es, lastIndex = null))
+        assertEquals(1, exercises.pickSentence(Es.trabajar, es, lastIndex = 1, visibility = all))
+        assertNull(exercises.pickSentence(Es.hablar, es, lastIndex = null, visibility = all))
     }
 
     @Test
@@ -71,10 +75,10 @@ class ExerciseRulesTest {
     @Test
     fun `the sentence shown last is not picked again if there is another`() {
         repeat(20) { seed ->
-            assertEquals(1, exercises.pickSentence(Es.rojo, es, lastIndex = 0, random = Random(seed)))
+            assertEquals(1, exercises.pickSentence(Es.rojo, es, lastIndex = 0, visibility = all, random = Random(seed)))
         }
-        assertEquals(0, exercises.pickSentence(Es.tenerGanas, es, lastIndex = 0))
-        assertNull(exercises.pickSentence(Es.casa, es, lastIndex = null))
+        assertEquals(0, exercises.pickSentence(Es.tenerGanas, es, lastIndex = 0, visibility = all))
+        assertNull(exercises.pickSentence(Es.casa, es, lastIndex = null, visibility = all))
     }
 
     @Test
@@ -86,11 +90,42 @@ class ExerciseRulesTest {
                         Es.rojo,
                         es,
                         lastIndex = null,
+                        visibility = all,
                         random = Random(it),
                     )
                 }.toSet()
 
         assertEquals(setOf(0, 1), picked)
+    }
+
+    @Test
+    fun `only visible gap sentences are picked, the final stage counts all of them`() {
+        // doc-11 G11.2, G11.4: rojos needs a unit that is not unlocked, roja only the base unit.
+        val catalog =
+            listOf(BASE, AGREEMENT).mapIndexed { index, id ->
+                GrammarUnit(id, "es", id, UnitType.AGREEMENT, UnitLadder.AGREEMENT, "A1", index + 1)
+            }
+        val rojo =
+            Es.rojo.copy(
+                examples =
+                    listOf(
+                        Es.rojo.examples[0].copy(units = setOf(BASE, AGREEMENT)),
+                        Es.rojo.examples[1].copy(units = setOf(BASE)),
+                    ),
+            )
+        val baseOnly = SentenceVisibility(catalog, setOf(BASE))
+        val nothing = SentenceVisibility(catalog, emptySet())
+
+        assertEquals(listOf(1), exercises.visibleGapSentences(rojo, es, baseOnly))
+        repeat(10) { seed ->
+            assertEquals(
+                1,
+                exercises.pickSentence(rojo, es, lastIndex = 1, visibility = baseOnly, random = Random(seed)),
+            )
+        }
+        assertEquals(emptyList<Int>(), exercises.visibleGapSentences(rojo, es, nothing))
+        assertNull(exercises.pickSentence(rojo, es, lastIndex = null, visibility = nothing))
+        assertEquals(4, exercises.finalStage(rojo, es))
     }
 
     @Test
@@ -133,5 +168,10 @@ class ExerciseRulesTest {
         val sentence = ExampleSentence("Jag vill [[att prata]] nu.", "Ich will jetzt sprechen.")
 
         assertNull(exercises.gapHint(Sv.prata, sentence, SwedishLanguageModule))
+    }
+
+    private companion object {
+        const val BASE = "es.satz.aussage"
+        const val AGREEMENT = "es.adj.kongruenz"
     }
 }

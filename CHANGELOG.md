@@ -6,6 +6,7 @@ Jeder Task, der auf dem Gerät etwas spürbar ändert, trägt das unter „Noch 
 
 ## Noch nicht ausgeliefert
 
+- Tippt man im Lückensatz eine andere Form des gesuchten Worts, z. B. „casas“ statt „casa“, zählt das als fast richtig mit dem Hinweis „Richtiges Wort, gesucht war aber die Form im Satz.“ Lückensätze zeigt die App künftig nur, wenn ihre Grammatik schon eingeführt ist; solange ein Wort auf Stufe 4 keinen passenden Satz hat, kommt stattdessen die Übung „Abrufen“ und zählt wie Stufe 4. Mit dem heutigen Wortschatz ändert sich daran noch nichts, weil er noch keine Grammatik-Einheiten enthält (SG-62).
 - Verben enden in der Wortleiter bei Stufe 3 (Abrufen), außer das Lexikon hat für sie einen Lückensatz mit der Grundform. Verben, die schon auf Stufe 4 standen, bekommen wieder die Übung aus Stufe 3; ihr Lernstand bleibt erhalten. Konjugierte Formen übt die App später in eigenen Grammatik-Übungen (SG-61).
 - Wortschatz Version 4: dieselben 299 spanischen Wörter, Wendungen und Sätze, jetzt mit Angaben zu Grammatik und Wortformen für die kommenden Grammatik-Übungen. Beim Üben ändert sich dadurch noch nichts; der Lernstand bleibt erhalten (SG-59).
 

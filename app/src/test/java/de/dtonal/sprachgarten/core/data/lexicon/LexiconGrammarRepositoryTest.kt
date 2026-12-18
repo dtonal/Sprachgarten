@@ -40,7 +40,7 @@ internal class LexiconGrammarRepositoryTest {
                             listOf(
                                 unitRow("es.kontrast", 4, ladder = "contrast", prerequisites = """["es.praes.ar"]"""),
                                 unitRow(BASE, 1, type = "syntax"),
-                                unitRow("es.praes.ar", 2, prerequisites = """["$BASE"]"""),
+                                unitRow("es.praes.ar", 2, prerequisites = """["$BASE"]""", core = true),
                                 unitRow("es.nomen.genus-artikel", 3, type = "agreement"),
                                 unitRow("sv.satz.aussage", 1, type = "syntax"),
                             ),
@@ -134,6 +134,7 @@ internal class LexiconGrammarRepositoryTest {
                 units.last(),
             )
             assertEquals(UnitType.AGREEMENT, units[2].type)
+            assertEquals(listOf("es.praes.ar"), units.filter { it.core }.map { it.id })
             assertEquals(UnitLadder.SYNTAX, units[0].ladder)
             assertEquals(listOf("sv.satz.aussage"), repository.grammarUnits("sv").map { it.id })
         }

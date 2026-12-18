@@ -10,14 +10,20 @@ import de.dtonal.sprachgarten.core.learner.Es
 import de.dtonal.sprachgarten.core.learner.ExerciseRules
 import de.dtonal.sprachgarten.core.learner.LadderPolicy
 import de.dtonal.sprachgarten.core.learner.LadderRules
+import de.dtonal.sprachgarten.core.model.AnswerCategory
 import de.dtonal.sprachgarten.core.model.AnswerResult
 import de.dtonal.sprachgarten.core.model.EntryProgress
 import de.dtonal.sprachgarten.core.model.ExerciseOccasion
+import de.dtonal.sprachgarten.core.model.FormCell
+import de.dtonal.sprachgarten.core.model.GrammarUnit
 import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.model.LexiconEntry
 import de.dtonal.sprachgarten.core.model.ListeningMode
 import de.dtonal.sprachgarten.core.model.NewWordDosage
 import de.dtonal.sprachgarten.core.model.SessionEndReason
+import de.dtonal.sprachgarten.core.model.UnitLadder
+import de.dtonal.sprachgarten.core.model.UnitProgress
+import de.dtonal.sprachgarten.core.model.UnitType
 import de.dtonal.sprachgarten.core.session.ExerciseBuilder
 import de.dtonal.sprachgarten.core.session.ExerciseTask
 import de.dtonal.sprachgarten.core.session.FakeAnswerLog
@@ -25,6 +31,7 @@ import de.dtonal.sprachgarten.core.session.FakeDosage
 import de.dtonal.sprachgarten.core.session.FakeLexicon
 import de.dtonal.sprachgarten.core.session.FakeProgress
 import de.dtonal.sprachgarten.core.session.FakeSessions
+import de.dtonal.sprachgarten.core.session.FakeUnitProgress
 import de.dtonal.sprachgarten.core.session.NOW
 import de.dtonal.sprachgarten.core.session.NewWordDosageController
 import de.dtonal.sprachgarten.core.session.SessionPlanner
@@ -67,6 +74,7 @@ internal class TrainingViewModelTest {
     private val dosage = FakeDosage()
     private val speech = FakeSpeechOutput()
     private val soundSetting = SoundSetting()
+    private val unitProgress = FakeUnitProgress()
     private val spanish = Locale.forLanguageTag("es-ES")
 
     @Before
@@ -75,37 +83,41 @@ internal class TrainingViewModelTest {
     @After
     fun resetMain() = Dispatchers.resetMain()
 
-    private fun viewModel(entries: List<LexiconEntry> = Es.all) =
-        TrainingViewModel(
-            starter =
-                SessionStarter(
-                    progressRepository = progress,
-                    answerLog = FakeAnswerLog(progress),
-                    lexicon = FakeLexicon(entries),
-                    dosageRepository = dosage,
-                    sessionRepository = sessions,
-                    controller = NewWordDosageController(sessionRules),
-                    planner = SessionPlanner(sessionRules),
-                    scheduler = scheduler,
-                    rules = sessionRules,
-                    clock = clock,
-                ),
-            builder =
-                ExerciseBuilder(
-                    ladderRules,
-                    ExerciseRules(ladderRules),
-                    DistractorPicker(ladderRules),
-                    AnswerGrader(ladderRules),
-                ),
-            recorder = AnswerRecorder(progress, LadderPolicy(ladderRules, scheduler), ladderRules),
-            progress = progress,
-            lexicon = FakeLexicon(entries),
-            speech = speech,
-            soundSetting = soundSetting,
-            rules = sessionRules,
-            clock = clock,
-            languageModules = LanguageModules(setOf(SpanishLanguageModule)),
-        )
+    private fun viewModel(
+        entries: List<LexiconEntry> = Es.all,
+        units: List<GrammarUnit> = emptyList(),
+        forms: Map<String, List<FormCell>> = emptyMap(),
+    ) = TrainingViewModel(
+        starter =
+            SessionStarter(
+                progressRepository = progress,
+                answerLog = FakeAnswerLog(progress),
+                lexicon = FakeLexicon(entries),
+                dosageRepository = dosage,
+                sessionRepository = sessions,
+                controller = NewWordDosageController(sessionRules),
+                planner = SessionPlanner(sessionRules),
+                scheduler = scheduler,
+                rules = sessionRules,
+                clock = clock,
+            ),
+        builder =
+            ExerciseBuilder(
+                ladderRules,
+                ExerciseRules(ladderRules),
+                DistractorPicker(ladderRules),
+                AnswerGrader(ladderRules),
+            ),
+        recorder = AnswerRecorder(progress, LadderPolicy(ladderRules, scheduler), ladderRules),
+        progress = progress,
+        unitProgress = unitProgress,
+        lexicon = FakeLexicon(entries, units = units, forms = forms),
+        speech = speech,
+        soundSetting = soundSetting,
+        rules = sessionRules,
+        clock = clock,
+        languageModules = LanguageModules(setOf(SpanishLanguageModule)),
+    )
 
     /** Only [entries] at [stage] are due, no new words are planned. */
     private fun onlyDue(
@@ -410,6 +422,53 @@ internal class TrainingViewModelTest {
     }
 
     @Test
+    fun `stage 4 without a visible sentence asks the word and logs the answer as stage 4`() {
+        // doc-11 G11.2, G11.4: after the update no unit is unlocked, so no sentence is visible.
+        val trabajar = withUnits(Es.trabajar, setOf(BASE_UNIT.id))
+        onlyDue(4, trabajar)
+        val viewModel = viewModel(entries = Es.all - Es.trabajar + trabajar, units = listOf(BASE_UNIT))
+        viewModel.start(5)
+        val task = viewModel.question.task as ExerciseTask.Recall
+        assertEquals(4, task.stage)
+        assertTrue(task.replacesGap)
+
+        viewModel.submit("trabajar")
+
+        val answer = progress.log.single()
+        assertEquals(AnswerResult.CORRECT, answer.result)
+        assertEquals(4, answer.exerciseStage)
+        assertNull(answer.sentenceIndex)
+        assertEquals(4, progress.stored.getValue(trabajar.id).stage)
+    }
+
+    @Test
+    fun `stage 4 shows the sentence once its units are unlocked`() {
+        val trabajar = withUnits(Es.trabajar, setOf(BASE_UNIT.id))
+        onlyDue(4, trabajar)
+        unitProgress.stored[BASE_UNIT.id] =
+            UnitProgress(BASE_UNIT.id, 1, LearningStatus.IN_TRAINING, FsrsCard.new(NOW), unlockedAt = NOW)
+        val viewModel = viewModel(entries = Es.all - Es.trabajar + trabajar, units = listOf(BASE_UNIT))
+        viewModel.start(5)
+
+        assertTrue(viewModel.question.task is ExerciseTask.Gap)
+    }
+
+    @Test
+    fun `another form of the word in the gap is a near miss`() {
+        // doc-11 G14.4: the form table of the entry comes from the lexicon.
+        onlyDue(4, Es.trabajar)
+        val forms = listOf(FormCell("inf", "trabajar", emptySet()), FormCell("pres.1sg", "trabajo", emptySet()))
+        val viewModel = viewModel(forms = mapOf(Es.trabajar.id to forms))
+        viewModel.start(5)
+
+        viewModel.submit("trabajo")
+
+        val grade = checkNotNull(viewModel.question.feedback).grade
+        assertEquals(AnswerResult.NEAR_MISS, grade.result)
+        assertEquals(setOf(AnswerCategory.OTHER_FORM_OF_WORD), grade.categories)
+    }
+
+    @Test
     fun `nothing left to practise ends the session with fertig fuer heute`() {
         onlyDue(3, Es.casa)
         val viewModel = viewModel()
@@ -699,6 +758,12 @@ internal class TrainingViewModelTest {
         assertEquals(TrainingUiState.Idle, viewModel.state.value)
     }
 
+    /** [entry] with every example sentence presupposing [units] (doc-11 G11.1). */
+    private fun withUnits(
+        entry: LexiconEntry,
+        units: Set<String>,
+    ) = entry.copy(examples = entry.examples.map { it.copy(units = units) })
+
     private class MutableClock(
         private var now: Instant,
         private val zone: ZoneId = ZoneId.of("Europe/Berlin"),
@@ -712,5 +777,9 @@ internal class TrainingViewModelTest {
         override fun withZone(zone: ZoneId): Clock = MutableClock(now, zone)
 
         override fun instant(): Instant = now
+    }
+
+    private companion object {
+        val BASE_UNIT = GrammarUnit("es.satz.aussage", "es", "Aussagesatz", UnitType.SYNTAX, UnitLadder.SYNTAX, "A1", 1)
     }
 }

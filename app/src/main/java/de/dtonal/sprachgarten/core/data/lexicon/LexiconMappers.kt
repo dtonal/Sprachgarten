@@ -65,6 +65,7 @@ internal fun GrammarUnitEntity.toModel(): GrammarUnit =
         level = level,
         position = position,
         prerequisites = jsonList(prerequisites),
+        core = core,
     )
 
 internal fun UnitCardWithExamples.toModel(): UnitCard =

@@ -44,7 +44,7 @@ internal abstract class LexiconDatabase : RoomDatabase() {
 
     companion object {
         /** Schema version. Raise it with every schema change; the tool must build the new schema. */
-        const val VERSION = 3
+        const val VERSION = 4
 
         /** File name in the app's database folder; the backup rules leave it out. */
         const val FILE_NAME = "lexicon.db"
