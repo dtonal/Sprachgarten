@@ -269,7 +269,7 @@ Ein Satz je Einheit hat `text` mit höchstens einer Markierung `[[…]]` (die St
 
 Die Grammatik-Datei ist optional. Fehlt sie, kommt keine Einheit in die App-Datei.
 
-**4. Formtabellen (`<sprache>.forms.json` neben der Lexikon-Datei, Schema `form-tables-v1.schema.json`, Entscheidung des Entwicklers, SG-57):** `formatVersion` (derzeit `1`), `language`, optional `note` und `entries`, eine Zuordnung Eintrags-ID → Zelle → `{"form": …, "units": […]}`. Zellen sind Texte der Form `<bereich>.<person>` wie in doc-11 G15.1 (`pres.1sg`, `indef.3pl`, `ger`, `part`, `sg`, `pl`, `m.sg`, `f.pl`), `units` nennt die Einheiten der Zelle (mindestens eine). Seit SG-58 erzeugt das Bautool die Tabellen selbst aus `inflection` und liest keine `<sprache>.forms.json` mehr; das Format bleibt für übergebene Tabellen (Tests) und für `check_units.py --forms-out` zur Ansicht. Tabellen für Einträge, die nicht `enriched` sind, lässt es mit einer Warnung weg.
+**4. Formtabellen (Schema `form-tables-v1.schema.json`, Entscheidung des Entwicklers, SG-57):** `formatVersion` (derzeit `1`), `language`, optional `note` und `entries`, eine Zuordnung Eintrags-ID → Zelle → `{"form": …, "units": […]}`. Zellen sind Texte der Form `<bereich>.<person>` wie in doc-11 G15.1 (`pres.1sg`, `indef.3pl`, `ger`, `part`, `sg`, `pl`, `m.sg`, `f.pl`), `units` nennt die Einheiten der Zelle (mindestens eine). Seit SG-58 erzeugt das Bautool die Tabellen selbst aus `inflection` und liest keine `<sprache>.forms.json` mehr; das Format bleibt für übergebene Tabellen (Tests) und für `check_units.py --forms-out` zur Ansicht. Tabellen für Einträge, die nicht `enriched` sind, lässt es mit einer Warnung weg.
 
 **5. Neue Prüfregeln** (Bautool und Werkzeug, F8):
 
