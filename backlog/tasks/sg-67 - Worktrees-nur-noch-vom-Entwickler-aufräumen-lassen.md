@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-18T11:33:35Z'
-updated_date: '2026-12-18T11:34:52Z'
+updated_date: '2026-12-18T11:35:33Z'
 labels:
   - workflow
 dependencies: []
@@ -54,6 +54,44 @@ Umsetzung:
 - Abschnitt Secrets: Verweis auf das Aufräumen in Schritt 7 entfernt, die ask-Regeln aus SG-36 bleiben unverändert als Schutz.
 - Stolperfallen: Verweise auf Schritt 7 angepasst.
 - DoD #1 bis #4 entfallen: nur CLAUDE.md und Backlog geändert, kein Code, keine UI; Build, Tests und Lint sind davon nicht betroffen (die CI läuft trotzdem).
+
+### Review SG-67 (Projektmanager, 2026-12-18)
+
+Geprüft: Branch sg-67-aufraeumen-per-hand, Stand 036ef9f
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | entfällt |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | entfällt |
+
+Belege:
+- K1: Branch sg-67-aufraeumen-per-hand, einziger Commit 036ef9f „SG-67: Worktrees nur noch vom Entwickler aufräumen lassen“ (git log 16b4dd1..HEAD).
+- K2: AC 1 erfüllt durch CLAUDE.md Schritt 7 (Zeile 145: Aufräumen per Hand durch den Entwickler, Claude Code löscht keine Worktrees und Branches). AC 2 durch Schritt 6 (Zeile 144: bei MERGED Meldung an den Entwickler). AC 3 durch Secrets (Zeile 208, Verweis „also bei jedem Aufräumen in Schritt 7“ entfernt, ask-Regeln unverändert) und Stolperfallen (Zeilen 215 und 216). Grep nach aufräum, Schritt 7 und worktree remove außerhalb von backlog/tasks findet keine weitere Stelle, an der Claude Code aufräumen soll; .claude/settings.json behält nur die ask-Regeln.
+- K3: DoD 5 und 6 abgehakt, DoD 1 bis 4 in den Notizen als entfällt begründet (kein Code, keine UI).
+- K4, K5, K13: Diff ändert nur CLAUDE.md und die Task-Datei (git diff --stat), kein Programmcode und keine Build-Dateien.
+- K8: Nur die drei im Task genannten Abschnitte von CLAUDE.md geändert; die Kürzung der Störungsfälle in Schritt 7 gehört zum Task und ist in den Notizen genannt. Basis 16b4dd1 ist der Start-Commit von SG-67 auf main, keine fremden Commits.
+- K9: Status Done, Assignee @claude, Plan, Notizen und Final Summary vorhanden, Task-Datei im Diff. Arbeitsverzeichnis sauber (git status).
+- K11: Keine Namen, Adressen oder Secrets im Diff; der Beispielpfad im Remove-Item-Befehl ist unverändert und enthält keinen Benutzernamen.
+- K12: Noch kein PR (gh pr view: no pull requests found). Der Plan sieht richtig vor, dass der PR nicht low-risk ist, weil er CLAUDE.md ändert.
+
+Blockierend:
+- keine
+
+Hinweise:
+- keine
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
