@@ -1,0 +1,316 @@
+{
+  "formatVersion": 1,
+  "language": "es",
+  "note": "Self-written grammar file of the test lexicon (SG-57): a few units of every ladder, one card still in draft. Not checked by a native speaker.",
+  "units": [
+    {
+      "unit": "es.satz.aussage",
+      "card": {
+        "status": "reviewed",
+        "rule": "Im Aussagesatz steht meist zuerst das Subjekt, dann das Verb. Das Subjekt darf fehlen, weil die Verbform die Person zeigt.",
+        "examples": [
+          {
+            "text": "Estudio en Bilbao.",
+            "translation": "Ich studiere in Bilbao.",
+            "units": [
+              "es.satz.aussage",
+              "es.praes.ar"
+            ]
+          },
+          {
+            "text": "Ana vive en Sevilla.",
+            "translation": "Ana wohnt in Sevilla.",
+            "units": [
+              "es.satz.aussage",
+              "es.praes.er-ir"
+            ]
+          }
+        ]
+      },
+      "sentences": [
+        {
+          "text": "Mi hermano trabaja en un banco.",
+          "translation": "Mein Bruder arbeitet in einer Bank.",
+          "units": [
+            "es.satz.aussage",
+            "es.det.possessiv",
+            "es.praes.ar",
+            "es.nomen.genus-artikel"
+          ],
+          "wrongVariants": [
+            "Mi hermano un banco en trabaja.",
+            "Trabaja en mi hermano un banco."
+          ]
+        },
+        {
+          "text": "Hoy cocino yo.",
+          "translation": "Heute koche ich.",
+          "units": [
+            "es.satz.aussage",
+            "es.praes.ar"
+          ],
+          "altOrders": [
+            "Yo cocino hoy.",
+            "Hoy yo cocino."
+          ]
+        },
+        {
+          "text": "Pedro [[vive]] en Madrid.",
+          "translation": "Pedro wohnt in Madrid.",
+          "units": [
+            "es.satz.aussage",
+            "es.praes.er-ir"
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "es.nomen.genus-artikel",
+      "card": {
+        "status": "reviewed",
+        "rule": "Jedes Nomen ist maskulin oder feminin. Maskuline Nomen haben el und un, feminine la und una.",
+        "table": {
+          "header": [
+            "Artikel",
+            "maskulin",
+            "feminin"
+          ],
+          "rows": [
+            [
+              "bestimmt",
+              "el libro",
+              "la mesa"
+            ],
+            [
+              "unbestimmt",
+              "un libro",
+              "una mesa"
+            ]
+          ]
+        },
+        "examples": [
+          {
+            "text": "El libro está aquí.",
+            "translation": "Das Buch ist hier.",
+            "units": [
+              "es.satz.aussage",
+              "es.nomen.genus-artikel",
+              "es.verb.estar"
+            ]
+          },
+          {
+            "text": "Busco una mesa.",
+            "translation": "Ich suche einen Tisch.",
+            "units": [
+              "es.satz.aussage",
+              "es.nomen.genus-artikel",
+              "es.praes.ar"
+            ]
+          }
+        ]
+      },
+      "sentences": [
+        {
+          "text": "Busco [[una]] farmacia.",
+          "translation": "Ich suche eine Apotheke.",
+          "units": [
+            "es.satz.aussage",
+            "es.nomen.genus-artikel",
+            "es.praes.ar"
+          ]
+        },
+        {
+          "text": "[[El]] tren llega tarde.",
+          "translation": "Der Zug kommt spät an.",
+          "units": [
+            "es.satz.aussage",
+            "es.nomen.genus-artikel",
+            "es.praes.ar"
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "es.praes.ar",
+      "card": {
+        "status": "reviewed",
+        "rule": "Verben auf -ar bilden das Präsens, indem -ar durch die Endung der Person ersetzt wird.",
+        "table": {
+          "header": [
+            "Person",
+            "Endung",
+            "hablar"
+          ],
+          "rows": [
+            [
+              "yo",
+              "-o",
+              "hablo"
+            ],
+            [
+              "tú",
+              "-as",
+              "hablas"
+            ],
+            [
+              "él, ella, usted",
+              "-a",
+              "habla"
+            ],
+            [
+              "nosotros",
+              "-amos",
+              "hablamos"
+            ],
+            [
+              "vosotros",
+              "-áis",
+              "habláis"
+            ],
+            [
+              "ellos, ellas, ustedes",
+              "-an",
+              "hablan"
+            ]
+          ]
+        },
+        "examples": [
+          {
+            "text": "[[Hablo]] español.",
+            "translation": "Ich spreche Spanisch.",
+            "units": [
+              "es.satz.aussage",
+              "es.praes.ar"
+            ]
+          },
+          {
+            "text": "[[Trabajamos]] mucho.",
+            "translation": "Wir arbeiten viel.",
+            "units": [
+              "es.satz.aussage",
+              "es.praes.ar"
+            ]
+          }
+        ]
+      },
+      "sentences": [
+        {
+          "text": "Vosotros [[habláis]] muy rápido.",
+          "translation": "Ihr sprecht sehr schnell.",
+          "units": [
+            "es.satz.aussage",
+            "es.praes.ar"
+          ]
+        },
+        {
+          "text": "Mi madre [[cocina]] muy bien.",
+          "translation": "Meine Mutter kocht sehr gut.",
+          "units": [
+            "es.satz.aussage",
+            "es.det.possessiv",
+            "es.praes.ar"
+          ]
+        },
+        {
+          "text": "Hoy [[trabajo]] en casa.",
+          "translation": "Heute arbeite ich zu Hause.",
+          "units": [
+            "es.satz.aussage",
+            "es.praes.ar"
+          ],
+          "otherForms": [
+            "estudio"
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "es.indef.perf-kontrast",
+      "card": {
+        "status": "reviewed",
+        "rule": "Für einen Zeitraum, der noch andauert (hoy, esta semana), steht das Perfecto. Für einen abgeschlossenen Zeitraum (ayer, el año pasado) steht das Indefinido.",
+        "examples": [
+          {
+            "text": "Esta mañana [[he desayunado]] en casa.",
+            "translation": "Heute Morgen habe ich zu Hause gefrühstückt.",
+            "units": [
+              "es.satz.aussage",
+              "es.indef.perf-kontrast",
+              "es.perf.regular",
+              "es.det.demonstrativ"
+            ]
+          },
+          {
+            "text": "Ayer [[desayuné]] en un bar.",
+            "translation": "Gestern habe ich in einer Bar gefrühstückt.",
+            "units": [
+              "es.satz.aussage",
+              "es.indef.perf-kontrast",
+              "es.indef.regular",
+              "es.nomen.genus-artikel"
+            ]
+          }
+        ]
+      },
+      "sentences": [
+        {
+          "text": "Ayer [[cené]] con Pedro.",
+          "translation": "Gestern habe ich mit Pedro zu Abend gegessen.",
+          "units": [
+            "es.satz.aussage",
+            "es.indef.perf-kontrast",
+            "es.indef.regular"
+          ],
+          "contrastForm": "he cenado"
+        },
+        {
+          "text": "Esta semana [[he trabajado]] mucho.",
+          "translation": "Diese Woche habe ich viel gearbeitet.",
+          "units": [
+            "es.satz.aussage",
+            "es.indef.perf-kontrast",
+            "es.perf.regular",
+            "es.det.demonstrativ"
+          ],
+          "contrastForm": "trabajé"
+        }
+      ]
+    },
+    {
+      "unit": "es.verb.ser",
+      "card": {
+        "status": "draft",
+        "rule": "Mit ser sagt man, woher jemand kommt, was er beruflich macht und wie er ist.",
+        "examples": [
+          {
+            "text": "[[Somos]] de Granada.",
+            "translation": "Wir sind aus Granada.",
+            "units": [
+              "es.satz.aussage",
+              "es.verb.ser"
+            ]
+          },
+          {
+            "text": "Mi padre [[es]] médico.",
+            "translation": "Mein Vater ist Arzt.",
+            "units": [
+              "es.satz.aussage",
+              "es.det.possessiv",
+              "es.verb.ser"
+            ]
+          }
+        ]
+      },
+      "sentences": [
+        {
+          "text": "Ana [[es]] profesora.",
+          "translation": "Ana ist Lehrerin.",
+          "units": [
+            "es.satz.aussage",
+            "es.verb.ser"
+          ]
+        }
+      ]
+    }
+  ]
+}

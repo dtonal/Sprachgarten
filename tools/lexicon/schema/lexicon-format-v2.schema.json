@@ -1,0 +1,274 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sprachgarten:lexicon-format:2",
+  "title": "Sprachgarten lexicon exchange format, version 2",
+  "description": "One file per language. Described in backlog doc-7 (SG-10.2, version 2 with SG-57). Rules a schema cannot express (unique IDs, references, ID stability across versions, units known to the catalog, units and inflection required for languages with a grammar catalog) are listed there and enforced by the build tool.",
+  "type": "object",
+  "required": ["formatVersion", "language", "variant", "entries"],
+  "additionalProperties": false,
+  "properties": {
+    "formatVersion": { "const": 2 },
+    "language": { "enum": ["es", "sv"] },
+    "variant": { "enum": ["es-ES", "sv-SE"] },
+    "note": { "$ref": "#/$defs/text" },
+    "sources": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/source" }
+    },
+    "entries": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "language": { "const": "es" } } },
+      "then": {
+        "properties": {
+          "variant": { "const": "es-ES" },
+          "entries": {
+            "items": {
+              "properties": {
+                "id": { "pattern": "^es-[0-9]{6}$" },
+                "replacedBy": { "pattern": "^es-[0-9]{6}$" },
+                "synonyms": { "items": { "pattern": "^es-[0-9]{6}$" } },
+                "gender": { "items": { "enum": ["masculine", "feminine"] } },
+                "examples": { "items": { "properties": { "units": { "items": { "pattern": "^es\\." } } } } }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "language": { "const": "sv" } } },
+      "then": {
+        "properties": {
+          "variant": { "const": "sv-SE" },
+          "entries": {
+            "items": {
+              "properties": {
+                "id": { "pattern": "^sv-[0-9]{6}$" },
+                "replacedBy": { "pattern": "^sv-[0-9]{6}$" },
+                "synonyms": { "items": { "pattern": "^sv-[0-9]{6}$" } },
+                "gender": { "items": { "enum": ["common", "neuter"] } },
+                "examples": { "items": { "properties": { "units": { "items": { "pattern": "^sv\\." } } } } }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "text": {
+      "description": "Non-empty text without leading or trailing whitespace.",
+      "type": "string",
+      "pattern": "^\\S(.*\\S)?$"
+    },
+    "entryId": {
+      "type": "string",
+      "pattern": "^(es|sv)-[0-9]{6}$"
+    },
+    "unitId": {
+      "description": "ID of a grammar unit of the catalog, e.g. es.neg.no or es.impf (doc-11 G1).",
+      "type": "string",
+      "pattern": "^[a-z]{2}(\\.[a-z0-9]+(-[a-z0-9]+)*)+$"
+    },
+    "units": {
+      "description": "Grammar units the sentence presupposes (doc-11 G11.1). Never empty; for languages with a catalog it always contains the base unit of the catalog. Required for enriched entries of languages with a catalog (checked by the build tool).",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/unitId" }
+    },
+    "cell": {
+      "description": "Cell of a form table, e.g. pres.1sg, indef.3pl, ger, part, sg, pl, m.sg, f.pl (doc-11 G15.1).",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(\\.[a-z0-9]+)*$"
+    },
+    "inflection": {
+      "description": "What the tool needs to generate the form table of the entry (doc-11 G15). Only for verbs, nouns, adjectives, determiners and pronouns; required for enriched verbs, nouns and adjectives of languages with a catalog (checked by the build tool).",
+      "type": "object",
+      "required": ["paradigm"],
+      "additionalProperties": false,
+      "properties": {
+        "paradigm": {
+          "description": "Inflection class, e.g. ar, er, ir for verbs, noun, adjective.",
+          "type": "string",
+          "pattern": "^[a-z]+(-[a-z]+)*$"
+        },
+        "patterns": {
+          "description": "Irregularities by fixed names, e.g. stamm-ie, yo-unreg, indef-unreg, part-unreg.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" }
+        },
+        "forms": {
+          "description": "Forms that differ from the rule, cell -> form.",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "$ref": "#/$defs/cell" },
+          "additionalProperties": { "$ref": "#/$defs/text" }
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": ["name", "license"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "#/$defs/text" },
+        "license": { "$ref": "#/$defs/text" },
+        "url": { "type": "string", "format": "uri" },
+        "citation": { "$ref": "#/$defs/text" }
+      }
+    },
+    "example": {
+      "type": "object",
+      "required": ["text", "translation"],
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "description": "Sentence in the target language. Exactly one contiguous [[marked]] span: the target word or phrase in the form used in the sentence.",
+          "allOf": [
+            { "$ref": "#/$defs/text" },
+            { "pattern": "^[^\\[\\]]*\\[\\[[^\\[\\]\\s]([^\\[\\]]*[^\\[\\]\\s])?\\]\\][^\\[\\]]*$" }
+          ]
+        },
+        "translation": { "$ref": "#/$defs/text" },
+        "otherForms": {
+          "description": "Further forms that fit the gap grammatically and in meaning, accepted as correct in stage 4.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/text" }
+        },
+        "units": { "$ref": "#/$defs/units" }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "required": ["id", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/entryId" },
+        "status": { "enum": ["raw", "enriched", "deprecated"] },
+        "replacedBy": { "$ref": "#/$defs/entryId" },
+        "kind": { "enum": ["word", "phrase"] },
+        "lemma": { "$ref": "#/$defs/text" },
+        "pos": {
+          "enum": [
+            "noun",
+            "verb",
+            "adjective",
+            "adverb",
+            "pronoun",
+            "determiner",
+            "preposition",
+            "conjunction",
+            "interjection",
+            "numeral",
+            "particle"
+          ]
+        },
+        "rank": { "type": "integer", "minimum": 1 },
+        "gender": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": { "enum": ["masculine", "feminine", "common", "neuter"] }
+        },
+        "articles": {
+          "description": "Explicit list of accepted articles, replacing the ones the language module derives from the gender. The first one is used for display.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/text" }
+        },
+        "meanings": {
+          "description": "German meanings, main meaning first. Nouns with German article.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/text" }
+        },
+        "hint": { "$ref": "#/$defs/text" },
+        "alternatives": {
+          "description": "Further spellings of the lemma, accepted as correct in stage 3.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/text" }
+        },
+        "synonyms": {
+          "description": "IDs of entries in the same file with overlapping meaning.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/entryId" }
+        },
+        "examples": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/example" }
+        },
+        "level": { "enum": ["A1", "A2", "B1", "B2", "C1", "C2"] },
+        "tags": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z0-9äöüß]+(-[a-z0-9äöüß]+)*$" }
+        },
+        "usageNote": { "$ref": "#/$defs/text" },
+        "inflection": { "$ref": "#/$defs/inflection" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "pos": { "enum": ["verb", "noun", "adjective", "determiner", "pronoun"] } },
+            "required": ["pos"]
+          },
+          "else": { "properties": { "inflection": false } }
+        },
+        {
+          "if": { "properties": { "status": { "enum": ["raw", "enriched"] } } },
+          "then": {
+            "required": ["kind", "lemma", "rank"],
+            "not": { "required": ["replacedBy"] }
+          }
+        },
+        {
+          "if": {
+            "properties": { "status": { "enum": ["raw", "enriched"] }, "kind": { "const": "word" } },
+            "required": ["kind"]
+          },
+          "then": { "required": ["pos"] }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "phrase" } }, "required": ["kind"] },
+          "then": { "properties": { "pos": false } }
+        },
+        {
+          "if": { "properties": { "pos": { "const": "noun" } }, "required": ["pos"] },
+          "else": { "properties": { "gender": false, "articles": false } }
+        },
+        {
+          "if": { "properties": { "status": { "const": "enriched" } } },
+          "then": { "required": ["meanings", "examples"] }
+        },
+        {
+          "if": {
+            "properties": { "status": { "const": "enriched" }, "kind": { "const": "word" } },
+            "required": ["kind"]
+          },
+          "then": { "properties": { "examples": { "minItems": 1 } } }
+        },
+        {
+          "if": {
+            "properties": { "status": { "const": "enriched" }, "pos": { "const": "noun" } },
+            "required": ["pos"]
+          },
+          "then": { "required": ["gender"] }
+        }
+      ]
+    }
+  }
+}

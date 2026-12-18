@@ -4,12 +4,16 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import de.dtonal.sprachgarten.core.model.EntryKind
 import de.dtonal.sprachgarten.core.model.ExampleSentence
+import de.dtonal.sprachgarten.core.model.FormCell
 import de.dtonal.sprachgarten.core.model.Gender
+import de.dtonal.sprachgarten.core.model.GrammarUnit
 import de.dtonal.sprachgarten.core.model.LexiconSource
 import de.dtonal.sprachgarten.core.model.PartOfSpeech
+import de.dtonal.sprachgarten.core.model.UnitLadder
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -82,11 +86,16 @@ internal class TestLexiconAssetTest {
             val hablar = repository.entry("es-000001")!!
             assertEquals(
                 listOf(
-                    ExampleSentence("Ayer [[hablé]] con mi madre.", "Gestern habe ich mit meiner Mutter gesprochen."),
+                    ExampleSentence(
+                        "Ayer [[hablé]] con mi madre.",
+                        "Gestern habe ich mit meiner Mutter gesprochen.",
+                        units = setOf("es.satz.aussage", "es.indef.regular", "es.det.possessiv"),
+                    ),
                     ExampleSentence(
                         "Mañana [[hablo]] con el jefe.",
                         "Morgen spreche ich mit dem Chef.",
                         listOf("hablaré"),
+                        setOf("es.satz.aussage", "es.praes.ar", "es.nomen.genus-artikel"),
                     ),
                 ),
                 hablar.examples,
@@ -103,6 +112,48 @@ internal class TestLexiconAssetTest {
             assertEquals(null, greeting.partOfSpeech)
             assertEquals(emptyList<ExampleSentence>(), greeting.examples)
             assertEquals(listOf(Gender.NEUTER), repository.entry("sv-000002")!!.genders)
+        }
+
+    @Test
+    fun `only grammar units with a reviewed card are in the file, with card, sentences and forms`() =
+        runTest {
+            // The test grammar file has the draft card es.verb.ser, which stays out (doc-7 F10, P15).
+            assertEquals(
+                listOf("es.satz.aussage", "es.nomen.genus-artikel", "es.praes.ar", "es.indef.perf-kontrast"),
+                repository.grammarUnits("es").map { it.id },
+            )
+            assertEquals(
+                listOf(UnitLadder.SYNTAX, UnitLadder.AGREEMENT, UnitLadder.FORM, UnitLadder.CONTRAST),
+                repository.grammarUnits("es").map { it.ladder },
+            )
+            assertEquals(emptyList<GrammarUnit>(), repository.grammarUnits("sv"))
+            assertNull(repository.unitCard("es.verb.ser"))
+
+            val card = repository.unitCard("es.praes.ar")!!
+            assertEquals(listOf("Person", "Endung", "hablar"), card.tableHeader)
+            assertEquals(6, card.tableRows.size)
+            assertEquals(2, card.examples.size)
+
+            val contrast = repository.unitSentences("es.indef.perf-kontrast")
+            assertEquals(listOf("he cenado", "trabajé"), contrast.map { it.contrastForm })
+            val syntax = repository.unitSentences("es.satz.aussage")
+            assertEquals(listOf("Yo cocino hoy.", "Hoy yo cocino."), syntax[1].alternativeOrders)
+
+            val forms = repository.formTables(listOf("es-000001", "es-000002"))
+            assertEquals(setOf("es-000001"), forms.keys)
+            assertEquals(
+                FormCell("indef.1sg", "hablé", setOf("es.indef.regular")),
+                forms.getValue("es-000001").single { it.cell == "indef.1sg" },
+            )
+        }
+
+    @Test
+    fun `swedish sentences have no units`() =
+        runTest {
+            val swedish = repository.entriesByRank("sv").flatMap { it.examples }
+
+            assertTrue(swedish.isNotEmpty())
+            assertTrue(swedish.all { it.units.isEmpty() })
         }
 
     @Test

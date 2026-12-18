@@ -43,7 +43,8 @@ def build_document(language: str, source_file: Path, curation_file: Path, existi
         report.rejected[reason] += 1
     entries, messages = assign_ids(language, ranked, existing["entries"] if existing else [])
     document = {
-        "formatVersion": 1,
+        # A new file gets the current format; an existing one keeps its version (doc-7 F10 point 5).
+        "formatVersion": existing["formatVersion"] if existing else validate.CURRENT_FORMAT_VERSION,
         "language": language,
         "variant": VARIANTS[language],
         "note": "Raw list built by tools/lexicon/build_raw.py (SG-10.3). Not for publication, see doc-6 Q5.",

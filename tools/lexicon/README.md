@@ -4,7 +4,9 @@ Werkzeuge für die Lexikon-Aufbereitung außerhalb der App (SG-10). Das Austausc
 
 | Pfad | Inhalt |
 |---|---|
-| `schema/`, `examples/` | Austauschformat Version 1 mit handgeschriebenen Beispielen (SG-10.2) |
+| `schema/`, `examples/` | Austauschformat (aktuell Version 2) mit handgeschriebenen Beispielen, Schemata für Katalog, Grammatik-Datei und Formtabellen (SG-10.2, SG-57) |
+| `grammar/` | Katalog der Grammatik-Einheiten je Sprache, `es.catalog.json` nach doc-11 G3 (SG-57) |
+| `upgrade_format.py` | hebt eine Lexikon-Datei einmalig von Version 1 auf Version 2 (SG-57) |
 | `fetch_sources.py` | lädt die Quelldateien in die private Ablage |
 | `backup.py`, `LIZENZEN.md` | Sicherung der privaten Ablage mit Lizenzangaben (SG-10.6) |
 | `build_raw.py` | baut die Rohlisten (SG-10.3) |
@@ -36,7 +38,11 @@ Sprachgarten-lexikon/
     QUELLEN.md          Lizenzen und Zitate, von fetch_sources.py geschrieben
   lexicon/
     es.json, sv.json    Rohlisten im Austauschformat
+    es.forms.json       Formtabellen (optional, bis SG-58 sie erzeugt)
+    es.v1.json, sv.v1.json   Stand vor dem Heben auf Version 2 (upgrade_format.py)
     es.report.txt, sv.report.txt   Bericht des letzten Laufs
+  grammar/
+    es.json             Grammatik-Datei: Einführungskarten und Sätze je Einheit (SG-60)
   app-assets/
     lexicon/lexicon.db  Lexikon-Datei der App, von build_db.py geschrieben
   LIZENZEN.md           Lizenzen aller Daten, von backup.py aus dem Repo kopiert
@@ -217,12 +223,22 @@ python tools/lexicon/build_db.py --test-lexicon --version <n>                   
 
 | | liest | schreibt |
 |---|---|---|
-| `--data-dir` | `lexicon/es.json`, `lexicon/sv.json` der privaten Ablage, soweit vorhanden | `app-assets/lexicon/lexicon.db` in der privaten Ablage |
-| `--test-lexicon` | `tools/lexicon/testlexicon/es.json`, `sv.json` | `app/testlexicon-assets/lexicon/lexicon.db` im Repo |
+| `--data-dir` | `lexicon/es.json`, `lexicon/sv.json` der privaten Ablage, soweit vorhanden; dazu `grammar/<sprache>.json` und `lexicon/<sprache>.forms.json`, falls vorhanden | `app-assets/lexicon/lexicon.db` in der privaten Ablage |
+| `--test-lexicon` | `tools/lexicon/testlexicon/es.json`, `sv.json`, `testlexicon/grammar/es.json`, `testlexicon/es.forms.json` | `app/testlexicon-assets/lexicon/lexicon.db` im Repo |
+
+Die Katalog-Dateien kommen in beiden Fällen aus `tools/lexicon/grammar/`. Für eine Sprache mit Katalog verlangt das Bautool `units` an jedem Satz und `inflection` an jedem Verb, Nomen und Adjektiv der `enriched`-Einträge (doc-7 F10); Sprachen ohne Katalog (derzeit Schwedisch) haben keine Einheiten.
+
+**Formatversion 2:** Das Bautool baut nur Dateien der Version 2. Eine Datei der Version 1 wird einmalig gehoben, danach die Sicherung aktualisieren:
+
+```
+python tools/lexicon/upgrade_format.py --data-dir ../Sprachgarten-lexikon
+```
+
+Das Skript ändert nur `formatVersion`, legt die alte Datei als `<sprache>.v1.json` daneben und meldet, wie viele Sätze ohne `units` und Einträge ohne `inflection` die Nachanreicherung (SG-59) noch ergänzen muss. Bis dahin lässt sich das echte spanische Lexikon nicht neu bauen, und eine App mit Room-Schema 3 öffnet die alte App-Datei nicht: Für Debug-Builds in der Zeit die Zeile `sprachgarten.lexiconAssets` in `local.properties` auskommentieren, dann nimmt der Build das Testlexikon.
 
 **Ablauf:**
 
-1. **Prüfen.** Jede Datei wird gegen das Schema ihrer Formatversion geprüft (eine unbekannte Version bricht ab, doc-7 F7) und gegen die Regeln aus doc-7 F8: P1, P3, P4 und P5 sind Fehler, P6 und P9 Warnungen. P2 prüft gegen die vorige Zieldatei: Keine ihrer IDs darf fehlen, ein dort aktiver Eintrag darf nicht `raw` geworden sein (er fiele sonst aus der App, SG-52), und eine veraltete ID darf nicht wieder aktiv werden. Lernstand auf den Geräten verweist auf diese IDs; deshalb die vorige Zieldatei nie von Hand löschen, sonst entfällt die Prüfung (doc-10, D2). Bei einem Fehler bricht das Tool mit allen gefundenen Fehlern ab und schreibt nichts; eine vorhandene Zieldatei bleibt unverändert.
+1. **Prüfen.** Jede Datei wird gegen das Schema ihrer Formatversion geprüft (Version 1 und unbekannte Versionen brechen ab, doc-7 F7) und gegen die Regeln aus doc-7 F8 und F10 (P10, P14, P15 für Katalog, Grammatik-Datei und Formtabellen): P1, P3, P4 und P5 sind Fehler, P6 und P9 Warnungen. P2 prüft gegen die vorige Zieldatei: Keine ihrer IDs darf fehlen, ein dort aktiver Eintrag darf nicht `raw` geworden sein (er fiele sonst aus der App, SG-52), und eine veraltete ID darf nicht wieder aktiv werden. Lernstand auf den Geräten verweist auf diese IDs; deshalb die vorige Zieldatei nie von Hand löschen, sonst entfällt die Prüfung (doc-10, D2). Bei einem Fehler bricht das Tool mit allen gefundenen Fehlern ab und schreibt nichts; eine vorhandene Zieldatei bleibt unverändert.
 2. **Version.** `--version` ist die Lexikon-Version (doc-3 E7) und Pflicht. Sie muss größer sein als die Version der vorhandenen Zieldatei. Jede Datei, die auf ein Gerät kommt, bekommt so eine eigene Nummer.
 3. **Tabellen anlegen.** Das Tool liest das exportierte Room-Schema mit der höchsten Version aus `app/schemas/de.dtonal.sprachgarten.core.data.lexicon.LexiconDatabase/` und führt dessen `CREATE`-Anweisungen und `setupQueries` aus. `PRAGMA user_version` wird die Schemaversion. Passen die Spalten des Schemas nicht zu den Spalten, die das Tool füllt (`ROW_COLUMNS` in `lexicon_tools/database.py`), bricht es ab: Dann muss das Tool im selben PR wie die Schemaänderung angepasst werden.
 4. **Füllen.**
@@ -230,6 +246,7 @@ python tools/lexicon/build_db.py --test-lexicon --version <n>                   
    - Veraltete Einträge kommen nur als ID mit `replacedBy` in `deprecated_entry`.
    - Listen werden als JSON-Arrays gespeichert (`[]` wenn leer), Beispielsätze mit ihrer Position ab 0, `sources` je Sprache in `lexicon_source` (für SG-32).
    - Synonyme, die auf einen noch nicht angereicherten Eintrag zeigen, fehlen in der App-Datei; das Tool meldet sie als Warnung.
+   - Grammatik-Einheiten kommen nur mit Karte im Stand `reviewed` in `grammar_unit`, mit Karte, Kartenbeispielen und Sätzen je Einheit; veraltete Einheiten in `deprecated_unit`, Formtabellen angereicherter Einträge in `form_cell`, die Kennzeichnung je Beispielsatz in `example.units`.
 5. **Schreiben.** Die Datei entsteht als `.tmp` daneben und ersetzt die Zieldatei erst, wenn alles geschrieben ist. Sie hat kein `-wal` oder `-journal`, wie Room es für eine mitgelieferte Datenbank erwartet.
 
 **In die App bringen:** Ins Repo kommt nur die Datei aus dem Testlexikon. Ein frischer Klon, jeder Worktree und die CI bauen damit eine lauffähige App mit wenigen Testwörtern. Für das echte Lexikon trägt der Entwickler den Asset-Ordner der privaten Ablage mit absolutem Pfad in `local.properties` ein:
@@ -240,7 +257,7 @@ sprachgarten.lexiconAssets=D\:/…/Sprachgarten-lexikon/app-assets
 
 Dann nimmt der Build (Debug und Release) diese Datei statt des Testlexikons. `local.properties` wird nicht committet und beim Anlegen eines Worktrees mitkopiert, deshalb der absolute Pfad. Fehlt die Datei unter dem Pfad, bricht der Build mit einer Meldung ab. Nach jedem Bau des echten Lexikons die Sicherung aktualisieren (Abschnitt „Sicherung“), `app-assets/` wird mitgesichert.
 
-**Testlexikon:** `testlexicon/` enthält selbst geschriebene Einträge beider Sprachen (Stand `enriched`, `raw` und `deprecated`, feste Wendungen mit und ohne Lückensatz, Artikel-Ausnahme, zwei Genera, Synonyme, Hinweise). Ränge und Niveaustufen sind ausgedacht. Die spanische Datei hat eine Quellenangabe, die schwedische bewusst keine (SG-32). Nach einer Änderung am Testlexikon oder am Room-Schema die Datei mit höherer `--version` neu bauen und mitcommitten; ein Test prüft, dass sie zum Testlexikon passt.
+**Testlexikon:** `testlexicon/` enthält selbst geschriebene Einträge beider Sprachen (Stand `enriched`, `raw` und `deprecated`, feste Wendungen mit und ohne Lückensatz, Artikel-Ausnahme, zwei Genera, Synonyme, Hinweise), für Spanisch mit Kennzeichnung und Formangaben, eine Grammatik-Datei mit Einheiten jeder Leiter und einer Karte im Stand `draft` sowie Formtabellen für einige Einträge. Ränge und Niveaustufen sind ausgedacht. Die spanische Datei hat eine Quellenangabe, die schwedische bewusst keine (SG-32). Nach einer Änderung am Testlexikon oder am Room-Schema die Datei mit höherer `--version` neu bauen und mitcommitten; ein Test prüft, dass sie zum Testlexikon passt.
 
 **Tests des Vertrags (doc-3 E8):**
 

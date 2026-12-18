@@ -1,7 +1,11 @@
 package de.dtonal.sprachgarten.core.data.lexicon
 
+import de.dtonal.sprachgarten.core.model.FormCell
+import de.dtonal.sprachgarten.core.model.GrammarUnit
 import de.dtonal.sprachgarten.core.model.LexiconEntry
 import de.dtonal.sprachgarten.core.model.LexiconSource
+import de.dtonal.sprachgarten.core.model.UnitCard
+import de.dtonal.sprachgarten.core.model.UnitSentence
 import javax.inject.Inject
 
 /**
@@ -41,6 +45,27 @@ interface LexiconRepository {
      * the exchange format. Empty if the file names none, like the test lexicon for Swedish.
      */
     suspend fun sources(): List<LexiconSource>
+
+    /**
+     * Grammar units of [language] in the order of the progression (doc-11 G4). Only units with a
+     * reviewed intro card are in the lexicon (doc-7 F10, P15); empty for languages without units.
+     */
+    suspend fun grammarUnits(language: String): List<GrammarUnit>
+
+    /** Deprecated grammar units among [ids]; unknown ids are left out, so they can be told apart. */
+    suspend fun deprecatedUnits(ids: Collection<String>): Set<String>
+
+    /** Intro card of unit [unitId] (doc-11 G10.1), or null if the unit is not in the lexicon. */
+    suspend fun unitCard(unitId: String): UnitCard?
+
+    /** Sentences written for unit [unitId] (doc-11 G10.3) in the order of the grammar file. */
+    suspend fun unitSentences(unitId: String): List<UnitSentence>
+
+    /**
+     * Form tables (doc-11 G15.1) of the entries among [entryIds], keyed by entry id, cells ordered by
+     * name. Entries without a form table are left out.
+     */
+    suspend fun formTables(entryIds: Collection<String>): Map<String, List<FormCell>>
 }
 
 internal class RoomLexiconRepository
@@ -70,6 +95,22 @@ internal class RoomLexiconRepository
             chunked(ids) { dao.deprecated(it) }.associate { it.id to it.replacedBy }
 
         override suspend fun sources(): List<LexiconSource> = dao.sources().map { it.toModel() }
+
+        override suspend fun grammarUnits(language: String): List<GrammarUnit> =
+            dao.units(language).map { it.toModel() }
+
+        override suspend fun deprecatedUnits(ids: Collection<String>): Set<String> =
+            chunked(ids) { dao.deprecatedUnits(it) }.toSet()
+
+        override suspend fun unitCard(unitId: String): UnitCard? = dao.card(unitId)?.toModel()
+
+        override suspend fun unitSentences(unitId: String): List<UnitSentence> =
+            dao.unitSentences(unitId).map { it.toModel() }
+
+        override suspend fun formTables(entryIds: Collection<String>): Map<String, List<FormCell>> =
+            chunked(entryIds) { dao.formCells(it) }
+                .groupBy({ it.entryId }, { it.toModel() })
+                .mapValues { (_, cells) -> cells.sortedBy { it.cell } }
 
         // SQLite allows a limited number of bound parameters per statement.
         private suspend fun <T> chunked(

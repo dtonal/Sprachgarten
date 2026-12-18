@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sprachgarten:grammar:1",
+  "title": "Sprachgarten grammar file, version 1",
+  "description": "Intro cards and sentences per grammar unit of one language (doc-11 G10, G15; doc-7 F10). The real file lives in the private storage as grammar/<language>.json. Rules a schema cannot express (unit IDs known to the catalog, fields that depend on the ladder of the unit, only reviewed cards in the app file) are rule P15 and the unit checks of doc-7 and enforced by the build tool.",
+  "type": "object",
+  "required": ["formatVersion", "language", "units"],
+  "additionalProperties": false,
+  "properties": {
+    "formatVersion": { "const": 1 },
+    "language": { "enum": ["es", "sv"] },
+    "note": { "$ref": "#/$defs/text" },
+    "units": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/unit" }
+    }
+  },
+  "$defs": {
+    "text": {
+      "description": "Non-empty text without leading or trailing whitespace.",
+      "type": "string",
+      "pattern": "^\\S(.*\\S)?$"
+    },
+    "plainText": {
+      "description": "Text without square brackets.",
+      "allOf": [{ "$ref": "#/$defs/text" }, { "pattern": "^[^\\[\\]]*$" }]
+    },
+    "markedText": {
+      "description": "Sentence with at most one contiguous [[marked]] span: the place of the pattern of the unit.",
+      "allOf": [
+        { "$ref": "#/$defs/text" },
+        { "pattern": "^[^\\[\\]]*(\\[\\[[^\\[\\]\\s]([^\\[\\]]*[^\\[\\]\\s])?\\]\\][^\\[\\]]*)?$" }
+      ]
+    },
+    "unitId": {
+      "type": "string",
+      "pattern": "^[a-z]{2}(\\.[a-z0-9]+(-[a-z0-9]+)*)+$"
+    },
+    "units": {
+      "description": "Grammar units the sentence presupposes (doc-11 G11.1), never empty.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/unitId" }
+    },
+    "unit": {
+      "type": "object",
+      "required": ["unit", "card", "sentences"],
+      "additionalProperties": false,
+      "properties": {
+        "unit": { "$ref": "#/$defs/unitId" },
+        "card": { "$ref": "#/$defs/card" },
+        "sentences": {
+          "description": "Sentences written for the exercises of this unit (doc-11 G10.3).",
+          "type": "array",
+          "items": { "$ref": "#/$defs/sentence" }
+        }
+      }
+    },
+    "card": {
+      "description": "Intro card of the unit (doc-11 G10.1). Only units with a reviewed card go into the app file.",
+      "type": "object",
+      "required": ["status", "rule", "examples"],
+      "additionalProperties": false,
+      "properties": {
+        "status": { "enum": ["draft", "reviewed"] },
+        "rule": {
+          "description": "One to three German sentences.",
+          "$ref": "#/$defs/text"
+        },
+        "table": {
+          "description": "Optional table, at most 6 rows below the optional header.",
+          "type": "object",
+          "required": ["rows"],
+          "additionalProperties": false,
+          "properties": {
+            "header": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/text" }
+            },
+            "rows": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 6,
+              "items": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "$ref": "#/$defs/text" }
+              }
+            }
+          }
+        },
+        "examples": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "required": ["text", "translation", "units"],
+            "additionalProperties": false,
+            "properties": {
+              "text": { "$ref": "#/$defs/markedText" },
+              "translation": { "$ref": "#/$defs/text" },
+              "units": { "$ref": "#/$defs/units" }
+            }
+          }
+        }
+      }
+    },
+    "sentence": {
+      "type": "object",
+      "required": ["text", "translation", "units"],
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "description": "Sentence with the place of the pattern marked; syntax sentences may have no marking.",
+          "$ref": "#/$defs/markedText"
+        },
+        "translation": { "$ref": "#/$defs/text" },
+        "units": { "$ref": "#/$defs/units" },
+        "otherForms": {
+          "description": "Further forms that fit the marked place and count as correct.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/text" }
+        },
+        "contrastForm": {
+          "description": "Contrast ladder only: the wrong counterpart of the marked form.",
+          "$ref": "#/$defs/text"
+        },
+        "wrongVariants": {
+          "description": "Syntax ladder only: wrong variants of the whole sentence.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/plainText" }
+        },
+        "altOrders": {
+          "description": "Syntax ladder only: further correct word orders of the whole sentence.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/plainText" }
+        }
+      }
+    }
+  }
+}

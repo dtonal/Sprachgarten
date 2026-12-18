@@ -1,11 +1,11 @@
 ---
 id: SG-57
 title: Austauschformat Version 2 und Lexikon-DB für Grammatik-Einheiten umsetzen
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-18T07:03:44Z'
-updated_date: '2026-12-18T08:20:26Z'
+updated_date: '2026-12-18T09:06:55Z'
 labels:
   - lexikon
   - lernlogik
@@ -31,22 +31,22 @@ Setzt die Formatversion 2 aus doc-7 F10 um (Entscheidungen in doc-11 G11, G15, S
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Schemata lexicon-format-v2, Katalog und Grammatik-Datei liegen unter tools/lexicon/schema/, Beispiele unter tools/lexicon/examples/ sind angepasst
-- [ ] #2 Die Katalog-Datei für Spanisch enthält alle 50 Einheiten aus doc-11 G3 mit Leiter (Kontrast-Einheiten nach doc-11 G9.1)
-- [ ] #3 Das Bautool prüft P10, P14 und P15 aus doc-7 F10, hebt eine Datei der Version 1 einmalig auf Version 2 und bricht bei Version 1 mit klarer Meldung ab
-- [ ] #4 Die Lexikon-DB hat eine neue Schemaversion mit den Tabellen aus doc-11 G15.1; Room-Entities und LexiconRepository lesen sie, der Schema-Abgleich (doc-3 E8) ist grün
-- [ ] #5 Das Testlexikon im Repo enthält eine handgeschriebene Grammatik-Datei und Formtabellen für einige Einträge und ist neu gebaut
-- [ ] #6 doc-7 beschreibt Version 2 als aktuelle Version (F10 eingearbeitet, Abschnitt Änderungen)
+- [x] #1 Schemata lexicon-format-v2, Katalog und Grammatik-Datei liegen unter tools/lexicon/schema/, Beispiele unter tools/lexicon/examples/ sind angepasst
+- [x] #2 Die Katalog-Datei für Spanisch enthält alle 50 Einheiten aus doc-11 G3 mit Leiter (Kontrast-Einheiten nach doc-11 G9.1)
+- [x] #3 Das Bautool prüft P10, P14 und P15 aus doc-7 F10, hebt eine Datei der Version 1 einmalig auf Version 2 und bricht bei Version 1 mit klarer Meldung ab
+- [x] #4 Die Lexikon-DB hat eine neue Schemaversion mit den Tabellen aus doc-11 G15.1; Room-Entities und LexiconRepository lesen sie, der Schema-Abgleich (doc-3 E8) ist grün
+- [x] #5 Das Testlexikon im Repo enthält eine handgeschriebene Grammatik-Datei und Formtabellen für einige Einträge und ist neu gebaut
+- [x] #6 doc-7 beschreibt Version 2 als aktuelle Version (F10 eingearbeitet, Abschnitt Änderungen)
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 `./gradlew assembleDebug` baut fehlerfrei
-- [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
-- [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
-- [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
-- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
-- [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
+- [x] #1 `./gradlew assembleDebug` baut fehlerfrei
+- [x] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
+- [x] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
+- [x] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
+- [x] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [x] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -66,3 +66,63 @@ Schritte:
 6. doc-7 auf Version 2 als aktuelle Version, README des Werkzeugs, CHANGELOG nur falls spürbar (nicht der Fall).
 7. Build, Unit-Tests, spotless, lint, Python-Tests, Instrumented-Test des Assets.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Umsetzung (18.12.2026):
+- Entscheidungen des Entwicklers vor der Umsetzung: units/inflection Pflicht nur im Bautool; Pflicht nur für Sprachen mit Katalog (sv ohne units); Formtabellen als Parameter von build() und optional aus <sprache>.forms.json.
+- Schemata: lexicon-format-v2, grammar-catalog-v1 (mit baseUnit), grammar-v1, form-tables-v1. validate.py wählt das Lexikon-Schema nach formatVersion; build_raw behält die Version einer vorhandenen Datei.
+- Katalog tools/lexicon/grammar/es.catalog.json per Skript aus der G3-Tabelle von doc-11 erzeugt (50 Einheiten, 33 A1, 17 A2, drei Kontrast-Leitern); ein Test hält Anzahl, Reihenfolge und Leitern fest.
+- Neues Modul lexicon_tools/grammar.py (P10, P14 inkl. Abgleich mit der vorigen App-Datei, P15, Felder je Leiter, Formtabellen), lexicon_tools/upgrade.py und upgrade_format.py (hebt einmalig, alte Datei bleibt als <sprache>.v1.json).
+- Über F10 hinaus geprüft: Sätze je Einheit nennen die eigene Einheit (doc-11 G12.2 letzter Punkt); eine Einheit der vorigen App-Datei darf nicht herausfallen (analog SG-52).
+- Lexikon-DB Room-Schema 3: grammar_unit, deprecated_unit, unit_card, unit_card_example, unit_sentence, form_cell, example.units. Domänenmodell GrammarUnit, UnitCard, UnitSentence, FormCell, ExampleSentence.units; Markierung in Marking gebündelt. LexiconRepository: grammarUnits, deprecatedUnits, unitCard, unitSentences, formTables.
+- Testlexikon auf v2: alle es-Sätze gekennzeichnet, inflection für 14 Einträge, Grammatik-Datei mit 5 Einheiten aller Leitern (es.verb.ser als draft), Formtabellen für hablar, ser, casa, grande; neu gebaut mit Lexikon-Version 2.
+- Folge für die private Ablage: Das echte Lexikon (v1) lässt sich bis SG-59 nicht neu bauen, und die alte App-Datei (Schema 2) öffnet nicht mit Schema 3. Im Worktree war sprachgarten.lexiconAssets deshalb auskommentiert; README beschreibt das. Heben der privaten Dateien ist Teil von SG-59 (nicht hier ausgeführt).
+- Prüfungen: assembleDebug, testDebugUnitTest, spotlessCheck, lint (nur bestehende Versions-Hinweise), python -m unittest discover -s tools/lexicon (101 Tests), connectedDebugAndroidTest (4 Tests grün). Emulator: App startet mit dem neuen Testlexikon, Sitzung beginnt (Screenshot außerhalb des Repos). Dafür musste eine Sprachgarten-Installation mit anderer Signatur vom Emulator deinstalliert werden (mit Zustimmung des Entwicklers).
+- DoD 4: keine UI-Änderung; Startprüfung im Emulator trotzdem gemacht.
+- CHANGELOG: entfällt, auf dem Gerät nicht spürbar (Lexikon-Schema kommt erst mit der gemeinsamen Auslieferung, doc-11 G16.4).
+
+### Review SG-57 (Projektmanager, 2026-12-18)
+
+Geprüft: Branch sg-57-format-v2-grammatik, Stand bd988af
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | Hinweis |
+| K5 Tests für Fachlogik | Hinweis |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K4: `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` im Worktree: BUILD SUCCESSFUL. Die Werkzeug-Tests konnte der Reviewer nicht selbst grün sehen: Der Bash-Wächter lässt nur `python -m unittest discover -s tools/lexicon` zu, nicht den Interpreter aus der venv; das System-Python hat kein `jsonschema` und bricht mit `ModuleNotFoundError` ab (Umgebungsproblem, kein Befund am Code). Die Notizen nennen 101 grüne Werkzeug-Tests; die CI führt sie beim PR erneut aus, ihr Ergebnis vor dem Merge ansehen.
+- K5: `Marking.find` (core/model/Marking.kt) hat einen neuen Fehlerpfad „Unclosed marking“ (z. B. `Ayer [[hablé.`), den weder `UnitSentenceTest` noch `ExampleSentenceTest` abdeckt. Verhalten bleibt eine IllegalArgumentException wie zuvor; reiner Randfall-Hinweis.
+- K13: `upgrade_format.py` Zeilen 41-42: Zwischen `os.replace(path, copy)` und `os.replace(temporary, path)` fehlt bei einem Fehler im zweiten Schritt (z. B. Datei durch Sync gesperrt) die Datei `es.json`; ein erneuter Lauf verweigert dann wegen der vorhandenen `es.v1.json`. Daten gehen nicht verloren (alte Datei als .v1.json, neue als .tmp), Wiederherstellung ist Handarbeit. Nur Robustheit, kein Entscheidungsbedarf.
+- K13: Sonst ohne Befund gelesen: grammar.py (P10, P14 inkl. Abgleich mit der vorigen App-Datei, P15, Felder je Leiter, Formtabellen), upgrade.py, database.py (read_previous liest Schema-2-Dateien ohne Einheiten-Tabellen korrekt, Grammatikprüfung erst nach fehlerfreier Formatprüfung, Formtabellen nur für angereicherte Einträge), validate.py, build_db.py, build_raw.py; App: Entities, DAO (alle Zugriffe suspend, Kartenbeispiele per @Transaction), Mapper, Repository (Chunking wie bisher), Domänenmodell. Mehrfach-Markierungen schließt zusätzlich das Schema grammar-v1 aus, ein Absturz beim Lesen der Sätze ist damit nicht zu erwarten.
+
+REVIEW-ERGEBNIS: BESTANDEN
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Formatversion 2 des Austauschformats und Room-Schema 3 der Lexikon-DB für Grammatik-Einheiten (doc-7 F10, doc-11 G15).
+
+- Werkzeug: Schemata für Lexikon v2, Katalog, Grammatik-Datei und Formtabellen; spanischer Katalog mit allen 50 Einheiten aus doc-11 G3; Bautool prüft P10, P14, P15 und die Felder je Leiter, verlangt units/inflection für Sprachen mit Katalog und lehnt Version 1 mit Hinweis auf upgrade_format.py ab; Formtabellen werden übernommen (Parameter oder <sprache>.forms.json).
+- App: neue Tabellen, Entities, DAO, Mapper, Domänenmodell und Repository-Methoden für Einheiten, Karten, Sätze je Einheit, Formtabellen und die Kennzeichnung der Beispielsätze.
+- Testlexikon und Beispiele auf v2, mit Grammatik-Datei und Formtabellen, neu gebaut; doc-7 und README nachgezogen.
+- Geprüft: Build, Unit-Tests, spotless, lint, 101 Werkzeug-Tests, Instrumented-Tests, Start und Sitzung im Emulator.
+- Risiko/Folge: Bis SG-59 lässt sich das echte Lexikon nicht neu bauen, und Debug-Builds mit dem echten Lexikon starten nicht (Schema 2 gegen 3); Muster-Namen in inflection legt SG-58 fest.
+<!-- SECTION:FINAL_SUMMARY:END -->

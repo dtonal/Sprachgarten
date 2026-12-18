@@ -6,8 +6,10 @@ schema cannot give is the content of each column; ROW_COLUMNS lists the columns 
 `load_room_schema` refuses a schema whose columns differ from it.
 
 Only `enriched` entries go into the file, `deprecated` ones only as id (doc-7 F3, F4), `raw`
-ones are skipped. Before anything is written, the input is checked against the exchange format
-and the rules P1 to P6 and P9 of doc-7 F8; errors stop the build.
+ones are skipped. Grammar units (doc-7 F10, doc-11 G15) come from the catalog, the grammar file and
+the form tables in a `GrammarInput`; only active units with a reviewed card go into the file (P15).
+Before anything is written, the input is checked against the exchange format, the rules P1 to P6
+and P9 of doc-7 F8 and P10, P14 and P15 of doc-7 F10; errors stop the build.
 """
 
 from __future__ import annotations
@@ -19,13 +21,17 @@ from contextlib import closing
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from lexicon_tools import grammar as grammar_units
 from lexicon_tools import validate
+from lexicon_tools.grammar import GrammarInput, PreviousUnits
 from lexicon_tools.model import BuildError
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 ROOM_SCHEMA_DIR = REPO_ROOT / "app" / "schemas" / "de.dtonal.sprachgarten.core.data.lexicon.LexiconDatabase"
 
-FORMAT_VERSIONS = (1,)
+FORMAT_VERSIONS = (2,)
+
+UPGRADE_HINT = "lift it once with tools/lexicon/upgrade_format.py (doc-7 F10 point 5)"
 
 # Columns of each table and where their values come from (see `_rows`). Must match the Room
 # schema exactly; a schema change in the app needs a change here in the same PR (doc-3 E8).
@@ -47,10 +53,26 @@ ROW_COLUMNS = {
         "tags",
         "usage_note",
     ),
-    "example": ("entry_id", "position", "text", "translation", "other_forms"),
+    "example": ("entry_id", "position", "text", "translation", "other_forms", "units"),
     "deprecated_entry": ("id", "language", "replaced_by"),
     "lexicon_source": ("language", "position", "name", "license", "url", "citation"),
     "lexicon_info": ("id", "version"),
+    "grammar_unit": ("id", "language", "name", "type", "ladder", "level", "position", "prerequisites"),
+    "deprecated_unit": ("id", "language"),
+    "unit_card": ("unit_id", "rule", "table_header", "table_rows"),
+    "unit_card_example": ("unit_id", "position", "text", "translation", "units"),
+    "unit_sentence": (
+        "unit_id",
+        "position",
+        "text",
+        "translation",
+        "units",
+        "other_forms",
+        "contrast_form",
+        "wrong_variants",
+        "alt_orders",
+    ),
+    "form_cell": ("entry_id", "cell", "form", "units"),
 }
 
 LEXICON_INFO_ID = 1
@@ -74,6 +96,9 @@ class Result:
     entries: dict[str, int] = field(default_factory=dict)
     deprecated: dict[str, int] = field(default_factory=dict)
     skipped_raw: dict[str, int] = field(default_factory=dict)
+    units: dict[str, int] = field(default_factory=dict)
+    unit_sentences: dict[str, int] = field(default_factory=dict)
+    form_tables: dict[str, int] = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
 
     def lines(self) -> list[str]:
@@ -82,6 +107,11 @@ class Result:
             lines.append(
                 f"[{language}] entries: {self.entries[language]}, deprecated: {self.deprecated[language]}, "
                 f"raw (skipped): {self.skipped_raw[language]}"
+            )
+        for language in sorted(self.units):
+            lines.append(
+                f"[{language}] grammar units: {self.units[language]}, unit sentences: "
+                f"{self.unit_sentences[language]}, form tables: {self.form_tables[language]}"
             )
         return lines + [f"warning: {w}" for w in self.warnings]
 
@@ -127,11 +157,12 @@ def read_documents(paths: list[Path]) -> list[dict]:
 
 @dataclass
 class Previous:
-    """Ids and version of the file a build replaces, for rule P2."""
+    """Ids and version of the file a build replaces, for rules P2 and P14."""
 
     version: int
     ids: set[str]
     deprecated: set[str]
+    units: dict[str, PreviousUnits] = field(default_factory=dict)
 
 
 def read_previous(path: Path) -> Previous | None:
@@ -143,14 +174,30 @@ def read_previous(path: Path) -> Previous | None:
             version = connection.execute("SELECT version FROM lexicon_info WHERE id = ?", (LEXICON_INFO_ID,)).fetchone()
             active = {row[0] for row in connection.execute("SELECT id FROM entry")}
             deprecated = {row[0] for row in connection.execute("SELECT id FROM deprecated_entry")}
+            tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+            # Files of Room schema 2 and older have no grammar units.
+            unit_rows = {
+                table: connection.execute(f"SELECT id, language FROM `{table}`").fetchall()
+                for table in ("grammar_unit", "deprecated_unit")
+                if table in tables
+            }
     except sqlite3.Error as error:
         raise BuildError(f"{path} exists but is no lexicon database ({error}); remove it by hand") from error
     if version is None:
         raise BuildError(f"{path} has no lexicon version; remove it by hand")
-    return Previous(version=version[0], ids=active | deprecated, deprecated=deprecated)
+    units: dict[str, PreviousUnits] = {}
+    for table, rows in unit_rows.items():
+        for unit_id, language in rows:
+            previous = units.setdefault(language, PreviousUnits(version=version[0], in_app=set(), deprecated=set()))
+            (previous.in_app if table == "grammar_unit" else previous.deprecated).add(unit_id)
+    return Previous(version=version[0], ids=active | deprecated, deprecated=deprecated, units=units)
 
 
-def check(documents: list[dict], previous: Previous | None = None) -> tuple[list[str], list[str]]:
+def check(
+    documents: list[dict],
+    previous: Previous | None = None,
+    grammar: GrammarInput | None = None,
+) -> tuple[list[str], list[str]]:
     """Check the input. Returns (errors, warnings); any error stops the build."""
     errors: list[str] = []
     warnings: list[str] = []
@@ -161,9 +208,12 @@ def check(documents: list[dict], previous: Previous | None = None) -> tuple[list
         language = document.get("language", "?") if isinstance(document, dict) else "?"
         if not isinstance(document, dict) or document.get("formatVersion") not in FORMAT_VERSIONS:
             version = document.get("formatVersion") if isinstance(document, dict) else None
-            errors.append(
-                f"[{language}] unknown formatVersion {version!r}, this tool reads {list(FORMAT_VERSIONS)} (doc-7 F7)"
-            )
+            if version in validate.LEXICON_SCHEMAS:
+                errors.append(f"[{language}] formatVersion {version} is no longer built: {UPGRADE_HINT}")
+            else:
+                errors.append(
+                    f"[{language}] unknown formatVersion {version!r}, this tool reads {list(FORMAT_VERSIONS)} (doc-7 F7)"
+                )
             continue
         languages.append(language)
         schema_errors, schema_warnings = validate.check(document)
@@ -176,8 +226,15 @@ def check(documents: list[dict], previous: Previous | None = None) -> tuple[list
         warnings += [f"[{language}] {w}" for w in file_warnings]
     duplicates = sorted({lang for lang in languages if languages.count(lang) > 1})
     errors += [f"two input files for language {lang}" for lang in duplicates]
+    if errors:
+        return errors, warnings
+    grammar = grammar or GrammarInput()
+    grammar_errors, grammar_warnings = grammar_units.check(documents, grammar, previous.units if previous else None)
+    errors += grammar_errors
+    warnings += grammar_warnings
     if previous and not errors:
         errors += _check_previous(documents, previous)
+        errors += grammar_units.check_previous_in_app(grammar, previous.units)
     return errors, warnings
 
 
@@ -233,7 +290,11 @@ def _json_list(values: list[str] | None) -> str:
     return json.dumps(values or [], ensure_ascii=False, separators=(",", ":"))
 
 
-def _rows(documents: list[dict], version: int, result: Result) -> dict[str, list[tuple]]:
+def _json_value(value) -> str:
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+
+
+def _rows(documents: list[dict], version: int, result: Result, grammar: GrammarInput) -> dict[str, list[tuple]]:
     """Table rows in the column order of ROW_COLUMNS."""
     rows: dict[str, list[tuple]] = {table: [] for table in ROW_COLUMNS}
     rows["lexicon_info"].append((LEXICON_INFO_ID, version))
@@ -284,9 +345,86 @@ def _rows(documents: list[dict], version: int, result: Result) -> dict[str, list
             )
             for position, example in enumerate(entry["examples"]):
                 rows["example"].append(
-                    (entry["id"], position, example["text"], example["translation"], _json_list(example.get("otherForms")))
+                    (
+                        entry["id"],
+                        position,
+                        example["text"],
+                        example["translation"],
+                        _json_list(example.get("otherForms")),
+                        _json_list(example.get("units")),
+                    )
                 )
+        _grammar_rows(rows, language, in_app, grammar, result)
     return rows
+
+
+def _grammar_rows(
+    rows: dict[str, list[tuple]],
+    language: str,
+    in_app: set[str],
+    grammar: GrammarInput,
+    result: Result,
+) -> None:
+    """Rows of the grammar tables of one language (doc-11 G15.1)."""
+    catalog = grammar.catalogs.get(language)
+    if catalog is None:
+        return
+    units = grammar_units.units_in_app(grammar, language)
+    unit_ids = {u["id"] for u in units}
+    items = {item["unit"]: item for item in grammar.grammars.get(language, {}).get("units", [])}
+    result.units[language] = len(units)
+    result.unit_sentences[language] = 0
+    for unit in units:
+        left_out = [p for p in unit["prerequisites"] if p not in unit_ids]
+        if left_out:
+            result.warnings.append(f"[{language}] unit {unit['id']} needs {left_out}, which are not in the app file")
+        rows["grammar_unit"].append(
+            (
+                unit["id"],
+                language,
+                unit["name"],
+                unit["type"],
+                unit["ladder"],
+                unit["level"],
+                unit["position"],
+                _json_list(unit["prerequisites"]),
+            )
+        )
+        card = items[unit["id"]]["card"]
+        table = card.get("table", {})
+        rows["unit_card"].append(
+            (unit["id"], card["rule"], _json_list(table.get("header")), _json_value(table.get("rows", [])))
+        )
+        for position, example in enumerate(card["examples"]):
+            rows["unit_card_example"].append(
+                (unit["id"], position, example["text"], example["translation"], _json_list(example["units"]))
+            )
+        for position, sentence in enumerate(items[unit["id"]]["sentences"]):
+            result.unit_sentences[language] += 1
+            rows["unit_sentence"].append(
+                (
+                    unit["id"],
+                    position,
+                    sentence["text"],
+                    sentence["translation"],
+                    _json_list(sentence["units"]),
+                    _json_list(sentence.get("otherForms")),
+                    sentence.get("contrastForm"),
+                    _json_list(sentence.get("wrongVariants")),
+                    _json_list(sentence.get("altOrders")),
+                )
+            )
+    for unit in catalog["units"]:
+        if unit["status"] == "deprecated":
+            rows["deprecated_unit"].append((unit["id"], language))
+    tables = grammar.form_tables.get(language, {}).get("entries", {})
+    result.form_tables[language] = 0
+    for entry_id, table in sorted(tables.items()):
+        if entry_id not in in_app:
+            continue
+        result.form_tables[language] += 1
+        for cell, value in sorted(table.items()):
+            rows["form_cell"].append((entry_id, cell, value["form"], _json_list(value["units"])))
 
 
 def build(
@@ -294,8 +432,11 @@ def build(
     output: Path,
     version: int,
     schema: RoomSchema | None = None,
+    grammar: GrammarInput | None = None,
 ) -> Result:
     """Check the documents and write the lexicon database to `output`.
+
+    `grammar` holds catalogs, grammar files and form tables; without it no language has units.
 
     Raises BuildError without touching `output` if the input is invalid, the version is not
     higher than that of an existing `output`, or the Room schema does not match the tool.
@@ -308,11 +449,12 @@ def build(
         raise BuildError(
             f"lexicon version {version} is not higher than version {previous.version} of {output} (doc-3 E7)"
         )
-    errors, warnings = check(documents, previous)
+    grammar = grammar or GrammarInput()
+    errors, warnings = check(documents, previous, grammar)
     if errors:
         raise BuildError("invalid input, nothing written:\n  " + "\n  ".join(errors[:50]) + _more(errors, 50))
     result = Result(version=version, schema_version=schema.version, warnings=list(warnings))
-    rows = _rows(documents, version, result)
+    rows = _rows(documents, version, result, grammar)
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_name(output.name + ".tmp")
     if temporary.exists():

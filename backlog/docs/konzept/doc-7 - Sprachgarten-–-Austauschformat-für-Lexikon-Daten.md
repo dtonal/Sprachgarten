@@ -9,19 +9,24 @@ tags:
 ---
 # Sprachgarten – Austauschformat für Lexikon-Daten
 
-*Ergebnis von SG-10.2 · Grundlage: doc-2, doc-3 (E7, E8, E14, E15), doc-4 (R13), doc-6 · Status: entschieden (03.12.2026), Formatversion 1, P2 um zurückgestufte Einträge ergänzt mit SG-52 (17.12.2026); Formatversion 2 festgelegt mit SG-48 (18.12.2026, F10, noch nicht umgesetzt)*
+*Ergebnis von SG-10.2 · Grundlage: doc-2, doc-3 (E7, E8, E14, E15), doc-4 (R13), doc-6 · Status: entschieden (03.12.2026), Formatversion 1, P2 um zurückgestufte Einträge ergänzt mit SG-52 (17.12.2026); Formatversion 2 festgelegt mit SG-48 und umgesetzt mit SG-57 (18.12.2026, F10)*
 
 Das Austauschformat ist die Schnittstelle zwischen der Lexikon-Aufbereitung außerhalb der App (SG-10.3, SG-10.4) und dem Tool, das daraus die SQLite-Datei für die App baut (SG-10.5, doc-3 E8). Die App liest kein JSON. Wie die App das Lexikon intern speichert (Room-Schema, SG-20), regelt dieses Dokument nicht.
 
-Zum Format gehören drei Dateien im Repository:
+Aktuell ist die Formatversion 2 (F10). Zum Format gehören diese Dateien im Repository:
 
 | Datei | Inhalt |
 |---|---|
-| `tools/lexicon/schema/lexicon-format-v1.schema.json` | maschinenlesbares JSON Schema (Draft 2020-12), verbindlich für Aufbau und Pflichtfelder |
+| `tools/lexicon/schema/lexicon-format-v2.schema.json` | maschinenlesbares JSON Schema (Draft 2020-12) der Lexikon-Datei, verbindlich für Aufbau und Pflichtfelder |
+| `tools/lexicon/schema/lexicon-format-v1.schema.json` | Schema der Version 1; bleibt liegen (F7), das Bautool baut sie nicht mehr |
+| `tools/lexicon/schema/grammar-catalog-v1.schema.json` | Schema der Katalog-Datei (F10 Punkt 2) |
+| `tools/lexicon/schema/grammar-v1.schema.json` | Schema der Grammatik-Datei (F10 Punkt 3) |
+| `tools/lexicon/schema/form-tables-v1.schema.json` | Schema der Formtabellen (F10 Punkt 4) |
+| `tools/lexicon/grammar/es.catalog.json` | Katalog der spanischen Einheiten nach doc-11 G3 |
 | `tools/lexicon/examples/es.example.json` | handgeschriebenes Beispiel Spanisch, 10 Einträge |
 | `tools/lexicon/examples/sv.example.json` | handgeschriebenes Beispiel Schwedisch, 7 Einträge |
 
-Bei Widersprüchen zwischen diesem Dokument und dem Schema gilt das Schema. Was ein Schema nicht prüfen kann, steht in F8 und wird vom Tool aus SG-10.5 geprüft.
+Bei Widersprüchen zwischen diesem Dokument und dem Schema gilt das Schema. Was ein Schema nicht prüfen kann, steht in F8 und F10 und wird vom Bautool (`tools/lexicon/build_db.py`) geprüft.
 
 ---
 
@@ -31,7 +36,7 @@ Bei Widersprüchen zwischen diesem Dokument und dem Schema gilt das Schema. Was 
 
 ```json
 {
-  "formatVersion": 1,
+  "formatVersion": 2,
   "language": "es",
   "variant": "es-ES",
   "note": "…",
@@ -42,7 +47,7 @@ Bei Widersprüchen zwischen diesem Dokument und dem Schema gilt das Schema. Was 
 
 | Feld | Pflicht | Bedeutung |
 |---|---|---|
-| `formatVersion` | ja | Version dieses Formats, derzeit `1` (F7) |
+| `formatVersion` | ja | Version dieses Formats, derzeit `2` (F7) |
 | `language` | ja | `es` oder `sv` |
 | `variant` | ja | Sprachvariante nach doc-3 E14: `es-ES` bzw. `sv-SE`, muss zur Sprache passen |
 | `note` | nein | freie Anmerkung zur Datei |
@@ -76,6 +81,7 @@ Ein Eintrag ist ein Wort oder eine feste Wendung (doc-1 Abschnitt 6, doc-4 R10).
 | `level` | `A1` … `C2` | Niveaustufe, optional (später: Auswahl nach Niveau) | – |
 | `tags` | Liste von Texten | Themen, optional (später: Themenauswahl). Kleinbuchstaben, Wörter mit Bindestrich (`essen-trinken`) | – |
 | `usageNote` | Text | Zusatzinfo für die Anzeige, z. B. zur Sprachvariante: *In Lateinamerika meist: el carro* (doc-3 E14, doc-6 Q2) | – |
+| `inflection` | Objekt | Angaben, aus denen das Werkzeug die Formtabelle erzeugt; nur bei Verben, Nomen, Adjektiven, Begleitern und Pronomen (F10) | doc-11 G15 |
 
 Alle Texte sind nicht leer und haben keine Leerzeichen am Anfang oder Ende. Listen enthalten keine doppelten Werte.
 
@@ -94,6 +100,7 @@ Ein Eintrag durchläuft die Aufbereitung in Ständen. Das Feld `status` legt fes
 | `meanings` | optional | Pflicht | optional |
 | `examples` | optional | Pflicht; bei `word` mindestens ein Satz, bei `phrase` darf die Liste leer sein | optional |
 | `replacedBy` | verboten | verboten | optional |
+| `units` je Satz, `inflection` | optional | Pflicht im Bautool bei Sprachen mit Katalog (F10) | optional |
 | alle übrigen | optional | optional | optional |
 
 - `raw`: Lemma mit Wortart und Häufigkeitsrang aus der Quelle, sonst nur, was die Quelle schon liefert (z. B. Genus aus Kelly, Niveaustufe aus ELELex).
@@ -138,6 +145,7 @@ Jeder Beispielsatz ist ein Objekt:
 | `text` | ja | Satz in der Zielsprache mit genau einer markierten Stelle `[[…]]` |
 | `translation` | ja | deutsche Übersetzung des ganzen Satzes |
 | `otherForms` | nein | weitere Formen, die grammatisch und inhaltlich in die Lücke passen und in Stufe 4 als richtig gelten (doc-4 R8.2) |
+| `units` | bei `enriched` in Sprachen mit Katalog | Einheiten, die der Satz voraussetzt (F10, doc-11 G11.1) |
 
 **Markierung (Entscheidung des Entwicklers):** Die Stelle des Zielworts steht zwischen doppelten eckigen Klammern, in der Form, die im Satz steht. Die Form ist der markierte Text und wird nicht zusätzlich gespeichert.
 
@@ -145,6 +153,7 @@ Jeder Beispielsatz ist ein Objekt:
 {
   "text": "Mañana [[hablo]] con el jefe.",
   "translation": "Morgen spreche ich mit dem Chef.",
+  "units": ["es.satz.aussage", "es.praes.ar", "es.nomen.genus-artikel"],
   "otherForms": ["hablaré"]
 }
 ```
@@ -161,13 +170,13 @@ Regeln:
 
 ## F7 – Versionierung
 
-- **Formatversion:** `formatVersion` ist eine ganze Zahl. Version 2 ist in F10 festgelegt (Grammatik-Einheiten, doc-11). Jede Änderung am Format erhöht sie, auch neue optionale Felder, weil unbekannte Felder verboten sind (F2). Zu jeder Version gibt es ein eigenes Schema (`lexicon-format-v<N>.schema.json`); alte Schemata bleiben liegen. Dieses Dokument beschreibt die aktuelle Version und nennt Änderungen in einem Abschnitt „Änderungen“.
+- **Formatversion:** `formatVersion` ist eine ganze Zahl. Aktuell ist Version 2 (F10, Grammatik-Einheiten, doc-11). Jede Änderung am Format erhöht sie, auch neue optionale Felder, weil unbekannte Felder verboten sind (F2). Zu jeder Version gibt es ein eigenes Schema (`lexicon-format-v<N>.schema.json`); alte Schemata bleiben liegen. Dieses Dokument beschreibt die aktuelle Version und nennt Änderungen in einem Abschnitt „Änderungen“.
 - **Tools:** Das Tool aus SG-10.5 verarbeitet nur Versionen, die es kennt, und bricht bei einer unbekannten Version mit einer klaren Meldung ab.
 - **Lexikon-Version:** Die Versionsnummer der Lexikon-DB (doc-3 E7) ist nicht Teil des Austauschformats. Sie entsteht beim Bauen der App-Datei (SG-10.5), weil eine DB beide Sprachen enthält.
 
 ## F8 – Prüfregeln außerhalb des Schemas
 
-Das Schema prüft Aufbau, Pflichtfelder je Stand, erlaubte Werte, ID-Format und die Markierung im Satz. Folgendes kann es nicht prüfen; das Tool aus SG-10.5 prüft es und bricht bei Verstößen ab (Fehler) oder meldet sie (Warnung):
+Das Schema prüft Aufbau, Pflichtfelder je Stand, erlaubte Werte, ID-Format und die Markierung im Satz. Folgendes kann es nicht prüfen; das Bautool prüft es und bricht bei Verstößen ab (Fehler) oder meldet sie (Warnung). Die Regeln P10 bis P15 für die Grammatik-Einheiten stehen in F10.
 
 | Nr. | Regel | Art |
 |---|---|---|
@@ -181,32 +190,37 @@ Das Schema prüft Aufbau, Pflichtfelder je Stand, erlaubte Werte, ID-Format und 
 | P8 | Einträge mit überschneidenden Bedeutungen sind als Synonyme geführt (doc-4 R13.5) | Warnung, Prüfung gehört zu SG-10.4 |
 | P9 | `sources` ist gefüllt, sobald die Datei Einträge aus einer Fremdquelle enthält (doc-6) | Warnung |
 
-Die Beispieldateien wurden mit dem Schema und mit P1, P3–P6 geprüft (SG-10.2).
+Die Beispieldateien wurden mit dem Schema und mit P1, P3–P6 geprüft (SG-10.2), seit SG-57 zusätzlich mit P10 gegen den Katalog; ein Test im Werkzeug hält das fest.
 
 ## F9 – Ablage
 
 - Schema und Beispiele liegen im öffentlichen Repository unter `tools/lexicon/`. Die Beispiele sind selbst geschrieben, ihre Ränge und Niveaustufen sind ausgedacht.
 - Die echten Lexikon-Dateien beider Sprachen liegen nicht im Repository, sondern in der privaten Ablage (doc-6 Q5). Sie heißen `es.json` und `sv.json` und liegen im Ordner `lexicon/` der privaten Ablage `../Sprachgarten-lexikon/` (SG-10.3, `tools/lexicon/README.md`).
-- Das Testlexikon für CI und Unit-Tests (SG-10.5) nutzt dasselbe Format und kann auf den Beispielen aufbauen.
+- Das Testlexikon für CI und Unit-Tests (SG-10.5) nutzt dasselbe Format und kann auf den Beispielen aufbauen. Es hat eine handgeschriebene Grammatik-Datei (`testlexicon/grammar/es.json`) und Formtabellen (`testlexicon/es.forms.json`).
+- Katalog-Dateien liegen im Repository unter `tools/lexicon/grammar/`, Grammatik-Dateien in der privaten Ablage unter `grammar/<sprache>.json`, Formtabellen neben der Lexikon-Datei als `<sprache>.forms.json` (F10).
 
-## F10 – Formatversion 2 (festgelegt mit SG-48, noch nicht umgesetzt)
+## F10 – Formatversion 2 (festgelegt mit SG-48, umgesetzt mit SG-57)
 
-Mit den Grammatik-Einheiten (doc-11) braucht das Lexikon neue Angaben. Sie sind hier festgelegt und werden mit dem Umsetzungs-Task für die Formatversion 2 in Schema, Beispiele und Bautool übernommen (SG-57). Bis dahin gilt Version 1 (F1–F9). Gründe und Zusammenhänge stehen in doc-11 G11, G12 und G15.
+Mit den Grammatik-Einheiten (doc-11) braucht das Lexikon neue Angaben. Gründe und Zusammenhänge stehen in doc-11 G11, G12 und G15. Version 2 ergänzt Version 1 nur um Felder; alles aus F1–F9 gilt weiter.
+
+**Pflicht nur im Bautool (Entscheidung des Entwicklers, SG-57):** `units` und `inflection` sind im Schema optional. Das Schema prüft nur ihren Aufbau und dass `inflection` bei anderen Wortarten fehlt. Ob sie da sein müssen, prüft das Bautool: bei jedem `enriched`-Eintrag einer Sprache, für die es eine Katalog-Datei gibt. So bleibt eine gehobene Datei gültig, bis die Nachanreicherung die Inhalte liefert (Punkt 6), und die Werkzeuge der Anreicherung können sie weiter prüfen.
+
+**Sprachen ohne Katalog (Entscheidung des Entwicklers, SG-57):** Eine Sprache ohne Katalog-Datei hat keine Einheiten. Ihre Sätze tragen kein `units`, ihre Einträge brauchen kein `inflection`. Das gilt derzeit für Schwedisch; die Datei hat trotzdem Formatversion 2.
 
 **1. Lexikon-Datei (`formatVersion` 2, Schema `lexicon-format-v2.schema.json`):**
 
-| Feld | Ort | Pflicht | Bedeutung |
+| Feld | Ort | Pflicht (Bautool, Sprachen mit Katalog) | Bedeutung |
 |---|---|---|---|
-| `units` | Beispielsatz (F6) | bei `enriched` | Liste der Einheiten-IDs, die der Satz voraussetzt (doc-11 G11.1). Nicht leer, enthält immer `es.satz.aussage`; Muster innerhalb fester Wendungen zählen nicht (doc-11 G11.3) |
-| `inflection` | Eintrag (F2) | bei `enriched` für Einträge, deren Formen eine Einheit übt (Verben, Nomen, Adjektive, Begleiter, Pronomen nach Präposition); sonst verboten | Angaben, aus denen das Werkzeug die Formtabelle erzeugt (doc-11 G15) |
+| `units` | Beispielsatz (F6) | bei `enriched` | Liste der Einheiten-IDs, die der Satz voraussetzt (doc-11 G11.1). Nicht leer, ohne Doppelte, enthält immer die Basis-Einheit des Katalogs (`es.satz.aussage`); Muster innerhalb fester Wendungen zählen nicht (doc-11 G11.3) |
+| `inflection` | Eintrag (F2) | bei `enriched` für Verben, Nomen und Adjektive; erlaubt auch bei Begleitern und Pronomen (nur, wenn eine Einheit ihre Formen übt, z. B. Possessiv, Pronomen nach Präposition); bei allen anderen Wortarten und bei Wendungen verboten | Angaben, aus denen das Werkzeug die Formtabelle erzeugt (doc-11 G15) |
 
 `inflection` ist ein Objekt:
 
 | Feld | Pflicht | Bedeutung |
 |---|---|---|
-| `paradigm` | ja | Formenklasse, z. B. `ar`, `er`, `ir` bei Verben, `noun`, `adjective` |
-| `patterns` | nein | Unregelmäßigkeiten nach festen Namen, z. B. `stamm-ie`, `yo-unreg`, `indef-unreg`, `part-unreg` |
-| `forms` | nein | Formen, die von der Regel abweichen, als Zuordnung Zelle → Form, z. B. `"pres.1sg": "tengo"` |
+| `paradigm` | ja | Formenklasse, z. B. `ar`, `er`, `ir` bei Verben, `noun`, `adjective`; Kleinbuchstaben, Wörter mit Bindestrich |
+| `patterns` | nein | Unregelmäßigkeiten nach festen Namen, z. B. `stamm-ie`, `yo-unreg`, `indef-unreg`, `part-unreg`; nicht leer, wenn angegeben |
+| `forms` | nein | Formen, die von der Regel abweichen, als Zuordnung Zelle → Form, z. B. `"pres.1sg": "tengo"`; Zellen wie in Punkt 4 |
 
 ```json
 {
@@ -225,28 +239,58 @@ Mit den Grammatik-Einheiten (doc-11) braucht das Lexikon neue Angaben. Sie sind 
 }
 ```
 
-(Auszug: übrige Pflichtfelder und die Formen des Indefinido weggelassen. Wie die Muster die Formen beschreiben, legt die Umsetzung fest.)
+(Auszug: übrige Pflichtfelder und die Formen des Indefinido weggelassen.) Die Namen der Muster und wie sie die Formen beschreiben, legt das Werkzeug fest, das die Formtabellen erzeugt (SG-58). Bis dahin prüft das Schema nur ihre Schreibweise.
 
-**2. Katalog-Datei (neu, `tools/lexicon/grammar/<sprache>.catalog.json`, im Repo):** Liste der Einheiten mit `id`, `status` (`active`, `deprecated`), `name`, `type` (`form`, `syntax`, `agreement`), `ladder` (`form`, `contrast`, `syntax`, `agreement`), `level`, `position` und `prerequisites`. Inhalt nach doc-11 G3. Für die IDs gelten die Regeln aus F4 sinngemäß (doc-11 G1).
+**2. Katalog-Datei (`tools/lexicon/grammar/<sprache>.catalog.json`, im Repo, Schema `grammar-catalog-v1.schema.json`):**
 
-**3. Grammatik-Datei (neu, `grammar/<sprache>.json` in der privaten Ablage):** je Einheiten-ID die Einführungskarte (`status` `draft`/`reviewed`, `rule`, `table`, `examples`) und die Sätze je Einheit (doc-11 G10). Ein Satz je Einheit hat `text` mit Markierung `[[…]]` (die Stelle des Musters), `translation`, `units`, optional `otherForms` und je nach Leiter `contrastForm` (Kontrast: die falsche Gegenform), `wrongVariants` (Satzbau: falsche Varianten des ganzen Satzes) und `altOrders` (Satzbau: weitere richtige Reihenfolgen). Satzbau-Sätze dürfen ohne Markierung sein.
-
-**4. Neue Prüfregeln** (Bautool und Werkzeug, F8):
-
-| Nr. | Regel | Art |
+| Feld | Pflicht | Bedeutung |
 |---|---|---|
-| P10 | Jede ID in `units` steht im Katalog derselben Sprache und ist nicht veraltet | Fehler |
-| P11 | Kennzeichnung passt zur Gegenprüfung (doc-11 G12) | Fehler bei strengen Einheiten, sonst Warnung |
-| P12 | Jede Abweichung in `forms` ist durch ein Muster in `patterns` erklärt, jedes Muster zeigt sich in mindestens einer Form | Fehler |
-| P13 | Formtabellen der Verben stimmen mit der Fremdquelle zum Abgleich überein (doc-11 G15.2) | Warnung |
-| P14 | Katalog: IDs eindeutig, keine ID fehlt gegenüber der vorigen Version, Voraussetzungen zeigen auf vorhandene Einheiten mit kleinerer Position (zyklenfrei) | Fehler |
-| P15 | Grammatik-Datei: Einheiten-IDs stehen im Katalog; nur Einheiten mit Karte im Stand `reviewed` kommen in die App-Datei | Fehler bzw. Meldung |
+| `formatVersion` | ja | Version der Katalog-Datei, derzeit `1` |
+| `language` | ja | `es` oder `sv` |
+| `baseUnit` | ja | Einheit, die jeder Satz voraussetzt (doc-11 G11.1), z. B. `es.satz.aussage` |
+| `note` | nein | freie Anmerkung |
+| `units` | ja | Liste der Einheiten, in der Reihenfolge der Progression |
 
-**5. Übergang:** Das Werkzeug hebt eine Datei der Version 1 einmalig auf Version 2, indem es die neuen Felder ergänzt; die Inhalte liefert eine Nachanreicherung (doc-11 G16.1). Das Bautool verarbeitet danach nur Version 2 und bricht bei Version 1 mit einer klaren Meldung ab (F7). IDs bleiben unverändert.
+Eine Einheit hat `id` (Form nach doc-11 G1, Präfix der Sprache), `status` (`active`, `deprecated`) und bei `active` außerdem `name`, `type` (`form`, `syntax`, `agreement`), `ladder` (`form`, `contrast`, `syntax`, `agreement`), `level`, `position` (ab 1) und `prerequisites`. Die Leiter passt zum Typ: `form` oder `contrast` bei `form`, sonst gleich dem Typ. Veraltete Einheiten brauchen nur `id` und `status`. Für die IDs gelten die Regeln aus F4 sinngemäß (doc-11 G1). Inhalt nach doc-11 G3, Kontrast-Einheiten nach doc-11 G9.1.
+
+**3. Grammatik-Datei (`grammar/<sprache>.json` in der privaten Ablage, Schema `grammar-v1.schema.json`):** `formatVersion` (derzeit `1`), `language`, optional `note` und `units`, eine Liste mit einem Objekt je Einheit:
+
+| Feld | Pflicht | Bedeutung |
+|---|---|---|
+| `unit` | ja | Einheiten-ID aus dem Katalog |
+| `card` | ja | Einführungskarte (doc-11 G10.1): `status` (`draft`, `reviewed`), `rule` (Text), optional `table` mit `header` (Liste von Texten) und `rows` (1 bis 6 Zeilen, je eine Liste von Texten), `examples` (2 bis 4 Sätze mit `text`, `translation`, `units`) |
+| `sentences` | ja | Sätze je Einheit (doc-11 G10.3), darf leer sein |
+
+Ein Satz je Einheit hat `text` mit höchstens einer Markierung `[[…]]` (die Stelle des Musters), `translation`, `units`, optional `otherForms` und je nach Leiter `contrastForm` (Kontrast: die falsche Gegenform), `wrongVariants` (Satzbau: falsche Varianten des ganzen Satzes) und `altOrders` (Satzbau: weitere richtige Reihenfolgen). Varianten und Reihenfolgen haben keine Markierung. Beispiele der Karte dürfen ohne Markierung sein. Das Bautool prüft:
+
+- Jeder Satz je Einheit nennt die eigene Einheit in `units`.
+- Außer auf der Leiter Satzbau hat jeder Satz eine Markierung; `otherForms` setzt eine Markierung voraus.
+- `contrastForm` ist Pflicht auf der Leiter Kontrast und sonst verboten; `wrongVariants` und `altOrders` gibt es nur auf der Leiter Satzbau.
+
+Die Grammatik-Datei ist optional. Fehlt sie, kommt keine Einheit in die App-Datei.
+
+**4. Formtabellen (`<sprache>.forms.json` neben der Lexikon-Datei, Schema `form-tables-v1.schema.json`, Entscheidung des Entwicklers, SG-57):** `formatVersion` (derzeit `1`), `language`, optional `note` und `entries`, eine Zuordnung Eintrags-ID → Zelle → `{"form": …, "units": […]}`. Zellen sind Texte der Form `<bereich>.<person>` wie in doc-11 G15.1 (`pres.1sg`, `indef.3pl`, `ger`, `part`, `sg`, `pl`, `m.sg`, `f.pl`), `units` nennt die Einheiten der Zelle (mindestens eine). Das Bautool übernimmt die Tabellen, wie sie sind; erzeugt werden sie später aus `inflection` (SG-58), das Werkzeug kann sie dann auch direkt an das Bautool übergeben. Tabellen für Einträge, die nicht `enriched` sind, lässt es mit einer Warnung weg.
+
+**5. Neue Prüfregeln** (Bautool und Werkzeug, F8):
+
+| Nr. | Regel | Art | Umsetzung |
+|---|---|---|---|
+| P10 | Jede ID in `units` (Beispielsätze, Karten, Sätze je Einheit, Zellen der Formtabellen) steht im Katalog derselben Sprache und ist nicht veraltet; Sätze nennen die Basis-Einheit; ohne Katalog gibt es kein `units` | Fehler | Bautool (SG-57) |
+| P11 | Kennzeichnung passt zur Gegenprüfung (doc-11 G12) | Fehler bei strengen Einheiten, sonst Warnung | Werkzeug (SG-58) |
+| P12 | Jede Abweichung in `forms` ist durch ein Muster in `patterns` erklärt, jedes Muster zeigt sich in mindestens einer Form | Fehler | Werkzeug (SG-58) |
+| P13 | Formtabellen der Verben stimmen mit der Fremdquelle zum Abgleich überein (doc-11 G15.2) | Warnung | Werkzeug (SG-58) |
+| P14 | Katalog: IDs eindeutig, Positionen aktiver Einheiten eindeutig, Basis-Einheit aktiv, Voraussetzungen zeigen auf vorhandene aktive Einheiten mit kleinerer Position (damit zyklenfrei). Gegenüber der vorigen App-Datei fehlt keine Einheit, eine veraltete wird nicht wieder aktiv, und eine Einheit der vorigen App-Datei fällt nicht heraus (Karte wieder `draft`), außer sie wird veraltet | Fehler | Bautool (SG-57) |
+| P15 | Grammatik-Datei: Einheiten-IDs stehen im Katalog und kommen nur einmal vor; nur aktive Einheiten mit Karte im Stand `reviewed` kommen in die App-Datei, die übrigen meldet das Bautool | Fehler bzw. Meldung | Bautool (SG-57) |
+
+Fehlt einer Einheit der App-Datei eine Voraussetzung, weil deren Karte noch nicht geprüft ist, meldet das Bautool eine Warnung.
+
+**6. Übergang:** `tools/lexicon/upgrade_format.py` hebt eine Datei der Version 1 einmalig auf Version 2. Weil Version 2 nur Felder ergänzt, ändert es nur `formatVersion`, legt die alte Datei als `<sprache>.v1.json` daneben und meldet, wie viele Sätze ohne `units` und wie viele Einträge ohne `inflection` noch fehlen. Die Inhalte liefert eine Nachanreicherung (SG-59, doc-11 G16.1). Das Bautool verarbeitet nur Version 2 und bricht bei Version 1 mit einem Hinweis auf das Heben ab (F7). Bis zur Nachanreicherung lässt sich deshalb das echte spanische Lexikon nicht neu bauen. IDs bleiben unverändert.
+
+**7. Lexikon-DB:** Die App-Datei bekommt mit Room-Schema 3 die Tabellen `grammar_unit`, `deprecated_unit`, `unit_card`, `unit_card_example`, `unit_sentence`, `form_cell` und die Spalte `units` in `example` (doc-11 G15.1, doc-3 E8). Listen stehen wie bisher als JSON-Arrays darin (`[]` wenn leer), die Tabelle der Karte als JSON-Array von Zeilen.
 
 ## Beispiele
 
-Die vollständigen Beispiele stehen in `tools/lexicon/examples/`. Sie zeigen je Sprache: ein Verb mit gebeugter Form im Satz, Nomen mit Genus, feste Wendungen mit und ohne Lückensatz, einen Eintrag im Stand `raw` und einen veralteten Eintrag. Das spanische Beispiel zeigt zusätzlich Artikel-Ausnahme (*el agua*), Nomen mit zwei Genera (*estudiante*), Synonyme mit Hinweis (*coche*/*auto*), alternative Schreibweise (*vídeo*/*video*), `otherForms` und `usageNote`.
+Die vollständigen Beispiele stehen in `tools/lexicon/examples/`. Sie zeigen je Sprache: ein Verb mit gebeugter Form im Satz, Nomen mit Genus, feste Wendungen mit und ohne Lückensatz, einen Eintrag im Stand `raw` und einen veralteten Eintrag. Das spanische Beispiel zeigt außerdem Kennzeichnung mit `units` (auch eine Wendung als Chunk, doc-11 G11.3) und `inflection`, das schwedische kommt ohne beides aus (keine Katalog-Datei). Das spanische Beispiel zeigt zusätzlich Artikel-Ausnahme (*el agua*), Nomen mit zwei Genera (*estudiante*), Synonyme mit Hinweis (*coche*/*auto*), alternative Schreibweise (*vídeo*/*video*), `otherForms` und `usageNote`.
 
 Auszug Spanisch:
 
@@ -261,8 +305,10 @@ Auszug Spanisch:
   "gender": ["feminine"],
   "articles": ["el", "un"],
   "meanings": ["das Wasser"],
+  "inflection": { "paradigm": "noun" },
   "examples": [
-    { "text": "El [[agua]] está muy fría.", "translation": "Das Wasser ist sehr kalt." }
+    { "text": "El [[agua]] está muy fría.", "translation": "Das Wasser ist sehr kalt.",
+      "units": ["es.satz.aussage", "es.nomen.genus-artikel", "es.verb.estar", "es.adj.kongruenz"] }
   ],
   "level": "A1",
   "tags": ["essen-trinken"]
@@ -275,7 +321,8 @@ Auszug Spanisch:
   "rank": 860,
   "meanings": ["Lust haben zu", "Lust haben auf"],
   "examples": [
-    { "text": "Hoy [[tengo ganas de]] ir a la playa.", "translation": "Heute habe ich Lust, an den Strand zu gehen." }
+    { "text": "Hoy [[tengo ganas de]] ir a la playa.", "translation": "Heute habe ich Lust, an den Strand zu gehen.",
+      "units": ["es.satz.aussage", "es.nomen.genus-artikel"] }
   ],
   "level": "A2"
 }
@@ -332,3 +379,11 @@ Auszug Schwedisch:
 | 7 Sätze mit Übersetzung, markierter Form, weiteren Formen | `examples` mit `text` (`[[…]]`), `translation`, `otherForms` |
 | 8 Häufigkeitsrang auch für Wendungen | `rank`, Pflicht für alle aktiven Einträge |
 | 9 Hinweise für die Aufbereitung | F6 Regel 5, P7, P8 |
+
+## Änderungen
+
+| Version | Task | Änderung |
+|---|---|---|
+| 1 | SG-10.2 | erste Fassung (03.12.2026) |
+| 1 | SG-52 | P2: ein in der App aktiver Eintrag wird nicht wieder `raw` (17.12.2026) |
+| 2 | SG-48, SG-57 | `units` je Beispielsatz und `inflection` je Eintrag, Pflicht im Bautool nur für Sprachen mit Katalog; neue Katalog-, Grammatik- und Formtabellen-Dateien mit eigenen Schemata; Prüfregeln P10 bis P15; Heben von Version 1 mit `upgrade_format.py`, das Bautool baut nur noch Version 2 (18.12.2026) |

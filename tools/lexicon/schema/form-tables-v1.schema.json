@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sprachgarten:form-tables:1",
+  "title": "Sprachgarten form tables, version 1",
+  "description": "Finished form tables of lexicon entries with the units of each cell (doc-11 G15). The tool generates them from the field inflection of the lexicon file (SG-58); until then the build tool takes them from <language>.forms.json next to the lexicon file. Entry IDs and units are checked against the lexicon file and the catalog by the build tool.",
+  "type": "object",
+  "required": ["formatVersion", "language", "entries"],
+  "additionalProperties": false,
+  "properties": {
+    "formatVersion": { "const": 1 },
+    "language": { "enum": ["es", "sv"] },
+    "note": { "type": "string", "pattern": "^\\S(.*\\S)?$" },
+    "entries": {
+      "description": "Entry ID -> form table.",
+      "type": "object",
+      "propertyNames": { "pattern": "^(es|sv)-[0-9]{6}$" },
+      "additionalProperties": { "$ref": "#/$defs/table" }
+    }
+  },
+  "$defs": {
+    "table": {
+      "description": "Cell -> form with its units, e.g. pres.1pl -> hablamos.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[a-z0-9]+(\\.[a-z0-9]+)*$" },
+      "additionalProperties": { "$ref": "#/$defs/cell" }
+    },
+    "cell": {
+      "type": "object",
+      "required": ["form", "units"],
+      "additionalProperties": false,
+      "properties": {
+        "form": { "type": "string", "pattern": "^\\S(.*\\S)?$" },
+        "units": {
+          "description": "Units needed for this form (doc-11 G9.3), e.g. es.verb.reflexiv and es.praes.stamm-ie.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z]{2}(\\.[a-z0-9]+(-[a-z0-9]+)*)+$" }
+        }
+      }
+    }
+  }
+}
