@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-18T07:03:48Z'
-updated_date: '2026-12-18T10:49:25Z'
+updated_date: '2026-12-18T10:50:37Z'
 labels:
   - lexikon
   - lernlogik
@@ -120,6 +120,41 @@ Behebung der Befunde aus dem Review (BLOCKIERT):
 - K13 Kleinigkeit: f-String ohne Platzhalter in check_units.py entfernt.
 - K10: Folge-Task SG-66 (Regel für erlaubte Einheiten, doc-11 G10.3) auf main angelegt, SG-60 hängt davon ab.
 - Lexikon-Tests: 148 grün.
+
+### Review SG-58 (Projektmanager, 2026-12-18)
+
+Geprüft: Branch sg-58-formtabellen-gegenpruefung, Stand eb71d3e
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | Hinweis |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | ok |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K4: Seit dem letzten Review (8e53e62) ändert nur eb71d3e Dateien, und zwar nur unter `tools/lexicon/` und `backlog/` (`git log --oneline 8e53e62..HEAD -- app gradle .claude .github` ist leer). Der eigene Gradle-Lauf auf 8e53e62 (`assembleDebug testDebugUnitTest spotlessCheck lint`: BUILD SUCCESSFUL) gilt damit weiter. Die Lexikon-Tests konnte der Reviewer wieder nicht selbst ausführen: `python -m unittest discover -s tools/lexicon` scheitert mit der System-Python an `ModuleNotFoundError: No module named jsonschema`, die venv-Python lässt der Bash-Wächter nicht zu. Grundlage ist die Notiz der Umsetzung (148 Tests grün); die CI führt sie beim PR aus.
+
+Zur Behebung (zur Nachvollziehbarkeit, keine Befunde):
+- K13 Absturz behoben: `SentenceCheck.add` legt ohne `group` jetzt je Einheit einen eigenen Evidence-Eintrag an (`es_unitcheck.py` Zeilen 407-412), damit hat jeder Eintrag mit `group=False` genau eine Einheit und das Entpacken in `check_sentence` (Zeile 672) kann nicht mehr scheitern; alle Aufrufer von `add` geprüft (Grep `self.add(`). `_pronouns` (Zeilen 564-570) und `_form_evidence` (Zeilen 438-441) nutzen dieselbe Unterscheidung nach Anzahl der Lesarten. Test `test_imperative_with_pronoun_and_stem_change` deckt piénsalo mit pensar (stamm-ie) ab, auch den Fall ohne Kennzeichnung: strenge Einheiten nur als möglich, also kein Fehler, nur die Warnung zu es.imperativ.pron. `_resolved` zählt Imperativ mit Pronomen jetzt als erkanntes Wort (Zeile 402), das vermeidet eine falsche Lücke „words without form table“.
+- K13 Hinweis behoben: P11 läuft nur bei gültiger Grammatik-Datei (`grammar.py` `invalid_grammars`, `check_units.py` Zeilen 46-49), mit Test `test_an_invalid_grammar_file_gives_its_errors_without_p11`.
+- K13 Hinweis behoben: `adj-unreg` verlangt alle Zellen außer m.sg als P12-Fehler (`es_forms.py` Zeilen 581-584), mit Test; kein Eintrag in den JSON-Dateien des Repos nutzt `adj-unreg`, das Testlexikon ist davon nicht betroffen.
+- K13 Kleinigkeit behoben: f-String ohne Platzhalter in `check_units.py` entfernt.
+- K10: Folge-Task SG-66 ist auf main angelegt (Commit d216076, ändert auch SG-60), doc-11 G12.2 verweist darauf.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
