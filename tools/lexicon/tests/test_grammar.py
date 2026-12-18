@@ -105,6 +105,9 @@ class GrammarTest(unittest.TestCase):
 
     def build(self, documents=None, version: int = 1, **grammar) -> database.Result:
         grammar.setdefault("catalogs", {"es": catalog()})
+        # The small test catalog lacks most units the generated tables point to (FormsInBuildTest).
+        if grammar["catalogs"]:
+            grammar.setdefault("form_tables", form_tables({}))
         grammar_input = GrammarInput(**{key: {"es": value} if key != "catalogs" else value for key, value in grammar.items()})
         return database.build(documents or [lexicon()], self.output, version, grammar=grammar_input)
 
@@ -352,6 +355,50 @@ class RuleTest(GrammarTest):
 
         self.assertIn("[es grammar] P15: unit es.alt is deprecated, left out of the app file", result.warnings)
         self.assertEqual(self.query("SELECT COUNT(*) FROM grammar_unit"), [(0,)])
+
+
+class FormsInBuildTest(GrammarTest):
+    """The build generates the form tables from `inflection` and runs P12 and P11 (SG-58)."""
+
+    def build(self, documents=None, version: int = 1, **grammar) -> database.Result:
+        repository = json.loads(REPO_CATALOG.read_text(encoding="utf-8"))
+        return database.build(documents, self.output, version, grammar=GrammarInput(catalogs={"es": repository}))
+
+    def test_tables_are_generated_and_written(self):
+        result = self.build([lexicon(verb("es-000001"))])
+
+        self.assertEqual(result.form_tables, {"es": 1})
+        self.assertEqual(
+            self.query("SELECT form, units FROM form_cell WHERE cell IN ('pres.1sg', 'perf.3sg') ORDER BY cell"),
+            [("ha hablado", '["es.perf.regular"]'), ("hablo", '["es.praes.ar"]')],
+        )
+
+    def test_a_p12_error_stops_the_build(self):
+        message = self.errors([lexicon(verb("es-000001", inflection={"paradigm": "ar", "patterns": ["yo-unreg"]}))])
+
+        self.assertIn(
+            "[es forms] es-000001 hablar: P12: pattern yo-unreg does not show in any form, forms needs one of ['pres.1sg']",
+            message,
+        )
+
+    def test_a_p11_error_stops_the_build(self):
+        example = {"text": "Yo [[hablo]].", "translation": "Ich spreche.", "units": [BASE]}
+
+        message = self.errors([lexicon(verb("es-000001", examples=[example]))])
+
+        self.assertIn(
+            "[es labels] es-000001 example 0: P11: es.praes.ar recognised at 'hablo', but not labelled | Yo [[hablo]].",
+            message,
+        )
+
+    def test_p11_warnings_do_not_stop_the_build_and_are_counted_in_one_line(self):
+        example = {"text": "Yo [[hablo]] despacio.", "translation": "Ich spreche langsam.", "units": [BASE, "es.praes.ar"]}
+
+        result = self.build([lexicon(verb("es-000001", examples=[example]))])
+
+        self.assertIn(
+            "[es labels] P11: 1 warnings for the manual sample, listed by tools/lexicon/check_units.py", result.warnings
+        )
 
 
 class RepositoryCatalogTest(unittest.TestCase):

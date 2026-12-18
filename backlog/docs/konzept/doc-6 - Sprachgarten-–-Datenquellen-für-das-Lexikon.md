@@ -9,7 +9,7 @@ tags:
 ---
 # Sprachgarten – Datenquellen für das Lexikon
 
-*Ergebnis von SG-10.1 · Grundlage: doc-1 (Abschnitt 6), doc-2, doc-3 (E14, E15, E19) · Status: entschieden (03.12.2026, Anreicherung in Stufen in Q4 am 04.12.2026)*
+*Ergebnis von SG-10.1 · Grundlage: doc-1 (Abschnitt 6), doc-2, doc-3 (E14, E15, E19) · Status: entschieden (03.12.2026, Anreicherung in Stufen in Q4 am 04.12.2026, Quelle zum Abgleich der Verbformen in Q6 am 18.12.2026)*
 
 Lizenzangaben wurden am 03.12.2026 auf den Seiten der Anbieter geprüft. Dieses Dokument ist keine Rechtsberatung. Vor dem ersten Download in SG-10.3 die Lizenzangabe der Quelle noch einmal prüfen.
 
@@ -21,6 +21,7 @@ Lizenzangaben wurden am 03.12.2026 auf den Seiten der Anbieter geprüft. Dieses 
 | Häufigkeit Spanisch | ELELex (CEFRLex, UCLouvain) | CC BY-NC-SA 4.0 | nicht dokumentiert, Abweichung begründet (siehe unten) | private Ablage |
 | Beispielsätze | keine Fremdquelle, vollständig per LLM (doc-3 E15) | entfällt | `es-ES` mit *vosotros*, `sv-SE`, vom LLM vorgegeben | private Ablage |
 | Übersetzungen, Tags, feste Wendungen | per LLM (doc-3 E15) | entfällt | wie oben | private Ablage |
+| Abgleich der Verbformen Spanisch | Verbdatenbank von Fred Jehle, Aufbereitung von B. Ghidinelli (Q6) | CC BY-NC-SA 3.0 | nicht dokumentiert, nur zur Prüfung | private Ablage, nur im Werkzeug, nicht in der App |
 
 **Umfang:** Rohliste mit ca. 2000 Einträgen pro Sprache aus der Häufigkeitsquelle, etwa Niveau A1–A2; angereichert wird in Stufen, im MVP das Startpaket mit ca. 300 Wörtern (Q4).
 
@@ -128,6 +129,7 @@ Die Paketgrößen sind Richtwerte, keine harten Grenzen.
 | Kelly-Liste | ja | Quellenangabe; bei CC BY-SA 3.0 Weitergabe unter gleicher Lizenz |
 | ELELex | ja, nicht kommerziell | Quellenangabe, abgeleitetes Lexikon unter CC BY-NC-SA 4.0 |
 | LLM-Ausgaben | ja | keine |
+| Jehle-Verbdatenbank (Q6) | nicht vorgesehen | nur Prüfung im Werkzeug; bei Weitergabe Quellenangabe und CC BY-NC-SA 3.0 |
 
 **Begründung:** Die Lizenzen würden das öffentliche Repo erlauben. Der Entwickler hat sich trotzdem für die private Ablage entschieden. So veröffentlicht das Repo keine Daten, und eine spätere Änderung der Quellen oder Lizenzen betrifft keine bereits öffentlichen Daten in der Git-Historie.
 
@@ -149,6 +151,20 @@ Begründung:
 
 Den Ablauf zum Aktualisieren und Wiederherstellen beschreibt `tools/lexicon/README.md`, Abschnitt „Sicherung“.
 
+### Q6 – Abgleich der Verbformen: Jehle-Verbdatenbank
+
+**Entscheidung (doc-11 G15.2, SG-58):** Die Formtabellen der spanischen Verben, die das Werkzeug aus Regeln und der Anreicherung erzeugt, werden mit der Verbdatenbank von Fred Jehle abgeglichen (Regel P13, doc-7 F10). Abweichungen sind Warnungen, der Entwickler entscheidet. Verben, die dort fehlen, kommen in die Stichprobe.
+
+**Gewählte Aufbereitung:** das GitHub-Repository `ghidinelli/fred-jehle-spanish-verbs` von Brian Ghidinelli, Datei `jehle_verb_database.csv` (rund 600 Verben mit Indikativ, Subjunktiv, Imperativ, Gerundium und Partizip). Die Datei ist auf einen Commit festgelegt und mit Prüfsumme in `tools/lexicon/lexicon_tools/sources.py` hinterlegt.
+
+**Lizenz (geprüft am 18.12.2026 anhand der Lizenzdatei `license.txt` des Repositorys):** „This work is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 3.0 Unported License.“ Laut derselben Datei hat Brian Ghidinelli die Datenbank mit Erlaubnis von Fred Jehle zusammengestellt. CC BY-NC-SA 3.0 erlaubt den privaten, nicht kommerziellen Einsatz; bei Weitergabe sind Quelle zu nennen und dieselbe Lizenz zu verwenden. Das sind dieselben Bedingungen wie bei ELELex (Q2).
+
+**Nutzung:** nur zur Prüfung im Werkzeug unter `tools/lexicon/`. Die Datei liegt in der privaten Ablage (`sources/`, Q5) und wird mit ihr gesichert. Ihre Daten gehen weder in die App noch ins Repository; der Bericht des Abgleichs bleibt ebenfalls privat. Formen übernimmt das Werkzeug nicht aus ihr (doc-11 G15.2, Begründung dort).
+
+**Quellenangabe:** Fred Jehle's Conjugated Spanish Verb Database, zusammengestellt von Brian Ghidinelli. Quelle: <https://github.com/ghidinelli/fred-jehle-spanish-verbs>, Beschreibung: <http://www.ghidinelli.com/free-spanish-conjugated-verb-database>
+
+**Verworfen:** verbecc (Code unter LGPL-3.0), weil die Lizenz seiner spanischen Daten nicht geklärt ist (doc-11 G15.2).
+
 ## Verworfene Quellen
 
 | Quelle | Lizenz | Grund für die Ablehnung |
@@ -166,6 +182,7 @@ Den Ablauf zum Aktualisieren und Wiederherstellen beschreibt `tools/lexicon/READ
 - ELELex: <https://cental.uclouvain.be/cefrlex/elelex/download/>
 - SVALex: <https://cental.uclouvain.be/cefrlex/svalex/download/>
 - Tatoeba: <https://tatoeba.org/en/downloads>
+- Jehle-Verbdatenbank: <https://github.com/ghidinelli/fred-jehle-spanish-verbs> (Lizenzdatei `license.txt`)
 - FrequencyWords: <https://github.com/hermitdave/FrequencyWords>
 - Leipzig Corpora Collection: <https://wortschatz.uni-leipzig.de/en/usage>
 - Instituto Cervantes, Impressum: <https://cervantes.org/es/aviso-legal>

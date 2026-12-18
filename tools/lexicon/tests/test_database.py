@@ -16,7 +16,7 @@ from contextlib import closing
 from pathlib import Path
 
 import build_db
-from lexicon_tools import database
+from lexicon_tools import database, grammar
 from lexicon_tools.grammar import GrammarInput
 from lexicon_tools.model import BuildError
 
@@ -51,7 +51,7 @@ def entry(entry_id: str, status: str = "enriched", **fields) -> dict:
 def labelled_entry(entry_id: str) -> dict:
     """An enriched Spanish verb with units and inflection, as the repository catalog requires."""
     example = {"text": "Yo [[hablo]].", "translation": "Ich spreche.", "units": ["es.satz.aussage", "es.praes.ar"]}
-    return entry(entry_id, inflection={"paradigm": "ar"}, examples=[example])
+    return entry(entry_id, lemma="hablar", inflection={"paradigm": "ar"}, examples=[example])
 
 
 def document(*entries: dict, language: str = "es") -> dict:
@@ -168,14 +168,17 @@ class TestLexiconTest(TempDirTest):
         documents, grammar_input = test_input()
         errors, warnings = database.check(documents, grammar=grammar_input)
         self.assertEqual(errors, [])
-        # The Swedish file has no sources on purpose (SG-32 shows that case), one card is a draft.
+        # The Swedish file has no sources on purpose (SG-32 shows that case), one card is a draft,
+        # and the cross-check of the labels leaves warnings for the manual sample (SG-58).
         self.assertEqual(
-            warnings,
+            warnings[:2],
             [
                 "[sv] P9: entries from a source but no 'sources'",
                 "[es grammar] P15: card of es.verb.ser is not reviewed, unit left out of the app file",
             ],
         )
+        self.assertEqual(len(warnings), 3)
+        self.assertRegex(warnings[2], r"^\[es labels\] P11: \d+ warnings for the manual sample")
 
     def test_the_test_lexicon_covers_every_ladder_and_form_tables(self):
         documents, grammar_input = test_input()
@@ -183,8 +186,11 @@ class TestLexiconTest(TempDirTest):
         units = grammar_input.grammars["es"]["units"]
         self.assertEqual({catalog[u["unit"]]["ladder"] for u in units}, {"form", "contrast", "syntax", "agreement"})
         self.assertEqual({u["card"]["status"] for u in units}, {"draft", "reviewed"})
-        tables = grammar_input.form_tables["es"]["entries"]
-        poses = {e["id"]: e.get("pos") for e in documents[0]["entries"]}
+        spanish = next(d for d in documents if d["language"] == "es")
+        tables, errors, _ = grammar.generate_form_tables(spanish)
+        self.assertEqual(errors, [])
+        tables = tables["entries"]
+        poses = {e["id"]: e.get("pos") for e in spanish["entries"]}
         self.assertEqual({poses[i] for i in tables}, {"verb", "noun", "adjective"})
         self.assertNotIn("sv", grammar_input.catalogs, "Swedish has no units (SG-57)")
 
@@ -376,7 +382,7 @@ class CommandLineTest(TempDirTest):
         code, out, _ = self.run_main("--data-dir", str(self.dir), "--version", "1")
 
         self.assertEqual(code, 0)
-        self.assertIn("[es] grammar units: 1, unit sentences: 0, form tables: 0", out)
+        self.assertIn("[es] grammar units: 1, unit sentences: 0, form tables: 1", out)
         asset = self.dir / "app-assets" / "lexicon" / "lexicon.db"
         self.assertEqual(self.query("SELECT id, position FROM grammar_unit", asset), [("es.praes.ar", 4)])
 

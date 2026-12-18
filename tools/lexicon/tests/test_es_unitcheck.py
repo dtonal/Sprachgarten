@@ -1,0 +1,156 @@
+"""Tests for the cross-check of the unit labels, rule P11 (SG-58, doc-11 G12)."""
+
+from __future__ import annotations
+
+import json
+import unittest
+from pathlib import Path
+
+from lexicon_tools import es_forms, es_unitcheck
+from lexicon_tools.es_unitcheck import Catalog, allowed_units, build_lexicon, check_document, check_sentence
+
+CATALOG_FILE = Path(__file__).resolve().parents[1] / "grammar" / "es.catalog.json"
+BASE = "es.satz.aussage"
+
+
+def word(entry_id: str, lemma: str, pos: str, status: str = "enriched", **inflection) -> dict:
+    result = {"id": entry_id, "status": status, "kind": "word", "lemma": lemma, "pos": pos}
+    if inflection:
+        result["inflection"] = inflection
+    return result
+
+
+ENTRIES = [
+    word("es-000001", "hablar", "verb", paradigm="ar"),
+    word("es-000002", "casa", "noun", paradigm="noun"),
+    word("es-000003", "comer", "verb", paradigm="er"),
+    word("es-000004", "rojo", "adjective", paradigm="adjective"),
+    word("es-000005", "vivir", "verb", "raw"),
+    {"id": "es-000006", "status": "enriched", "kind": "phrase", "lemma": "por favor", "pos": "phrase"},
+]
+
+
+def tables_of(entries: list[dict]) -> dict[str, dict]:
+    return {e["id"]: es_forms.generate(e).as_json() for e in entries if e.get("inflection")}
+
+
+class SentenceTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.catalog = Catalog.of(json.loads(CATALOG_FILE.read_text(encoding="utf-8")))
+        cls.lexicon = build_lexicon({"entries": ENTRIES}, tables_of(ENTRIES))
+
+    def check(self, text: str, *labels: str) -> tuple[list[str], list[str]]:
+        return check_sentence(text, list(labels), self.lexicon, self.catalog)
+
+    def test_a_correct_label_passes(self):
+        self.assertEqual(self.check("Yo [[hablo]].", BASE, "es.praes.ar"), ([], []))
+        self.assertEqual(self.check("¿[[Hablas]]?", "es.frage.janein", "es.praes.ar"), ([], []))
+        self.assertEqual(self.check("Las casas.", "es.nomen.plural"), ([], []))
+
+    def test_a_strict_unit_recognised_but_not_labelled_is_an_error(self):
+        self.assertEqual(
+            self.check("Yo [[hablo]].", BASE),
+            (["P11: es.praes.ar recognised at 'hablo', but not labelled"], []),
+        )
+        errors, _ = self.check("No [[hablo]].", BASE, "es.praes.ar")
+        self.assertEqual(errors, ["P11: es.neg.no recognised at 'no hablo', but not labelled"])
+        errors, _ = self.check("Hablo con usted.", "es.praes.ar")
+        self.assertEqual(errors, ["P11: es.pron.usted recognised at 'usted', but not labelled"])
+
+    def test_a_strict_unit_labelled_but_not_recognised_is_an_error(self):
+        self.assertEqual(
+            self.check("Yo [[como]].", BASE, "es.praes.ar"),
+            (["P11: es.praes.ar is labelled, but not recognised"], []),
+        )
+
+    def test_hint_units_give_warnings_only(self):
+        self.assertEqual(
+            self.check("La casa es roja.", "es.nomen.genus-artikel", "es.verb.ser"),
+            ([], ["P11: es.adj.kongruenz recognised at 'roja', but not labelled"]),
+        )
+
+    def test_a_unit_counts_as_labelled_through_a_labelled_unit_that_needs_it(self):
+        # es.futur.ir-a needs es.verb.ir (doc-11 G11.1), so 'voy' needs no label of its own.
+        self.assertEqual(self.check("Voy a hablar.", "es.futur.ir-a"), ([], []))
+        errors, _ = self.check("Voy a hablar.", "es.praes.ar")
+        self.assertIn("P11: es.futur.ir-a recognised at 'Voy a hablar', but not labelled", errors)
+        self.assertIn("P11: es.praes.ar is labelled, but not recognised", errors)
+
+    def test_fixed_phrases_are_left_out(self):
+        self.assertEqual(self.check("Por favor.", BASE), ([], []))
+
+    def test_raw_entries_and_built_in_verbs_are_recognised(self):
+        self.assertEqual(self.check("Yo vivo.", "es.praes.er-ir"), ([], []))
+        self.assertEqual(self.check("La casa es roja.", "es.nomen.genus-artikel", "es.verb.ser", "es.adj.kongruenz"), ([], []))
+
+    def test_words_without_table_turn_missing_recognition_into_a_warning(self):
+        self.assertEqual(
+            self.check("Yo trabajo.", "es.praes.ar"),
+            (
+                [],
+                [
+                    "P11: es.praes.ar is labelled, but not recognised (words without form table: trabajo)",
+                    "P11: words without form table or entry, maybe verbs: trabajo",
+                ],
+            ),
+        )
+
+    def test_la_before_a_verb_is_only_possible_evidence(self):
+        # 'la' may be the article or the object pronoun: no error for the strict article unit.
+        self.assertEqual(
+            self.check("La como.", "es.praes.er-ir"),
+            ([], ["P11: es.pron.direkt recognised at 'La como', but not labelled"]),
+        )
+
+    def test_strictness(self):
+        self.assertTrue(self.catalog.strict("es.praes.stamm-ie"))
+        self.assertTrue(self.catalog.strict("es.nomen.plural"))
+        self.assertFalse(self.catalog.strict("es.adj.kongruenz"))
+        self.assertFalse(self.catalog.strict("es.indef.perf-kontrast"), "contrast units are hints")
+
+
+class HelperTest(unittest.TestCase):
+    def test_enclitics_infinitives_and_gerunds(self):
+        self.assertEqual(es_unitcheck.strip_enclitics("comprármelo"), "comprar")
+        self.assertEqual(es_unitcheck.strip_enclitics("diciéndolo"), "diciendo")
+        self.assertEqual(es_unitcheck.strip_enclitics("dámelo"), "damelo", "imperatives are matched by the table")
+        self.assertTrue(es_unitcheck.infinitive_like("levantarse"))
+        self.assertFalse(es_unitcheck.infinitive_like("por"))
+        self.assertTrue(es_unitcheck.gerund_like("comiendo"))
+
+    def test_allowed_units(self):
+        catalog = Catalog.of(json.loads(CATALOG_FILE.read_text(encoding="utf-8")))
+        self.assertEqual(allowed_units("es.praes.ar", catalog, earlier=False), {"es.praes.ar", BASE})
+        self.assertEqual(
+            allowed_units("es.neg.no", catalog, earlier=True),
+            {"es.neg.no", BASE, "es.nomen.genus-artikel", "es.verb.ser", "es.praes.ar"},
+        )
+
+
+class DocumentTest(unittest.TestCase):
+    def test_messages_name_the_place_and_units_beyond_the_progression_warn(self):
+        catalog = json.loads(CATALOG_FILE.read_text(encoding="utf-8"))
+        entries = [
+            {**ENTRIES[0], "examples": [{"text": "Yo [[hablo]].", "translation": "-", "units": [BASE]}]},
+            *ENTRIES[1:],
+        ]
+        sentence = {"text": "No [[hablo]] con usted.", "units": ["es.neg.no", "es.praes.ar", "es.pron.usted"]}
+        grammar_file = {"units": [{"unit": "es.neg.no", "card": {"examples": []}, "sentences": [sentence]}]}
+
+        errors, warnings = check_document({"entries": entries}, grammar_file, catalog, tables_of(entries))
+
+        self.assertEqual(
+            errors, ["es-000001 example 0: P11: es.praes.ar recognised at 'hablo', but not labelled | Yo [[hablo]]."]
+        )
+        self.assertEqual(
+            warnings,
+            [
+                "es.neg.no sentence 0: needs ['es.pron.usted'], beyond earlier units and prerequisites (doc-11 G10)"
+                " | No [[hablo]] con usted."
+            ],
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
