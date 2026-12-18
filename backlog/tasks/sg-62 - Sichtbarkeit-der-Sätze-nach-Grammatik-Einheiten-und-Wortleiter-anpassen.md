@@ -1,10 +1,11 @@
 ---
 id: SG-62
 title: Sichtbarkeit der Sätze nach Grammatik-Einheiten und Wortleiter anpassen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-18T07:04:32Z'
-updated_date: '2026-12-18T12:33:38Z'
+updated_date: '2026-12-18T16:37:48Z'
 labels:
   - lernlogik
 milestone: m-2
@@ -47,3 +48,14 @@ Grundvorrat (SG-66, doc-11 G10.3, G11.2): In den Übungen und im Check einer Ein
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Grundvorrat in die Lexikon-DB: Spalte `core` in `grammar_unit` (aus `coreUnits` des Katalogs), Schemaversion der Lexikon-DB erhöhen, `build_db.py` und Testlexikon im selben PR anpassen; `GrammarUnit.core` im Modell. So kommt der Grundvorrat aus dem Katalog, nicht hart aus Kern oder Sprachmodul.
+2. Zentrale Sichtbarkeitsregel in `core.learner` (`SentenceVisibility`): Satz sichtbar, wenn alle Einheiten seiner Liste freigeschaltet und bekannt sind; leere Liste nur für Sprachen ohne Katalog sichtbar. Ausnahmen als Parameter: geprüfte Einheit im Check, Grundvorrat nur für eigene Sätze der geübten Einheit. Unit-Tests inkl. unbekannter Einheiten-IDs.
+3. Wortleiter: `ExerciseRules` wählt Lückensätze nur aus sichtbaren Sätzen. Stufe 4 ohne sichtbaren Satz: Ersatzübung aus Stufe 3 (Recall), bewertet und protokolliert als Stufe 4; Endstufe bleibt unverändert. Endstufe der Verben (Stufe 3 außer mit Infinitiv-Satz) prüfen und testen.
+4. Lückensatz: Formtabelle des Worts an `gradeGap` übergeben, damit `OTHER_FORM_OF_WORD` (G14.4) in der App greift.
+5. Verdrahtung in Training: freigeschaltete Einheiten aus der Lerner-DB und Formtabellen laden, an `ExerciseBuilder` geben.
+6. Prüfen: Build, Unit-Tests, spotless, lint; im Emulator mit dem Testlexikon: ohne freigeschaltete Einheit kein Satz, Wort auf Stufe 4 bekommt die Ersatzübung. CHANGELOG ergänzen.
+<!-- SECTION:PLAN:END -->
