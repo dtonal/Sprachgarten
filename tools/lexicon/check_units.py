@@ -10,9 +10,9 @@ For every language with a grammar catalog and form rules (currently es) the scri
 - cross-checks the labels of all sentences: lexicon examples, card examples and sentences per
   unit (P11, errors for strict units, warnings for the manual sample),
 - compares the verb tables with Fred Jehle's verb database (P13, warnings) and lists the verbs it
-  lacks,
-- counts the sentences per unit and the share usable along the progression (doc-11 G5). The database is <folder>/sources/jehle_verb_database.csv (fetch_sources.py); with
-  --test-lexicon only if --jehle names it.
+  lacks. The database is <folder>/sources/jehle_verb_database.csv (fetch_sources.py); with
+  --test-lexicon only if --jehle names it,
+- counts the sentences per unit and the share usable along the progression (doc-11 G5).
 
 With --data-dir the report goes to <folder>/lexicon/<language>.units-report.txt; it quotes the
 sentences and therefore stays in the private storage (doc-6 Q5). --forms-out writes the generated

@@ -416,7 +416,7 @@ def cmd_status(work: Work, args) -> int:
     todo = sum(1 for e in document["entries"] if label.needs_labels(e))
     if document["formatVersion"] >= 2 and (batch.CATALOG_DIR / f"{work.language}.catalog.json").is_file():
         print(f"enriched entries without units or inflection: {todo}")
-    cost =sum(b.get("estimatedCost", 0) for b in work.batches())
+    cost = sum(b.get("estimatedCost", 0) for b in work.batches())
     print(f"estimated cost so far: {cost:.2f} USD")
     print(", ".join(f"{name}: {count}" for name, count in enrich.progress(document).items()))
     return 0
