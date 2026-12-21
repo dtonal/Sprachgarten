@@ -1,0 +1,56 @@
+---
+id: SG-80
+title: Bereich „Lesen“ mit Mini-Geschichte und Verständnisfragen
+status: To Do
+assignee: []
+created_date: '2026-12-21T19:18:16Z'
+labels:
+  - ki
+  - ui
+milestone: m-2
+dependencies:
+  - SG-78
+documentation:
+  - >-
+    backlog/docs/konzept/doc-12 -
+    Sprachgarten-–-Regeln-für-KI-generierte-Inhalte.md
+priority: high
+type: feature
+ordinal: 69000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Umsetzung von doc-12 I3, I8.3 und I11.2 (SG-41): Ein eigener Bereich „Lesen“ außerhalb der Sitzung erzeugt auf Wunsch eine Mini-Geschichte aus dem eigenen Wortschatz, mit Antippen zum Nachschlagen, Übersetzung je Satz, Vorlesen und Verständnisfragen. Die Geschichte ändert keinen Lernstand.
+
+Umfang:
+- Einstieg über den Startbildschirm; „Neue Geschichte“ mit Wartehinweis und Abbrechen, ein automatischer Neuversuch bei durchgefallener Prüfung (I3.1); deaktiviert mit Grund ohne Key, ohne Netz oder bei Tageslimit (I9).
+- Zielwörter nach I3.2 (core.session), Eingabedaten nach I5, Prüfung nach I7 aus SG-77.
+- Antippen: Angaben aus dem Lexikon, sonst aus dem Glossar mit Hinweis „Erklärung von der KI“; Übersetzung je Satz; Vorlesen über core.audio (I3.3).
+- Verständnisfragen: 2–3 Auswahlfragen, ohne Wirkung auf Lernstand (I3.4).
+- Archiv der letzten 20 Geschichten in der Inhalts-DB, offline lesbar (I3.5); „Geschichte melden“ (I8.3).
+- Lesedaten in der Lerner-DB (I11.2), echte Migration.
+- Texte nur über strings.xml; CHANGELOG.md ergänzen.
+
+UI-Änderung: im Emulator mit dem Fake prüfen.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 „Lesen“ erzeugt auf Wunsch eine geprüfte Geschichte nach doc-12 I3.1/I3.2 und ist ohne Key, Netz oder bei Tageslimit mit Grund deaktiviert
+- [ ] #2 Antippen, Übersetzung je Satz und Vorlesen funktionieren nach I3.3; Angaben aus dem Lexikon haben Vorrang vor dem Glossar
+- [ ] #3 Verständnisfragen werden angezeigt und ausgewertet, ohne Lernstand und FSRS zu ändern (I3.4)
+- [ ] #4 Die letzten 20 Geschichten bleiben offline lesbar; gemeldete verschwinden (I3.5, I8.3)
+- [ ] #5 Lesedaten stehen in der Lerner-DB (I11.2, echte Migration); die Oberfläche ist im Emulator mit dem Fake geprüft
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 `./gradlew assembleDebug` baut fehlerfrei
+- [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
+- [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
+- [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
+- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
+<!-- DOD:END -->
