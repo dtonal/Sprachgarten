@@ -109,7 +109,7 @@ Danach, Reihenfolge noch offen:
 
 **Folgen:**
 
-- Mit dem ersten KI-Feature steht die vertagte Entscheidung doc-3 E16 an (Anbindung, Anbieter, Schlüsselverwaltung): SG-40. Die Regeln für die Inhalte (Arten, Zeitpunkt, Prüfung, Rückfall ohne Netz) legt SG-41 fest, aufbauend auf dem Muster aus doc-4 R14.
+- Mit dem ersten KI-Feature stand die vertagte Entscheidung doc-3 E16 an (Anbindung, Anbieter, Schlüsselverwaltung): entschieden am 21.12.2026 in SG-40, umgesetzt mit SG-74. Die Regeln für die Inhalte (Arten, Zeitpunkt, Prüfung, Rückfall ohne Netz) legt SG-41 fest, aufbauend auf dem Muster aus doc-4 R14.
 - Das Training bleibt ohne Netz vollständig nutzbar. KI-Inhalte ergänzen die Übungen aus dem Lexikon, sie ersetzen sie nicht.
 - Für das MVP selbst ändert sich nichts: weiterhin ohne Internet-Berechtigung und ohne KI zur Laufzeit.
 - Die Architektur bleibt mehrsprachig (Abschnitt 7). SG-33 (Schwedisch) bleibt im Backlog, mit niedriger Priorität.

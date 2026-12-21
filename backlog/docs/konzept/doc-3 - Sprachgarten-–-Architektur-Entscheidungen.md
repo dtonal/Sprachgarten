@@ -190,7 +190,7 @@ Der Status „unbekannt“ wird nicht gespeichert: Ein Eintrag ohne Lernstand is
 **Entscheidung:**
 
 - **MVP:** eingebaute Android-Sprachausgabe (System-TTS, offline).
-- **Nach dem MVP (Zielbild):** Cloud-Sprachausgabe zur Laufzeit. Wie der Cloud-Dienst angebunden wird, folgt E16.
+- **Nach dem MVP (Zielbild):** Cloud-Sprachausgabe zur Laufzeit. Wie der Cloud-Dienst angebunden wird und wo sein Key liegt, wird mit dem Umstieg entschieden; E16 regelt nur die KI-Funktionen, ihr Weg (Key je Gerät hinter einer eigenen Schnittstelle) ist dafür eine naheliegende Vorlage.
 - Beides steckt hinter einer gemeinsamen Schnittstelle in `core.audio`, sodass der Umstieg den Rest der App nicht berührt.
 
 **Begründung:** System-TTS kostet nichts, braucht keine Aufbereitung und funktioniert offline – ideal für das MVP. Für später ist Cloud-TTS zur Laufzeit vorgegeben statt vorab erzeugter Audiodateien, weil sie auch Texte abdeckt, die die App erst zur Laufzeit erzeugt (Mini-Geschichten, Gespräche), die APK klein hält und keine Neuerzeugung bei Lexikon-Änderungen braucht.
