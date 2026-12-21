@@ -1,10 +1,11 @@
 ---
 id: SG-41
 title: Regeln für KI-generierte Inhalte festlegen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-05T19:39:43Z'
-updated_date: '2026-12-18T07:04:57Z'
+updated_date: '2026-12-21T18:55:43Z'
 labels:
   - konzept
   - ki
@@ -62,6 +63,16 @@ Anbindung, Anbieter, Kosten und Schlüsselverwaltung klärt SG-40 (E16); beide k
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Ist-Stand sammeln: doc-2 (5, 8), doc-3 E16/E18, doc-4 R6/R12/R14, doc-8, doc-11 G6/G11/G12/G14; Code in core.session, core.learner und Lexikon-DB kurz sichten (was ein Erzeugungsauftrag an Daten bekommen kann).
+2. Offene Fragen mit dem Entwickler entscheiden: Inhaltsarten, Zeitpunkt und Gültigkeit, Eingabedaten und Ausgabeformat, Prüfung in der App (auch: G12-Gegenprüfung zur Laufzeit im Sprachmodul?) und Melden, Rückfall, Einbau in Sitzung/Zeitbudget/Lernstand/FSRS, Antwortprotokoll.
+3. Neues Konzeptdokument mit den Regeln schreiben; Verweise in doc-2, doc-3, doc-4, doc-8 und doc-11 nachziehen.
+4. Umsetzungs-Tasks im Meilenstein m-2 auf main anlegen, Abhängigkeiten zu SG-74 und SG-53 setzen.
+5. Abschluss, Review durch projektmanager, PR.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
