@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-18T07:04:24Z'
-updated_date: '2026-12-21T12:41:43Z'
+updated_date: '2026-12-21T13:58:38Z'
 labels:
   - lexikon
   - daten
@@ -71,4 +71,6 @@ Schritt 2 bis 4 (AC #1): Arbeitsanweisungen tools/lexicon/units/anweisung.md (He
 Probelauf 21.12.2026 (4 Einheiten, eine je Leiter: es.praes.ar, es.adj.kongruenz, es.neg.no, es.indef.perf-kontrast; 0,73 USD geschätzt): Inhalte gut (Regeln verständlich, Sätze natürlich, Verteilung nach Anweisung, ehrliche Berichte). Fehler nur durch español als Sprachname (Gegenprüfung wertet es als Adjektiv/Nomen ohne Artikel), 4 Stellen von Hand ersetzt. Nachgezogen: Anweisung verbietet Sprachnamen ohne Artikel; Carlos aus den Namen gestrichen (Gegenprüfung liest car + los als Infinitiv mit Pronomen), in den Probe-Ergebnissen durch Pablo ersetzt; automatische Prüfung blendet Lücken-Warnungen aus, die nur Namen und Orte der Liste betreffen, und die Warnung zur Kontrast-Einheit selbst (keine eigene Erkennung, doc-11 G12). Danach: 0 Fehler, 2 Warnungen (a vor Ortsnamen als möglicher a-personal-Hinweis). Für die zweite Prüfrunde offen: Regel zu Adjektiven auf Konsonant bei español/española (es.adj.kongruenz).
 
 Hauptlauf 21.12.2026: Herstellung 46 Einheiten (9,33 USD geschätzt), 4 davon am Ausgabelimit gescheitert (es.praep.a-personal, es.pron.stellung, es.satz.inhalt, es.satz.kausal-temporal: 32.000 Tokens fast ganz für das Nachdenken), Prüfrunde 46 Einheiten (3,64 USD), bisher 13,70 USD. Nach der Prüfrunde 22 Fehler in 8 Einheiten, davon die meisten Fehlalarme. Entscheidung des Entwicklers: Variante a, in den Sätzen einer Einheit ist das eigene Muster in einer festen Wendung (tener que, hay que) nur eine Warnung (doc-11 G11.3). Gegenprüfung ergänzt: Infinitive mit drei Buchstaben über die Verb-Lemmata, no vor hay sicher, no vor fester Wendung möglich. Von Hand korrigiert (vermerkt in den notes.md der Einheiten): es.imperativ.usted (stamm-ie ergänzt), es.satz.relativ (mi amigo), es.verb.hay (hay un coche), es.verb.ir (al: Kartenbeispiel ersetzt, Artikel-Einheit ergänzt), es.verb.ser-estar-adj (Kartenbeispiel sola statt abierto). Automatische Prüfung: Kontrast bei ser/estar aus zwei Verben erlaubt, a vor Orten der Liste ausgeblendet; UNIT_MAX_TOKENS 64000. Danach alle 46 Einheiten 0 Fehler, 149 Warnungen (vor allem Hinweis-Einheiten, Imperative mit Pronomen, Zustandsadjektive außerhalb des Startpakets für es.verb.ser-estar-adj).
+
+Nachlauf 21.12.2026: die 4 am Ausgabelimit gescheiterten Einheiten mit UNIT_MAX_TOKENS 64000 neu hergestellt (1,26 USD) und geprüft (0,34 USD, 3 Korrekturen), 0 Fehler. Alle 50 Einheiten per merge in grammar/es.json übernommen, alle Karten draft. check_units.py über das ganze Lexikon: 0 Fehler. Gesamtkosten geschätzt 15,30 USD. Sicherung sprachgarten-lexikon-2026-12-21.zip (SHA-256 549669d7…) in Drive hochgeladen, Größe geprüft. Offen: Durchsicht der Karten durch den Entwickler (AC #3), danach erneute Sicherung.
 <!-- SECTION:NOTES:END -->
