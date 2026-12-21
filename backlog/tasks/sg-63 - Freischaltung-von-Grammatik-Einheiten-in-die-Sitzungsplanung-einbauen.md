@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@codex'
 created_date: '2026-12-18T07:04:36Z'
-updated_date: '2026-12-21T10:43:42Z'
+updated_date: '2026-12-21T10:44:36Z'
 labels:
   - lernlogik
 milestone: m-2
@@ -92,6 +92,38 @@ Hinweise:
 REVIEW-ERGEBNIS: BLOCKIERT
 
 Nachbesserung zum ersten Review: TrainingSession führt reguläre Freischaltungen getrennt von bestandenen Checks. Beim Nachrücken werden beide für sichtbare Formen und Sätze berücksichtigt, nur bestandene Checks ergänzen die angekommenen Voraussetzungen. Regressionstest mit zwei Einführungskarten und anschließendem Nachrücken sowie alle vier Gradle-Prüfungen grün.
+
+### Review SG-63 (Projektmanager, 2026-12-21)
+
+Geprüft: sg-63-grammatik-planung, Stand 878a264
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | ok |
+
+Blockierend:
+
+keine
+
+Hinweise:
+- K2, K7, K13: Der frühere Blocker ist behoben. `TrainingSession` erfasst regulär eingeführte Einheiten getrennt von bestandenen Checks. `UnitPlanning.candidates` berücksichtigt beide für die Sichtbarkeit. Für angekommene Voraussetzungen zählen weiterhin nur bereits angekommene Einheiten und bestandene Checks. Der neue Regressionstest prüft beide Bedingungen gemeinsam.
+- K4: Build, 487 JVM-Tests, Spotless und Lint sind für den korrigierten Stand grün. Die unveränderten Hook- und Lexikon-Suiten waren zuvor grün.
+- K6: Die additive Room-Migration von Schema 3 auf 4 erhält die bestehenden Sitzungsdaten und setzt die drei neuen Zähler für frühere Sitzungen auf null.
+- K12: Vor PR geprüft. Wegen der Änderung unter `app/schemas/` bleibt der PR ohne `low-risk`.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
