@@ -4,6 +4,7 @@ title: Bereich „Lesen“ mit Mini-Geschichte und Verständnisfragen
 status: To Do
 assignee: []
 created_date: '2026-12-21T19:18:16Z'
+updated_date: '2026-12-21T19:53:21Z'
 labels:
   - ki
   - ui
@@ -43,6 +44,7 @@ UI-Änderung: im Emulator mit dem Fake prüfen.
 - [ ] #3 Verständnisfragen werden angezeigt und ausgewertet, ohne Lernstand und FSRS zu ändern (I3.4)
 - [ ] #4 Die letzten 20 Geschichten bleiben offline lesbar; gemeldete verschwinden (I3.5, I8.3)
 - [ ] #5 Lesedaten stehen in der Lerner-DB (I11.2, echte Migration); die Oberfläche ist im Emulator mit dem Fake geprüft
+- [ ] #6 „Lesen“ schaltet sich nach doc-12 I3.6 frei und zeigt vorher den Fortschritt ohne Anfrage; bis 300 bekannte Wörter sind Geschichten kürzer (I3.2)
 <!-- AC:END -->
 
 ## Definition of Done
@@ -54,3 +56,9 @@ UI-Änderung: im Emulator mit dem Fake prüfen.
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-21 aus SG-41: Freischaltung von „Lesen“ nach doc-12 I3.6 (ab 150 bekannten Wörtern und den Präsens-Einheiten aus dem Sprachmodul, einmalig in der Lerner-DB gespeichert; vorher Fortschrittsanzeige ohne Anfrage) und kürzere Geschichten bis 300 bekannte Wörter (I3.2) gehören zum Umfang.
+<!-- SECTION:NOTES:END -->
