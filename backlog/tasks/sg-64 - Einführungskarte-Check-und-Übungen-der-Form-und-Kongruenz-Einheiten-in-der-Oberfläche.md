@@ -3,9 +3,11 @@ id: SG-64
 title: >-
   Einführungskarte, Check und Übungen der Form- und Kongruenz-Einheiten in der
   Oberfläche
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@codex'
 created_date: '2026-12-18T07:04:40Z'
+updated_date: '2026-12-21T18:13:51Z'
 labels:
   - lernlogik
   - ui
@@ -45,3 +47,9 @@ Oberfläche nach doc-11 G9 und G10 für die Leitern Form, Kontrast und Kongruenz
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. TrainingSession und UnitAnswerRecorder für Form, Kontrast und Kongruenz an die Trainingsansicht und Zusammenfassung anbinden. Satzbau bleibt SG-65. 2. Einführungskarte, beide Einstiege und Check nach G10 umsetzen und Freischaltungen über onIntroduction melden. 3. Formauswahl, Tippen und Satzlücken nach G9 mit Zellanzeigen des Sprachmoduls und Texten aus strings.xml ergänzen. Regel aus Übung, Fehleransicht und Übersicht erneut öffnen. 4. Übergänge und Worttraining mit Tests absichern, Gradle-Prüfungen ausführen, im Emulator mit echtem Lexikon prüfen, Screenshots unter captures/sg-64 sichern und CHANGELOG ergänzen.
+<!-- SECTION:PLAN:END -->
