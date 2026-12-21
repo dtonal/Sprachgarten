@@ -51,13 +51,21 @@ class MainActivity : ComponentActivity() {
                             startViewModel.refreshProgress()
                         }
                         BackHandler {
-                            if (training is TrainingUiState.Finished) close() else viewModel.end()
+                            if (training is TrainingUiState.Finished ||
+                                training is TrainingUiState.Rules
+                            ) {
+                                close()
+                            } else {
+                                viewModel.end()
+                            }
                         }
                         TrainingScreen(
                             state = training,
                             actions =
                                 TrainingActions(
                                     onChoose = viewModel::choose,
+                                    onIntroduce = viewModel::introduce,
+                                    onExample = viewModel::readExample,
                                     onKnownAlready = viewModel::knownAlready,
                                     onSubmit = viewModel::submit,
                                     onNext = viewModel::next,
@@ -102,6 +110,7 @@ class MainActivity : ComponentActivity() {
                                     onSetSoundOff = startViewModel::setSoundOff,
                                     onStartSession = { trainingViewModel.start(state.selectedBudgetMinutes) },
                                     onShowWords = { showWords = true },
+                                    onRules = trainingViewModel::showRules,
                                     onShowLicenses = { showLicenses = true },
                                 ),
                         )

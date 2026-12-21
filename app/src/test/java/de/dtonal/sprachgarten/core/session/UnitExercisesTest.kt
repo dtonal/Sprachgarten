@@ -1,0 +1,111 @@
+package de.dtonal.sprachgarten.core.session
+
+import de.dtonal.sprachgarten.core.model.EntryKind
+import de.dtonal.sprachgarten.core.model.FormCell
+import de.dtonal.sprachgarten.core.model.GrammarUnit
+import de.dtonal.sprachgarten.core.model.LexiconEntry
+import de.dtonal.sprachgarten.core.model.UnitLadder
+import de.dtonal.sprachgarten.core.model.UnitSentence
+import de.dtonal.sprachgarten.core.model.UnitType
+import de.dtonal.sprachgarten.lang.es.SpanishLanguageModule
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.random.Random
+
+class UnitExercisesTest {
+    private val unit = GrammarUnit("u", "es", "Agreement", UnitType.AGREEMENT, UnitLadder.AGREEMENT, "A1", 1)
+    private val entry = LexiconEntry("w", EntryKind.WORD, "rojo", null, 1, meanings = listOf("red"))
+    private val cells =
+        listOf("rojo", "rojos", "roja", "rojas").mapIndexed {
+            i,
+            text,
+            ->
+            FormCell("c$i", text, setOf("u"))
+        }
+    private val exercises = UnitExercises(listOf(unit), mapOf("w" to entry), mapOf("w" to cells), setOf("w"), Random(1))
+
+    private fun sentence(text: String) = UnitSentence(text, "Example", setOf("u"))
+
+    @Test
+    fun `agreement check offers sentence choice short phrase and a different gap`() {
+        val sentences =
+            listOf(sentence("Unas flores [[rojas]]."), sentence("Un libro [[rojo]]."), sentence("Una casa [[roja]]."))
+        val items = exercises.select(unit, emptySet(), sentences, emptyList(), 1..3, true)
+        assertEquals(3, items.size)
+        assertEquals(cells.map { it.form }.toSet(), items.first().options.toSet())
+        assertTrue(items[1].phrase!!.endsWith("_____."))
+        assertTrue(items[2].gap != items[0].gap)
+        assertTrue(items.all { it.form.agreement && it.form.entry == entry })
+    }
+
+    @Test
+    fun `shared endings do not imply a gender or mix up singular and plural`() {
+        val shared = listOf("joven", "jóvenes", "joven", "jóvenes").mapIndexed { i, text -> cells[i].copy(form = text) }
+        val word = entry.copy(lemma = "joven")
+        val picker = UnitExercises(listOf(unit), mapOf("w" to word), mapOf("w" to shared), setOf("w"))
+        val sentences = listOf(sentence("Mi madre es muy [[joven]]."))
+        val item = picker.select(unit, setOf("u"), sentences, emptyList(), 2..2, false).single()
+        assertEquals("madre es muy _____.", item.phrase)
+        assertEquals("joven", item.form.expectedForm)
+        assertEquals(null, item.form.expectedCell)
+    }
+
+    @Test
+    fun `gap hints do not reveal any normalized accepted answer`() {
+        val word = entry.copy(alternatives = listOf("colorado"))
+        val picker = UnitExercises(listOf(unit), mapOf("w" to word), mapOf("w" to cells), setOf("w"))
+
+        fun hint(
+            text: String,
+            others: List<String>,
+            stage: Int,
+        ): String? {
+            val sentences = listOf(sentence(text).copy(otherForms = others))
+            return picker
+                .select(
+                    unit,
+                    setOf("u"),
+                    sentences,
+                    emptyList(),
+                    stage..stage,
+                    false,
+                ).single()
+                .lemmaHint(SpanishLanguageModule)
+        }
+        for (stage in 2..3) {
+            assertEquals(null, hint("Un libro [[Rojo]].", emptyList(), stage))
+            assertEquals(null, hint("Libros [[rojos]].", listOf(" COLORADO! "), stage))
+            assertEquals("rojo", hint("Libros [[rojos]].", emptyList(), stage))
+        }
+    }
+
+    @Test
+    fun `contrast check excludes locked sentences and never reuses a failed item`() {
+        val contrast = unit.copy(ladder = UnitLadder.CONTRAST, type = UnitType.FORM)
+        val sentences =
+            listOf(
+                sentence("Hoy [[he hablado]].").copy(contrastForm = "hablé"),
+                sentence("Ayer [[hablé]].").copy(contrastForm = "he hablado"),
+                sentence("Ya [[hablé]].").copy(contrastForm = "he hablado", units = setOf("u", "locked")),
+            )
+        val items = exercises.select(contrast, emptySet(), sentences, emptyList(), 1..2, true)
+        assertEquals(2, items.size)
+        assertEquals(setOf("hablé", "he hablado"), items[0].options.toSet())
+        assertTrue(items[1].options.isEmpty())
+        assertEquals(setOf(0, 1), items.map { it.index }.toSet())
+        exercises.remember(contrast, items.first())
+        val next = exercises.select(contrast, setOf("u"), sentences, emptyList(), 1..1, false).single()
+        assertEquals(items.last().index, next.index)
+    }
+
+    @Test
+    fun `missing sentences fall back to typing while keeping the assessed stage`() {
+        val form = unit.copy(ladder = UnitLadder.FORM, type = UnitType.FORM)
+        val item = exercises.select(form, setOf("u"), emptyList(), emptyList(), 3..3, false).single()
+        assertEquals(3, item.stage)
+        assertTrue(item.options.isEmpty())
+        assertEquals(null, item.sentence)
+        assertTrue(exercises.select(form, emptySet(), emptyList(), emptyList(), 1..3, true).isEmpty())
+    }
+}

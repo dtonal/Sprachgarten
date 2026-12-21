@@ -8,6 +8,29 @@ import de.dtonal.sprachgarten.lang.api.LanguageModule
  * indefinite singular articles are accepted (doc-4 R6.4, R7.2).
  */
 object SpanishLanguageModule : LanguageModule {
+    private val cells =
+        mapOf(
+            "pres" to "Präsens",
+            "impf" to "Imperfecto",
+            "indef" to "Indefinido",
+            "perf" to "Perfekt",
+            "imp" to "Imperativ",
+            "ger" to "Gerundium",
+            "part" to "Partizip",
+            "m" to "männlich",
+            "f" to "weiblich",
+            "sg" to "Einzahl",
+            "pl" to "Mehrzahl",
+            "1sg" to "yo",
+            "2sg" to "tú",
+            "3sg" to "él / ella / usted",
+            "1pl" to "nosotros",
+            "2pl" to "vosotros",
+            "3pl" to "ellos / ellas / ustedes",
+        )
+
+    override fun cellLabel(cell: String): String = cell.split('.').asReversed().joinToString(" · ") { cells[it] ?: it }
+
     override val languageTag = "es-ES"
 
     override val recognizedArticles = setOf("el", "la", "los", "las", "un", "una", "unos", "unas")

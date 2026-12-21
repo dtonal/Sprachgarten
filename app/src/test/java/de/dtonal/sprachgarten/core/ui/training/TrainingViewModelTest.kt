@@ -10,6 +10,8 @@ import de.dtonal.sprachgarten.core.learner.Es
 import de.dtonal.sprachgarten.core.learner.ExerciseRules
 import de.dtonal.sprachgarten.core.learner.LadderPolicy
 import de.dtonal.sprachgarten.core.learner.LadderRules
+import de.dtonal.sprachgarten.core.learner.UnitAnswerGrader
+import de.dtonal.sprachgarten.core.learner.UnitAnswerRecorder
 import de.dtonal.sprachgarten.core.learner.UnitLadderPolicy
 import de.dtonal.sprachgarten.core.model.AnswerCategory
 import de.dtonal.sprachgarten.core.model.AnswerResult
@@ -22,8 +24,10 @@ import de.dtonal.sprachgarten.core.model.LexiconEntry
 import de.dtonal.sprachgarten.core.model.ListeningMode
 import de.dtonal.sprachgarten.core.model.NewWordDosage
 import de.dtonal.sprachgarten.core.model.SessionEndReason
+import de.dtonal.sprachgarten.core.model.UnitCard
 import de.dtonal.sprachgarten.core.model.UnitLadder
 import de.dtonal.sprachgarten.core.model.UnitProgress
+import de.dtonal.sprachgarten.core.model.UnitSentence
 import de.dtonal.sprachgarten.core.model.UnitType
 import de.dtonal.sprachgarten.core.session.ExerciseBuilder
 import de.dtonal.sprachgarten.core.session.ExerciseTask
@@ -88,6 +92,7 @@ internal class TrainingViewModelTest {
         entries: List<LexiconEntry> = Es.all,
         units: List<GrammarUnit> = emptyList(),
         forms: Map<String, List<FormCell>> = emptyMap(),
+        lexicon: FakeLexicon = FakeLexicon(entries, units = units, forms = forms),
     ) = TrainingViewModel(
         starter =
             SessionStarter(
@@ -95,7 +100,7 @@ internal class TrainingViewModelTest {
                 ladder = UnitLadderPolicy(LadderRules.DEFAULT, FsrsScheduler(random = { 0.5 })),
                 progressRepository = progress,
                 answerLog = FakeAnswerLog(progress),
-                lexicon = FakeLexicon(entries),
+                lexicon = lexicon,
                 dosageRepository = dosage,
                 sessionRepository = sessions,
                 controller = NewWordDosageController(sessionRules),
@@ -111,10 +116,14 @@ internal class TrainingViewModelTest {
                 DistractorPicker(ladderRules),
                 AnswerGrader(ladderRules),
             ),
+        unitRecorder = UnitAnswerRecorder(unitProgress, UnitLadderPolicy(ladderRules, scheduler), ladderRules),
+        unitGrader = UnitAnswerGrader(ladderRules),
+        unitPolicy = UnitLadderPolicy(ladderRules, scheduler),
+        answerLog = FakeAnswerLog(progress),
         recorder = AnswerRecorder(progress, LadderPolicy(ladderRules, scheduler), ladderRules),
         progress = progress,
         unitProgress = unitProgress,
-        lexicon = FakeLexicon(entries, units = units, forms = forms),
+        lexicon = lexicon,
         speech = speech,
         soundSetting = soundSetting,
         rules = sessionRules,
@@ -145,6 +154,112 @@ internal class TrainingViewModelTest {
                         ),
                 )
         }
+    }
+
+    private val TrainingViewModel.grammar get() = state.value as TrainingUiState.Grammar
+
+    private fun startUnit(): TrainingViewModel {
+        val unit = BASE_UNIT.copy(id = "es.forms", type = UnitType.FORM, ladder = UnitLadder.FORM)
+        val word = Es.trabajar
+        onlyDue(2, word)
+        val cells =
+            listOf("trabajo", "trabajas", "trabaja", "trabajamos").mapIndexed {
+                i,
+                text,
+                ->
+                FormCell("cell$i", text, setOf(unit.id))
+            }
+        val sentences = (1..5).map { UnitSentence("Texto $it [[trabajo]].", "Beispiel", setOf(unit.id)) }
+        val lexicon =
+            FakeLexicon(
+                listOf(word),
+                units = listOf(unit),
+                forms = mapOf(word.id to cells),
+                sentences =
+                    mapOf(unit.id to sentences),
+                cards = mapOf(unit.id to UnitCard(unit.id, "Rule")),
+            )
+        return viewModel(lexicon = lexicon).also { it.start(10) }
+    }
+
+    @Test
+    fun `check stores the unit only once all stages have passed and leaves the word untouched`() {
+        val vm = startUnit()
+        assertEquals(3, vm.grammar.checkSize)
+        vm.introduce(true)
+        val first = checkNotNull(vm.grammar.item)
+        assertEquals(4, first.options.distinct().size)
+        vm.choose(first.form.expectedForm)
+        vm.next()
+        val second = checkNotNull(vm.grammar.item)
+        assertTrue(second.form.expectedCell != first.form.expectedCell)
+        vm.submit(second.form.expectedForm)
+        vm.next()
+        assertTrue(unitProgress.stored.isEmpty())
+        val third = checkNotNull(vm.grammar.item)
+        assertTrue(third.gap!!.contains("_____"))
+        vm.submit(third.form.expectedForm)
+        assertTrue(
+            unitProgress.stored.values
+                .single()
+                .isSettled,
+        )
+        assertTrue(progress.log.isEmpty())
+        vm.end()
+        assertEquals(1, (vm.state.value as TrainingUiState.Finished).summary.knownUnits.size)
+        vm.close()
+        vm.showRules()
+        assertEquals(
+            "Rule",
+            (vm.state.value as TrainingUiState.Rules)
+                .cards
+                .single()
+                .second.rule,
+        )
+    }
+
+    @Test
+    fun `wrong check shows solution then rule and cannot unlock twice`() {
+        val vm = startUnit()
+        vm.introduce(true)
+        val first = checkNotNull(vm.grammar.item)
+        vm.choose(first.options.first { it != first.form.expectedForm })
+        assertEquals(
+            AnswerResult.WRONG,
+            vm.grammar.feedback
+                ?.grade
+                ?.result,
+        )
+        vm.next()
+        assertTrue(vm.grammar.review)
+        vm.introduce(false)
+        assertEquals(
+            1,
+            unitProgress.stored.values
+                .single()
+                .stage,
+        )
+        vm.next()
+        assertTrue(vm.state.value is TrainingUiState.Question)
+    }
+
+    @Test
+    fun `understood unlocks without grading`() {
+        val vm = startUnit()
+        vm.introduce(false)
+        assertEquals(
+            1,
+            unitProgress.stored.values
+                .single()
+                .stage,
+        )
+        assertEquals(
+            null,
+            unitProgress.stored.values
+                .single()
+                .card.lastReview,
+        )
+        assertTrue(vm.state.value is TrainingUiState.Question)
     }
 
     private val TrainingViewModel.question: TrainingUiState.Question

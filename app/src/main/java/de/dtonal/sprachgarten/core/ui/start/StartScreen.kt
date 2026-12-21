@@ -49,6 +49,7 @@ data class StartActions(
     val onStartSession: () -> Unit,
     val onShowWords: () -> Unit,
     val onShowLicenses: () -> Unit,
+    val onRules: () -> Unit = {},
 )
 
 /**
@@ -88,6 +89,7 @@ fun StartScreen(
                 )
             }
             ProgressCard(progress = state.progress, onShowWords = actions.onShowWords)
+            TextButton(onClick = actions.onRules) { Text(stringResource(R.string.grammar)) }
             BudgetChoice(
                 budgetsMinutes = state.budgetsMinutes,
                 selectedMinutes = state.selectedBudgetMinutes,

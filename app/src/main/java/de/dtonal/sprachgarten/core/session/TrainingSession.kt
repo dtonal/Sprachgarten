@@ -114,6 +114,14 @@ class TrainingSession(
         return exercise
     }
 
+    /** No unused material remains after a lexicon change or a failed check. */
+    fun skipUnavailableUnit() {
+        val exercise = checkNotNull(current)
+        require(exercise.unit != null)
+        answered += exercise.key
+        current = null
+    }
+
     /** Applies the [result] of the current exercise to the rest of the session (S4.4, S5). */
     fun onAnswer(result: AnswerResult) {
         val exercise = checkNotNull(current) { "No exercise to answer." }
