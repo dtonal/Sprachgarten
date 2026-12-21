@@ -179,6 +179,53 @@ class HelperTest(unittest.TestCase):
         self.assertEqual(basic_units("es.neg.no", without_core), {"es.neg.no", BASE})
 
 
+class Sg60GapsTest(unittest.TestCase):
+    """Gaps of the cross-check found while making the sentences per unit (SG-60)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.catalog = Catalog.of(json.loads(CATALOG_FILE.read_text(encoding="utf-8")))
+        entries = [
+            *ENTRIES,
+            {"id": "es-000009", "status": "enriched", "kind": "phrase", "lemma": "hay que", "pos": "phrase"},
+            {"id": "es-000010", "status": "enriched", "kind": "phrase", "lemma": "tener que", "pos": "phrase"},
+        ]
+        cls.lexicon = build_lexicon({"entries": entries}, tables_of(entries))
+
+    def check(self, text: str, *labels: str) -> tuple[list[str], list[str]]:
+        return check_sentence(text, [BASE, *labels], self.lexicon, self.catalog)
+
+    def test_a_short_infinitive_after_ir_a_is_recognised(self):
+        self.assertEqual(self.check("Va a [[ser]] difícil.", "es.futur.ir-a")[0], [])
+        errors, _ = self.check("Va a ser difícil.")
+        self.assertIn("P11: es.futur.ir-a recognised at 'Va a ser', but not labelled", errors)
+
+    def test_no_before_hay_is_a_negation(self):
+        self.assertEqual(self.check("No hay casa.", "es.neg.no", "es.verb.hay")[0], [])
+        self.assertIn("P11: es.neg.no recognised at 'no hay', but not labelled", self.check("No hay casa.", "es.verb.hay")[0])
+
+    def test_no_before_a_fixed_phrase_may_be_labelled(self):
+        self.assertEqual(self.check("No hay que [[hablar]].", "es.neg.no")[0], [])
+        self.assertIn("P11: es.neg.no recognised at 'no hay', but not labelled", self.check("No hay que hablar.")[0])
+        self.assertEqual(self.check("No tener que [[hablar]].", "es.neg.no")[0], [])
+        self.assertEqual(self.check("No tener que [[hablar]].")[0], [], "possible evidence only, never an error")
+
+    def test_the_own_unit_inside_a_fixed_phrase_is_only_a_warning(self):
+        sentence = labelled("Hay que [[hablar]].", "es.verb.tener-que")
+        self.assertIn("P11: es.verb.tener-que is labelled, but not recognised", self.check(sentence["text"], "es.verb.tener-que")[0])
+        item = {"unit": "es.verb.tener-que", "card": {"status": "reviewed", "examples": []}, "sentences": [sentence]}
+        errors, warnings = es_unitcheck.check_unit_item(item, self.lexicon, self.catalog)
+        self.assertFalse([e for e in errors if "tener-que is labelled" in e], errors)
+        self.assertIn(
+            "es.verb.tener-que sentence 0: P11: es.verb.tener-que is labelled, but not recognised"
+            " (inside a fixed phrase, doc-11 G11.3) | Hay que [[hablar]].",
+            warnings,
+        )
+        other = {"unit": "es.neg.no", "card": {"status": "reviewed", "examples": []}, "sentences": [sentence]}
+        errors, _ = es_unitcheck.check_unit_item(other, self.lexicon, self.catalog)
+        self.assertTrue([e for e in errors if "tener-que is labelled" in e], "only the own unit is spared")
+
+
 def labelled(text: str, *units: str) -> dict:
     return {"text": text, "translation": "-", "units": [BASE, *units]}
 

@@ -17,7 +17,7 @@ Diese Anweisung ist der Prompt für die zweite Prüfrunde (doc-11 G10.3 Punkt 3)
 6. **Markierung:** Steht in `[[…]]` die Stelle, die die Leiter verlangt (Tabelle „Markierung und Ablenker je Leiter“ der Herstellungs-Anweisung)? Bei Form und Kongruenz: genau eine der Formen der Einheit aus der Eingabe, mit den Ausnahmen der Herstellungs-Anweisung?
 7. **Lücke:** Führen Übersetzung und Grundform eindeutig zur markierten Form? Fehlen passende Formen in `otherForms`, oder steht dort eine, die nicht passt?
 8. **Kennzeichnung:** Nennt `units` die Einheit selbst, `es.satz.aussage` und jede Einheit, deren Muster im Satz vorkommt, und keine, die nicht vorkommt? Sind alle Einheiten erlaubt?
-9. **Kontrast:** Gehören `contrastForm` und markierte Form zum selben Wort und zur selben Person? Entscheidet ein Signal im Satz eindeutig für die markierte Form?
+9. **Kontrast:** Stehen `contrastForm` und markierte Form in derselben Person und gehören zum selben Verb (bei `es.verb.ser-estar-adj` zu *ser* und *estar*)? Entscheidet ein Signal im Satz eindeutig für die markierte Form?
 10. **Satzbau:** Sind beide `wrongVariants` eindeutig falsch und typisch für das Muster? Fehlt in `altOrders` eine richtige Reihenfolge, oder steht dort eine falsche?
 
 **Die Einheit als Ganzes:**

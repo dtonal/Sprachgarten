@@ -488,6 +488,10 @@ class SentenceCheck:
             if target is not None and not CLAUSE_BREAK.search(self.tokens[following - 1].gap):
                 if self._finite(target):
                     self.add(["es.neg.no"], target.level, f"no {target.original}")
+                elif target.text == "hay":  # no form table has hay (SG-60)
+                    self.add(["es.neg.no"], CERTAIN, f"no {target.original}")
+                elif target.excluded:  # no before a fixed phrase: No me llamo Ana (doc-11 G11.3, SG-60)
+                    self.add(["es.neg.no"], POSSIBLE, f"no {target.original}")
                 elif not self._resolved(target):
                     self.add(["es.neg.no"], POSSIBLE, f"no {target.original}")
         elif text in NEGATIONS:
@@ -509,7 +513,7 @@ class SentenceCheck:
                     self.add(["es.verb.estar-gerundio"], CERTAIN, f"{token.original} {target.original}")
             elif reading.lemma in MODAL_VERBS:
                 target = self._skip_clitics(index + 1)
-                if target is not None and infinitive_like(target.text) and not target.readings:
+                if target is not None and self._infinitive(target.text) and not target.readings:
                     self.add(["es.verb.modal-inf"], CERTAIN, f"{token.original} {target.original}")
 
     def _skip_clitics(self, index: int) -> Token | None:
@@ -526,8 +530,12 @@ class SentenceCheck:
         if link is None or link.text != word:
             return
         target = self._skip_clitics(index + 2)
-        if target is not None and infinitive_like(target.text):
+        if target is not None and self._infinitive(target.text):
             self.add([unit], level, f"{what} {target.original}")
+
+    def _infinitive(self, word: str) -> bool:
+        """Infinitive by its ending or a verb lemma of the lexicon, for short ones like ver, ser, ir (SG-60)."""
+        return infinitive_like(word) or strip_enclitics(word) in self.lexicon.verb_lemmas
 
     def _determiners(self, index: int, token: Token) -> None:
         text = token.text
@@ -676,6 +684,11 @@ class Catalog:
         return is_strict(unit_id, self.units.get(unit_id))
 
 
+def in_fixed_phrase(text: str, lexicon: Lexicon) -> bool:
+    """Whether the sentence contains a fixed phrase of the lexicon (doc-11 G11.3)."""
+    return any(token.excluded for token in SentenceCheck(text, lexicon).tokens)
+
+
 def check_sentence(text: str, labels: list[str], lexicon: Lexicon, catalog: Catalog) -> tuple[list[str], list[str]]:
     """Errors and warnings (P11) for one labelled sentence."""
     sentence = SentenceCheck(text, lexicon)
@@ -763,6 +776,12 @@ def check_unit_item(
         for position, sentence in enumerate(sentences):
             where = f"{unit_id} {kind} {position}"
             sentence_errors, sentence_warnings = check_sentence(sentence["text"], sentence["units"], lexicon, catalog)
+            # The pattern of the unit itself may stand in a fixed phrase of the lexicon (tener que,
+            # hay que): in its own sentences that is no error (decision of the developer, SG-60).
+            own = f"P11: {unit_id} is labelled, but not recognised"
+            if own in sentence_errors and in_fixed_phrase(sentence["text"], lexicon):
+                sentence_errors = [e for e in sentence_errors if e != own]
+                sentence_warnings = [*sentence_warnings, f"{own} (inside a fixed phrase, doc-11 G11.3)"]
             errors.extend(f"{where}: {e} | {sentence['text']}" for e in sentence_errors)
             warnings.extend(f"{where}: {w} | {sentence['text']}" for w in sentence_warnings)
             extra = sorted(set(sentence["units"]) - allowed)

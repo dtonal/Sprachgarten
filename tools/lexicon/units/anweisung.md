@@ -95,7 +95,7 @@ Die Leiter der Einheit steht im Katalog. Sie bestimmt, was markiert wird und wel
 
 **Kontrast:**
 
-- Beide Formen gehören zum selben Wort und zur selben Person: *Ayer [[cené]] con Pedro.* mit `"contrastForm": "he cenado"`; *La sopa [[está]] fría.* mit `"contrastForm": "es"`.
+- Beide Formen stehen in derselben Person. Bei Perfecto und Indefinido und bei Imperfecto und Indefinido gehören sie zum selben Verb (*Ayer [[cené]] con Pedro.* mit `"contrastForm": "he cenado"`), bei `es.verb.ser-estar-adj` die eine zu *ser*, die andere zu *estar* (*Hoy Ana [[está]] cansada.* mit `"contrastForm": "es"`).
 - Der Satz enthält das Signal, das die Wahl entscheidet (*ayer*, *hoy*, *esta semana*, *de pequeño*, *siempre*, ein Zustand oder eine Eigenschaft). Ohne Signal ist der Satz falsch, weil beide Formen passen.
 - Die Kennzeichnung nennt die Kontrast-Einheit und die Einheit der richtigen Form (`es.indef.regular` oder `es.perf.regular` usw.).
 - Etwa die Hälfte der Sätze verlangt die eine, die andere Hälfte die andere Form.

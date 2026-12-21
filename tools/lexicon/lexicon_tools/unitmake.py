@@ -24,6 +24,10 @@ ENRICH_INSTRUCTION = batch.PROMPT_DIR / "anweisung.md"
 
 KINDS = ("make", "review")
 
+# Units with tight rules (pronoun order, subordinate clauses) used all of 32000 tokens for thinking in
+# the first run (SG-60); the model allows 128000.
+UNIT_MAX_TOKENS = 64000
+
 # Sentences per unit (doc-11 G10.3: `unitSentencesTarget`) and basic sentences the instruction
 # asks for; the cross-check itself demands es_unitcheck.UNIT_MIN_BASIC_SENTENCES.
 UNIT_SENTENCES_TARGET = (15, 20)
@@ -44,6 +48,9 @@ AGREEMENT_LADDER = "agreement"
 
 # Words of the unit's forms given to the model; enough to choose from, small enough for the prompt.
 FORMS_PER_UNIT = 30
+
+# Contrast units whose two forms belong to two words (ser and estar), not to one (anweisung.md).
+TWO_WORD_CONTRASTS = frozenset({"es.verb.ser-estar-adj"})
 
 # The article carries the pattern of this unit, its form-table cell is the noun (anweisung.md).
 ARTICLE_UNITS = {"es.nomen.genus-artikel": frozenset({"el", "la", "un", "una"})}
@@ -89,6 +96,18 @@ def instruction_section(text: str, heading: str) -> str:
     raise ValueError(f"section {heading!r} not found")
 
 
+def places(language: str) -> set[str]:
+    """Places of the function word list (section "# Orte"), lower case."""
+    result: set[str] = set()
+    section = ""
+    for line in (UNITS_DIR / f"funktionswoerter.{language}.txt").read_text(encoding="utf-8").splitlines():
+        if line.lstrip().startswith("#"):
+            section = line.strip("# ").split(" ")[0]
+        elif section == "Orte":
+            result |= {w.lower() for w in line.split()}
+    return result
+
+
 def function_words(language: str) -> list[str]:
     path = UNITS_DIR / f"funktionswoerter.{language}.txt"
     result: list[str] = []
@@ -122,6 +141,7 @@ class Context:
     enriched: list[dict] = field(init=False)
     known_words: set[str] = field(init=False)
     known_plain: set[str] = field(init=False)
+    places: set[str] = field(init=False)
     unit_forms: dict[str, set[str]] = field(init=False)
 
     def __post_init__(self) -> None:
@@ -146,6 +166,7 @@ class Context:
                 known.update(words(cell["form"]))
         self.known_words = known
         self.known_plain = {strip_accents(w) for w in known}
+        self.places = places(self.language)
         self.unit_forms = {}
         for cells in self.tables.values():
             for cell in cells.values():
@@ -274,7 +295,7 @@ def build_request(context: Context, kind: str, unit_input: dict, output: dict | 
         "custom_id": custom_id(context.language, kind, unit["position"]),
         "params": {
             "model": batch.MODEL,
-            "max_tokens": batch.MAX_TOKENS,
+            "max_tokens": UNIT_MAX_TOKENS,
             "output_config": {"effort": batch.EFFORT},
             "system": system_blocks(context, kind),
             "messages": [{"role": "user", "content": text}],
@@ -424,14 +445,19 @@ def check_item(item: dict, context: Context, unit_id: str) -> tuple[list[str], l
 
 
 _GAPS = re.compile(r"P11: words without form table or entry, maybe verbs: (.*?) \| ")
+_A_PLACE = re.compile(r"P11: es\.praep\.a-personal recognised at 'a (\w+)', but not labelled")
 
 
 def _label_noise(warning: str, unit_id: str, ladder: str, context: Context) -> bool:
     """Cross-check warnings that say nothing here: gaps that are only names and places of the function
-    word list, and the contrast unit itself, which the cross-check never recognises (doc-11 G12)."""
+    word list, a before a place of the list, and the contrast unit itself, which the cross-check never
+    recognises (doc-11 G12)."""
     gaps = _GAPS.search(warning)
     if gaps and all(word.lower() in context.known_words for word in gaps.group(1).split(", ")):
         return True
+    place = _A_PLACE.search(warning)
+    if place and place.group(1).lower() in context.places:
+        return True  # a before a place: llegar a Sevilla
     return ladder == grammar.CONTRAST_LADDER and f"P11: {unit_id} is labelled, but not recognised" in warning
 
 
@@ -448,7 +474,7 @@ def _check_marking(where: str, sentence: dict, ladder: str, unit_id: str, contex
         contrast = sentence["contrastForm"]
         if contrast.lower() == form.lower():
             warnings.append(f"{where}: contrastForm equals the marked form | {sentence['text']}")
-        elif not any(
+        elif unit_id not in TWO_WORD_CONTRASTS and not any(
             {form.lower(), contrast.lower()} <= {c["form"].lower() for c in cells.values()}
             for cells in context.tables.values()
         ):

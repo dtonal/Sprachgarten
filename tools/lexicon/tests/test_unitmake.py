@@ -122,6 +122,7 @@ class ContextTest(unittest.TestCase):
         review = unitmake.build_request(self.context, "review", unit_input, good_item())
         self.assertEqual(make["custom_id"], "es-unitmake-004")
         self.assertEqual(review["custom_id"], "es-unitreview-004")
+        self.assertEqual(make["params"]["max_tokens"], unitmake.UNIT_MAX_TOKENS)
         system = "\n".join(block["text"] for block in make["params"]["system"])
         self.assertIn("Arbeitsanweisung: Einführungskarte und Sätze je Einheit", system)
         self.assertIn("## Kennzeichnung und Formangaben", system)
@@ -249,6 +250,7 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(unitmake._check_marking("s", sentence, "contrast", "x", self.context), [])
         sentence["contrastForm"] = "como"
         self.assertTrue(unitmake._check_marking("s", sentence, "contrast", "x", self.context))
+        self.assertEqual(unitmake._check_marking("s", sentence, "contrast", "es.verb.ser-estar-adj", self.context), [])
         sentence["contrastForm"] = "Hablo"
         self.assertIn("contrastForm equals", unitmake._check_marking("s", sentence, "contrast", "x", self.context)[0])
 
@@ -259,6 +261,13 @@ class CheckTest(unittest.TestCase):
         contrast = "x sentence 0: P11: es.impf.kontrast is labelled, but not recognised | Ayer comí."
         self.assertTrue(unitmake._label_noise(contrast, "es.impf.kontrast", "contrast", self.context))
         self.assertFalse(unitmake._label_noise(contrast, "es.impf.kontrast", "form", self.context))
+
+    def test_a_before_a_place_is_no_personal_a(self):
+        warning = "x sentence 0: P11: es.praep.a-personal recognised at 'a {}', but not labelled | -"
+        self.assertTrue(unitmake._label_noise(warning.format("Sevilla"), AR, "form", self.context))
+        self.assertFalse(unitmake._label_noise(warning.format("Pedro"), AR, "form", self.context))
+        self.assertIn("málaga", self.context.places)
+        self.assertNotIn("ana", self.context.places)
 
     def test_the_article_unit_marks_the_article(self):
         sentence = {"text": "[[La]] casa es grande."}
