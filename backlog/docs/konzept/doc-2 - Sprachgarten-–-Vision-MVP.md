@@ -65,7 +65,7 @@ Die erste Version ist ein **adaptives Vokabeltraining für Spanisch**. Schwedisc
 Als Erstes nach dem MVP (Abschnitt 8, Meilenstein m-2), in dieser Reihenfolge:
 
 - Grammatik als eigene Wissenseinheiten, beginnend mit der Konjugation (seit 17.12.2026 vorgezogen, SG-54 und SG-48). Katalog und Progression für Spanisch bis A2: doc-11.
-- KI-generierte Inhalte, die zum Lernstand passen und vor bzw. zu Beginn einer Sitzung erzeugt werden, z. B. Mini-Geschichten aus dem eigenen Wortschatz mit Antippen zum Nachschlagen. Anbindung und Anbieter entscheidet SG-40 (doc-3 E16), die Regeln für die Inhalte SG-41.
+- KI-generierte Inhalte, die zum Lernstand passen und vor bzw. zu Beginn einer Sitzung erzeugt werden, z. B. Mini-Geschichten aus dem eigenen Wortschatz mit Antippen zum Nachschlagen. Anbindung und Anbieter sind in SG-40 entschieden (doc-3 E16: Claude-API direkt aus der App, Key je Gerät, Sonnet 5.5), die Regeln für die Inhalte legt SG-41 fest.
 
 Danach, Reihenfolge noch offen:
 
