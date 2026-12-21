@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-18T07:04:24Z'
-updated_date: '2026-12-21T15:24:48Z'
+updated_date: '2026-12-21T15:27:57Z'
 labels:
   - lexikon
   - daten
@@ -79,6 +79,40 @@ Durchsicht aller 50 Karten und aller Sätze (ca. 900) durch Claude Code im Auftr
 Freigabe 21.12.2026: Der Entwickler hat entschieden, alle 50 Karten nach der Durchsicht durch Claude Code freizugeben; Claude Code hat sie in grammar/es.json auf reviewed gesetzt. doc-11 G10.3 Punkt 6 und AC #3 entsprechend angepasst. check_units.py danach (strenge Regeln für reviewed): 0 Fehler.
 
 Sicherung sprachgarten-lexikon-2026-12-21-2.zip (SHA-256 92eb887a…) mit den freigegebenen Karten in Drive hochgeladen, Größe geprüft. DoD: assembleDebug, testDebugUnitTest, spotlessCheck und lint grün, Lexikon-Tests 201 OK. DoD #4 entfällt: keine Änderung an der App-Oberfläche; die Karten kommen erst mit dem nächsten Bau des echten Lexikons (Auslieferung nach doc-10) aufs Gerät, CHANGELOG-Eintrag dafür ergänzt. Keine privaten Daten im Diff (Lexikon-Inhalte bleiben in der privaten Ablage).
+
+### Review SG-60 (Projektmanager, 2026-12-21)
+
+Geprüft: Branch sg-60-einfuehrungskarten-saetze, Stand 0287158
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | Hinweis |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | Hinweis |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K4: Der Diff ändert keine Dateien unter `app/`, `gradle/` oder Build-Dateien; die Gradle-Prüfungen sind nach doc-5 nicht verlangt (die Notizen nennen sie trotzdem grün). Er ändert `tools/lexicon/`. Ein eigener Lauf von `python -m unittest discover -s tools/lexicon` war nicht aussagekräftig: Im System-Python fehlt `jsonschema`, die Tests brechen mit `ModuleNotFoundError: No module named jsonschema` ab (Umgebung, nicht Code). Der Aufruf über die venv mit allen Abhängigkeiten wird vom Bash-Wächter des Projektmanagers blockiert. Grundlage bleibt die Notiz „Lexikon-Tests 201 OK“; vor dem Merge den CI-Job (Tests der Lexikon-Werkzeuge) im PR prüfen.
+- K10: Die Notizen nennen eine bekannte Lücke der Gegenprüfung ohne Task-Verweis: `sé` (saber) und `hace` (hacer) haben keine Formtabelle, daher bleiben es.satz.inhalt Satz 10 und es.satz.si-praes Satz 9 ohne es.praes.yo-unreg bzw. es.praes.er-ir (Implementation Notes, Abschnitt Durchsicht). Folge-Task auf `main` anlegen oder im PR unter „Hinweise für das Review“ nennen.
+- K13: `check_unit_item` (tools/lexicon/lexicon_tools/es_unitcheck.py, Ausnahme für die eigene Einheit) stuft den Fehler „<eigene Einheit> is labelled, but not recognised“ schon dann zur Warnung herab, wenn der Satz irgendeine feste Wendung des Lexikons enthält (`in_fixed_phrase`), nicht erst, wenn das Muster der Einheit in dieser Wendung steht, wie Kommentar und doc-11 G11.3 sagen. Ein falsch gekennzeichneter Satz mit einer fremden Wendung (z. B. me llamo) fiele so nur als Warnung auf. Die Warnung bleibt im Bericht sichtbar; Kommentar präzisieren oder Prüfung enger fassen.
+- K13: `_handle_review` (tools/lexicon/units_batch.py) übernimmt Korrekturen, wenn danach nicht mehr Prüffehler bleiben als vorher. `check_item` bricht bei Schemafehlern früh ab und liefert nur diese; hat eine Einheit vorher mehrere Fehler und führt eine Korrektur einen Schemafehler ein (z. B. Satz ohne `translation`), kann die Zahl sinken und die schemaverletzende Fassung überschreibt `output.json`. `merge` blockiert sie danach, und die ursprüngliche Antwort liegt noch in `make.response.md`; kein Datenverlust in der Grammatik-Datei, aber ein Vergleich nur über die Anzahl ist schwach.
+- K13: Kleinigkeiten: `from pathlib import Path` in tools/lexicon/lexicon_tools/unitmake.py Zeile 15 ist unbenutzt; `_handle_review` baut über `check_item` den Lexikon-Index je Einheit dreimal neu (Performance bei 50 Einheiten unkritisch).
+
+REVIEW-ERGEBNIS: BESTANDEN
+
+Folge-Task zu den Hinweisen des Reviews (K10, K13): SG-72 (Formtabellen für saber/hacer, Ausnahme für feste Wendungen enger fassen, Übernahme der Prüfrunden-Korrekturen absichern). Code nach dem Review nicht mehr geändert.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
