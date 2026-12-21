@@ -1,0 +1,9 @@
+# Mutations go through the CLI in the verified task checkout.
+[mcp_servers.backlog]
+command = "backlog"
+args = ["mcp", "start"]
+enabled_tools = [
+  "get_backlog_instructions", "task_list", "task_search", "task_view",
+  "milestone_list", "definition_of_done_defaults_get",
+  "document_list", "document_search", "document_view",
+]

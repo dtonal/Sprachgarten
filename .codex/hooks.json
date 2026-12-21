@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^(Bash|apply_patch)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I -B -c \"import runpy,subprocess,pathlib; root=subprocess.check_output(['git','rev-parse','--show-toplevel'],text=True).strip(); runpy.run_path(str(pathlib.Path(root)/'.codex/hooks/guard.py'),run_name='__main__')\""
+          }
+        ]
+      }
+    ]
+  }
+}
