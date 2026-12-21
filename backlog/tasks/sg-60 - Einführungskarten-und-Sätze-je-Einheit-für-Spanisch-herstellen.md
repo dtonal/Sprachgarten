@@ -1,10 +1,11 @@
 ---
 id: SG-60
 title: Einführungskarten und Sätze je Einheit für Spanisch herstellen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-18T07:04:24Z'
-updated_date: '2026-12-18T12:35:46Z'
+updated_date: '2026-12-21T11:10:43Z'
 labels:
   - lexikon
   - daten
@@ -48,3 +49,14 @@ Vor der Herstellung (Entscheidung des Entwicklers vom 18.12.2026, aus SG-66): Ve
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Schwere nach Kartenstand (AC #5): check_document in es_unitcheck.py meldet Verstöße gegen doc-11 G10.3 (nicht erlaubte Einheiten, zu wenige Grundsätze) bei Karten im Stand reviewed als Fehler, bei draft als Warnung; check_units.py listet weiter alle. Unit-Tests, doc-11 G10.3 und doc-7 P11 anpassen.
+2. Arbeitsanweisung für Karten und Sätze je Einheit unter tools/lexicon/ (nach dem Muster von enrichment/anweisung.md und pruefung.md): Eingabe je Einheit aus Katalog, Voraussetzungen, Grundvorrat und Wortliste des Startpakets.
+3. Werkzeug für Pakete, Batch (submit/collect nur durch den Entwickler, dry-run durch Claude), zweite Prüfrunde und Übernahme in die Grammatik-Datei der privaten Ablage.
+4. Automatische Prüfung nach doc-11 G10.3 Punkt 4 (Länge, Markierung und Ablenker, Wortschatz, Kennzeichnung) mit Unit-Tests (AC #1).
+5. Erzeugung für alle 50 Einheiten, Gegenprüfung ohne Fehler (AC #2); Prüfung der Karten und Stichprobe durch den Entwickler, Stand reviewed (AC #3).
+6. Private Sicherung aktualisieren (AC #4), Abschluss nach DoD, Review durch den projektmanager, PR.
+<!-- SECTION:PLAN:END -->
