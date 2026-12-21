@@ -339,7 +339,7 @@ Eine neue Einheit beginnt immer mit ihrer Einführungskarte (Mischform, Entschei
 Karten und Sätze je Einheit entstehen vorab im Werkzeug unter `tools/lexicon/` per LLM, nach dem Muster der Lexikon-Anreicherung (doc-3 E15). Zur Laufzeit ist kein Netz nötig.
 
 1. **Eingabe je Einheit:** Zeile aus dem Katalog (ID, Name, Typ, Beispiel), Namen und Beispiele der Voraussetzungen, die Liste der häufigsten Wörter des Lexikons (Startpaket, nach Rang) und eine Arbeitsanweisung im Repo.
-2. **Erzeugt werden:** die Karte (G10.1) und **15 bis 20 Sätze je Einheit** (`unitSentencesTarget` im Werkzeug) mit Übersetzung, markierter Stelle, den Einheiten, die sie voraussetzen, und je nach Leiter den Ablenkern (G15). Für die Einheiten, die ein Satz voraussetzen darf, gilt (Entscheidung des Entwicklers vom 18.12.2026):
+2. **Erzeugt werden:** die Karte (G10.1) und **15 bis 20 Sätze je Einheit** (`UNIT_SENTENCES_TARGET` im Werkzeug) mit Übersetzung, markierter Stelle, den Einheiten, die sie voraussetzen, und je nach Leiter den Ablenkern (G15). Für die Einheiten, die ein Satz voraussetzen darf, gilt (Entscheidung des Entwicklers vom 18.12.2026):
    - **Erlaubt** sind die Einheit, ihre Voraussetzungen (auch über mehrere Stufen), der **Grundvorrat** mit dessen Voraussetzungen und Einheiten mit kleinerer Nummer in der Progression. Die Beispiele der Karte dürfen dieselben Einheiten nutzen außer denen mit kleinerer Nummer.
    - **Grundvorrat** im Spanischen: `es.verb.ser` und `es.praes.ar` (Feld `coreUnits` im Katalog). Eine Einheit des Grundvorrats setzt nur die Basis-Einheit oder andere Einheiten des Grundvorrats voraus (P14).
    - **Grundsätze:** Mindestens 5 Sätze je Einheit (`UNIT_MIN_BASIC_SENTENCES` im Werkzeug) setzen nur die Einheit, ihre Voraussetzungen und den Grundvorrat voraus, damit die Einheit auch bei abweichender Reihenfolge übbar ist.
@@ -352,6 +352,16 @@ Karten und Sätze je Einheit entstehen vorab im Werkzeug unter `tools/lexicon/` 
 4. **Automatische Prüfung:** Länge der Teile (Regel höchstens 3 Sätze, Tabelle höchstens 6 Zeilen), Markierung und Ablenker im erwarteten Aufbau, Wörter aus dem Startpaket oder aus einer kleinen Liste von Funktionswörtern (sonst Warnung), Kennzeichnung nach G12.
 5. **Prüfung durch den Entwickler:** Jede Karte wird gelesen: Ist die Regel verständlich und knapp? Passt die Tabelle zur Regel? Zeigen die Beispiele das Muster? Von den Sätzen wird eine Stichprobe gelesen und gegen eine Grammatik oder ein Wörterbuch geprüft. Weil weder der Entwickler noch Person A spanische Texte sicher prüfen können (doc-3 E15), tragen die zweite Prüfrunde und die Gegenprüfung (G12) den größeren Teil.
 6. **Freigabe:** Eine Karte hat den Stand `draft` oder `reviewed`. Erst der Entwickler setzt `reviewed`. Das Bautool übernimmt nur Einheiten mit geprüfter Karte in die Lexikon-DB; eine Einheit ohne geprüfte Karte gibt es in der App nicht.
+
+**Umsetzung (SG-60, Festlegungen des Entwicklers vom 21.12.2026):** Werkzeug `tools/lexicon/units_batch.py` mit `lexicon_tools/unitmake.py`, Arbeitsanweisungen und Funktionswörter unter `tools/lexicon/units/`, Ablauf in `tools/lexicon/README.md`, Abschnitt „Karten und Sätze je Einheit“.
+
+- Eine Anfrage je Einheit; der System-Prompt mit Anweisung, Katalog, Auszug aus doc-11, Wortliste des Startpakets und Funktionswörtern ist für alle Einheiten gleich und wird zwischengespeichert.
+- Bei den Leitern Form und Kongruenz ist die markierte Form eine Form der Einheit aus den Formtabellen des Startpakets, weil ein Satz je Einheit keinen Verweis auf einen Eintrag hat und die App Grundform-Hinweis und Ablenker nur darüber findet. Ausnahmen: der Artikel bei `es.nomen.genus-artikel` und Einheiten ohne eigene Zellen (`es.verb.reflexiv`, `es.pron.praep`, `es.pron.usted`).
+- Ziel 18 Sätze, davon mindestens 7 Grundsätze (Reserve über die 5 der Gegenprüfung).
+- Satzbau: genau 2 falsche Varianten je Satz, mindestens eine mit einem zusätzlichen oder anders gebeugten Wort für die falschen Kacheln des Satzpuzzles; Sätze für das Puzzle mit 4 bis 8 Wörtern.
+- Höchstens 10 Wörter je Satz (Nebensatz-Einheiten 12), Regel höchstens etwa 50 Wörter, Tabelle höchstens 4 Spalten, Karte als reiner Text.
+- Kein Wort in mehr als drei Sätzen als markierte Form; bei Konjugationen jede Person mindestens zweimal, bei Kongruenz jede Kombination aus Genus und Zahl.
+- Fachbegriffe über Schulbegriffe hinaus nur mit kurzer Erklärung im selben Satz.
 
 ## G11 – Kennzeichnung der Sätze und Sichtbarkeit
 

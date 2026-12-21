@@ -59,7 +59,7 @@ Ein Eintrag der Grammatik-Datei nach `grammar-v1.schema.json` (doc-7 F10):
 
 ### Zahl und Mischung
 
-- **15 bis 20 Sätze** (`unitSentencesTarget`). Ziel sind 18, damit nach der Prüfung genug übrig bleiben.
+- **15 bis 20 Sätze**. Ziel sind 18, damit nach der Prüfung genug übrig bleiben.
 - **Mindestens 7 Grundsätze**, die nur die erlaubten Einheiten für die Karte nutzen (Einheit, Voraussetzungen, Grundvorrat). Die Gegenprüfung verlangt 5; zwei mehr lassen Spielraum, falls ein Satz entfällt.
 - Die übrigen Sätze dürfen alle erlaubten Einheiten für die Sätze nutzen und machen die Übungen abwechslungsreicher. Auch sie nutzen eher wenige und frühe Einheiten, weil die App einen Satz erst zeigt, wenn alle seine Einheiten freigeschaltet sind (doc-11 G11.2).
 - **Abwechslung:** verschiedene Wörter, Personen, Situationen und Satzarten. Kein Wort ist in mehr als drei Sätzen die markierte Form. Keine zwei Sätze, die sich nur in einem Wort unterscheiden.
@@ -88,9 +88,9 @@ Die Leiter der Einheit steht im Katalog. Sie bestimmt, was markiert wird und wel
 
 **Form und Kongruenz:**
 
-- Die markierte Form ist eine **Form eines Worts aus der Wortliste**, die zu einer Zelle der Einheit gehört (Eingabe „Formen der Einheit“). Daran erkennt die App die Grundform für den Hinweis und findet Ablenker aus derselben Formtabelle (doc-11 G9.2).
-- Formen aus mehreren Wörtern werden zusammen markiert, wenn sie zusammen die Form der Einheit sind: *[[he comido]]*, *[[me ducho]]* bei `es.verb.reflexiv`, *[[estoy comiendo]]* bei `es.verb.estar-gerundio`. Sonst nur ein Wort.
-- Bei Nomen bleibt der Artikel außerhalb der Markierung, außer die Einheit übt gerade den Artikel (`es.nomen.genus-artikel`: *Busco [[una]] farmacia.*).
+- **Nennt die Eingabe „Formen der Einheit“,** ist die markierte Form genau eine dieser Formen, so wie sie dort steht. Daran erkennt die App die Grundform für den Hinweis und findet Ablenker aus derselben Formtabelle (doc-11 G9.2). Das Perfecto ist eine Form aus zwei Wörtern und wird ganz markiert (*[[he comido]]*); bei `es.verb.estar-gerundio` ist die Form das Gerundium allein (*Estoy [[comiendo]].*), bei `es.nomen.plural` das Nomen im Plural ohne Artikel (*Las [[casas]] son grandes.*).
+- **Ausnahmen:** Bei `es.nomen.genus-artikel` wird der Artikel markiert (*Busco [[una]] farmacia.*), weil er das Muster trägt. Nennt die Eingabe keine Formen (z. B. `es.verb.reflexiv`, `es.pron.praep`, `es.pron.usted`), wird die kleinste Stelle markiert, die das Muster zeigt: Pronomen und Verb bei reflexiven Verben (*[[Me ducho]] por la mañana.*), das Pronomen nach der Präposition (*Es para [[ti]].*), die Verbform zu *usted* (*¿Usted [[habla]] inglés?*).
+- Bei Nomen bleibt der Artikel sonst außerhalb der Markierung.
 
 **Kontrast:**
 

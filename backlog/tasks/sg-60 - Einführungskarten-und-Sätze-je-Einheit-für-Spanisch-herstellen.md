@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-18T07:04:24Z'
-updated_date: '2026-12-21T11:15:24Z'
+updated_date: '2026-12-21T11:32:06Z'
 labels:
   - lexikon
   - daten
@@ -33,7 +33,7 @@ Vor der Herstellung (Entscheidung des Entwicklers vom 18.12.2026, aus SG-66): Ve
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Arbeitsanweisung und Werkzeug liegen unter tools/lexicon/, die automatische Prüfung nach doc-11 G10.3 Punkt 4 ist mit Unit-Tests abgedeckt
+- [x] #1 Arbeitsanweisung und Werkzeug liegen unter tools/lexicon/, die automatische Prüfung nach doc-11 G10.3 Punkt 4 ist mit Unit-Tests abgedeckt
 - [ ] #2 Für alle 50 Einheiten gibt es eine Karte und mindestens 15 Sätze, davon mindestens 5 nur mit der Einheit, ihren Voraussetzungen und dem Grundvorrat (doc-11 G10.3); die Gegenprüfung meldet keine Fehler
 - [ ] #3 Der Entwickler hat alle Karten gelesen und auf reviewed gesetzt und eine Stichprobe der Sätze geprüft; Befunde stehen in den Task-Notizen
 - [ ] #4 Die private Sicherung ist aktualisiert
@@ -65,4 +65,6 @@ Vor der Herstellung (Entscheidung des Entwicklers vom 18.12.2026, aus SG-66): Ve
 
 <!-- SECTION:NOTES:BEGIN -->
 Schritt 1 (AC #5): check_document in es_unitcheck.py meldet Verstöße gegen doc-11 G10.3 (nicht erlaubte Einheiten in Sätzen je Einheit und Kartenbeispielen, weniger als 5 Grundsätze) nur bei Karte reviewed als Fehler, bei draft als Warnung. Fehler der Kennzeichnung (G12) bleiben auch bei draft Fehler. Tests: Fehler bei reviewed, Warnungen bei draft, Kennzeichnungsfehler in draft-Sätzen bleiben Fehler. doc-11 G10.3 (Schwere mit Begründung) und G12 (Umsetzung) sowie doc-7 Feld sentences und P11 angepasst. Lexikon-Tests: 175 grün (in einer venv mit tools/lexicon/requirements.txt; im System-Python fehlt jsonschema).
+
+Schritt 2 bis 4 (AC #1): Arbeitsanweisungen tools/lexicon/units/anweisung.md (Herstellung) und pruefung.md (zweite Prüfrunde), Funktionswörter units/funktionswoerter.es.txt. Werkzeug units_batch.py (prepare, submit, collect, check, merge, status) mit lexicon_tools/unitmake.py: Eingabe je Einheit, Anfragen, Übernahme der Prüfkorrekturen, automatische Prüfung nach doc-11 G10.3 Punkt 4, Merge in grammar/es.json als draft. es_unitcheck.check_unit_item herausgelöst, damit die automatische Prüfung G10.3 auch bei draft streng prüfen kann. Festlegungen des Entwicklers vom 21.12.2026 (eine Anfrage je Einheit, markierte Form aus den Formtabellen, 18 Sätze mit 7 Grundsätzen, 2 falsche Varianten, Längen) in doc-11 G10.3 unter Umsetzung (SG-60). Befund beim Bau: In den Formtabellen gehört zu es.verb.estar-gerundio nur die Zelle ger und zu es.nomen.genus-artikel die Singularform des Nomens; die Anweisung markiert deshalb das Gerundium allein bzw. den Artikel (Hinweis für SG-64: Ablenker für den Artikel kommen nicht aus einer Formtabelle). README-Abschnitt Karten und Sätze je Einheit. Tests: 20 neue in tests/test_unitmake.py, Lexikon-Tests 195 grün. prepare für alle 50 Einheiten und submit --kind make --dry-run in der privaten Ablage gelaufen (50 Anfragen, System-Prompt rund 77.000 Zeichen).
 <!-- SECTION:NOTES:END -->

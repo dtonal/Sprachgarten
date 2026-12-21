@@ -14,7 +14,7 @@ Diese Anweisung ist der Prompt für die zweite Prüfrunde (doc-11 G10.3 Punkt 3)
 
 4. **Sprache:** grammatisch richtig, natürlich, `es-ES` (mit *vosotros*, Perfecto für den andauernden Zeitraum)? Akzente und Satzzeichen vollständig?
 5. **Übersetzung:** richtig und natürlich, mit der richtigen Anrede?
-6. **Markierung:** Steht in `[[…]]` die Stelle, die die Leiter verlangt (Tabelle „Markierung und Ablenker je Leiter“ der Herstellungs-Anweisung)? Bei Form und Kongruenz: eine Form eines Worts der Wortliste, die zu einer Zelle der Einheit gehört?
+6. **Markierung:** Steht in `[[…]]` die Stelle, die die Leiter verlangt (Tabelle „Markierung und Ablenker je Leiter“ der Herstellungs-Anweisung)? Bei Form und Kongruenz: genau eine der Formen der Einheit aus der Eingabe, mit den Ausnahmen der Herstellungs-Anweisung?
 7. **Lücke:** Führen Übersetzung und Grundform eindeutig zur markierten Form? Fehlen passende Formen in `otherForms`, oder steht dort eine, die nicht passt?
 8. **Kennzeichnung:** Nennt `units` die Einheit selbst, `es.satz.aussage` und jede Einheit, deren Muster im Satz vorkommt, und keine, die nicht vorkommt? Sind alle Einheiten erlaubt?
 9. **Kontrast:** Gehören `contrastForm` und markierte Form zum selben Wort und zur selben Person? Entscheidet ein Signal im Satz eindeutig für die markierte Form?
