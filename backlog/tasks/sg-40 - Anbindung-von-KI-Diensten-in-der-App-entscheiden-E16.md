@@ -1,9 +1,11 @@
 ---
 id: SG-40
 title: Anbindung von KI-Diensten in der App entscheiden (E16)
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-05T19:39:26Z'
+updated_date: '2026-12-21T18:14:02Z'
 labels:
   - konzept
   - ki
@@ -48,3 +50,14 @@ Die Regeln für die Inhalte selbst (Inhaltsarten, Zeitpunkt, Validierung, Rückf
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Ausgangslage sammeln: doc-2 Abschnitt 5/8, doc-3 E15/E16/E19, SG-41, SG-53 (Foto braucht Bildeingabe), Secret-Regeln der CLAUDE.md.
+2. Die drei Wege (Key in der App, Weiterleitungsdienst, Backend) mit Kosten, Betrieb, Sicherheit und Secret-Regeln abwägen; Kandidaten für einen Weiterleitungsdienst (Hosting, Gratis-Kontingent, Limits) recherchieren.
+3. Anbieter und Modell wählen (Bildeingabe für SG-53, Preis, Qualität für A1/A2-Texte); Kosten pro Sitzung mit einer kleinen Probe schätzen (API-Aufruf nur durch den Entwickler), Kostenbremse festlegen.
+4. Schlüsselverwaltung und Geräte-Token, Vorgehen bei Geräteverlust; Claude Code ohne Zugriff auf den Key.
+5. Festlegen, welche Daten an den Dienst gehen (doc-3 E19), und wie App, Emulator und CI ohne echten Key auskommen (Fake hinter core.ai).
+6. Ergebnis in doc-3 E16, Folgen für CLAUDE.md (Secrets, Internet-Berechtigung) eintragen oder als Folge-Task anlegen; Entscheidungen jeweils durch den Entwickler.
+<!-- SECTION:PLAN:END -->
