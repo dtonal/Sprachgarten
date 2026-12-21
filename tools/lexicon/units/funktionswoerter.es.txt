@@ -32,8 +32,9 @@ nada nadie algo alguien
 # Zahlen
 uno dos tres cuatro cinco seis siete ocho nueve diez once doce veinte treinta cien mil
 
-# Namen
-Ana Pedro Lucía Carlos María Juan Elena Pablo Marta Luis
+# Namen (keine, die wie Infinitiv plus angehängtes Pronomen aussehen: Carlos liest die Gegenprüfung
+# als car + los)
+Ana Pedro Lucía María Juan Elena Pablo Marta Luis Sara
 
 # Orte
 Madrid Sevilla Bilbao Granada Valencia Barcelona Málaga Toledo Salamanca España

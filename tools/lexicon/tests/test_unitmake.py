@@ -252,6 +252,14 @@ class CheckTest(unittest.TestCase):
         sentence["contrastForm"] = "Hablo"
         self.assertIn("contrastForm equals", unitmake._check_marking("s", sentence, "contrast", "x", self.context)[0])
 
+    def test_noise_of_the_cross_check_is_left_out(self):
+        gap = "x sentence 0: P11: words without form table or entry, maybe verbs: {} | Ana y Pedro hablan."
+        self.assertTrue(unitmake._label_noise(gap.format("Ana, Pedro"), AR, "form", self.context))
+        self.assertFalse(unitmake._label_noise(gap.format("Ana, cené"), AR, "form", self.context))
+        contrast = "x sentence 0: P11: es.impf.kontrast is labelled, but not recognised | Ayer comí."
+        self.assertTrue(unitmake._label_noise(contrast, "es.impf.kontrast", "contrast", self.context))
+        self.assertFalse(unitmake._label_noise(contrast, "es.impf.kontrast", "form", self.context))
+
     def test_the_article_unit_marks_the_article(self):
         sentence = {"text": "[[La]] casa es grande."}
         self.assertEqual(unitmake._check_marking("s", sentence, "agreement", "es.nomen.genus-artikel", self.context), [])

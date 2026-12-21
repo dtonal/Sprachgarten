@@ -419,8 +419,20 @@ def check_item(item: dict, context: Context, unit_id: str) -> tuple[list[str], l
             item, lexicon, checker.Catalog.of(context.catalog), strict=True
         )
         errors += label_errors
-        warnings += label_warnings
+        warnings += [w for w in label_warnings if not _label_noise(w, unit_id, ladder, context)]
     return errors, warnings
+
+
+_GAPS = re.compile(r"P11: words without form table or entry, maybe verbs: (.*?) \| ")
+
+
+def _label_noise(warning: str, unit_id: str, ladder: str, context: Context) -> bool:
+    """Cross-check warnings that say nothing here: gaps that are only names and places of the function
+    word list, and the contrast unit itself, which the cross-check never recognises (doc-11 G12)."""
+    gaps = _GAPS.search(warning)
+    if gaps and all(word.lower() in context.known_words for word in gaps.group(1).split(", ")):
+        return True
+    return ladder == grammar.CONTRAST_LADDER and f"P11: {unit_id} is labelled, but not recognised" in warning
 
 
 def _check_marking(where: str, sentence: dict, ladder: str, unit_id: str, context: Context) -> list[str]:
