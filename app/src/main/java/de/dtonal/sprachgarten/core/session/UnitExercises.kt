@@ -2,6 +2,7 @@ package de.dtonal.sprachgarten.core.session
 
 import de.dtonal.sprachgarten.core.learner.FormTask
 import de.dtonal.sprachgarten.core.learner.SentenceVisibility
+import de.dtonal.sprachgarten.core.learner.gapHint
 import de.dtonal.sprachgarten.core.model.AnswerRecord
 import de.dtonal.sprachgarten.core.model.AnswerResult
 import de.dtonal.sprachgarten.core.model.FormCell
@@ -11,6 +12,7 @@ import de.dtonal.sprachgarten.core.model.Marking
 import de.dtonal.sprachgarten.core.model.SentenceSource
 import de.dtonal.sprachgarten.core.model.UnitLadder
 import de.dtonal.sprachgarten.core.model.UnitSentence
+import de.dtonal.sprachgarten.lang.api.LanguageModule
 import kotlin.random.Random
 
 data class UnitExercise(
@@ -21,10 +23,16 @@ data class UnitExercise(
     val source: SentenceSource? = null,
     val index: Int? = null,
     val phrase: String? = null,
-    val lemmaHint: String? = form.entry?.lemma,
+    val hintEntries: List<LexiconEntry> = listOfNotNull(form.entry),
 ) {
+    fun lemmaHint(language: LanguageModule): String? {
+        if (hintEntries.isEmpty()) return null
+        val accepted = listOf(form.expectedForm) + form.otherForms
+        return hintEntries.map { it.gapHint(accepted, language) ?: return null }.sorted().joinToString(" / ")
+    }
+
     val gap get() = sentence?.let { Marking.find(it.text)?.withGap("_____") }
-    internal val key get() = sentence?.plainText ?: "${form.entry?.id}:${form.expectedCell}"
+    internal val key get() = sentence?.plainText ?: "${form.entry?.id}:${form.expectedCell ?: form.expectedForm}"
 
     internal fun matches(record: AnswerRecord) =
         record.sentenceSource == source && record.sentenceIndex == index &&
@@ -74,8 +82,20 @@ class UnitExercises(
         val forms =
             tables.flatMap { (id, cells) ->
                 val entry = entries[id] ?: return@flatMap emptyList()
-                cells.filter { unit.id in it.units && visible(it.units) }.map {
-                    FormTask(it.form, expectedCell = it.cell, entry = entry, wordCells = cells, agreement = agreement)
+                val visibleCells = cells.filter { unit.id in it.units && visible(it.units) }
+                if (agreement) {
+                    // A marker such as "joven" does not distinguish the two genders. Never guess one.
+                    visibleCells.groupBy { it.form }.map { (text, matching) ->
+                        FormTask(
+                            text,
+                            expectedCell = matching.singleOrNull()?.cell,
+                            entry = entry,
+                            wordCells = cells,
+                            agreement = true,
+                        )
+                    }
+                } else {
+                    visibleCells.map { FormTask(it.form, expectedCell = it.cell, entry = entry, wordCells = cells) }
                 }
             }
         val familiar = forms.filter { it.entry?.id in known }
@@ -101,22 +121,21 @@ class UnitExercises(
                     sentence = sentence,
                     source = SentenceSource.UNIT_SENTENCE,
                     index = i,
-                    lemmaHint =
-                        form.entry?.lemma ?: sentence.contrastForm?.let { other ->
-                            // Two different verbs: show both lemmas in stable order without revealing the answer.
-                            listOf(target, other)
-                                .mapNotNull { word ->
-                                    val id =
-                                        tables.entries
-                                            .firstOrNull { (_, cells) ->
-                                                cells.any { it.form.equals(word, true) }
-                                            }?.key
-                                    entries[id]?.lemma
-                                }.distinct()
-                                .sorted()
-                                .takeIf { it.size == 2 }
-                                ?.joinToString(" / ")
-                        },
+                    hintEntries =
+                        form.entry?.let { listOf(it) } ?: sentence.contrastForm
+                            ?.let { other ->
+                                // Two different verbs: show both lemmas in stable order without revealing the answer.
+                                listOf(target, other)
+                                    .mapNotNull { word ->
+                                        val id =
+                                            tables.entries
+                                                .firstOrNull { (_, cells) ->
+                                                    cells.any { it.form.equals(word, true) }
+                                                }?.key
+                                        entries[id]
+                                    }.distinct()
+                                    .takeIf { it.size == 2 }
+                            }.orEmpty(),
                 )
             }
         val examples =
@@ -157,7 +176,7 @@ class UnitExercises(
                         val context =
                             (own + examples).firstOrNull {
                                 it.form.entry == form.entry &&
-                                    it.form.expectedCell == form.expectedCell
+                                    it.form.expectedForm.equals(form.expectedForm, true)
                             }
                         val gap = context?.gap ?: return@mapNotNull null
                         val before =
@@ -175,7 +194,11 @@ class UnitExercises(
                                 .take(2)
                                 .joinToString(" ")
                         val suffix = if (after.firstOrNull()?.isLetterOrDigit() == true) " $after" else after
-                        UnitExercise(stage, form, phrase = "$before _____$suffix".trim())
+                        UnitExercise(
+                            stage,
+                            form.copy(otherForms = context.form.otherForms),
+                            phrase = "$before _____$suffix".trim(),
+                        )
                     }
                 }
 

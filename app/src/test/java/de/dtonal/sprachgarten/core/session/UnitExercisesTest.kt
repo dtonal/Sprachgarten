@@ -7,6 +7,7 @@ import de.dtonal.sprachgarten.core.model.LexiconEntry
 import de.dtonal.sprachgarten.core.model.UnitLadder
 import de.dtonal.sprachgarten.core.model.UnitSentence
 import de.dtonal.sprachgarten.core.model.UnitType
+import de.dtonal.sprachgarten.lang.es.SpanishLanguageModule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -36,6 +37,47 @@ class UnitExercisesTest {
         assertTrue(items[1].phrase!!.endsWith("_____."))
         assertTrue(items[2].gap != items[0].gap)
         assertTrue(items.all { it.form.agreement && it.form.entry == entry })
+    }
+
+    @Test
+    fun `shared endings do not imply a gender or mix up singular and plural`() {
+        val shared = listOf("joven", "jóvenes", "joven", "jóvenes").mapIndexed { i, text -> cells[i].copy(form = text) }
+        val word = entry.copy(lemma = "joven")
+        val picker = UnitExercises(listOf(unit), mapOf("w" to word), mapOf("w" to shared), setOf("w"))
+        val sentences = listOf(sentence("Mi madre es muy [[joven]]."))
+        val item = picker.select(unit, setOf("u"), sentences, emptyList(), 2..2, false).single()
+        assertEquals("madre es muy _____.", item.phrase)
+        assertEquals("joven", item.form.expectedForm)
+        assertEquals(null, item.form.expectedCell)
+    }
+
+    @Test
+    fun `gap hints do not reveal any normalized accepted answer`() {
+        val word = entry.copy(alternatives = listOf("colorado"))
+        val picker = UnitExercises(listOf(unit), mapOf("w" to word), mapOf("w" to cells), setOf("w"))
+
+        fun hint(
+            text: String,
+            others: List<String>,
+            stage: Int,
+        ): String? {
+            val sentences = listOf(sentence(text).copy(otherForms = others))
+            return picker
+                .select(
+                    unit,
+                    setOf("u"),
+                    sentences,
+                    emptyList(),
+                    stage..stage,
+                    false,
+                ).single()
+                .lemmaHint(SpanishLanguageModule)
+        }
+        for (stage in 2..3) {
+            assertEquals(null, hint("Un libro [[Rojo]].", emptyList(), stage))
+            assertEquals(null, hint("Libros [[rojos]].", listOf(" COLORADO! "), stage))
+            assertEquals("rojo", hint("Libros [[rojos]].", emptyList(), stage))
+        }
     }
 
     @Test

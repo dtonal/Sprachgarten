@@ -93,13 +93,7 @@ class ExerciseRules
             entry: LexiconEntry,
             sentence: ExampleSentence,
             language: LanguageModule,
-        ): String? {
-            val accepted =
-                (listOf(sentence.form) + sentence.otherForms)
-                    .map { TextNormalizer.normalize(it, language, entry.partOfSpeech) }
-            val lemmaForms = AnswerLexicon.lemmaForms(entry, language)
-            return if (accepted.any { it in lemmaForms }) null else entry.lemma
-        }
+        ): String? = entry.gapHint(listOf(sentence.form) + sentence.otherForms, language)
 
         private fun isUsable(
             sentence: ExampleSentence,
@@ -111,3 +105,12 @@ class ExerciseRules
             return form.isNotEmpty() && form.length < whole.length
         }
     }
+
+/** Shared by word and grammar gaps, including accepted alternatives (R8.1). */
+internal fun LexiconEntry.gapHint(
+    answers: List<String>,
+    language: LanguageModule,
+): String? {
+    val lemmaForms = AnswerLexicon.lemmaForms(this, language)
+    return lemma.takeUnless { answers.any { TextNormalizer.normalize(it, language, partOfSpeech) in lemmaForms } }
+}

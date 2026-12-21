@@ -139,7 +139,12 @@ internal fun GrammarScreen(
                 item.sentence?.let { Text(it.translation) }
                 if (item.sentence == null) state.cell?.let { Text(it) }
                 if (!choice && (item.sentence != null || item.phrase != null)) {
-                    item.lemmaHint?.let { Text(stringResource(R.string.grammar_lemma, it)) }
+                    val hint = state.lemmaHint
+                    if (hint != null) {
+                        Text(stringResource(R.string.grammar_lemma, hint))
+                    } else if (item.phrase != null) {
+                        item.form.entry?.let { Text(it.mainMeaning) }
+                    }
                 }
             }
             if (feedback == null) {

@@ -73,6 +73,7 @@ sealed interface TrainingUiState {
         val review: Boolean = false,
         val feedback: Feedback? = null,
         val cell: String? = null,
+        val lemmaHint: String? = null,
         val soundOff: Boolean = false,
     ) : TrainingUiState
 
@@ -309,6 +310,7 @@ class TrainingViewModel
             current.busy = false
             mutableState.value =
                 state.copy(
+                    lemmaHint = state.item?.lemmaHint(language),
                     cell =
                         state.item
                             ?.form
