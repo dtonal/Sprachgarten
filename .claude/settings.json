@@ -19,6 +19,7 @@
       "Bash(backlog task edit * --append-notes *)",
       "Bash(python -m unittest discover -s .claude/hooks)",
       "Bash(python -m unittest discover -s tools/lexicon)",
+      "Bash(python -B -m unittest discover -s .codex/hooks)",
       "Bash(gh pr view:*)",
       "Bash(gh pr diff:*)",
       "Bash(gh pr checks:*)",

@@ -32,9 +32,11 @@ GH_PR_READ_SUBCOMMANDS = {"view", "diff", "checks", "list"}
 GRADLE_TASKS = {"assembleDebug", "testDebugUnitTest", "spotlessCheck", "lint", "lintDebug"}
 GRADLE_OPTIONS = {"-q", "--quiet", "--console=plain", "--offline", "--continue", "--stacktrace"}
 
-# The guard's own tests and the lexicon tool tests (see CLAUDE.md); no other Python.
+# The guard's own tests, the Codex hook tests and the lexicon tool tests
+# (see CLAUDE.md); no other Python.
 PYTHON_TEST_COMMANDS = (
     ["-m", "unittest", "discover", "-s", ".claude/hooks"],
+    ["-B", "-m", "unittest", "discover", "-s", ".codex/hooks"],
     ["-m", "unittest", "discover", "-s", "tools/lexicon"],
 )
 
@@ -191,7 +193,8 @@ def main() -> int:
         "Blocked: the projektmanager reviewer may only run single read-only commands "
         "(git status/diff/log/show/rev-parse/merge-base/ls-files, gh pr view/diff/checks/list, "
         "backlog task view/list, backlog doc view/list, backlog search, ./gradlew check tasks, "
-        "python -m unittest discover -s .claude/hooks or -s tools/lexicon) "
+        "python -m unittest discover -s .claude/hooks or -s tools/lexicon, "
+        "python -B -m unittest discover -s .codex/hooks) "
         "and `backlog task edit <nr> --append-notes '<review>'`, the latter only inside a task worktree. "
         "Allowed prefix: `cd <path to ../Sprachgarten-worktrees/<branch>> && `. "
         "No other chaining, redirection, `$` or backticks.",
