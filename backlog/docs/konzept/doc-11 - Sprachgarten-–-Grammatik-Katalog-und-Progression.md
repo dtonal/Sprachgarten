@@ -9,7 +9,7 @@ tags:
 ---
 # Sprachgarten – Grammatik-Katalog und Progression
 
-*Ergebnis von SG-54 (G1–G7) und SG-48 (G8–G18) · Grundlage: doc-1 (5, 8.6, 10), doc-2 (2, 5), doc-4, doc-6, doc-7, doc-8 · Status: Katalog für Spanisch bis A2 entschieden (18.12.2026); Modell der Lerneinheiten entschieden als Startstand (18.12.2026), wird nach den ersten Wochen Nutzung nachjustiert*
+*Ergebnis von SG-54 (G1–G7) und SG-48 (G8–G18) · Grundlage: doc-1 (5, 8.6, 10), doc-2 (2, 5), doc-4, doc-6, doc-7, doc-8 · Status: Katalog für Spanisch bis A2 entschieden (18.12.2026); Modell der Lerneinheiten entschieden als Startstand (18.12.2026), wird nach den ersten Wochen Nutzung nachjustiert; Gegenprüfung zur Laufzeit für KI-Inhalte entschieden in SG-41 (21.12.2026, doc-12 I7.3)*
 
 Bisher lernt die App nur Wörter. Sätze setzen aber Grammatik voraus: Zeitformen, Verneinung, Fragen, Wortstellung, Kongruenz. Die erste Nutzung (SG-28) hat gezeigt, dass Lückensätze Formen verlangten, die nie eingeführt waren (Übergangslösung SG-47). doc-1 und doc-2 sehen Grammatik als eigene Wissenseinheiten mit einem Katalog pro Sprachmodul vor. Der erste Teil dieses Dokuments (G1–G7) legt den Katalog für Spanisch bis A2 fest: welche Einheiten es gibt, wie sie aufeinander aufbauen und in welcher Reihenfolge sie drankommen. Der zweite Teil (G8–G18) legt fest, wie eine Einheit im Lernermodell geführt, eingeführt, geübt, bewertet und freigeschaltet wird, welche Sätze die App zeigen darf und welche Daten das Lexikon dafür liefert.
 
@@ -212,7 +212,7 @@ Am Anfang gibt es also nur wenige Sätze für Übungen mit Satzbezug (Kaltstart,
 - **SG-48 (Lerneinheiten):** hat Katalog und IDs übernommen und das Modell der Lerneinheiten in G8–G18 festgelegt. Die Umsetzungs-Tasks stehen in G18.
 - **Neue Formatversion des Lexikons (doc-7 F10):** jeder Satz bekommt die IDs der Einheiten, die er voraussetzt (G11), Wörter bekommen ihre Formen (G15). Katalog, Einführungskarten und Sätze je Einheit stehen in einer eigenen Grammatik-Datei (G15).
 - **SG-34 (weitere Pakete):** reichert erst mit der neuen Formatversion an (Entscheidung des Entwicklers vom 17.12.2026) und hängt deshalb von SG-57 und SG-59 ab.
-- **SG-41 (KI-Inhalte):** erzeugte Sätze dürfen nur freigeschaltete Einheiten voraussetzen und werden mit ihnen gekennzeichnet (G11). Ob die Gegenprüfung (G12) dafür auch im Sprachmodul der App laufen muss, entscheidet SG-41.
+- **SG-41 (KI-Inhalte):** erzeugte Sätze dürfen nur freigeschaltete Einheiten voraussetzen und werden mit ihnen gekennzeichnet (G11). Entschieden in SG-41 (doc-12 I7.3): Die Gegenprüfung (G12) wird nicht in die App übertragen. Stattdessen gleicht der Kern jedes Wort mit den Formtabellen und Einheiten je Zelle aus der Lexikon-DB ab.
 
 ---
 
@@ -367,7 +367,7 @@ Karten und Sätze je Einheit entstehen vorab im Werkzeug unter `tools/lexicon/` 
 
 ### G11.1 Kennzeichnung
 
-Jeder Satz trägt die Liste der Einheiten, die er voraussetzt (Feld `units`, G15). Das gilt für Beispielsätze im Lexikon, Sätze je Einheit, Beispiele auf Einführungskarten und später für KI-Inhalte (SG-41).
+Jeder Satz trägt die Liste der Einheiten, die er voraussetzt (Feld `units`, G15). Das gilt für Beispielsätze im Lexikon, Sätze je Einheit, Beispiele auf Einführungskarten und KI-Inhalte (doc-12 I6, I7.3).
 
 - Die Liste nennt jede Einheit, deren Muster im Satz vorkommt (Definition in G1), auch mehrere Zeitformen und Pronomen.
 - `es.satz.aussage` steht in jedem Satz, auch in Fragen, weil es die Grundlage aller anderen Einheiten ist.
@@ -406,7 +406,7 @@ Feste Wendungen sind Vokabeln ohne Einheit und werden als Ganzes gelernt (Entsch
 
 ## G12 – Automatische Gegenprüfung der Kennzeichnung
 
-Die Kennzeichnung entsteht bei der Anreicherung und beim Erzeugen der Sätze je Einheit durch das LLM. Das Werkzeug unter `tools/lexicon/` prüft sie gegen eigene Regeln, damit Prüfungen wie in SG-47 kein Handbetrieb bleiben. Die Regeln sind sprachspezifisch und liegen im Werkzeug, nicht in der App.
+Die Kennzeichnung entsteht bei der Anreicherung und beim Erzeugen der Sätze je Einheit durch das LLM. Das Werkzeug unter `tools/lexicon/` prüft sie gegen eigene Regeln, damit Prüfungen wie in SG-47 kein Handbetrieb bleiben. Die Regeln sind sprachspezifisch und liegen im Werkzeug, nicht in der App. KI-Inhalte prüft die App zur Laufzeit mit einem sprachunabhängigen Formabgleich (doc-12 I7.3).
 
 ### G12.1 Erkennung
 

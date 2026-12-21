@@ -10,7 +10,7 @@ tags:
 ---
 # Sprachgarten – Vision & MVP
 
-*Stand: 01.12.2026, MVP-Umfang geändert am 03.12.2026 (Abschnitt 7), Lexikon-Umfang am 04.12.2026, Ausbau nach dem MVP am 05.12.2026 (Abschnitte 5 und 8) · Ergebnis von SG-1 · Grundlage: doc-1 (Konzeptentwurf) · Status: entschieden*
+*Stand: 01.12.2026, MVP-Umfang geändert am 03.12.2026 (Abschnitt 7), Lexikon-Umfang am 04.12.2026, Ausbau nach dem MVP am 05.12.2026 (Abschnitte 5 und 8), Regeln für KI-Inhalte am 21.12.2026 (Abschnitt 5) · Ergebnis von SG-1 · Grundlage: doc-1 (Konzeptentwurf) · Status: entschieden*
 
 ---
 
@@ -65,7 +65,7 @@ Die erste Version ist ein **adaptives Vokabeltraining für Spanisch**. Schwedisc
 Als Erstes nach dem MVP (Abschnitt 8, Meilenstein m-2), in dieser Reihenfolge:
 
 - Grammatik als eigene Wissenseinheiten, beginnend mit der Konjugation (seit 17.12.2026 vorgezogen, SG-54 und SG-48). Katalog und Progression für Spanisch bis A2: doc-11.
-- KI-generierte Inhalte, die zum Lernstand passen und vor bzw. zu Beginn einer Sitzung erzeugt werden, z. B. Mini-Geschichten aus dem eigenen Wortschatz mit Antippen zum Nachschlagen. Anbindung und Anbieter sind in SG-40 entschieden (doc-3 E16: Claude-API direkt aus der App, Key je Gerät, Sonnet 5.5), die Regeln für die Inhalte legt SG-41 fest.
+- KI-generierte Inhalte, die zum Lernstand passen: Lückensätze, die vorab im Hintergrund entstehen und in der Sitzung die Sätze aus dem Lexikon ergänzen, und Mini-Geschichten aus dem eigenen Wortschatz mit Antippen zum Nachschlagen und Verständnisfragen in einem eigenen Bereich „Lesen“. Anbindung und Anbieter sind in SG-40 entschieden (doc-3 E16: Claude-API direkt aus der App, Key je Gerät, Sonnet 5.5), die Regeln für die Inhalte in SG-41 (doc-12).
 
 Danach, Reihenfolge noch offen:
 
@@ -109,7 +109,7 @@ Danach, Reihenfolge noch offen:
 
 **Folgen:**
 
-- Mit dem ersten KI-Feature stand die vertagte Entscheidung doc-3 E16 an (Anbindung, Anbieter, Schlüsselverwaltung): entschieden am 21.12.2026 in SG-40, umgesetzt mit SG-74. Die Regeln für die Inhalte (Arten, Zeitpunkt, Prüfung, Rückfall ohne Netz) legt SG-41 fest, aufbauend auf dem Muster aus doc-4 R14.
+- Mit dem ersten KI-Feature stand die vertagte Entscheidung doc-3 E16 an (Anbindung, Anbieter, Schlüsselverwaltung): entschieden am 21.12.2026 in SG-40, umgesetzt mit SG-74. Die Regeln für die Inhalte (Arten, Zeitpunkt, Prüfung, Rückfall ohne Netz) stehen seit dem 21.12.2026 in doc-12 (SG-41), aufbauend auf dem Muster aus doc-4 R14.
 - Das Training bleibt ohne Netz vollständig nutzbar. KI-Inhalte ergänzen die Übungen aus dem Lexikon, sie ersetzen sie nicht.
 - Für das MVP selbst ändert sich nichts: weiterhin ohne Internet-Berechtigung und ohne KI zur Laufzeit.
 - Die Architektur bleibt mehrsprachig (Abschnitt 7). SG-33 (Schwedisch) bleibt im Backlog, mit niedriger Priorität.

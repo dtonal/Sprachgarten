@@ -9,13 +9,15 @@ tags:
 ---
 # Sprachgarten – Regeln für Sitzungsplanung und Dosierung
 
-*Ergebnis von SG-18 · Grundlage: doc-1 (9), doc-2 (#8–#10), doc-3 (E10–E12), doc-4 · Status: entschieden als Startstand (03.12.2026), wird nach den ersten Wochen Nutzung nachjustiert; ergänzt um die Grammatik-Einheiten aus doc-11 (SG-48, 18.12.2026)*
+*Ergebnis von SG-18 · Grundlage: doc-1 (9), doc-2 (#8–#10), doc-3 (E10–E12), doc-4 · Status: entschieden als Startstand (03.12.2026), wird nach den ersten Wochen Nutzung nachjustiert; ergänzt um die Grammatik-Einheiten aus doc-11 (SG-48, 18.12.2026); KI-Inhalte aus doc-12 ändern die Regeln nicht (SG-41, 21.12.2026)*
 
 Dieses Dokument legt fest, wie aus einem Zeitbudget eine Sitzung wird: welche Einträge in welcher Reihenfolge drankommen, wie viele neue Wörter dazukommen und was bei Fehlern, Überlast und Abbruch passiert. Umgesetzt wird es in SG-25 (`core.session`). Was nach einer einzelnen Antwort mit einem Eintrag passiert (Leiterstufe, FSRS-Bewertung, Status), regelt doc-4. Jede Antwort in einer Sitzung, auch eine Wiederholung in derselben Sitzung, wird nach doc-4 R2 und R3 verarbeitet.
 
 Grundprinzip aus doc-1: Der Lernende wählt nur die Dauer, die App entscheidet, was dran ist. Alle Zahlen sind Startwerte. Sie stehen als benannte Konfiguration in S9 und lassen sich ohne Änderung der Logik anpassen.
 
 **Grammatik-Einheiten:** Neben Einträgen plant die Sitzung Grammatik-Einheiten ein (doc-11). Fällige Einheiten zählen als fällige Wiederholungen und folgen den Regeln dieses Dokuments; wann eine neue Einheit dazukommt und wie sie eingebaut wird, regelt doc-11 G13. Wo dieses Dokument von Einträgen spricht, gilt es für Einheiten entsprechend, außer es ist ausdrücklich anders gesagt.
+
+**KI-Inhalte:** KI-Lückensätze sind nur eine weitere Quelle für Sätze einer Übung und ändern Auswahl, Reihenfolge, Dosierung und Zeitschätzung nicht. Mini-Geschichten liegen im Bereich „Lesen“ außerhalb der Sitzung und brauchen kein Budget. Eine zurückgenommene Bewertung (doc-12 I8.1) zählt nicht für Trefferquote (S4.1) und Zusammenfassung (S6). Einzelheiten in doc-12 I10.
 
 **Begriffe:**
 
@@ -227,5 +229,5 @@ Die Werte für Freischaltung und Planung der Grammatik-Einheiten stehen in doc-1
 
 - **Vorschau der künftigen Wiederholungslast:** Neue Wörter könnten zusätzlich begrenzt werden, wenn FSRS für die nächsten Tage mehr Wiederholungen vorhersagt, als ins übliche Budget passen. Erst sinnvoll, wenn die Sitzungsdaten (S8) zeigen, dass Tageslimit und Überlast-Regel nicht reichen.
 - **Fortsetzen einer abgebrochenen Sitzung** (S6).
-- **Weitere Bausteine aus doc-1 9** (kurzer Text mit den neuen Wörtern, kurzes Gespräch): nach dem MVP (doc-2 5).
+- **Weitere Bausteine aus doc-1 9** (kurzer Text mit den neuen Wörtern, kurzes Gespräch): nach dem MVP (doc-2 5). Mini-Geschichten kommen mit doc-12 in einen eigenen Bereich „Lesen“, nicht in die Sitzung.
 - **Tagesform** (Tempo, Tageszeit) als Eingangsgröße der Dosierung (doc-1 5): Entscheidung nach Auswertung der Sitzungsdaten.

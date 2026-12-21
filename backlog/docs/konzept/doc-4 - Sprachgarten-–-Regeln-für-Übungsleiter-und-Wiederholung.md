@@ -9,7 +9,7 @@ tags:
 ---
 # Sprachgarten – Regeln für Übungsleiter und Wiederholung
 
-*Ergebnis von SG-11 · Grundlage: doc-1 (8.1), doc-2 (#4–#6), doc-3 (E10–E12) · Status: entschieden als Startstand (02.12.2026), wird nach den ersten Wochen Nutzung nachjustiert; ergänzt um die Grammatik-Einheiten aus doc-11 (SG-48, 18.12.2026)*
+*Ergebnis von SG-11 · Grundlage: doc-1 (8.1), doc-2 (#4–#6), doc-3 (E10–E12) · Status: entschieden als Startstand (02.12.2026), wird nach den ersten Wochen Nutzung nachjustiert; ergänzt um die Grammatik-Einheiten aus doc-11 (SG-48, 18.12.2026) und um KI-Lückensätze aus doc-12 (SG-41, 21.12.2026)*
 
 Dieses Dokument legt fest, was nach einer einzelnen Antwort mit einem Lexikon-Eintrag passiert und wie die Übungen der Stufen 1–4 bewertet werden. Umgesetzt wird es in SG-23 (`core.learner`), die sprachspezifischen Teile in SG-19 (`lang.api`). Die Zusammenstellung ganzer Sitzungen (Zeitbudget, Mischung, Wiederholung innerhalb einer Sitzung, Dosierung) regelt SG-18 in doc-8 „Regeln für Sitzungsplanung und Dosierung“.
 
@@ -281,6 +281,7 @@ Damit die Regeln nach den ersten Wochen anhand echter Daten angepasst werden kö
 - `rulesVersion`
 - bei Stufe 2, wie die Übung gezeigt wurde: gehört, ohne Stimme oder mit „Ohne Ton“ (R2, ab SG-51; bei älteren Antworten leer)
 - ab `rulesVersion` 3: Lerngegenstand (Eintrag oder Grammatik-Einheit), Übungsart, Herkunft des Satzes, erwartete und gewählte Zelle bei Formfehlern (doc-11 G14.5)
+- ab `rulesVersion` 4 (geplant mit SG-79): KI-Lückensatz als Herkunft des Satzes mit ID von Inhalt und Anfrage; eine zurückgenommene Bewertung steht als Meldung mit Verweis auf die Antwort daneben, das Protokoll bleibt nur angehängt (doc-12 I8.1, I11.1)
 
 Typische Auswertungen: Anteil „fast richtig“ je Kategorie, Fehlerquote je Stufe, Fehlerquote in Stufe 2 mit und ohne Ton, Fehlstarts nach „kenne ich schon“ (R4), Zusammenhang zwischen Antwortzeit und späterem Behalten (R3).
 
@@ -301,6 +302,6 @@ Aus diesen Regeln folgen für das Austauschformat (SG-10.2) und die Aufbereitung
 ## R14 – Bewusst nicht im MVP, Muster für später
 
 - **LLM als Prüfer zur Laufzeit:** Im MVP nicht, weil Training immer offline funktionieren muss (doc-3 E18), die App keinen Key hat (E15), jede Antwort Wartezeit bekäme und eine schwankende Bewertung die FSRS-Planung verfälscht. Stattdessen liefert das LLM bei der Aufbereitung einmalig erlaubte Alternativen, Synonyme und weitere passende Formen, gegen die offline geprüft wird.
-- **Muster nach dem MVP, sobald Übungen zur Laufzeit erzeugt werden** (z. B. neue Lückensätze aus dem eigenen Wortschatz, Mini-Geschichten): Bei der Vorbereitung erzeugt das LLM über `core.ai` (E16) die Übung zusammen mit den akzeptierten Antworten. Die App speichert beides lokal und bewertet offline nach denselben Regeln (R6). Ohne Netz greift sie auf die Übungen aus dem Lexikon zurück.
+- **Muster nach dem MVP, sobald Übungen zur Laufzeit erzeugt werden** (z. B. neue Lückensätze aus dem eigenen Wortschatz, Mini-Geschichten): Bei der Vorbereitung erzeugt das LLM über `core.ai` (E16) die Übung zusammen mit den akzeptierten Antworten. Die App speichert beides lokal und bewertet offline nach denselben Regeln (R6). Ohne Netz greift sie auf die Übungen aus dem Lexikon zurück. Ausgearbeitet in doc-12 (SG-41): KI-Lückensätze als weitere Sätze auf Stufe 4 und den Lückenstufen der Einheiten, Prüfung in der App, Melden mit Zurücknahme der Bewertung.
 - **Einspruch bei Grenzfällen:** Ein „Doch richtig“-Knopf oder eine nachträgliche Prüfung durch das LLM, wenn eine Antwort als falsch gewertet wurde. Erst sinnvoll mit `core.ai`.
 - **Antwortzeit** als Easy-Signal (R3), **Einführungskarte** für neue Einträge (R3), **Gutschrift** für getippte Synonyme (R7.3): Entscheidung nach Auswertung des Antwortprotokolls. Grammatik-Einheiten haben eine Einführungskarte (doc-11 G10); für Wörter bleibt es beim Erstkontakt ohne Karte.

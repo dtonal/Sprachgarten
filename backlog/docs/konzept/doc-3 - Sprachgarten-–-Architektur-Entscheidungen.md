@@ -10,7 +10,7 @@ tags:
 ---
 # Sprachgarten – Architektur-Entscheidungen
 
-*Ergebnis von SG-2 · Grundlage: doc-1 (Konzeptentwurf), doc-2 (Vision & MVP) · Status: entschieden (Stand 01.12.2026, E19 ergänzt am 02.12.2026, Verweis auf doc-6 und Lizenz in E19 am 03.12.2026, Antwortprotokoll und Sitzungsdaten in E7/E11 am 03.12.2026, E15 geändert am 03.12.2026, Startpaket in E15 und Folgerung in E16 am 04.12.2026, E16 entschieden am 21.12.2026)*
+*Ergebnis von SG-2 · Grundlage: doc-1 (Konzeptentwurf), doc-2 (Vision & MVP) · Status: entschieden (Stand 01.12.2026, E19 ergänzt am 02.12.2026, Verweis auf doc-6 und Lizenz in E19 am 03.12.2026, Antwortprotokoll und Sitzungsdaten in E7/E11 am 03.12.2026, E15 geändert am 03.12.2026, Startpaket in E15 und Folgerung in E16 am 04.12.2026, E16 entschieden am 21.12.2026, Verweise auf doc-12 in E16 am 21.12.2026)*
 
 Jede Entscheidung folgt dem Muster „Wir nehmen X, weil Y“. Bewusst vertagte Punkte stehen am Ende.
 
@@ -255,12 +255,12 @@ Ein Umstieg auf Weg 2 oder 3 bleibt möglich, ohne den Rest der App anzufassen: 
 | Sonnet 5.5, `medium` | 961 | 0,0110 USD | 6,4 s | am besten, nutzte aber eine nicht freigeschaltete Einheit (Objektpronomen) |
 | Haiku 5.5, `medium` | 3.644 | 0,0019 USD | 15,0 s | hölzern, Format nicht eingehalten, Glossar unbrauchbar |
 
-Eine Geschichte kostet damit knapp 1 Cent; bei täglichem Üben mit ein bis zwei Anfragen je Sitzung etwa 0,30 bis 0,60 USD im Monat. Ein Foto (SG-53) kommt mit etwa 1.500 bis 2.000 Tokens Eingabe dazu, rund 0,4 Cent. Modell und effort sind Einstellungen der Implementierung hinter `core.ai` und lassen sich ohne Konzeptänderung anpassen. Auch Sonnet hält die Grammatik-Grenzen nicht immer ein; das fängt die automatische Prüfung in der App ab (SG-41).
+Eine Geschichte kostet damit knapp 1 Cent; bei täglichem Üben mit ein bis zwei Anfragen je Sitzung etwa 0,30 bis 0,60 USD im Monat. Ein Foto (SG-53) kommt mit etwa 1.500 bis 2.000 Tokens Eingabe dazu, rund 0,4 Cent. Modell und effort sind Einstellungen der Implementierung hinter `core.ai` und lassen sich ohne Konzeptänderung anpassen. Auch Sonnet hält die Grammatik-Grenzen nicht immer ein; das fängt die automatische Prüfung in der App ab (doc-12 I7, SG-41).
 
 **Kostenbremse:**
 
 1. Eigener Workspace „Sprachgarten App“ in der Claude-Console mit Monatslimit 10 USD und einem Ratenlimit (Anfragen pro Minute) für Sonnet 5.5. Der Workspace der Lexikon-Anreicherung (E15) bleibt getrennt.
-2. In der App ein Tageslimit für KI-Anfragen je Gerät (Startwert 20), damit ein Fehler in einer Schleife nicht das Monatslimit aufbraucht. Ist es erreicht, greift der Rückfall auf die Übungen aus dem Lexikon (SG-41).
+2. In der App ein Tageslimit für KI-Anfragen je Gerät (Startwert 20), damit ein Fehler in einer Schleife nicht das Monatslimit aufbraucht. Ist es erreicht, greift der Rückfall auf die Übungen aus dem Lexikon (doc-12 I9). Von den 20 Anfragen nutzt die Erzeugung im Hintergrund höchstens 3, der Rest bleibt für Geschichten auf Wunsch (doc-12 I4.1).
 3. E-Mail-Benachrichtigung der Console bei einem Teil des Monatslimits, falls verfügbar.
 
 **Schlüsselverwaltung:**
