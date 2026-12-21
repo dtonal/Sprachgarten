@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-18T07:04:24Z'
-updated_date: '2026-12-21T11:10:43Z'
+updated_date: '2026-12-21T11:15:24Z'
 labels:
   - lexikon
   - daten
@@ -37,7 +37,7 @@ Vor der Herstellung (Entscheidung des Entwicklers vom 18.12.2026, aus SG-66): Ve
 - [ ] #2 Für alle 50 Einheiten gibt es eine Karte und mindestens 15 Sätze, davon mindestens 5 nur mit der Einheit, ihren Voraussetzungen und dem Grundvorrat (doc-11 G10.3); die Gegenprüfung meldet keine Fehler
 - [ ] #3 Der Entwickler hat alle Karten gelesen und auf reviewed gesetzt und eine Stichprobe der Sätze geprüft; Befunde stehen in den Task-Notizen
 - [ ] #4 Die private Sicherung ist aktualisiert
-- [ ] #5 Verstöße gegen doc-11 G10.3 sind nur bei Einheiten mit Karte reviewed Fehler, bei draft Warnungen; mit Unit-Tests abgedeckt, doc-11 G10.3 und doc-7 P11 angepasst
+- [x] #5 Verstöße gegen doc-11 G10.3 sind nur bei Einheiten mit Karte reviewed Fehler, bei draft Warnungen; mit Unit-Tests abgedeckt, doc-11 G10.3 und doc-7 P11 angepasst
 <!-- AC:END -->
 
 ## Definition of Done
@@ -60,3 +60,9 @@ Vor der Herstellung (Entscheidung des Entwicklers vom 18.12.2026, aus SG-66): Ve
 5. Erzeugung für alle 50 Einheiten, Gegenprüfung ohne Fehler (AC #2); Prüfung der Karten und Stichprobe durch den Entwickler, Stand reviewed (AC #3).
 6. Private Sicherung aktualisieren (AC #4), Abschluss nach DoD, Review durch den projektmanager, PR.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Schritt 1 (AC #5): check_document in es_unitcheck.py meldet Verstöße gegen doc-11 G10.3 (nicht erlaubte Einheiten in Sätzen je Einheit und Kartenbeispielen, weniger als 5 Grundsätze) nur bei Karte reviewed als Fehler, bei draft als Warnung. Fehler der Kennzeichnung (G12) bleiben auch bei draft Fehler. Tests: Fehler bei reviewed, Warnungen bei draft, Kennzeichnungsfehler in draft-Sätzen bleiben Fehler. doc-11 G10.3 (Schwere mit Begründung) und G12 (Umsetzung) sowie doc-7 Feld sentences und P11 angepasst. Lexikon-Tests: 175 grün (in einer venv mit tools/lexicon/requirements.txt; im System-Python fehlt jsonschema).
+<!-- SECTION:NOTES:END -->

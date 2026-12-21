@@ -190,35 +190,57 @@ class DocumentTest(unittest.TestCase):
     def check(self, grammar_file: dict, entries: list[dict] = ENTRIES) -> tuple[list[str], list[str]]:
         return check_document({"entries": entries}, grammar_file, self.catalog, tables_of(entries))
 
-    def test_messages_name_the_place_and_units_beyond_the_rule_are_errors(self):
-        entries = [
-            {**ENTRIES[0], "examples": [{"text": "Yo [[hablo]].", "translation": "-", "units": [BASE]}]},
-            *ENTRIES[1:],
-        ]
+    ENTRIES_WITH_UNLABELLED_FORM = [
+        {**ENTRIES[0], "examples": [{"text": "Yo [[hablo]].", "translation": "-", "units": [BASE]}]},
+        *ENTRIES[1:],
+    ]
+    LABEL_ERROR = "es-000001 example 0: P11: es.praes.ar recognised at 'hablo', but not labelled | Yo [[hablo]]."
+    RULE_VIOLATIONS = [
+        "es.neg.no card example 1: needs ['es.nomen.genus-artikel'], beyond the unit, core and prerequisite"
+        " units (doc-11 G10.3) | No [[es]] la casa.",
+        "es.neg.no sentence 0: needs ['es.pron.usted'], beyond earlier, core and prerequisite units"
+        " (doc-11 G10.3) | No [[hablo]] con usted.",
+        "es.neg.no: 4 sentence(s) need only the unit, its prerequisites and the core units, at least 5 must"
+        " (doc-11 G10.3)",
+    ]
+
+    @staticmethod
+    def violating_grammar_file(card_status: str) -> dict:
         basic = labelled("No [[hablo]].", "es.neg.no", "es.praes.ar")
         earlier = labelled("No [[es]] la casa.", "es.neg.no", "es.verb.ser", "es.nomen.genus-artikel")
         beyond = labelled("No [[hablo]] con usted.", "es.neg.no", "es.praes.ar", "es.pron.usted")
-        grammar_file = {
+        return {
             "units": [
-                {"unit": "es.neg.no", "card": {"examples": [basic, earlier]}, "sentences": [beyond, earlier, *[basic] * 4]}
+                {
+                    "unit": "es.neg.no",
+                    "card": {"status": card_status, "examples": [basic, earlier]},
+                    "sentences": [beyond, earlier, *[basic] * 4],
+                }
             ]
         }
 
-        errors, warnings = self.check(grammar_file, entries)
+    def test_messages_name_the_place_and_units_beyond_the_rule_are_errors_for_a_reviewed_card(self):
+        errors, warnings = self.check(self.violating_grammar_file("reviewed"), self.ENTRIES_WITH_UNLABELLED_FORM)
 
-        self.assertEqual(
-            errors,
-            [
-                "es-000001 example 0: P11: es.praes.ar recognised at 'hablo', but not labelled | Yo [[hablo]].",
-                "es.neg.no card example 1: needs ['es.nomen.genus-artikel'], beyond the unit, core and prerequisite"
-                " units (doc-11 G10.3) | No [[es]] la casa.",
-                "es.neg.no sentence 0: needs ['es.pron.usted'], beyond earlier, core and prerequisite units"
-                " (doc-11 G10.3) | No [[hablo]] con usted.",
-                "es.neg.no: 4 sentence(s) need only the unit, its prerequisites and the core units, at least 5 must"
-                " (doc-11 G10.3)",
-            ],
-        )
+        self.assertEqual(errors, [self.LABEL_ERROR, *self.RULE_VIOLATIONS])
         self.assertEqual(warnings, [])
+
+    def test_units_beyond_the_rule_are_only_warnings_for_a_draft_card(self):
+        errors, warnings = self.check(self.violating_grammar_file("draft"), self.ENTRIES_WITH_UNLABELLED_FORM)
+
+        self.assertEqual(errors, [self.LABEL_ERROR], "label errors (G12) stay errors, also next to draft units")
+        self.assertEqual(warnings, self.RULE_VIOLATIONS)
+
+    def test_label_errors_of_draft_sentences_stay_errors(self):
+        unlabelled = {"text": "Yo [[hablo]].", "translation": "-", "units": [BASE, "es.neg.no"]}
+        card = {"status": "draft", "examples": []}
+        grammar_file = {"units": [{"unit": "es.neg.no", "card": card, "sentences": [unlabelled]}]}
+
+        errors, _ = self.check(grammar_file)
+
+        self.assertIn(
+            "es.neg.no sentence 0: P11: es.praes.ar recognised at 'hablo', but not labelled | Yo [[hablo]].", errors
+        )
 
     def test_the_first_unit_is_satisfiable_with_the_core_units(self):
         sentences = [
@@ -228,7 +250,8 @@ class DocumentTest(unittest.TestCase):
             labelled("Ana es de Madrid.", "es.verb.ser"),
             labelled("Por favor, hablo con Ana.", "es.praes.ar"),
         ]
-        grammar_file = {"units": [{"unit": BASE, "card": {"examples": sentences[:2]}, "sentences": sentences}]}
+        card = {"status": "reviewed", "examples": sentences[:2]}
+        grammar_file = {"units": [{"unit": BASE, "card": card, "sentences": sentences}]}
 
         errors, _ = self.check(grammar_file)
 

@@ -26,7 +26,9 @@ but not recognised. Hint units give warnings. Two refinements (decision of the d
   entry, a strict unit that depends on forms and is labelled but not recognised is only a warning.
 
 Card examples and sentences per unit may need only allowed units, and every unit needs enough
-sentences of the unit, its prerequisites and the core units (doc-11 G10.3, SG-66); both are errors.
+sentences of the unit, its prerequisites and the core units (doc-11 G10.3, SG-66). Both are errors for
+a unit whose card is reviewed and warnings while it is a draft, because draft units do not go into the
+app file (P15) and must not stop the build while they are being made (SG-60).
 """
 
 from __future__ import annotations
@@ -767,6 +769,8 @@ def check_document(
         unit_id = item["unit"]
         if unit_id not in catalog.units:
             continue
+        # Violations of doc-11 G10.3 block the build only for units that go into the app (SG-60).
+        rule_messages = errors if item["card"]["status"] == "reviewed" else warnings
         for kind, sentences, earlier in (
             ("card example", item["card"]["examples"], False),
             ("sentence", item["sentences"], True),
@@ -778,11 +782,11 @@ def check_document(
                 extra = sorted(set(sentence["units"]) - allowed)
                 if extra:
                     rule = "earlier, core and prerequisite units" if earlier else "the unit, core and prerequisite units"
-                    errors.append(f"{where}: needs {extra}, beyond {rule} (doc-11 G10.3) | {sentence['text']}")
+                    rule_messages.append(f"{where}: needs {extra}, beyond {rule} (doc-11 G10.3) | {sentence['text']}")
         basic = basic_units(unit_id, catalog)
         count = sum(1 for sentence in item["sentences"] if set(sentence["units"]) <= basic)
         if count < UNIT_MIN_BASIC_SENTENCES:
-            errors.append(
+            rule_messages.append(
                 f"{unit_id}: {count} sentence(s) need only the unit, its prerequisites and the core units,"
                 f" at least {UNIT_MIN_BASIC_SENTENCES} must (doc-11 G10.3)"
             )
