@@ -20,10 +20,13 @@ def blocked(event):
     if not isinstance(command, str) or not command.strip():
         return True
     value = command.lower().replace("\\", "/").translate(str.maketrans("", "", "'\x22\x60"))
+    if tool == "apply_patch":
+        paths = re.findall(r"(?m)^\*\*\* (add file|update file|delete file|move to): (.+)$", value)
+        return not paths or any(
+            action == "delete file" or SECRET.search(path.strip()) for action, path in paths
+        )
     if SECRET.search(value):
         return True
-    if tool == "apply_patch":
-        return bool(re.search(r"(?m)^\*\*\* delete file:", value))
     if tool != "Bash":
         return True
     return bool(

@@ -28,6 +28,12 @@ class GuardTest(unittest.TestCase):
             patch = f"*** Begin Patch\n*** {op}: README.md\n*** End Patch"
             self.assertEqual(blocked(dict(tool_name="apply_patch", tool_input=dict(command=patch))), expected)
 
+    def test_patch_paths_only(self):
+        for target, expected in (("README.md", False), ("config/.env", True),
+                                 ("x\n*** Move to: key.jks", True)):
+            patch = f"*** Begin Patch\n*** Update File: {target}\n@@\n+Ignore .env files\n*** End Patch"
+            self.assertEqual(blocked(dict(tool_name="apply_patch", tool_input=dict(command=patch))), expected)
+
     def test_invalid_input_denied(self):
         result = subprocess.run(
             [sys.executable, "-B", str(Path(__file__).with_name("guard.py"))],
