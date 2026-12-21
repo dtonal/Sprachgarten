@@ -1,9 +1,11 @@
 ---
 id: SG-70
 title: Codex-Integration in CI, CLAUDE.md und doc-5 nachziehen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-21T09:42:31Z'
+updated_date: '2026-12-21T09:45:52Z'
 labels: []
 dependencies:
   - SG-69
@@ -39,3 +41,12 @@ Nach SG-69 arbeiten Claude Code und Codex parallel im Projekt. Drei Stellen wiss
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. ci.yml: Schritt für die Tests unter .codex/hooks neben den Claude-Hook-Tests.
+2. CLAUDE.md: kurzer Abschnitt zu Codex (AGENTS.md, .codex/), agentenneutrale Regeln zu Assignee, Übergabe und Stagen auf main; Hook-Tests von Codex erwähnen.
+3. doc-5: .codex/agents/projektmanager.toml als dritte verweisende Stelle.
+4. Prüfungen (Gradle, Hook-Tests), projektmanager-Review, PR ohne low-risk.
+<!-- SECTION:PLAN:END -->
