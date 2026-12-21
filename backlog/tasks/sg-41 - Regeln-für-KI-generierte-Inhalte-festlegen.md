@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-05T19:39:43Z'
-updated_date: '2026-12-21T19:55:49Z'
+updated_date: '2026-12-21T19:56:44Z'
 labels:
   - konzept
   - ki
@@ -169,6 +169,41 @@ Zu K12 (low-risk): Nach den Pfaden wäre der PR zulässig (nur backlog/docs/konz
 REVIEW-ERGEBNIS: BESTANDEN
 
 Nach dem zweiten Review: K7 behoben (Freischaltungszeitpunkt von „Lesen“ in I11 und I12 genannt, Grenze bei 300 als storyFullMinKnownWords eindeutig, Begründung zu I3.1–I3.5 benannt, I14 um die Einheitenliste ergänzt); K9: Abschlusszusammenfassung um I3.6 ergänzt.
+
+### Review SG-41 (Projektmanager, 2026-12-21)
+
+Geprüft: Branch sg-41-ki-inhalte-regeln, Stand 59b3378 (drittes Review nach 32bb282)
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | entfällt |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | Hinweis |
+| K10 Folge-Tasks | Hinweis |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt (noch kein PR) |
+| K13 Code-Qualität und Korrektheit (nur lokal) | entfällt |
+
+Belege zu den ok-Punkten:
+- Hinweise des zweiten Reviews behoben (git diff 32bb282..59b3378, nur doc-12 und die Task-Datei): I11 (Zeile 316) nennt den Zeitpunkt der Freischaltung von „Lesen“ als einzigen Zustand außerhalb der Protokolle, I12 (Zeile 337) nimmt ihn in die Liste der Lerner-DB auf; damit passt I3.6 (Zeile 109) zu I11 und I12. (a) Grenze bei 300: I3.2 „weniger als 300“, I3.6 jetzt „Unter 300“ (Zeile 110), I13 `storyFullMinKnownWords` 300 „ab hier 6 bis 10 Sätze“; der alte Name kommt in doc-12 nicht mehr vor (Grep ohne Treffer außer in den älteren Review-Notizen). (b) Zweite Begründung heißt „Begründung zum Bereich Lesen (I3.1–I3.5)“ (Zeile 114). (c) I14 nennt bei lang.api die Einheitenliste für die Freischaltung. K9: Final Summary um I3.6 ergänzt.
+- Branch enthält nur die drei SG-41-Commits (git log main..HEAD); Diff gegen main nur backlog/docs/konzept (doc-2, doc-3, doc-4, doc-8, doc-11, doc-12) und die Task-Datei. Status Done, Assignee, Plan, Notizen, Final Summary vorhanden; DoD #1–#4 in den Notizen als entfällt begründet. Kein Programmcode, daher K4, K5, K13 entfällt. Keine Namen, Pfade oder Secrets im neuen Diff.
+
+Blockierend:
+- keine
+
+Hinweise:
+- K9: Zwei Kurzfassungen nennen den neuen Zustand in der Lerner-DB nicht: I14 Zeile `core.data` („Protokolle und Meldungen in der Lerner-DB (I11)“, doc-12 Zeile 382) und der letzte Punkt der Final Summary („Protokolle und Meldungen in der Lerner-DB“). Kein Widerspruch, weil beide nicht „nur“ sagen und I11/I12 maßgeblich sind. Reine Information ohne Entscheidungsbedarf.
+- K10: SG-80 AC #6 auf main (646def7) sagt „bis 300 bekannte Wörter sind Geschichten kürzer“, doc-12 jetzt „unter 300“. Die AC verweist auf I3.2 als Quelle, die Grenze ist dort eindeutig; der Wortlaut lässt sich beim Start von SG-80 angleichen. Liegt außerhalb dieses Diffs, reine Information.
+
+Zu K12 (low-risk): Der PR kann nach doc-5 K12 low-risk sein. Pfade: nur backlog/docs/konzept und backlog/tasks, weder backlog/config.yml noch doc-5. Kein Code unter app/ oder tools/, keine Tests gelöscht oder gelockert. Dieses Review bewertet K13 (entfällt), ist BESTANDEN, nennt keinen Hinweis unter K2, K7 oder K8 und keinen mit Entscheidungsbedarf. Bedingung: Nach diesem Stand (59b3378) kommt nur noch der Commit mit diesem Review in der Task-Datei dazu, keine Änderung unter app, tools oder .claude und keine Datei außerhalb der erlaubten Pfade.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
