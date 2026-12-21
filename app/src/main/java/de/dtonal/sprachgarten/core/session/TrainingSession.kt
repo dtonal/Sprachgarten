@@ -27,8 +27,8 @@ class TrainingSession(
     private val grammar = plan.grammar
     private val passed = mutableSetOf<String>()
     val summary = SessionSummaryCollector()
-    var newUnits = 0
-        private set
+    private val introduced = mutableSetOf<String>()
+    val newUnits get() = introduced.size
     var unitChecks = 0
         private set
     val passedUnitChecks get() = passed.size
@@ -57,10 +57,13 @@ class TrainingSession(
         if (success) {
             passed += unit.id
             val excluded = answered + queue.map { it.key }
-            val next = grammar?.candidates(rules, passed)?.firstOrNull { (true to it.id) !in excluded }
+            val next =
+                grammar
+                    ?.candidates(rules, passed, introduced)
+                    ?.firstOrNull { (true to it.id) !in excluded }
             if (next != null) queue.add(0, Exercise(next.id, ExerciseOccasion.NEW_UNIT, unit = next))
         } else {
-            newUnits++
+            introduced += unit.id
             insertRepetition(intro.copy(unitContact = 1))
         }
     }

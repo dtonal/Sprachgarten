@@ -50,8 +50,9 @@ class UnitPlanning(
     fun candidates(
         rules: SessionRules,
         passed: Set<String> = emptySet(),
+        introduced: Set<String> = emptySet(),
     ): Sequence<GrammarUnit> {
-        val available = unlocked + passed
+        val available = unlocked + passed + introduced
         val arrived = settled + passed
         val visibility = SentenceVisibility(catalog, available)
         return catalog.asSequence().filter {

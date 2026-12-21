@@ -82,6 +82,27 @@ class UnitPlanningTest {
     }
 
     @Test
+    fun `ordinary unlock before a passed check makes cells visible but does not settle prerequisites`() {
+        val dependent = second.copy(id = "dependent", position = 3, prerequisites = listOf(first.id))
+        val form = core.copy(position = 4, type = UnitType.FORM, ladder = UnitLadder.FORM)
+        val cells =
+            List(3) { FormCell("$it", "other$it", emptySet()) } +
+                FormCell("x", "Soy", setOf(form.id, first.id))
+        val g =
+            grammar(
+                listOf(first, second, dependent, form),
+                known = setOf("word"),
+                forms = mapOf("word" to cells),
+            )
+        val session = TrainingSession(1, 5, plan(g), rules)
+        assertEquals(first, session.next(0)?.unit)
+        session.onIntroduction()
+        assertEquals(second, session.next(0)?.unit)
+        session.onIntroduction(List(3) { AnswerResult.CORRECT })
+        assertEquals(form, session.next(0)?.unit)
+    }
+
+    @Test
     fun `ramp relaxes latest stage but never prerequisites or accuracy`() {
         val dependent = second.copy(prerequisites = listOf(first.id))
         val g = grammar(listOf(first, dependent, core), listOf(state), 3, 0.8)
