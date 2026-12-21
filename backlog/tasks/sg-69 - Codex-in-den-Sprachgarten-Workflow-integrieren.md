@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@codex'
 created_date: '2026-12-21T06:42:36Z'
-updated_date: '2026-12-21T06:57:52Z'
+updated_date: '2026-12-21T07:20:52Z'
 labels: []
 dependencies: []
 ordinal: 58000
@@ -44,6 +44,64 @@ AGENTS.md, lesendes MCP, Projektmanager und Schutzregeln ergänzen. Integration 
 
 <!-- SECTION:NOTES:BEGIN -->
 Gradle assembleDebug, testDebugUnitTest, spotlessCheck und lint grün. DoD 4 entfällt ohne UI. 7 Claude- und 4 Codex-Hook-Tests grün. 173 Lexikon-Tests mit requirements.txt in separater venv und Python -X utf8 grün. Codex mcp get backlog und MCP-Workflow über stdio geprüft. Hook mit erlaubtem und gesperrtem Beispiel getestet. Nach Merge neue Sitzung und lokale Hook-Bestätigung erforderlich. Kein low-risk.
+
+### Review SG-69 (Projektmanager, 2026-12-21)
+
+Geprüft: sg-69-codex, Stand 3912642
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | entfällt |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | entfällt |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis |
+
+Blockierend:
+keine
+
+Hinweise:
+- K13: Der zusätzliche Hook prüft den gesamten Patch auf geschützte Dateinamen (`.codex/hooks/guard.py`, Zeilen 22–26). Dadurch kann er auch Dokumentation oder Tests mit solchen Beispielen blockieren. Bei einer Weiterentwicklung Patch-Zielpfade gesondert prüfen und einen Test für harmlose Erwähnungen ergänzen.
+
+REVIEW-ERGEBNIS: BESTANDEN
+
+K13 behoben. Patch-Ziele einschließlich Verschiebungen geprüft, 5 Codex-Tests grün. Desktop-Aktivierung und Hook-Vertrauen nach Merge prüfen.
+
+### Review SG-69 (Projektmanager, 2026-12-21)
+
+Geprüft: sg-69-codex, Stand f08e1c4
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | entfällt |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | entfällt |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | ok |
+
+Blockierend:
+keine
+
+Hinweise:
+keine
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
