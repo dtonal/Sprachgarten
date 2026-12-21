@@ -1,9 +1,11 @@
 ---
 id: SG-71
 title: Projektmanager darf die Codex-Hook-Tests ausführen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-21T09:52:20Z'
+updated_date: '2026-12-21T10:36:24Z'
 labels: []
 dependencies:
   - SG-70
@@ -40,3 +42,13 @@ Folge aus dem Review von SG-70 (K10): Der Claude-Subagent projektmanager darf nu
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Wächter: Codex-Hook-Testbefehl (python -B -m unittest discover -s .codex/hooks) in PYTHON_TEST_COMMANDS und Fehlermeldung aufnehmen, Test im Wächter-Test ergänzen.
+2. .claude/settings.json: Befehl in allow aufnehmen.
+3. projektmanager.md: K4-Schritt und Werkzeugliste um die Codex-Hook-Tests ergänzen.
+4. doc-5 K4: .codex/hooks/ neben .claude/hooks/ nennen.
+5. Hook-Tests (Claude und Codex) laufen lassen, Review, PR ohne low-risk.
+<!-- SECTION:PLAN:END -->
