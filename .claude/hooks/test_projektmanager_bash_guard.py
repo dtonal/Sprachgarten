@@ -25,6 +25,7 @@ ALLOWED = [
     "pwd",
     "python -m unittest discover -s .claude/hooks",
     "python -m unittest discover -s tools/lexicon",
+    "python -B -m unittest discover -s .codex/hooks",
 ]
 
 BLOCKED = [
@@ -58,6 +59,9 @@ BLOCKED = [
     "python -c 'print(1)'",
     "python -m unittest discover -s app",
     "python -m unittest discover -s tools",
+    "python -B -m unittest discover -s .codex",
+    "python -B -c 'print(1)'",
+    "python -B -m unittest discover -s .codex/hooks -p '*.py'",
     "echo hi > file",
     "",
     "git status 'unterminated",
@@ -73,6 +77,7 @@ ALLOWED_IN_WORKTREE = [
     "cd {wt} && ./gradlew assembleDebug testDebugUnitTest --console=plain",
     "cd {wt} && python -m unittest discover -s tools/lexicon",
     "cd {wt} && python -m unittest discover -s .claude/hooks",
+    "cd {wt} && python -B -m unittest discover -s .codex/hooks",
     "cd {wt} && backlog task view 35 --plain",
     "cd {wt} && " + REVIEW,
     "cd '{wt}' && git log --oneline -3",

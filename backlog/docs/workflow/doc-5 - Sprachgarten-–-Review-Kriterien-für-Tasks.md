@@ -72,7 +72,7 @@ Die DoD-Punkte des Tasks sind abgehakt oder in den Notizen als „entfällt“ b
 
 - B: Einer der Befehle schlägt fehl, oder es gibt für eine Code-Änderung weder eigenen Lauf noch grüne Checks.
 - H: Neue Lint-Warnungen ohne Fehler.
-- Ändert der Diff `.claude/hooks/`, gilt dasselbe für `python -m unittest discover -s .claude/hooks`.
+- Ändert der Diff `.claude/hooks/`, gilt dasselbe für `python -m unittest discover -s .claude/hooks`, ändert er `.codex/hooks/`, für `python -B -m unittest discover -s .codex/hooks`.
 - Entfällt bei Diffs ohne Code- und Build-Dateien.
 
 ### K5 – Tests für Fachlogik
