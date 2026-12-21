@@ -56,6 +56,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: python3 -m unittest discover -s .claude/hooks
 
+      - name: Codex hook tests
+        if: ${{ !cancelled() }}
+        run: python3 -B -m unittest discover -s .codex/hooks
+
       # Own virtual environment: the runner's system Python refuses pip installs (PEP 668).
       - name: Lexicon tool tests
         if: ${{ !cancelled() }}
