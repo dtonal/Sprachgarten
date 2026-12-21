@@ -1,11 +1,11 @@
 ---
 id: SG-60
 title: Einführungskarten und Sätze je Einheit für Spanisch herstellen
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-18T07:04:24Z'
-updated_date: '2026-12-21T15:06:10Z'
+updated_date: '2026-12-21T15:24:48Z'
 labels:
   - lexikon
   - daten
@@ -34,20 +34,20 @@ Vor der Herstellung (Entscheidung des Entwicklers vom 18.12.2026, aus SG-66): Ve
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 Arbeitsanweisung und Werkzeug liegen unter tools/lexicon/, die automatische Prüfung nach doc-11 G10.3 Punkt 4 ist mit Unit-Tests abgedeckt
-- [ ] #2 Für alle 50 Einheiten gibt es eine Karte und mindestens 15 Sätze, davon mindestens 5 nur mit der Einheit, ihren Voraussetzungen und dem Grundvorrat (doc-11 G10.3); die Gegenprüfung meldet keine Fehler
-- [ ] #3 Der Entwickler hat alle Karten gelesen und auf reviewed gesetzt und eine Stichprobe der Sätze geprüft; Befunde stehen in den Task-Notizen
-- [ ] #4 Die private Sicherung ist aktualisiert
+- [x] #2 Für alle 50 Einheiten gibt es eine Karte und mindestens 15 Sätze, davon mindestens 5 nur mit der Einheit, ihren Voraussetzungen und dem Grundvorrat (doc-11 G10.3); die Gegenprüfung meldet keine Fehler
+- [x] #3 Alle Karten und Sätze sind durchgesehen (vom Entwickler oder in seinem Auftrag von Claude Code, doc-11 G10.3 Punkt 6), der Entwickler hat die Freigabe entschieden und die Karten stehen auf reviewed; Befunde stehen in den Task-Notizen
+- [x] #4 Die private Sicherung ist aktualisiert
 - [x] #5 Verstöße gegen doc-11 G10.3 sind nur bei Einheiten mit Karte reviewed Fehler, bei draft Warnungen; mit Unit-Tests abgedeckt, doc-11 G10.3 und doc-7 P11 angepasst
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 `./gradlew assembleDebug` baut fehlerfrei
-- [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
-- [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
+- [x] #1 `./gradlew assembleDebug` baut fehlerfrei
+- [x] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
+- [x] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
 - [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
-- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
-- [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
+- [x] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [x] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -75,4 +75,20 @@ Hauptlauf 21.12.2026: Herstellung 46 Einheiten (9,33 USD geschätzt), 4 davon am
 Nachlauf 21.12.2026: die 4 am Ausgabelimit gescheiterten Einheiten mit UNIT_MAX_TOKENS 64000 neu hergestellt (1,26 USD) und geprüft (0,34 USD, 3 Korrekturen), 0 Fehler. Alle 50 Einheiten per merge in grammar/es.json übernommen, alle Karten draft. check_units.py über das ganze Lexikon: 0 Fehler. Gesamtkosten geschätzt 15,30 USD. Sicherung sprachgarten-lexikon-2026-12-21.zip (SHA-256 549669d7…) in Drive hochgeladen, Größe geprüft. Offen: Durchsicht der Karten durch den Entwickler (AC #3), danach erneute Sicherung.
 
 Durchsicht aller 50 Karten und aller Sätze (ca. 900) durch Claude Code im Auftrag des Entwicklers, 21.12.2026: Spanisch, deutsche Übersetzungen, Regeln, Tabellen, falsche Varianten, Kennzeichnung. Befunde, alle behoben und in den notes.md der Einheiten vermerkt: es.det.possessiv ohne vuestro/vuestra (Regel und Tabelle ergänzt); es.satz.si-praes Kartenbeispiel 2 unidiomatisch (Esperamos si …, ersetzt); es.imperativ.usted Sätze 2 und 7 mit vayan/estén, die die Regel nicht erklärt (ersetzt); es.verb.estar-gerundio Satz 10 diciendo (ersetzt); wörtliche Wiederholungen von Kartenbeispielen in es.frage.janein (Satz 0) und es.verb.estar-gerundio (Sätze 0, 1) ersetzt. Bekannte Lücke der Gegenprüfung: sé (saber) und hace (hacer) haben keine Formtabelle; es.satz.inhalt Satz 10 und es.satz.si-praes Satz 9 bleiben deshalb ohne es.praes.yo-unreg bzw. es.praes.er-ir. Kleinigkeit ohne Änderung: die Regel von es.imperativ.pron erklärt die Akzente nur für tú, die usted-Sätze 16–18 zeigen sie trotzdem richtig. Sonst keine sprachlichen Fehler gefunden. Danach check aller Einheiten und check_units.py über das ganze Lexikon: 0 Fehler. Hinweis: Herstellung, Prüfrunde und Durchsicht stammen von Claude-Modellen; eine unabhängige menschliche Prüfung ist das nicht.
+
+Freigabe 21.12.2026: Der Entwickler hat entschieden, alle 50 Karten nach der Durchsicht durch Claude Code freizugeben; Claude Code hat sie in grammar/es.json auf reviewed gesetzt. doc-11 G10.3 Punkt 6 und AC #3 entsprechend angepasst. check_units.py danach (strenge Regeln für reviewed): 0 Fehler.
+
+Sicherung sprachgarten-lexikon-2026-12-21-2.zip (SHA-256 92eb887a…) mit den freigegebenen Karten in Drive hochgeladen, Größe geprüft. DoD: assembleDebug, testDebugUnitTest, spotlessCheck und lint grün, Lexikon-Tests 201 OK. DoD #4 entfällt: keine Änderung an der App-Oberfläche; die Karten kommen erst mit dem nächsten Bau des echten Lexikons (Auslieferung nach doc-10) aufs Gerät, CHANGELOG-Eintrag dafür ergänzt. Keine privaten Daten im Diff (Lexikon-Inhalte bleiben in der privaten Ablage).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Einführungskarten und Sätze für alle 50 spanischen Grammatik-Einheiten hergestellt, geprüft und freigegeben.
+
+- Werkzeug units_batch.py mit lexicon_tools/unitmake.py: Eingabe je Einheit, Batch-Anfragen für Herstellung und zweite Prüfrunde (submit/collect nur durch den Entwickler), automatische Prüfung nach doc-11 G10.3 Punkt 4, Übernahme in die Grammatik-Datei; Arbeitsanweisungen units/anweisung.md und units/pruefung.md, Funktionswörter-Liste; 21 Unit-Tests.
+- Gegenprüfung P11: Verstöße gegen G10.3 bei reviewed Fehler, bei draft Warnung; eigenes Muster in fester Wendung nur Warnung; Lücken geschlossen (kurze Infinitive, no hay, no vor fester Wendung).
+- Hauptlauf über die Message Batches API, insgesamt etwa 15,30 USD; vier Einheiten mit höherem Ausgabelimit (64.000) nachgeholt.
+- Durchsicht aller Karten und Sätze durch Claude Code im Auftrag des Entwicklers, Befunde behoben; Freigabe durch den Entwickler, alle 50 Karten reviewed; check_units.py 0 Fehler. doc-11 G10.3 Punkt 6 und AC #3 um die übertragene Durchsicht ergänzt.
+- doc-7 und doc-11 angepasst, README um den Ablauf ergänzt, private Sicherung aktualisiert.
+<!-- SECTION:FINAL_SUMMARY:END -->
