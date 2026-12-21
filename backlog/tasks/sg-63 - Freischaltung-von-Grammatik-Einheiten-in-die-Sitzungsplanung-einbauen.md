@@ -1,10 +1,11 @@
 ---
 id: SG-63
 title: Freischaltung von Grammatik-Einheiten in die Sitzungsplanung einbauen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@codex'
 created_date: '2026-12-18T07:04:36Z'
-updated_date: '2026-12-18T13:37:15Z'
+updated_date: '2026-12-21T09:52:21Z'
 labels:
   - lernlogik
 milestone: m-2
@@ -47,6 +48,12 @@ Grundvorrat (SG-66, doc-11 G13.2, G11.2): Beim Zählen des Stoffs einer Einheit 
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Regeln aus doc-11 G13/G17 und doc-8 mit SessionStarter und Planer abgleichen. 2. Freischaltung, Grundvorrat, Tageslimit und getrennte Wort- und Einheitenzählung mit JVM-Tests umsetzen. 3. Wiederholungen, Vorziehen, Dauer, Sitzungsdaten und Zusammenfassung integrieren und SessionRules versionieren. 4. Projektprüfungen, unabhängiges Review und PR.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
