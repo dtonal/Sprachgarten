@@ -1,0 +1,40 @@
+# Funktionswörter, Namen und Orte, die Karten und Sätze je Einheit neben der Wortliste des Startpakets
+# nutzen dürfen (doc-11 G10.3 Punkt 4, SG-60). Ein Wort je Zeile oder mehrere durch Leerzeichen getrennt,
+# Zeilen mit # sind Kommentare. Kleinschreibung; Namen und Orte groß.
+
+# Artikel und Zusammenziehungen
+el la los las un una unos unas lo al del
+
+# Präpositionen
+a de en con sin por para desde hasta entre sobre bajo contra hacia según durante
+
+# Personalpronomen
+yo tú él ella usted nosotros nosotras vosotros vosotras ellos ellas ustedes
+me te se nos os le les la lo las los
+mí ti conmigo contigo sí
+
+# Possessive und Demonstrative
+mi mis tu tus su sus nuestro nuestra nuestros nuestras vuestro vuestra vuestros vuestras
+este esta estos estas ese esa esos esas aquel aquella aquellos aquellas esto eso aquello
+
+# Fragewörter und Relativwörter
+qué quién quiénes cuál cuáles cuándo cuánto cuánta cuántos cuántas dónde adónde cómo por qué
+que quien quienes donde cuando como
+
+# Konjunktionen
+y e o u pero porque si ni también tampoco aunque mientras
+
+# Häufige Adverbien und Antwortwörter
+no sí muy más menos bien mal ya todavía aún siempre nunca a veces también aquí allí ahí hoy ayer mañana
+ahora luego después antes pronto tarde temprano mucho poco bastante demasiado casi solo sólo
+nada nadie algo alguien
+
+# Zahlen
+uno dos tres cuatro cinco seis siete ocho nueve diez once doce veinte treinta cien mil
+
+# Namen (keine, die wie Infinitiv plus angehängtes Pronomen aussehen: Carlos liest die Gegenprüfung
+# als car + los)
+Ana Pedro Lucía María Juan Elena Pablo Marta Luis Sara
+
+# Orte
+Madrid Sevilla Bilbao Granada Valencia Barcelona Málaga Toledo Salamanca España

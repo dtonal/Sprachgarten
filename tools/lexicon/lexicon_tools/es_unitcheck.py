@@ -26,7 +26,9 @@ but not recognised. Hint units give warnings. Two refinements (decision of the d
   entry, a strict unit that depends on forms and is labelled but not recognised is only a warning.
 
 Card examples and sentences per unit may need only allowed units, and every unit needs enough
-sentences of the unit, its prerequisites and the core units (doc-11 G10.3, SG-66); both are errors.
+sentences of the unit, its prerequisites and the core units (doc-11 G10.3, SG-66). Both are errors for
+a unit whose card is reviewed and warnings while it is a draft, because draft units do not go into the
+app file (P15) and must not stop the build while they are being made (SG-60).
 """
 
 from __future__ import annotations
@@ -486,6 +488,10 @@ class SentenceCheck:
             if target is not None and not CLAUSE_BREAK.search(self.tokens[following - 1].gap):
                 if self._finite(target):
                     self.add(["es.neg.no"], target.level, f"no {target.original}")
+                elif target.text == "hay":  # no form table has hay (SG-60)
+                    self.add(["es.neg.no"], CERTAIN, f"no {target.original}")
+                elif target.excluded:  # no before a fixed phrase: No me llamo Ana (doc-11 G11.3, SG-60)
+                    self.add(["es.neg.no"], POSSIBLE, f"no {target.original}")
                 elif not self._resolved(target):
                     self.add(["es.neg.no"], POSSIBLE, f"no {target.original}")
         elif text in NEGATIONS:
@@ -507,7 +513,7 @@ class SentenceCheck:
                     self.add(["es.verb.estar-gerundio"], CERTAIN, f"{token.original} {target.original}")
             elif reading.lemma in MODAL_VERBS:
                 target = self._skip_clitics(index + 1)
-                if target is not None and infinitive_like(target.text) and not target.readings:
+                if target is not None and self._infinitive(target.text) and not target.readings:
                     self.add(["es.verb.modal-inf"], CERTAIN, f"{token.original} {target.original}")
 
     def _skip_clitics(self, index: int) -> Token | None:
@@ -524,8 +530,12 @@ class SentenceCheck:
         if link is None or link.text != word:
             return
         target = self._skip_clitics(index + 2)
-        if target is not None and infinitive_like(target.text):
+        if target is not None and self._infinitive(target.text):
             self.add([unit], level, f"{what} {target.original}")
+
+    def _infinitive(self, word: str) -> bool:
+        """Infinitive by its ending or a verb lemma of the lexicon, for short ones like ver, ser, ir (SG-60)."""
+        return infinitive_like(word) or strip_enclitics(word) in self.lexicon.verb_lemmas
 
     def _determiners(self, index: int, token: Token) -> None:
         text = token.text
@@ -674,6 +684,11 @@ class Catalog:
         return is_strict(unit_id, self.units.get(unit_id))
 
 
+def in_fixed_phrase(text: str, lexicon: Lexicon) -> bool:
+    """Whether the sentence contains a fixed phrase of the lexicon (doc-11 G11.3)."""
+    return any(token.excluded for token in SentenceCheck(text, lexicon).tokens)
+
+
 def check_sentence(text: str, labels: list[str], lexicon: Lexicon, catalog: Catalog) -> tuple[list[str], list[str]]:
     """Errors and warnings (P11) for one labelled sentence."""
     sentence = SentenceCheck(text, lexicon)
@@ -740,6 +755,49 @@ def allowed_units(unit_id: str, catalog: Catalog, earlier: bool) -> set[str]:
     return allowed
 
 
+def check_unit_item(
+    item: dict, lexicon: Lexicon, catalog: Catalog, strict: bool | None = None
+) -> tuple[list[str], list[str]]:
+    """P11 for the card examples and sentences of one unit of the grammar file. Violations of
+    doc-11 G10.3 are errors for a reviewed card and warnings for a draft (SG-60); `strict` overrides
+    that, e.g. for the check of a freshly made unit."""
+    errors: list[str] = []
+    warnings: list[str] = []
+    unit_id = item["unit"]
+    if strict is None:
+        strict = item["card"]["status"] == "reviewed"
+    # Violations of doc-11 G10.3 block the build only for units that go into the app (SG-60).
+    rule_messages = errors if strict else warnings
+    for kind, sentences, earlier in (
+        ("card example", item["card"]["examples"], False),
+        ("sentence", item["sentences"], True),
+    ):
+        allowed = allowed_units(unit_id, catalog, earlier)
+        for position, sentence in enumerate(sentences):
+            where = f"{unit_id} {kind} {position}"
+            sentence_errors, sentence_warnings = check_sentence(sentence["text"], sentence["units"], lexicon, catalog)
+            # The pattern of the unit itself may stand in a fixed phrase of the lexicon (tener que,
+            # hay que): in its own sentences that is no error (decision of the developer, SG-60).
+            own = f"P11: {unit_id} is labelled, but not recognised"
+            if own in sentence_errors and in_fixed_phrase(sentence["text"], lexicon):
+                sentence_errors = [e for e in sentence_errors if e != own]
+                sentence_warnings = [*sentence_warnings, f"{own} (inside a fixed phrase, doc-11 G11.3)"]
+            errors.extend(f"{where}: {e} | {sentence['text']}" for e in sentence_errors)
+            warnings.extend(f"{where}: {w} | {sentence['text']}" for w in sentence_warnings)
+            extra = sorted(set(sentence["units"]) - allowed)
+            if extra:
+                rule = "earlier, core and prerequisite units" if earlier else "the unit, core and prerequisite units"
+                rule_messages.append(f"{where}: needs {extra}, beyond {rule} (doc-11 G10.3) | {sentence['text']}")
+    basic = basic_units(unit_id, catalog)
+    count = sum(1 for sentence in item["sentences"] if set(sentence["units"]) <= basic)
+    if count < UNIT_MIN_BASIC_SENTENCES:
+        rule_messages.append(
+            f"{unit_id}: {count} sentence(s) need only the unit, its prerequisites and the core units,"
+            f" at least {UNIT_MIN_BASIC_SENTENCES} must (doc-11 G10.3)"
+        )
+    return errors, warnings
+
+
 def check_document(
     document: dict, grammar_file: dict | None, catalog_document: dict, tables: dict[str, dict[str, dict]]
 ) -> tuple[list[str], list[str]]:
@@ -750,40 +808,20 @@ def check_document(
     lexicon = build_lexicon(document, tables)
     errors: list[str] = []
     warnings: list[str] = []
-
-    def run(where: str, sentence: dict) -> None:
-        if "units" not in sentence:
-            return
-        sentence_errors, sentence_warnings = check_sentence(sentence["text"], sentence["units"], lexicon, catalog)
-        errors.extend(f"{where}: {e} | {sentence['text']}" for e in sentence_errors)
-        warnings.extend(f"{where}: {w} | {sentence['text']}" for w in sentence_warnings)
-
     for entry in document["entries"]:
         if entry["status"] != "enriched":
             continue
         for position, example in enumerate(entry.get("examples", [])):
-            run(f"{entry['id']} example {position}", example)
+            if "units" not in example:
+                continue
+            where = f"{entry['id']} example {position}"
+            example_errors, example_warnings = check_sentence(example["text"], example["units"], lexicon, catalog)
+            errors.extend(f"{where}: {e} | {example['text']}" for e in example_errors)
+            warnings.extend(f"{where}: {w} | {example['text']}" for w in example_warnings)
     for item in (grammar_file or {}).get("units", []):
-        unit_id = item["unit"]
-        if unit_id not in catalog.units:
+        if item["unit"] not in catalog.units:
             continue
-        for kind, sentences, earlier in (
-            ("card example", item["card"]["examples"], False),
-            ("sentence", item["sentences"], True),
-        ):
-            allowed = allowed_units(unit_id, catalog, earlier)
-            for position, sentence in enumerate(sentences):
-                where = f"{unit_id} {kind} {position}"
-                run(where, sentence)
-                extra = sorted(set(sentence["units"]) - allowed)
-                if extra:
-                    rule = "earlier, core and prerequisite units" if earlier else "the unit, core and prerequisite units"
-                    errors.append(f"{where}: needs {extra}, beyond {rule} (doc-11 G10.3) | {sentence['text']}")
-        basic = basic_units(unit_id, catalog)
-        count = sum(1 for sentence in item["sentences"] if set(sentence["units"]) <= basic)
-        if count < UNIT_MIN_BASIC_SENTENCES:
-            errors.append(
-                f"{unit_id}: {count} sentence(s) need only the unit, its prerequisites and the core units,"
-                f" at least {UNIT_MIN_BASIC_SENTENCES} must (doc-11 G10.3)"
-            )
+        item_errors, item_warnings = check_unit_item(item, lexicon, catalog)
+        errors.extend(item_errors)
+        warnings.extend(item_warnings)
     return errors, warnings

@@ -12,6 +12,7 @@ Werkzeuge für die Lexikon-Aufbereitung außerhalb der App (SG-10). Das Austausc
 | `build_raw.py` | baut die Rohlisten (SG-10.3) |
 | `lexicon_tools/` | Einlesen der Quellen, Filter, Ranking, ID-Vergabe, Prüfung |
 | `enrich.py`, `enrich_batch.py`, `enrichment/` | Anreicherung in Paketen, über die Batch-API, mit Arbeitsanweisungen für Anreicherung und Prüfung (SG-10.4) |
+| `units_batch.py`, `units/` | Einführungskarten und Sätze je Einheit über die Batch-API, mit Arbeitsanweisungen für Herstellung und Prüfung und der Liste der Funktionswörter (SG-60) |
 | `build_db.py` | baut die Lexikon-Datei der App aus dem Austauschformat (SG-10.5), erzeugt dabei die Formtabellen und prüft die Kennzeichnung (SG-58) |
 | `check_units.py` | Bericht zu Formtabellen (P12), Kennzeichnung (P11) und Abgleich mit der Jehle-Verbdatenbank (P13) (SG-58) |
 | `testlexicon/` | selbst geschriebenes Testlexikon für CI, Tests und Debug-Builds (SG-10.5) |
@@ -45,6 +46,8 @@ Sprachgarten-lexikon/
     es.report.txt, sv.report.txt   Bericht des letzten Laufs
   grammar/
     es.json             Grammatik-Datei: Einführungskarten und Sätze je Einheit (SG-60)
+  units/
+    es/                 Arbeitsdateien von units_batch.py je Einheit (Eingabe, Antworten, Prüfung)
   app-assets/
     lexicon/lexicon.db  Lexikon-Datei der App, von build_db.py geschrieben
   LIZENZEN.md           Lizenzen aller Daten, von backup.py aus dem Repo kopiert
@@ -332,6 +335,45 @@ Mit `--data-dir` schreibt das Skript den Bericht nach `lexicon/<sprache>.units-r
 | `adj-unreg` | adjective, determiner | unregelmäßige Formen (*esta, aquella*) |
 
 Regelmäßiges, auch Schreibregeln (*busqué, cojo, leyó, construyo*), bildet das Werkzeug selbst. Reflexive Verben tragen das Pronomen in den finiten Zellen und haben keine Imperativ-Zellen.
+
+## Karten und Sätze je Einheit
+
+`units_batch.py` stellt die Einführungskarten und die Sätze je Einheit der Grammatik-Datei her (doc-11 G10.3, SG-60), eine Anfrage je Einheit über die Batch-API. Wer was ausführt, gilt wie bei der Anreicherung: `submit` und `collect` nur der Entwickler mit dem Key in einem eigenen Terminal, alles andere auch Claude Code.
+
+```
+python tools/lexicon/units_batch.py prepare --data-dir ../Sprachgarten-lexikon --language es
+python tools/lexicon/units_batch.py submit  --data-dir ../Sprachgarten-lexikon --language es --kind make [--dry-run]
+python tools/lexicon/units_batch.py collect --data-dir ../Sprachgarten-lexikon --language es
+python tools/lexicon/units_batch.py submit  --data-dir ../Sprachgarten-lexikon --language es --kind review [--dry-run]
+python tools/lexicon/units_batch.py collect --data-dir ../Sprachgarten-lexikon --language es
+python tools/lexicon/units_batch.py check   --data-dir ../Sprachgarten-lexikon --language es
+python tools/lexicon/units_batch.py merge   --data-dir ../Sprachgarten-lexikon --language es
+python tools/lexicon/units_batch.py status  --data-dir ../Sprachgarten-lexikon --language es
+```
+
+1. `prepare` schreibt für jede aktive Einheit des Katalogs die Eingabe `units/<sprache>/<einheit>.input.json`: Einheit mit Beispiel aus doc-11 G3, alle Voraussetzungen, die erlaubten Einheiten für Karte und Sätze, Wörter des Startpakets mit ihren Formen der Einheit (aus den Formtabellen) und die festen Wendungen. Eine vorhandene Eingabe bleibt, außer mit `--redo`.
+2. `submit --kind make` schickt alle offenen Einheiten ab. Der Prompt besteht aus `units/anweisung.md`, dem Abschnitt „Kennzeichnung und Formangaben“ der Anreicherungs-Anweisung, dem Schema der Grammatik-Datei, dem Katalog, den Abschnitten G1, G3, G9 bis G12 aus doc-11, der Wortliste des Startpakets und `units/funktionswoerter.<sprache>.txt`; er ist für alle Einheiten gleich und wird zwischengespeichert. `--units` wählt einzelne Einheiten, `--limit` begrenzt die Zahl, `--redo` stellt schon hergestellte Einheiten neu her.
+3. `collect` speichert jede Antwort als `<einheit>.make.response.md`. Besteht der Eintrag das Schema, wird er `<einheit>.output.json` (Karte immer `draft`), der Bericht des Modells `<einheit>.notes.md` und das Ergebnis der automatischen Prüfung `<einheit>.check.txt`. Sonst bleibt die Einheit offen.
+4. `submit --kind review` schickt die hergestellten Einheiten mit ihrer Eingabe in die zweite Prüfrunde nach `units/pruefung.md`. `collect` übernimmt die Korrekturen, wenn sie nicht mehr Prüffehler hinterlassen als vorher; Ergebnis in `<einheit>.review.json` und am Ende von `<einheit>.notes.md`.
+5. Prüffehler werden in `<einheit>.output.json` von Hand behoben oder die Einheit wird mit `--redo` neu hergestellt; `check` prüft erneut.
+6. `merge` übernimmt jede geprüfte Einheit ohne Prüffehler in `grammar/<sprache>.json`, die Karte als `draft`. Einheiten, deren Karte dort schon `reviewed` ist, bleiben unverändert (außer mit `--replace-reviewed`). `--without-review` übernimmt auch Einheiten ohne zweite Prüfrunde.
+7. Der Entwickler liest jede Karte und eine Stichprobe der Sätze und setzt in `grammar/<sprache>.json` den Stand der Karte auf `reviewed` (doc-11 G10.3 Punkt 5 und 6). Erst dann kommt die Einheit in die App, und erst dann sind Verstöße gegen G10.3 Fehler des Baus.
+8. `check_units.py` für den vollständigen Bericht, danach Sicherung aktualisieren.
+
+**Automatische Prüfung** (doc-11 G10.3 Punkt 4) in `lexicon_tools/unitmake.py`:
+
+| Prüfung | Schwere |
+|---|---|
+| Schema, Regeln der Grammatik-Datei je Leiter (P15), Stand `draft` | Fehler |
+| Regel höchstens 3 Sätze, Tabellenzeilen so lang wie die Kopfzeile | Fehler |
+| 15 bis 20 Sätze (weniger: Fehler, mehr: Warnung), kein Satz doppelt | Fehler bzw. Warnung |
+| Kennzeichnung (P11) und erlaubte Einheiten mit mindestens 5 Grundsätzen (G10.3), auch bei `draft` | Fehler wie im Bau bei `reviewed` |
+| Satzbau: falsche Varianten vorhanden und nicht zugleich richtig, andere Reihenfolgen aus denselben Wörtern | Fehler |
+| Regel länger als etwa 60 Wörter, Auszeichnungszeichen, mehr als 4 Spalten, weniger als 7 Grundsätze | Warnung |
+| Satz länger als 10 Wörter (Nebensatz-Einheiten 12), Wörter außerhalb von Startpaket und Funktionswörtern | Warnung |
+| markierte Form keine Form der Einheit in den Formtabellen (Ausnahme: Artikel bei `es.nomen.genus-artikel`), Kontrastform keine Form desselben Worts, nicht genau 2 falsche Varianten, keine Variante mit zusätzlichem Wort | Warnung |
+
+`status` zeigt den Stand jeder Einheit (`new`, `open`, `making`, `made`, `reviewing`, `reviewed`, `merged`), die Zahl der geprüften Karten in der Grammatik-Datei und die geschätzten Kosten. Eine Einheit bleibt `merged`, wenn der Entwickler in der Grammatik-Datei nur den Stand der Karte ändert.
 
 ## Tests
 
