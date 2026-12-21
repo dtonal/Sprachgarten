@@ -103,7 +103,7 @@ Danach, Reihenfolge noch offen:
 
 ## 8. Änderung am 05.12.2026: Ausbau vor Schwedisch, KI-Inhalte zuerst
 
-**Entscheidung des Entwicklers:** Nach dem MVP wird zuerst die App für Spanisch ausgebaut, Schwedisch kommt erst deutlich später. Der erste Ausbau und das Key-Feature sind KI-generierte Inhalte, die zum Lernstand passen und vor bzw. zu Beginn einer Sitzung erzeugt werden (Meilenstein m-2).
+**Entscheidung des Entwicklers:** Nach dem MVP wird zuerst die App für Spanisch ausgebaut, Schwedisch kommt erst deutlich später. Der erste Ausbau und das Key-Feature sind KI-generierte Inhalte, die zum Lernstand passen und vor bzw. zu Beginn einer Sitzung erzeugt werden (Meilenstein m-2). Seit SG-41 (21.12.2026, doc-12): Lückensätze entstehen vorab im Hintergrund, Geschichten auf Wunsch im Bereich „Lesen“.
 
 **Begründung:** Die App soll erst für eine Sprache richtig gut werden, bevor eine zweite dazukommt. KI-Inhalte aus dem eigenen Wortschatz machen den Unterschied zu üblichen Vokabel-Apps aus und führen zum Ziel, Texte zu lesen (Abschnitt 2).
 

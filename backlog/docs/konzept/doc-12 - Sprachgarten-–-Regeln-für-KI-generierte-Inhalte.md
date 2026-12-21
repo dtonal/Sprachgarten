@@ -54,7 +54,7 @@ Kurze Dialoge kommen später (I15).
 
 ### I2.3 Auswahl in der Übung
 
-- KI-Sätze sind gleichberechtigte Sätze ihres Lerngegenstands. Die App wählt wie bisher zufällig unter allen sichtbaren Sätzen aus Lexikon und Satzvorrat (doc-4 R8.1, doc-11 G9.4), nicht denselben Satz wie zuletzt in der Sitzung.
+- KI-Sätze sind gleichberechtigte Sätze ihres Lerngegenstands. Die App wählt nach den bestehenden Regeln unter allen sichtbaren Sätzen aus Lexikon und Satzvorrat: bei Wörtern zufällig, nicht derselbe Satz wie zuletzt in der Sitzung (doc-4 R8.1), bei Einheiten mit Vorrang für zuletzt falsch beantwortete Gegenstände und nicht zweimal in einer Sitzung (doc-11 G9.4).
 - **Ersatzübung:** Steht ein Eintrag auf Stufe 4, aber keiner seiner Lexikon-Sätze ist sichtbar (doc-4 R2, doc-11 G11.4), nimmt die App einen sichtbaren KI-Satz, bevor sie auf die Übung aus Stufe 3 ausweicht. Für die Lückenstufen der Einheiten gilt das entsprechend (doc-11 G9.2).
 - **Endstufe und Stoff bleiben beim Lexikon:** Ob ein Eintrag Endstufe 4 hat (doc-4 R2) und ob eine Einheit genug Stoff zum Freischalten hat (doc-11 G13.2), hängt nur am Lexikon. KI-Sätze zählen dafür nicht. So bleiben „sitzt“ und Freischaltung offline und unabhängig davon, ob gerade ein Satzvorrat da ist.
 
@@ -68,15 +68,15 @@ Kurze Dialoge kommen später (I15).
 ### I3.1 Ablauf
 
 1. Person A öffnet „Lesen“ über den Startbildschirm. Dort stehen „Neue Geschichte“ und die Liste der zuletzt gelesenen Geschichten (I3.5).
-2. „Neue Geschichte“ startet eine Anfrage (Entscheidung des Entwicklers: nur auf Wunsch, keine Vorbereitung im Hintergrund). Die App zeigt einen Wartehinweis, die Anfrage lässt sich abbrechen. Übliche Dauer: 6–10 Sekunden (doc-3 E16).
+2. „Neue Geschichte“ startet eine Anfrage (Entscheidung des Entwicklers: nur auf Wunsch, keine Vorbereitung im Hintergrund). Die App zeigt einen Wartehinweis, die Anfrage lässt sich abbrechen. Übliche Dauer: etwa 6 Sekunden (Probe in doc-3 E16), bei längeren Geschichten etwas mehr.
 3. Besteht die Geschichte die Prüfung (I7), erscheint sie. Fällt sie durch, versucht die App es einmal automatisch neu (`storyAutoRetries`); fällt auch der zweite Versuch durch, meldet sie „Gerade keine passende Geschichte“ mit „Nochmal versuchen“.
 4. Person A liest. Unter der Geschichte stehen die Verständnisfragen (I3.4).
 
-Ohne Key, ohne Netz oder bei erreichtem Tageslimit ist „Neue Geschichte“ deaktiviert, mit kurzem Grund (I9). Die gelesenen Geschichten bleiben lesbar.
+Ohne Key, ohne Netz oder bei erreichtem Tageslimit ist „Neue Geschichte“ deaktiviert, mit kurzem Grund (I9). Die gelesenen Geschichten bleiben lesbar. Vor der Freischaltung (I3.6) zeigt „Lesen“ nur den Fortschritt dorthin.
 
 ### I3.2 Aufbau
 
-- 6 bis 10 Sätze (`storyMinSentences`, `storyMaxSentences`), ein kurzer Titel, Thema aus dem Alltag. Das LLM wählt das Thema selbst; die Titel der letzten 5 Geschichten gehen mit, damit es sich nicht wiederholt.
+- 6 bis 10 Sätze (`storyMinSentences`, `storyMaxSentences`), solange der Lernende weniger als 300 bekannte Wörter hat 4 bis 6 Sätze (`storyShortMaxKnownWords`, `storyShortMinSentences`, `storyShortMaxSentences`), ein kurzer Titel, Thema aus dem Alltag. Das LLM wählt das Thema selbst; die Titel der letzten 5 Geschichten gehen mit, damit es sich nicht wiederholt.
 - Die Geschichte enthält gezielt **Zielwörter**: 5 bekannte Einträge, die „fast sitzen“ (`storyTargetWords`), mindestens 3 davon müssen vorkommen (`storyMinTargetWordsUsed`). Auswahl: Einträge im Status „im Training“ ab Stufe 2 mit der niedrigsten Abrufwahrscheinlichkeit (doc-8 Begriffe), ohne Einträge, die schon Zielwort einer der letzten 3 Geschichten waren.
 - Mindestens 95 % der Wörter sind bekannt, höchstens 3 verschiedene Wörter sind es nicht, und jedes davon steht im Glossar (I7.3).
 
@@ -97,6 +97,19 @@ Ohne Key, ohne Netz oder bei erreichtem Tageslimit ist „Neue Geschichte“ dea
 - Die letzten 20 gelesenen Geschichten bleiben zum erneuten Lesen erhalten, auch ohne Netz (`storyArchiveSize`). Ältere werden gelöscht, gemeldete sofort (I8.3).
 - Eine Geschichte gilt als gelesen, sobald sie angezeigt wurde. Beim erneuten Lesen werden die Fragen wieder angeboten.
 - Das Archiv wird nicht erneut geprüft, weil Geschichten den Lernstand nicht ändern. Nach einem Lexikon-Update kann ein angetipptes Wort aber andere Angaben zeigen als beim ersten Lesen.
+
+### I3.6 Ab wann es Geschichten gibt
+
+Am Anfang kennt der Lernende zu wenig Wörter und Grammatik für eine Geschichte mit 95 % bekannten Wörtern (I7.3); fast jede Anfrage würde verworfen. „Lesen“ schaltet sich deshalb erst frei, wenn beides erfüllt ist (Entscheidung des Entwicklers vom 21.12.2026):
+
+1. mindestens **150 bekannte Wörter** (`storyMinKnownWords`), also Einträge im Status „im Training“ oder „sitzt“,
+2. die **Einheiten für einfache Sätze im Präsens** sind freigeschaltet, für Spanisch `es.satz.aussage`, `es.nomen.genus-artikel`, `es.praes.ar` und `es.verb.ser`. Die Liste ist sprachspezifisch und kommt aus dem Sprachmodul über `lang.api`; der Kern prüft nur, ob die Einheiten freigeschaltet sind. Eine Sprache ohne Einheiten im Lexikon hat nur Bedingung 1.
+
+- Vorher ist „Lesen“ auf dem Startbildschirm sichtbar, aber ohne „Neue Geschichte“. Es zeigt den Fortschritt, z. B. „Geschichten ab 150 Wörtern – du kennst 87“, und welche Grammatik noch fehlt. Es gibt keine Punkte und keinen Druck (doc-2, Nicht-Ziele). Es wird keine Anfrage gestellt.
+- Die Freischaltung ist einmalig und wird in der Lerner-DB gespeichert: Sinkt die Zahl bekannter Wörter später unter die Schwelle (z. B. nach einem Lexikon-Update durch veraltete Einträge), bleibt „Lesen“ offen. Die Prüfung (I7) sorgt weiter dafür, dass nur passende Geschichten erscheinen.
+- Bis 300 bekannte Wörter sind die Geschichten kürzer (I3.2).
+
+**Begründung:** Gut die Hälfte eines kurzen Texts sind Funktionswörter (*el, la, de, y, en, que*), die als häufigste Wörter zuerst gelernt werden. Die einfachsten Stufen von Lektüren für Lernende kommen mit etwa 150 bis 300 Grundwörtern aus. Ohne Präsens, Artikel und *ser* ist keine Geschichte möglich (doc-11 G5). Bei täglich 10 Minuten ist die Schwelle nach etwa drei bis vier Wochen erreicht; die Einheiten kommen in der Anlaufphase früher (doc-11 G13.3). Die Zahlen sind Schätzungen: Ob 150 passt, zeigt die Annahmequote der ersten Geschichten im Anfrageprotokoll (I11.3). Werden viele Geschichten verworfen oder wirken sie hölzern, steigt die Schwelle.
 
 **Begründung:** Eine Geschichte auf Wunsch kostet nur Geld, wenn sie gelesen wird, und passt beim Öffnen genau zum aktuellen Lernstand. Die Wartezeit ist in einem freiwilligen Lesebereich vertretbar. Außerhalb der Sitzung bleibt doc-8 unverändert, und das Zeitbudget gehört weiter ganz dem Training (Entscheidungen des Entwicklers).
 
@@ -291,7 +304,7 @@ Meldungen liegen in der Lerner-DB mit dem vollständigen Inhalt als Text (I11.1)
 
 ## I10 – Einbau in Sitzung, Zeitbudget und Lernstand
 
-- **Sitzungsplanung (doc-8):** unverändert. KI-Sätze sind eine weitere Quelle für Sätze auf Lückenstufen und ändern weder Auswahl noch Reihenfolge noch Dosierung. `sessionRulesVersion` bleibt.
+- **Sitzungsplanung (doc-8):** KI-Sätze sind eine weitere Quelle für Sätze auf Lückenstufen und ändern weder Auswahl noch Reihenfolge noch Dosierung. Geändert wird nur die Trefferquote (doc-8 S4.1): zurückgenommene Antworten zählen nicht. Deshalb steigt `sessionRulesVersion` mit SG-79 (doc-8 S9).
 - **Zeitbudget (doc-8 S1):** Ein KI-Lückensatz hat die geschätzte Dauer jeder Tipp- bzw. Auswahlübung. Die Geschichte liegt außerhalb der Sitzung und braucht kein Budget.
 - **Lernstand und FSRS (doc-4, doc-11 G14.1):** Eine Antwort auf einen KI-Satz wirkt genau wie eine Antwort auf einen Satz aus dem Lexikon bzw. einen Satz je Einheit, außer sie wird zurückgenommen (I8.1). Geschichte, Antippen und Verständnisfragen ändern keinen Lernstand.
 - **Trefferquote (doc-8 S4.1):** Antworten auf KI-Sätze sind auswertbar wie andere, zurückgenommene nicht.
@@ -342,8 +355,12 @@ Die Werte liegen als benannte Konfiguration vor: Prüfung und Auswahl in `core.l
 | `aiSentencePoolMin` | 3 | I4.2 |
 | `aiSentencesMaxPerItem` | 6 | I2.4, I4.2 |
 | `aiMaxVocabularyWords` | 400 | I5 |
+| `storyMinKnownWords` | 150 | I3.6 |
 | `storyMinSentences` | 6 | I3.2 |
 | `storyMaxSentences` | 10 | I3.2 |
+| `storyShortMaxKnownWords` | 300 | I3.2, I3.6 |
+| `storyShortMinSentences` | 4 | I3.2 |
+| `storyShortMaxSentences` | 6 | I3.2 |
 | `storyTargetWords` | 5 | I3.2 |
 | `storyMinTargetWordsUsed` | 3 | I3.2, I7.5 |
 | `storyMinKnownShare` | 0,95 | I7.3 |
@@ -381,7 +398,7 @@ Die Abhängigkeitsregel bleibt (CLAUDE.md): `core` kennt nur `lang.api`.
 
 ## I16 – Umsetzungs-Tasks (Meilenstein m-2)
 
-Angelegt mit SG-41, Reihenfolge nach Abhängigkeit. Alle bauen auf SG-74 (Anbindung) auf:
+Angelegt mit SG-41, Reihenfolge nach Abhängigkeit. SG-78 bis SG-80 bauen auf SG-74 (Anbindung) auf, SG-77 nicht:
 
 1. **SG-77** Prüfung KI-generierter Inhalte im Kern: Formabgleich, Schwellen, Zielform und akzeptierte Antworten, Schema (I7). Reine Fachlogik mit Unit-Tests, ohne SG-74 umsetzbar.
 2. **SG-78** Inhalts-DB, Arbeitsanweisungen und Hintergrund-Erzeugung der Lückensätze (I4, I5, I6, I9, I11.3, I12), mit Anpassung von CLAUDE.md und doc-3.

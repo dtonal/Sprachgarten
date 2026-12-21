@@ -75,7 +75,8 @@ Einträge mit Status „ignoriert“ (doc-4 R5) und im Lexikon als veraltet mark
   - dem Erstkontakt mit einem Eintrag (Stufe 1 bei Status „unbekannt“; dort wird oft geraten, doc-4 R3),
   - „kenne ich schon“,
   - „anderes passendes Wort“,
-  - Antworten im Check einer Grammatik-Einheit nach „kenne ich schon“ (doc-11 G10.2).
+  - Antworten im Check einer Grammatik-Einheit nach „kenne ich schon“ (doc-11 G10.2),
+  - Antworten auf KI-Lückensätze, deren Bewertung nach einer Meldung zurückgenommen wurde (doc-12 I8.1).
   Der zweite und dritte Kontakt mit einem neuen Wort in derselben Sitzung (S5.2) ist auswertbar. Er zeigt gerade, ob die neuen Wörter zu viele werden.
 - **Treffer** sind „richtig“ und „fast richtig“, Fehler ist „falsch“.
 

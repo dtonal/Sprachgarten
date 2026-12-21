@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-05T19:39:43Z'
-updated_date: '2026-12-21T19:19:39Z'
+updated_date: '2026-12-21T19:53:18Z'
 labels:
   - konzept
   - ki
@@ -94,6 +94,43 @@ Umsetzungs-Tasks auf main angelegt (m-2): SG-77 Prüfung im Kern, SG-78 Inhalts-
 Verweise nachgezogen in doc-2 (5, 8), doc-3 E16, doc-4 R12/R14, doc-8 (Einleitung, S10), doc-11 G6/G11.1/G12.
 
 DoD: #1–#4 entfallen, der Task ändert nur Dokumente und Backlog (kein Code, keine Oberfläche). #6 geprüft: keine Namen, Pfade oder Secrets im Diff.
+
+### Review SG-41 (Projektmanager, 2026-12-21)
+
+Geprüft: Branch sg-41-ki-inhalte-regeln, Stand e0346d3
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | entfällt |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | Hinweis |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | Hinweis |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt (noch kein PR) |
+| K13 Code-Qualität und Korrektheit (nur lokal) | entfällt |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K7: Die dritte Datenbank (doc-12 I12) widerspricht dem Wortlaut von doc-3 E7 („Zwei getrennte Room-Datenbanken“, Zeile 110), E9 und CLAUDE.md (Architekturregeln, „Zwei Room-Datenbanken“). Die Anpassung ist bewusst auf SG-78 vertagt (doc-12 I12 letzter Punkt, Notizen, SG-78 AC #6 auf main), deshalb nicht blockierend. Bis dahin beschreibt doc-3 einen Stand, den doc-12 schon überholt; ein Vorwärtsverweis in E7 auf doc-12 I12 wäre ein Satz. Der Entwickler entscheidet, ob die Vertagung wie bei E16 so bleibt.
+- K7: doc-12 I2.3 und I7.4 ändern Regeln, die in doc-4 und doc-11 an ihrer eigenen Stelle unverändert stehen: doc-4 R2 „Stufe 4 ohne sichtbaren Satz“ (Zeile 52) und R8.1 (Zeile 187) gehen direkt zur Ersatzübung, doc-12 schiebt den KI-Satz davor; doc-4 R8.2 (Zeile 194) nennt als akzeptierte Antworten nur die „im Lexikon“ angegebenen weiteren Formen; doc-11 G11.4 (Zeile 404) und G9.2 (Zeile 292) entsprechend. doc-4 verweist nur in Kopfzeile, R12 und R14 auf doc-12, doc-11 nur in G6, G11.1 und G12. Kein Widerspruch im Sinne von B, weil doc-12 als Ergänzung gekennzeichnet und doc-4 im Branch angepasst ist, aber wer R2 oder R8 liest, sieht die neue Reihenfolge nicht. Vorschlag: je ein Halbsatz mit Verweis auf doc-12 I2.3 bzw. I7.4 in R2, R8.1, R8.2 und G11.4.
+- K7: doc-12 I10 sagt „Sitzungsplanung unverändert, sessionRulesVersion bleibt“, nimmt aber zurückgenommene Antworten aus Trefferquote (doc-8 S4.1) und Zusammenfassung (S6) heraus. Das ändert die Eingangsgröße des Reglers; doc-8 S9 (Zeile 195) verlangt eine Erhöhung von sessionRulesVersion bei jeder Änderung. Außerdem steht die Ausnahme nur im neuen Einleitungsabsatz von doc-8, nicht in der Liste „Auswertbar ist jede Antwort außer“ in S4.1 (Zeilen 74 bis 78). Zu entscheiden: steigt sessionRulesVersion mit SG-79, und wird S4.1 ergänzt?
+- K7: doc-3 E16 „Welche Daten an den Dienst gehen“ (Zeile 274) nennt spanische Lemmata und Formen, Lernstufen oder grobe Angaben zum Lernstand, Kennungen der Einheiten und die Arbeitsanweisung. doc-12 I5 sendet zusätzlich deutsche Hauptbedeutungen, Namen und Kurzregeln der Einheiten, vorhandene Sätze und die Titel der letzten Geschichten. Für den Datenschutz unkritisch (nur Lexikon-, Katalog- und erzeugte Inhalte, keine Lerner-DB), aber E16 und doc-12 I5 sind nicht deckungsgleich; ein Verweis in E16 auf doc-12 I5 als maßgebliche Liste würde das klären.
+- K7: Kleinere Ungenauigkeiten in doc-12: I3.1 nennt „Übliche Dauer: 6–10 Sekunden (doc-3 E16)“, E16 hat 5,7 bzw. 6,4 s gemessen, die 10 s stehen dort nicht. I16 sagt „Alle bauen auf SG-74 auf“, nennt SG-77 aber im selben Abschnitt „ohne SG-74 umsetzbar“ (SG-77 auf main hängt nur von SG-41 ab). I2.3 beschreibt die Auswahl als zufällig und „nicht denselben Satz wie zuletzt“; für Einheiten gilt nach doc-11 G9.4 aber der Vorrang zuletzt falsch beantworteter Gegenstände und „nicht zweimal in einer Sitzung“. doc-2 Abschnitt 8 (Zeile 106) behält in der datierten Entscheidung „vor bzw. zu Beginn einer Sitzung erzeugt“, was für Geschichten nicht mehr gilt (Abschnitt 5 und die Folgen sind angepasst).
+- K9: Die zwölf in der Sitzung abgefragten Entscheidungen (Inhaltsarten, eigener Bereich „Lesen“, nur Lückensätze ändern Lernstand und FSRS, vorab und nie warten, Wortprüfung, Formabgleich im Kern, Melden mit Verwerfen und Zurücknahme, Satzvorrat behalten, Melden nur auf dem Ergebnis, Geschichte nur auf Wunsch, letzte 20 behalten, dritte DB als Zwischenspeicher) sind in den Notizen und in doc-12 richtig wiedergegeben. Offen ist nur die Zuordnung „höchstens 3 Glossar-Wörter“ (Notizen, Punkt Wortprüfung; doc-12 I3.2, I7.3): Die festgehaltene Antwort lautet „Satz streng, Geschichte 95 %“ ohne Obergrenze. Stand die 3 nicht im Text der Option, gehört sie unter „Von mir als Startwerte gesetzt“. Plan-Schritt 4 nannte Abhängigkeiten zu SG-53; die Notizen sagen nicht, warum keine gesetzt wurden (SG-53 hängt schon von SG-41 ab, also unkritisch).
+
+REVIEW-ERGEBNIS: BESTANDEN
+
+Nach dem Review (21.12.2026): K7-Hinweise behoben (Vorwärtsverweise in doc-3 E7/E16, doc-4 R2/R8.1/R8.2, doc-11 G9.2/G11.4, doc-8 S4.1, doc-2 Abschnitt 8; doc-12 I2.3, I3.1, I10 mit sessionRulesVersion ab SG-79, I16). K9: Die Obergrenze von 3 Glossar-Wörtern stand im Text der gewählten Option („höchstens 3 andere“) und stammt damit vom Entwickler. Keine Abhängigkeit an SG-53 gesetzt, weil SG-53 schon von SG-41 abhängt.
+
+2026-12-21 Entscheidung des Entwicklers nach Rückfrage: „Lesen“ schaltet sich erst ab 150 bekannten Wörtern und freigeschalteten Einheiten es.satz.aussage, es.nomen.genus-artikel, es.praes.ar, es.verb.ser frei; vorher nur Fortschrittsanzeige ohne Anfrage. Bis 300 bekannte Wörter 4–6 Sätze je Geschichte (doc-12 I3.6, I3.2, I13). SG-80 auf main ergänzt.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

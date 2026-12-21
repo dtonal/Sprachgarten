@@ -107,7 +107,7 @@ Ursprünglich waren Lemmatisierung, Besonderheiten und Metadaten vorgesehen. Lem
 
 ## E7 – Trennung von Lexikon und Lernerdaten
 
-**Entscheidung:** Zwei getrennte Room-Datenbanken:
+**Entscheidung:** Zwei getrennte Room-Datenbanken (mit den KI-Inhalten kommt eine dritte als Zwischenspeicher dazu, doc-12 I12; dieser Abschnitt wird mit SG-78 angepasst):
 
 - **Lexikon-DB:** schreibgeschützt, wird mit der App ausgeliefert, enthält Einträge beider Sprachen.
 - **Lerner-DB:** veränderlich, enthält Lernstand, Wiederholungsdaten, das Antwortprotokoll und die Sitzungsdaten (E11).
@@ -271,7 +271,7 @@ Eine Geschichte kostet damit knapp 1 Cent; bei täglichem Üben mit ein bis zwei
 - Der Key wird nicht gesichert (kein Android-Backup, `allowBackup` bzw. Backup-Regeln schließen ihn aus). Nach Neuinstallation oder Gerätewechsel gibt der Entwickler einen neuen Key ein.
 - Claude Code bekommt keinen Zugriff: Der Key liegt nie in einer Datei im Projektordner, in einer Umgebungsvariable oder in einem Build. Claude Code liest keine Keys vom Gerät aus (z. B. per `adb`) und gibt keine ein. Im Emulator wird kein echter Key verwendet.
 
-**Welche Daten an den Dienst gehen** (passend zu E19 und doc-2): Nur, was für die Erzeugung nötig ist: spanische Lemmata und Formen aus dem Lexikon, Lernstufen oder grobe Angaben zum Lernstand, Kennungen der freigeschalteten Grammatik-Einheiten und die Arbeitsanweisung. Bei der Foto-Funktion (SG-53) zusätzlich das Foto, das Person A selbst auslöst, ohne Metadaten (EXIF mit Ort und Gerät wird vor dem Senden entfernt). Nicht gesendet werden Namen, Geräte- oder Nutzerkennungen, das Antwortprotokoll im Ganzen oder sonstige Inhalte der Lerner-DB. Für die gesendeten Daten gelten die kommerziellen Aufbewahrungsregeln von Anthropic für die API.
+**Welche Daten an den Dienst gehen** (passend zu E19 und doc-2): Nur, was für die Erzeugung nötig ist: spanische Lemmata und Formen aus dem Lexikon, Lernstufen oder grobe Angaben zum Lernstand, Kennungen der freigeschalteten Grammatik-Einheiten und die Arbeitsanweisung. Maßgeblich für die KI-Inhalte ist die genaue Liste in doc-12 I5 (dort zusätzlich deutsche Bedeutungen, Namen und Kurzregeln der Einheiten, vorhandene Sätze und Titel früherer Geschichten, alles aus Lexikon, Katalog oder schon erzeugten Inhalten). Bei der Foto-Funktion (SG-53) zusätzlich das Foto, das Person A selbst auslöst, ohne Metadaten (EXIF mit Ort und Gerät wird vor dem Senden entfernt). Nicht gesendet werden Namen, Geräte- oder Nutzerkennungen, das Antwortprotokoll im Ganzen oder sonstige Inhalte der Lerner-DB. Für die gesendeten Daten gelten die kommerziellen Aufbewahrungsregeln von Anthropic für die API.
 
 **App, Emulator und CI ohne echten Key:**
 

@@ -289,7 +289,7 @@ Jede Einheit beginnt mit der Einführungskarte (G10) und steigt dann über die S
 
 - **Ablenker für Formen** sind andere Zellen desselben Worts mit anderem Text (*hablamos* ist Präsens und Indefinido zugleich und taugt deshalb nicht als Ablenker gegeneinander). Bevorzugt werden Zellen aus freigeschalteten Einheiten, weil gerade sie verwechselt werden; reichen sie nicht, kommen beliebige Zellen dazu.
 - **Sätze in Übungen einer Einheit** müssen sichtbar sein (G11): Sie dürfen nur freigeschaltete Einheiten voraussetzen, die geübte eingeschlossen. Für die eigenen Sätze je Einheit gilt zusätzlich der Grundvorrat als freigeschaltet (G11.2).
-- **Reicht der Stoff für eine Stufe nicht,** wird die Einheit nicht freigeschaltet (G13.2). Ist sie schon freigeschaltet (z. B. nach einem Lexikon-Update), zeigt die App die Übung der nächstniedrigeren Stufe mit Stoff und bewertet sie wie die eigentliche Stufe, analog zur Hörübung ohne Ton (doc-4 R2).
+- **Reicht der Stoff für eine Stufe nicht,** wird die Einheit nicht freigeschaltet (G13.2). Ist sie schon freigeschaltet (z. B. nach einem Lexikon-Update), zeigt die App die Übung der nächstniedrigeren Stufe mit Stoff und bewertet sie wie die eigentliche Stufe, analog zur Hörübung ohne Ton (doc-4 R2). Ein sichtbarer KI-Lückensatz geht dieser Ersatzübung vor (doc-12 I2.3); für den Stoff zum Freischalten zählen KI-Sätze nicht.
 
 ### G9.3 Mehrere Einheiten in einer Form
 
@@ -401,7 +401,7 @@ Feste Wendungen sind Vokabeln ohne Einheit und werden als Ganzes gelernt (Entsch
 
 - **Verben:** Die Wortleiter endet bei Stufe 3 (Entscheidung des Entwicklers vom 17.12.2026). Ausnahme: Hat das Verb einen brauchbaren Beispielsatz (doc-4 R8.1), dessen markierte Form der Infinitiv ist (Lemma oder Alternative), ist seine Endstufe 4. Sätze mit konjugierter Form dienen den Form-Einheiten (G9.2).
 - **Andere Wörter und Wendungen:** Endstufe 4 wie bisher, wenn das Lexikon einen brauchbaren Satz hat (doc-4 R2, R8.1).
-- **Stufe 4 ohne sichtbaren Satz:** Steht ein Eintrag auf Stufe 4, aber keiner seiner brauchbaren Sätze ist sichtbar, zeigt die App die Übung aus Stufe 3 und bewertet sie wie Stufe 4, analog zur Hörübung ohne Ton (doc-4 R2). Die Endstufe ändert sich dadurch nicht, ein „sitzt“ bleibt also stabil, wenn später Einheiten dazukommen.
+- **Stufe 4 ohne sichtbaren Satz:** Steht ein Eintrag auf Stufe 4, aber keiner seiner brauchbaren Sätze ist sichtbar, zeigt die App die Übung aus Stufe 3 und bewertet sie wie Stufe 4, analog zur Hörübung ohne Ton (doc-4 R2). Die Endstufe ändert sich dadurch nicht, ein „sitzt“ bleibt also stabil, wenn später Einheiten dazukommen. Ein sichtbarer KI-Lückensatz geht der Ersatzübung vor (doc-12 I2.3).
 - Die Stufen 1–3 brauchen keinen Satz. Das Wortlernen läuft deshalb vom ersten Tag an ungebremst, auch wenn noch kaum Sätze sichtbar sind.
 
 ## G12 – Automatische Gegenprüfung der Kennzeichnung
