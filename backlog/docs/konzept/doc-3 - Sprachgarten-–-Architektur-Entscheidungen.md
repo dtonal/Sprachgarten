@@ -10,7 +10,7 @@ tags:
 ---
 # Sprachgarten – Architektur-Entscheidungen
 
-*Ergebnis von SG-2 · Grundlage: doc-1 (Konzeptentwurf), doc-2 (Vision & MVP) · Status: entschieden (Stand 01.12.2026, E19 ergänzt am 02.12.2026, Verweis auf doc-6 und Lizenz in E19 am 03.12.2026, Antwortprotokoll und Sitzungsdaten in E7/E11 am 03.12.2026, E15 geändert am 03.12.2026, Startpaket in E15 und Folgerung in E16 am 04.12.2026)*
+*Ergebnis von SG-2 · Grundlage: doc-1 (Konzeptentwurf), doc-2 (Vision & MVP) · Status: entschieden (Stand 01.12.2026, E19 ergänzt am 02.12.2026, Verweis auf doc-6 und Lizenz in E19 am 03.12.2026, Antwortprotokoll und Sitzungsdaten in E7/E11 am 03.12.2026, E15 geändert am 03.12.2026, Startpaket in E15 und Folgerung in E16 am 04.12.2026, E16 entschieden am 21.12.2026)*
 
 Jede Entscheidung folgt dem Muster „Wir nehmen X, weil Y“. Bewusst vertagte Punkte stehen am Ende.
 
@@ -65,7 +65,7 @@ core/          sprachunabhängiger Kern
   session/     Sitzungsplaner
   data/        Datenbank, Repositories
   audio/       Schnittstelle Sprachausgabe (E13)
-  ai/          Schnittstelle KI-Funktionen (E16) – im MVP noch leer
+  ai/          Schnittstelle KI-Funktionen (E16) – im MVP noch leer, Implementierungen und Fake ab SG-74
   ui/          Screens, ViewModels, Theme
 lang/
   api/         Schnittstelle LanguageModule (Umfang im MVP siehe unten)
@@ -190,7 +190,7 @@ Der Status „unbekannt“ wird nicht gespeichert: Ein Eintrag ohne Lernstand is
 **Entscheidung:**
 
 - **MVP:** eingebaute Android-Sprachausgabe (System-TTS, offline).
-- **Nach dem MVP (Zielbild):** Cloud-Sprachausgabe zur Laufzeit. Wie der Cloud-Dienst angebunden wird, folgt E16.
+- **Nach dem MVP (Zielbild):** Cloud-Sprachausgabe zur Laufzeit. Wie der Cloud-Dienst angebunden wird und wo sein Key liegt, wird mit dem Umstieg entschieden; E16 regelt nur die KI-Funktionen, ihr Weg (Key je Gerät hinter einer eigenen Schnittstelle) ist dafür eine naheliegende Vorlage.
 - Beides steckt hinter einer gemeinsamen Schnittstelle in `core.audio`, sodass der Umstieg den Rest der App nicht berührt.
 
 **Begründung:** System-TTS kostet nichts, braucht keine Aufbereitung und funktioniert offline – ideal für das MVP. Für später ist Cloud-TTS zur Laufzeit vorgegeben statt vorab erzeugter Audiodateien, weil sie auch Texte abdeckt, die die App erst zur Laufzeit erzeugt (Mini-Geschichten, Gespräche), die APK klein hält und keine Neuerzeugung bei Lexikon-Änderungen braucht.
@@ -221,7 +221,7 @@ Der Status „unbekannt“ wird nicht gespeichert: Ein Eintrag ohne Lernstand is
 
 **Folgerungen:**
 
-- Der API-Key ist ein Secret nach den Regeln aus SG-3. Claude Code bekommt keinen Zugriff darauf: Eine dauerhafte Umgebungsvariable oder ein Anmeldeprofil wäre für Claude Code lesbar, weil es mit den Rechten des Entwicklers arbeitet. Deshalb führt nur der Entwickler die Befehle mit API-Zugriff (`submit`, `collect`) in einem eigenen Terminal aus und setzt den Key nur für diese Terminal-Sitzung. Alles andere (Pakete vorbereiten, Ergebnisse prüfen und übernehmen) erledigt Claude Code ohne Key. Einzelheiten in der CLAUDE.md, Abschnitt „Secrets“. App und CI kommen weiter ohne KI-Key aus; die Regeln für KI-Keys in der App nach dem MVP bleiben bei E16.
+- Der API-Key ist ein Secret nach den Regeln aus SG-3. Claude Code bekommt keinen Zugriff darauf: Eine dauerhafte Umgebungsvariable oder ein Anmeldeprofil wäre für Claude Code lesbar, weil es mit den Rechten des Entwicklers arbeitet. Deshalb führt nur der Entwickler die Befehle mit API-Zugriff (`submit`, `collect`) in einem eigenen Terminal aus und setzt den Key nur für diese Terminal-Sitzung. Alles andere (Pakete vorbereiten, Ergebnisse prüfen und übernehmen) erledigt Claude Code ohne Key. Einzelheiten in der CLAUDE.md, Abschnitt „Secrets“. Die CI kommt ohne KI-Key aus; die Keys der App nach dem MVP regelt E16 (eigener Workspace, ein Key je Gerät).
 - An die API gehen nur Einträge der Wortlisten (Lemma, Wortart, Rang) und die Arbeitsanweisung, keine personenbezogenen Daten.
 - Ein Ausgabenlimit in der Anthropic-Console begrenzt die Kosten.
 - Damit das Lexikon wiederholbar entsteht (SG-10, AC #3), liegen Arbeitsanweisung, Paketaufteilung, Prüfregeln und das Skript im Repository. Die Ergebnisse werden als JSON im Austauschformat versioniert (Ablageort nach E19, private Ablage).
@@ -232,19 +232,60 @@ Der Status „unbekannt“ wird nicht gespeichert: Ein Eintrag ohne Lernstand is
 
 ## E16 – KI-Funktionen und Backend nach dem MVP
 
-**Entscheidung:** Ob es nach dem MVP ein eigenes Backend gibt und welcher KI-Anbieter genutzt wird, wird **bewusst erst entschieden, wenn die erste KI-Funktion ansteht** (z. B. Gespräche, Bewertung freier Antworten, Mini-Geschichten). Festgelegt ist jetzt nur: KI-Funktionen und Cloud-Sprachausgabe werden in der App hinter eigenen Schnittstellen gekapselt (`core.ai`, `core.audio`). Der Rest der App kennt weder Anbieter noch Anbindungsweg.
+*Entschieden am 21.12.2026 in SG-40 (Entscheidungen des Entwicklers). Ursprüngliche Fassung vom 01.12.2026 am Ende des Abschnitts.*
 
-**Begründung:** Für das MVP ist kein Backend nötig, und für die Zeit danach sind mehrere Wege gleichwertig denkbar. Mit sauberen Schnittstellen bleibt der Weg später austauschbar, ohne dass jetzt etwas gebaut oder betrieben werden muss.
+**Entscheidung:** Die App ruft die Claude-API direkt auf, mit einem **eigenen API-Key je Gerät, den der Entwickler auf dem Gerät eingibt** (Weg 1b). Der Key steckt nie in der APK, im Projektordner oder in der CI. Modell ist **Claude Sonnet 5.5 mit effort `low`**. Ein eigener Workspace „Sprachgarten App“ in der Claude-Console begrenzt die Kosten auf **10 USD im Monat**. Ein Weiterleitungsdienst oder ein Backend wird nicht betrieben.
 
-**Mögliche Wege (für die spätere Entscheidung):**
+**Abwägung der Wege:**
 
-1. **API-Key direkt in der App:** am einfachsten, ohne Server. Vertretbar, weil die APK nur auf zwei eigenen Geräten liegt; Absicherung über ein Ausgabenlimit beim Anbieter.
-2. **Schlanker Weiterleitungsdienst** (eine einzelne Cloud-Funktion): hält den Key, kaum Wartung.
-3. **Eigenes Backend:** lohnt erst, wenn es mehr als Weiterleitung leisten soll, z. B. die nächtliche Textquellen-Pipeline aus doc-1. Auch diese könnte alternativ als geplanter Job (z. B. GitHub Actions) laufen.
+| Weg | Bewertung |
+|---|---|
+| 1a Key im Build (`BuildConfig`) | verworfen: Der Key stünde in jeder APK und nach jedem Build unter `app/build/` im Projektordner, wo Claude Code ihn lesen kann (CLAUDE.md, Secrets). Bei Geräteverlust müssten beide Geräte eine neue APK bekommen. |
+| **1b Key auf dem Gerät eingeben** | **gewählt:** Key liegt nur im verschlüsselten Speicher des Geräts. Kein Konflikt mit den Secret-Regeln, kein Betrieb, ein Key je Gerät lässt sich einzeln widerrufen. Restrisiko: Auslesen mit Root- oder Debug-Zugriff auf das Gerät, begrenzt durch die Limits des Workspace. |
+| 2 Weiterleitungsdienst (z. B. Cloudflare Worker, Gratis-Kontingent 100.000 Anfragen am Tag) | zurückgestellt: hält den Key ganz vom Gerät fern und erlaubt Limits pro Tag und Gerät, braucht aber ein weiteres Konto, Deploy und Pflege. Bei zwei eigenen Geräten bringt das gegenüber 1b mit Workspace-Limits wenig. |
+| 3 Eigenes Backend | zurückgestellt: lohnt erst, wenn es mehr als Weiterleitung leisten soll, z. B. die Textquellen-Pipeline aus doc-1 (dafür wäre auch ein geplanter Job, z. B. GitHub Actions, denkbar). |
 
-**Folgerung:** SG-3 (API-Keys) betrifft im MVP die Grundhygiene (Secret-Dateien in `.gitignore`) und den Key für die Lexikon-Aufbereitung außerhalb der App (E15); die Frage Backend/Proxy für KI in der App wird auf diese spätere Entscheidung verschoben.
+Ein Umstieg auf Weg 2 oder 3 bleibt möglich, ohne den Rest der App anzufassen: Nur die Implementierung hinter `core.ai` ändert sich. Anlass wären mehr Nutzer, Funktionen, die der Dienst selbst ausführen muss, oder ein Key, der sich auf dem Gerät nicht mehr ausreichend schützen lässt.
 
-**Hinweis aus E19:** Weg 1 setzt voraus, dass der Key nur in der lokal gebauten APK steckt und nie im öffentlichen Repository oder in einem öffentlichen Build-Artefakt.
+**Anbieter und Modell:** Claude (Anthropic), weil das Konto schon besteht (E15), das Spanisch gut ist und die Modelle Bilder verarbeiten (nötig für SG-53). Eine Probe am 21.12.2026 mit einer Mini-Geschichte aus einer A1-Wortliste (676 Tokens Eingabe, synchrone API) ergab:
+
+| Modell, effort | Ausgabe-Tokens | Kosten | Dauer | Qualität |
+|---|---|---|---|---|
+| Sonnet 5.5, `low` | 738 | 0,0087 USD | 5,7 s | zusammenhängend und natürlich, kleine Schwächen |
+| Sonnet 5.5, `medium` | 961 | 0,0110 USD | 6,4 s | am besten, nutzte aber eine nicht freigeschaltete Einheit (Objektpronomen) |
+| Haiku 5.5, `medium` | 3.644 | 0,0019 USD | 15,0 s | hölzern, Format nicht eingehalten, Glossar unbrauchbar |
+
+Eine Geschichte kostet damit knapp 1 Cent; bei täglichem Üben mit ein bis zwei Anfragen je Sitzung etwa 0,30 bis 0,60 USD im Monat. Ein Foto (SG-53) kommt mit etwa 1.500 bis 2.000 Tokens Eingabe dazu, rund 0,4 Cent. Modell und effort sind Einstellungen der Implementierung hinter `core.ai` und lassen sich ohne Konzeptänderung anpassen. Auch Sonnet hält die Grammatik-Grenzen nicht immer ein; das fängt die automatische Prüfung in der App ab (SG-41).
+
+**Kostenbremse:**
+
+1. Eigener Workspace „Sprachgarten App“ in der Claude-Console mit Monatslimit 10 USD und einem Ratenlimit (Anfragen pro Minute) für Sonnet 5.5. Der Workspace der Lexikon-Anreicherung (E15) bleibt getrennt.
+2. In der App ein Tageslimit für KI-Anfragen je Gerät (Startwert 20), damit ein Fehler in einer Schleife nicht das Monatslimit aufbraucht. Ist es erreicht, greift der Rückfall auf die Übungen aus dem Lexikon (SG-41).
+3. E-Mail-Benachrichtigung der Console bei einem Teil des Monatslimits, falls verfügbar.
+
+**Schlüsselverwaltung:**
+
+- Der Entwickler legt den Workspace und je Gerät einen Key an (persönlicher Key, auf den Workspace beschränkt, Name nach Gerät, z. B. „Gerät Person A“). Er gibt den Key auf dem Gerät in einem Einstellungsdialog der App ein, per Hand oder durch Einfügen aus der Zwischenablage; der Key wird dabei nirgends abgelegt außer auf dem Zielgerät.
+- Die App speichert den Key verschlüsselt mit einem Schlüssel aus dem Android Keystore und zeigt ihn nie wieder an, nur seinen Zustand (gesetzt, fehlt, abgelehnt). Ohne Key oder bei einem abgelehnten Key (HTTP 401) läuft die App ohne KI-Inhalte weiter.
+- Ablauf: Keys ohne Ablaufdatum, weil ein Wechsel jedes Mal den Weg zum Gerät braucht; geschützt durch die Limits. Bei Verdacht auf ein Leck oder bei Geräteverlust deaktiviert der Entwickler den Key dieses Geräts in der Console. Das andere Gerät läuft weiter; das verlorene Gerät bekommt nach Ersatz einen neuen Key.
+- Der Key wird nicht gesichert (kein Android-Backup, `allowBackup` bzw. Backup-Regeln schließen ihn aus). Nach Neuinstallation oder Gerätewechsel gibt der Entwickler einen neuen Key ein.
+- Claude Code bekommt keinen Zugriff: Der Key liegt nie in einer Datei im Projektordner, in einer Umgebungsvariable oder in einem Build. Claude Code liest keine Keys vom Gerät aus (z. B. per `adb`) und gibt keine ein. Im Emulator wird kein echter Key verwendet.
+
+**Welche Daten an den Dienst gehen** (passend zu E19 und doc-2): Nur, was für die Erzeugung nötig ist: spanische Lemmata und Formen aus dem Lexikon, Lernstufen oder grobe Angaben zum Lernstand, Kennungen der freigeschalteten Grammatik-Einheiten und die Arbeitsanweisung. Bei der Foto-Funktion (SG-53) zusätzlich das Foto, das Person A selbst auslöst, ohne Metadaten (EXIF mit Ort und Gerät wird vor dem Senden entfernt). Nicht gesendet werden Namen, Geräte- oder Nutzerkennungen, das Antwortprotokoll im Ganzen oder sonstige Inhalte der Lerner-DB. Für die gesendeten Daten gelten die kommerziellen Aufbewahrungsregeln von Anthropic für die API.
+
+**App, Emulator und CI ohne echten Key:**
+
+- `core.ai` definiert die Schnittstelle (z. B. Inhalte erzeugen aus einer Anfrage mit Wortschatz und Einheiten, Ergebnis oder Fehler). Die echte Implementierung mit dem HTTP-Aufruf liegt dahinter; der Rest der App kennt weder Anbieter noch Key.
+- Ein Fake hinter derselben Schnittstelle liefert feste, gültige Beispielinhalte und auf Wunsch Fehlerfälle (kein Netz, Zeitüberschreitung, 401, ungültiges JSON). Unit-Tests, Emulator-Prüfungen und CI nutzen nur den Fake. Welche Implementierung läuft, entscheidet die Hilt-Bindung in `di` (z. B. Fake im Debug-Build, solange kein Key gesetzt ist).
+- Der HTTP-Teil wird mit einem nachgebauten Server getestet (z. B. MockWebServer), nie gegen die echte API. Die CI bekommt kein KI-Secret.
+
+**Folgen:**
+
+- Mit der ersten KI-Funktion bekommt die App die Internet-Berechtigung. Training und Fortschritt funktionieren weiter ohne Netz (CLAUDE.md, doc-2 Abschnitt 8).
+- Die Keys der App sind das vierte Secret. CLAUDE.md (Architekturregeln: Internet-Berechtigung, KI-Key; Abschnitt Secrets) wird mit der Umsetzung angepasst, nicht vorher, weil bis dahin die MVP-Regeln gelten (Folge-Task SG-74).
+- E19 Bedingung 3 gilt weiter (keine öffentlichen Builds), die APK enthält aber keinen Key.
+
+**Ursprüngliche Fassung (01.12.2026):** Ob es nach dem MVP ein eigenes Backend gibt und welcher KI-Anbieter genutzt wird, sollte erst entschieden werden, wenn die erste KI-Funktion ansteht. Festgelegt war nur die Kapselung hinter `core.ai` und `core.audio`. Als Wege genannt waren: (1) API-Key direkt in der App, abgesichert über ein Ausgabenlimit; (2) ein schlanker Weiterleitungsdienst; (3) ein eigenes Backend, z. B. für die Textquellen-Pipeline. Folgerung damals: SG-3 betraf im MVP nur die Grundhygiene und den Key der Lexikon-Aufbereitung (E15). Hinweis aus E19: Weg 1 nur, wenn der Key nie im öffentlichen Repository oder einem öffentlichen Build-Artefakt steckt.
 
 ## E17 – Aufbereitungs-Tools und Repository-Struktur
 
@@ -296,7 +337,7 @@ Sprachgarten/        Repository-Wurzel
    - Rohdaten, JSON und SQLite stehen in `.gitignore` und werden privat gesichert und versioniert (z. B. privates Zweit-Repo oder Cloud-Speicher, Entscheidung in SG-10).
    - CI und Unit-Tests laufen gegen ein kleines, selbst geschriebenes Testlexikon im Repo.
    - Die Entscheidung je Quelle fällt in SG-10.1. Ergebnis (doc-6): Kelly-Liste (Schwedisch) und ELELex (Spanisch) würden die Weitergabe erlauben; der Entwickler hat trotzdem die private Ablage gewählt.
-3. **Keine öffentlichen Builds.** Die APK wird nicht als GitHub-Release oder Actions-Artefakt veröffentlicht, weil sie das Lexikon (und nach dem MVP evtl. Keys, siehe E16) enthält. Verteilung weiter nur per Hand auf die beiden Geräte.
+3. **Keine öffentlichen Builds.** Die APK wird nicht als GitHub-Release oder Actions-Artefakt veröffentlicht, weil sie das Lexikon enthält. Keys für KI-Dienste stecken nicht in der APK, sie werden auf dem Gerät eingegeben (E16). Verteilung weiter nur per Hand auf die beiden Geräte.
 4. **GitHub Actions absichern.** Workflows aus Fork-PRs externer Personen laufen nur nach Freigabe (Repo-Einstellung `approval_policy = all_external_contributors`, gesetzt am 02.12.2026). Die Claude-Code-Action (SG-14) reagiert nur auf PRs und Kommentare des Repo-Besitzers, damit Fremde keine Läufe auf Kosten des Entwicklers auslösen oder Claude über Kommentare Anweisungen unterschieben können.
 5. **Rückweg möglich, aber nicht vollständig.** Das Repo kann jederzeit wieder privat gestellt werden; bis dahin erstellte Klone und Forks bleiben jedoch bestehen.
 6. **Apache License 2.0 für den eigenen Inhalt** (entschieden am 03.12.2026, SG-30). Ursprünglich gab es bewusst keine Lizenzdatei (Code nur ansehen, nicht weiterverwenden). Jetzt gilt:
@@ -315,7 +356,7 @@ Sprachgarten/        Repository-Wurzel
 
 ## Bewusst vertagt
 
-- Backend und KI-Anbieter nach dem MVP (E16)
+- ~~Backend und KI-Anbieter nach dem MVP (E16)~~ → entschieden in E16 (SG-40)
 - Offline-Verhalten der Sprachausgabe nach dem Umstieg auf Cloud-TTS (E18)
 - ~~Regeln für Übungsleiter und Wiederholung (SG-11)~~ → entschieden in doc-4
 - ~~Lizenz für den eigenen Code (E19)~~ → entschieden in E19, Bedingung 6 (Apache-2.0)
