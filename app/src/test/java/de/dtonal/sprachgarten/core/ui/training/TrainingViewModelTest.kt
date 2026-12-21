@@ -10,6 +10,7 @@ import de.dtonal.sprachgarten.core.learner.Es
 import de.dtonal.sprachgarten.core.learner.ExerciseRules
 import de.dtonal.sprachgarten.core.learner.LadderPolicy
 import de.dtonal.sprachgarten.core.learner.LadderRules
+import de.dtonal.sprachgarten.core.learner.UnitLadderPolicy
 import de.dtonal.sprachgarten.core.model.AnswerCategory
 import de.dtonal.sprachgarten.core.model.AnswerResult
 import de.dtonal.sprachgarten.core.model.EntryProgress
@@ -90,6 +91,8 @@ internal class TrainingViewModelTest {
     ) = TrainingViewModel(
         starter =
             SessionStarter(
+                unitProgress = unitProgress,
+                ladder = UnitLadderPolicy(LadderRules.DEFAULT, FsrsScheduler(random = { 0.5 })),
                 progressRepository = progress,
                 answerLog = FakeAnswerLog(progress),
                 lexicon = FakeLexicon(entries),

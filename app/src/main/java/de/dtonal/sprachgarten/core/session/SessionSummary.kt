@@ -31,8 +31,11 @@ data class SessionSummary(
     val knownAlready: List<SummaryWord>,
     val nowMastered: List<SummaryWord>,
     val needPractice: List<SummaryWord>,
+    val newUnits: List<String> = emptyList(),
+    val knownUnits: List<String> = emptyList(),
+    val unitsNeedingPractice: List<String> = emptyList(),
 ) {
-    val isEmpty: Boolean get() = answers == 0
+    val isEmpty: Boolean get() = answers == 0 && newUnits.isEmpty()
 
     companion object {
         val EMPTY = SessionSummary(0, 0, emptyList(), emptyList(), emptyList(), emptyList())
@@ -43,6 +46,24 @@ data class SessionSummary(
 class SessionSummaryCollector {
     private val words = LinkedHashMap<String, WordInSession>()
     private var answers = 0
+    private val introduced = linkedSetOf<String>()
+    private val passed = linkedSetOf<String>()
+    private val practice = linkedSetOf<String>()
+
+    internal fun introduce(
+        name: String,
+        checkPassed: Boolean,
+    ) {
+        if (checkPassed) passed += name else introduced += name
+    }
+
+    internal fun unitAnswer(
+        name: String,
+        result: AnswerResult,
+    ) {
+        answers++
+        if (result == AnswerResult.WRONG) practice += name
+    }
 
     private class WordInSession(
         val word: SummaryWord,
@@ -82,6 +103,9 @@ class SessionSummaryCollector {
         val all = words.values
         return SessionSummary(
             answers = answers,
+            newUnits = introduced.toList(),
+            knownUnits = passed.toList(),
+            unitsNeedingPractice = practice.toList(),
             practisedWords = all.size,
             newWords = all.filter { it.isNew }.map { it.word },
             knownAlready = all.filter { it.knownAlready }.map { it.word },

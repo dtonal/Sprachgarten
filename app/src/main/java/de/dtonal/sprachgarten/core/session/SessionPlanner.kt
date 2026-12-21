@@ -1,6 +1,7 @@
 package de.dtonal.sprachgarten.core.session
 
 import de.dtonal.sprachgarten.core.model.ExerciseOccasion
+import de.dtonal.sprachgarten.core.model.GrammarUnit
 import javax.inject.Inject
 import kotlin.math.floor
 import kotlin.math.roundToInt
@@ -15,7 +16,15 @@ data class PlanningEntry(
     val entryId: String,
     val stage: Int,
     val retrievability: Double,
-)
+    val unit: GrammarUnit? = null,
+) {
+    fun exercise(occasion: ExerciseOccasion) = Exercise(entryId, occasion, unit = unit)
+
+    fun seconds(rules: SessionRules): Int {
+        val ladder = unit?.ladder ?: return rules.estimatedSeconds(stage)
+        return rules.unitSeconds(ladder, stage)
+    }
+}
 
 /**
  * Everything the planner needs, collected by [SessionStarter].
@@ -33,6 +42,7 @@ data class PlanningInput(
     val unknownByRank: List<String>,
     val newWordsPer10Min: Int,
     val newWordsToday: Int,
+    val grammar: UnitPlanning? = null,
 )
 
 /** One exercise of a session; [newWordContact] counts the contacts of a new word from 1 (doc-8 S8). */
@@ -40,8 +50,16 @@ data class Exercise(
     val entryId: String,
     val occasion: ExerciseOccasion,
     val newWordContact: Int? = null,
+    val unit: GrammarUnit? = null,
+    val unitContact: Int? = null,
 ) {
+    val isIntro: Boolean get() = occasion == ExerciseOccasion.NEW_UNIT && unitContact == null
+    internal val key get() = (unit != null) to entryId
+
     init {
+        require(unit == null || (unit.id == entryId && newWordContact == null))
+        require(occasion != ExerciseOccasion.NEW_UNIT || unit != null)
+        require(unitContact == null || occasion == ExerciseOccasion.NEW_UNIT)
         require((occasion == ExerciseOccasion.NEW_WORD) == (newWordContact != null)) {
             "Exactly new words carry a contact number: $occasion $newWordContact"
         }
@@ -64,6 +82,7 @@ data class SessionPlan(
     val plannedDueCount: Int,
     val unplannedDueCount: Int,
     val plannedNewWords: Int,
+    val grammar: UnitPlanning? = null,
 )
 
 /** Turns a time budget into a session plan (doc-8 S1–S4, S7). Pure logic without storage. */
@@ -84,20 +103,36 @@ class SessionPlanner
             var dueSeconds = 0
             val plannedDue =
                 dueByRisk.takeWhile {
-                    val seconds = rules.estimatedSeconds(it.stage)
+                    val seconds = it.seconds(rules)
                     (dueSeconds + seconds <= plannableSeconds).also { fits -> if (fits) dueSeconds += seconds }
                 }
             val unplannedDue = dueByRisk.drop(plannedDue.size)
 
-            val newWordCount = newWordCount(input, budgetSeconds, plannableSeconds - dueSeconds)
+            var left = plannableSeconds - dueSeconds
+            val grammar = input.grammar
+            val introductions = mutableListOf<Exercise>()
+            val dueTotal = input.due.sumOf { it.seconds(rules) }
+            if (grammar != null && dueTotal < rules.newWordsBlockedDueShare * budgetSeconds) {
+                for (unit in grammar.candidates(rules).take(grammar.slots(rules))) {
+                    val cost = rules.introductionSeconds(unit)
+                    if (cost > left) break
+                    left -= cost
+                    introductions += Exercise(unit.id, ExerciseOccasion.NEW_UNIT, unit = unit)
+                }
+            }
+            val newWordCount = newWordCount(input, budgetSeconds, left)
             val newWords = input.unknownByRank.take(newWordCount)
 
+            val mixed =
+                mix(
+                    due = plannedDue.map { it.exercise(ExerciseOccasion.DUE) },
+                    new = newWords.map { Exercise(it, ExerciseOccasion.NEW_WORD, newWordContact = 1) },
+                ).toMutableList()
+            val position = minOf(rules.unitIntroAfterExercises, mixed.size / 3)
+            mixed.addAll(position, introductions)
             return SessionPlan(
-                exercises =
-                    mix(
-                        due = plannedDue.map { Exercise(it.entryId, ExerciseOccasion.DUE) },
-                        new = newWords.map { Exercise(it, ExerciseOccasion.NEW_WORD, newWordContact = 1) },
-                    ),
+                exercises = mixed,
+                grammar = grammar,
                 reserveNewWords =
                     if (newWordCount == 0) {
                         emptyList()
@@ -105,8 +140,8 @@ class SessionPlanner
                         input.unknownByRank.drop(newWordCount).take(rules.maxKnownAlreadyPerSession)
                     },
                 pullForward =
-                    unplannedDue.map { Exercise(it.entryId, ExerciseOccasion.DUE) } +
-                        input.notDue.sortedWith(BY_RISK).map { Exercise(it.entryId, ExerciseOccasion.PULLED_FORWARD) },
+                    unplannedDue.map { it.exercise(ExerciseOccasion.DUE) } +
+                        input.notDue.sortedWith(BY_RISK).map { it.exercise(ExerciseOccasion.PULLED_FORWARD) },
                 plannedDueCount = plannedDue.size,
                 unplannedDueCount = unplannedDue.size,
                 plannedNewWords = newWords.size,
@@ -119,7 +154,7 @@ class SessionPlanner
             budgetSeconds: Int,
             secondsLeft: Double,
         ): Int {
-            val allDueSeconds = input.due.sumOf { rules.estimatedSeconds(it.stage) }
+            val allDueSeconds = input.due.sumOf { it.seconds(rules) }
             if (allDueSeconds >= rules.newWordsBlockedDueShare * budgetSeconds) return 0
 
             val byDosage = roundHalfUp(input.newWordsPer10Min * input.budgetMinutes / MINUTES_PER_DOSAGE)

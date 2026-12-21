@@ -26,7 +26,6 @@ import de.dtonal.sprachgarten.core.session.ExerciseTask
 import de.dtonal.sprachgarten.core.session.SessionRules
 import de.dtonal.sprachgarten.core.session.SessionStarter
 import de.dtonal.sprachgarten.core.session.SessionSummary
-import de.dtonal.sprachgarten.core.session.SessionSummaryCollector
 import de.dtonal.sprachgarten.core.session.SummaryWord
 import de.dtonal.sprachgarten.core.session.TrainingSession
 import de.dtonal.sprachgarten.core.ui.LearningLanguage
@@ -149,7 +148,7 @@ class TrainingViewModel
             val grammarUnits: List<GrammarUnit>,
         ) {
             val lastSentence = mutableMapOf<String, Int>()
-            val summary = SessionSummaryCollector()
+            val summary = session.summary
             var shownAt: Instant = Instant.EPOCH
 
             /** True while an answer or the next exercise is being processed, so a second tap is ignored. */
@@ -173,7 +172,8 @@ class TrainingViewModel
                 val all = lexicon.entriesByRank(language.locale.language)
                 val grammarUnits = lexicon.grammarUnits(language.locale.language)
                 val availability = speech.availability(language.locale)
-                val session = starter.start(language.locale.language, budgetMinutes)
+                // The word screen can only render word exercises until SG-64/65.
+                val session = starter.start(language.locale.language, budgetMinutes, includeGrammar = false)
                 val started =
                     Run(
                         session = session,

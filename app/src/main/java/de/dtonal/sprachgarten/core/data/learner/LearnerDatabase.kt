@@ -42,13 +42,13 @@ internal abstract class LearnerDatabase : RoomDatabase() {
     abstract fun newWordDosageDao(): NewWordDosageDao
 
     companion object {
-        const val VERSION = 3
+        const val VERSION = 4
 
         /** File name in the app's database folder; the backup rules refer to it. */
         const val FILE_NAME = "learner.db"
 
         /** All migrations, one from each older version to the next. Never remove one. */
-        val MIGRATIONS: List<Migration> = listOf(Migration1To2, Migration2To3)
+        val MIGRATIONS: List<Migration> = listOf(Migration1To2, Migration2To3, Migration3To4)
 
         /** Opens the learner database file. No destructive fallback (doc-3 E7). */
         fun open(context: Context): LearnerDatabase =
@@ -90,5 +90,13 @@ internal object Migration2To3 : Migration(2, 3) {
             db.execSQL("ALTER TABLE answer_log ADD COLUMN `$it` TEXT")
         }
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_answer_log_unit_id` ON `answer_log` (`unit_id`)")
+    }
+}
+
+internal object Migration3To4 : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        listOf("new_units", "unit_checks", "passed_unit_checks").forEach {
+            db.execSQL("ALTER TABLE session ADD COLUMN `$it` INTEGER NOT NULL DEFAULT 0")
+        }
     }
 }
