@@ -16,6 +16,9 @@ import java.util.Locale
  * NFC, trimmed, lowercase in [locale], punctuation removed). Lexicon texts are in NFC (doc-7).
  */
 interface LanguageModule {
+    /** Learner-facing name of a form table cell (G18.1). */
+    fun cellLabel(cell: String): String = cell
+
     /** BCP 47 tag of the language variant taught, e.g. `es-ES` (doc-3 E14). Also the speech locale. */
     val languageTag: String
 

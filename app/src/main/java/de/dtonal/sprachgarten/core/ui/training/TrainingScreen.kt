@@ -92,6 +92,8 @@ data class TrainingActions(
     val onReadAloud: () -> Unit,
     val onEnd: () -> Unit,
     val onClose: () -> Unit,
+    val onIntroduce: (Boolean) -> Unit = {},
+    val onExample: (String) -> Unit = {},
     /** Switches "ohne Ton" (SG-51); without it the switch is not shown. */
     val onSetSoundOff: ((Boolean) -> Unit)? = null,
 )
@@ -110,14 +112,26 @@ fun TrainingScreen(
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
-            if (state is TrainingUiState.Question) {
+            val title =
+                when (state) {
+                    is TrainingUiState.Grammar -> if (state.checking) R.string.grammar_check else R.string.grammar
+                    is TrainingUiState.Question -> stageName(state.task)
+                    else -> null
+                }
+            if (title != null) {
+                val soundOff =
+                    when (state) {
+                        is TrainingUiState.Grammar -> state.soundOff
+                        is TrainingUiState.Question -> state.soundOff
+                        else -> false
+                    }
                 TopAppBar(
-                    title = { Text(stringResource(stageName(state.task))) },
+                    title = { Text(stringResource(title)) },
                     actions = {
                         actions.onSetSoundOff?.let { onSetSoundOff ->
                             FilterChip(
-                                selected = state.soundOff,
-                                onClick = { onSetSoundOff(!state.soundOff) },
+                                selected = soundOff,
+                                onClick = { onSetSoundOff(!soundOff) },
                                 label = { Text(stringResource(R.string.sound_off)) },
                             )
                         }
@@ -133,6 +147,8 @@ fun TrainingScreen(
                 .padding(innerPadding)
                 .imePadding()
         when (state) {
+            is TrainingUiState.Grammar -> GrammarScreen(state, actions, contentModifier)
+            is TrainingUiState.Rules -> RulesScreen(state, actions, contentModifier)
             TrainingUiState.Idle -> Unit
             TrainingUiState.Starting -> Starting(contentModifier)
             is TrainingUiState.Question -> Question(state, actions, contentModifier)
@@ -253,7 +269,7 @@ private fun ColumnScope.RecallExercise(
             )
         }
     }
-    TypedAnswer(task, state, actions.onSubmit)
+    TypedAnswer(task, state.feedback != null, state.locale, state.specialCharacters, actions.onSubmit)
     if (state.feedback != null) {
         ReadAloudButton(R.string.training_read_aloud, enabled = state.canReadAloud, onClick = actions.onReadAloud)
     }
@@ -288,7 +304,7 @@ private fun ColumnScope.GapExercise(
             textAlign = TextAlign.Center,
         )
     }
-    TypedAnswer(task, state, actions.onSubmit)
+    TypedAnswer(task, state.feedback != null, state.locale, state.specialCharacters, actions.onSubmit)
     if (state.feedback != null) {
         ReadAloudButton(R.string.training_read_aloud, enabled = state.canReadAloud, onClick = actions.onReadAloud)
     }
@@ -296,12 +312,13 @@ private fun ColumnScope.GapExercise(
 
 /** Text field with the special characters of the language as extra keys (stages 3 and 4). */
 @Composable
-private fun ColumnScope.TypedAnswer(
-    task: ExerciseTask,
-    state: TrainingUiState.Question,
+internal fun ColumnScope.TypedAnswer(
+    task: Any,
+    answered: Boolean,
+    locale: Locale,
+    specialCharacters: List<String>,
     onSubmit: (String) -> Unit,
 ) {
-    val answered = state.feedback != null
     var value by rememberSaveable(task, stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
     val focus = remember { FocusRequester() }
     LaunchedEffect(task) { focus.requestFocus() }
@@ -322,13 +339,13 @@ private fun ColumnScope.TypedAnswer(
                 autoCorrectEnabled = false,
                 keyboardType = KeyboardType.Text,
                 imeAction = ImeAction.Done,
-                hintLocales = LocaleList(state.locale.toLanguageTag()),
+                hintLocales = LocaleList(locale.toLanguageTag()),
             ),
         keyboardActions = KeyboardActions(onDone = { if (!answered) onSubmit(value.text) }),
     )
     if (!answered) {
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            state.specialCharacters.forEach { character ->
+            specialCharacters.forEach { character ->
                 val description = stringResource(R.string.training_insert_character, character)
                 FilledTonalButton(
                     onClick = { value = value.insert(character) },
@@ -356,7 +373,7 @@ private fun ColumnScope.TypedAnswer(
 
 /** The card that holds the task: what to do and the word or sentence it is about (doc-9). */
 @Composable
-private fun PromptCard(content: @Composable ColumnScope.() -> Unit) {
+internal fun PromptCard(content: @Composable ColumnScope.() -> Unit) {
     Surface(
         shape = LeafShape,
         color = MaterialTheme.colorScheme.surfaceContainer,
@@ -372,7 +389,7 @@ private fun PromptCard(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-private fun PromptTitle(text: String) {
+internal fun PromptTitle(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleMedium,
@@ -539,7 +556,10 @@ private fun Finished(
                 ),
             textAlign = TextAlign.Center,
         )
-        if (!summary.isEmpty) {
+        GrammarSummary(R.string.grammar_new, summary.newUnits)
+        GrammarSummary(R.string.grammar_known, summary.knownUnits)
+        GrammarSummary(R.string.grammar_practice, summary.unitsNeedingPractice)
+        if (summary.practisedWords > 0) {
             Text(
                 text =
                     pluralStringResource(
@@ -647,7 +667,7 @@ private fun stageName(task: ExerciseTask): Int =
         else -> R.string.training_stage_context
     }
 
-private fun categoryHint(category: AnswerCategory): Int =
+internal fun categoryHint(category: AnswerCategory): Int =
     when (category) {
         AnswerCategory.DIACRITIC -> R.string.training_near_miss_diacritic
         AnswerCategory.TYPO -> R.string.training_near_miss_typo

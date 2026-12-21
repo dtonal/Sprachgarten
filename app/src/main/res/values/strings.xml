@@ -97,4 +97,17 @@
     <string name="training_summary_need_practice">Braucht noch Übung (%1$d)</string>
     <string name="training_summary_known_already">Schon gekannt (%1$d)</string>
     <string name="training_back_to_start">Zurück zum Start</string>
+    <string name="grammar">Grammatik</string>
+    <string name="grammar_check">Check</string>
+    <string name="grammar_unlock">Verstanden, üben</string>
+    <string name="grammar_rule">Regel ansehen</string>
+    <string name="grammar_empty">Hier findest du die Regeln, sobald du sie im Training freigeschaltet hast.</string>
+    <string name="grammar_new">Grammatik neu</string>
+    <string name="grammar_known">Grammatik schon gekannt</string>
+    <string name="grammar_passed">Check bestanden</string>
+    <string name="grammar_practice">Grammatik braucht noch Übung</string>
+    <string name="grammar_lemma">Grundform: %1$s</string>
+    <string name="grammar_step">Check · %1$d/%2$d</string>
+    <string name="grammar_choose">Wähle die passende Form.</string>
+    <string name="grammar_type">Schreibe die passende Form.</string>
 </resources>

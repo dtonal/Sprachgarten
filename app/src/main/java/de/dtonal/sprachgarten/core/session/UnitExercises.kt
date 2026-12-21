@@ -1,0 +1,228 @@
+package de.dtonal.sprachgarten.core.session
+
+import de.dtonal.sprachgarten.core.learner.FormTask
+import de.dtonal.sprachgarten.core.learner.SentenceVisibility
+import de.dtonal.sprachgarten.core.model.AnswerRecord
+import de.dtonal.sprachgarten.core.model.AnswerResult
+import de.dtonal.sprachgarten.core.model.FormCell
+import de.dtonal.sprachgarten.core.model.GrammarUnit
+import de.dtonal.sprachgarten.core.model.LexiconEntry
+import de.dtonal.sprachgarten.core.model.Marking
+import de.dtonal.sprachgarten.core.model.SentenceSource
+import de.dtonal.sprachgarten.core.model.UnitLadder
+import de.dtonal.sprachgarten.core.model.UnitSentence
+import kotlin.random.Random
+
+data class UnitExercise(
+    val stage: Int,
+    val form: FormTask,
+    val options: List<String> = emptyList(),
+    val sentence: UnitSentence? = null,
+    val source: SentenceSource? = null,
+    val index: Int? = null,
+    val phrase: String? = null,
+    val lemmaHint: String? = form.entry?.lemma,
+) {
+    val gap get() = sentence?.let { Marking.find(it.text)?.withGap("_____") }
+    internal val key get() = sentence?.plainText ?: "${form.entry?.id}:${form.expectedCell}"
+
+    internal fun matches(record: AnswerRecord) =
+        record.sentenceSource == source && record.sentenceIndex == index &&
+            (
+                source == SentenceSource.UNIT_SENTENCE ||
+                    (record.entryId == form.entry?.id && record.expectedCell == form.expectedCell)
+            )
+}
+
+/** A session's used items, including the items of failed checks (G9.4). */
+class UnitExercises(
+    private val catalog: List<GrammarUnit>,
+    private val entries: Map<String, LexiconEntry>,
+    private val tables: Map<String, List<FormCell>>,
+    private val known: Set<String>,
+    private val random: Random = Random.Default,
+) {
+    private val used = mutableSetOf<String>()
+    private val last = mutableMapOf<String, FormTask>()
+
+    fun remember(
+        unit: GrammarUnit,
+        item: UnitExercise,
+    ) {
+        used += item.key
+        last[unit.id] = item.form
+    }
+
+    /** Reserve distinct items for a check before offering it. */
+    fun select(
+        unit: GrammarUnit,
+        unlocked: Set<String>,
+        sentences: List<UnitSentence>,
+        history: List<AnswerRecord>,
+        stages: IntRange,
+        check: Boolean,
+    ): List<UnitExercise> {
+        val visibility = SentenceVisibility(catalog, unlocked)
+        val agreement = unit.ladder == UnitLadder.AGREEMENT
+        val contrast = unit.ladder == UnitLadder.CONTRAST
+
+        fun visible(
+            ids: Set<String>,
+            own: Boolean = false,
+        ) = visibility.isVisibleInUnit(ids, unit.id, own, check)
+
+        val forms =
+            tables.flatMap { (id, cells) ->
+                val entry = entries[id] ?: return@flatMap emptyList()
+                cells.filter { unit.id in it.units && visible(it.units) }.map {
+                    FormTask(it.form, expectedCell = it.cell, entry = entry, wordCells = cells, agreement = agreement)
+                }
+            }
+        val familiar = forms.filter { it.entry?.id in known }
+        val own =
+            sentences.mapIndexedNotNull { i, sentence ->
+                val target = sentence.form ?: return@mapIndexedNotNull null
+                if (!visible(sentence.units, true)) return@mapIndexedNotNull null
+                val form =
+                    if (contrast) {
+                        val pair =
+                            tables.entries.firstOrNull { (_, cells) ->
+                                cells.any { it.form.equals(target, true) } &&
+                                    cells.any { it.form.equals(sentence.contrastForm, true) }
+                            }
+                        FormTask(target, entry = entries[pair?.key], wordCells = pair?.value.orEmpty())
+                    } else {
+                        forms.firstOrNull { it.expectedForm.equals(target, true) } ?: return@mapIndexedNotNull null
+                    }
+                val expected = if (agreement || contrast) target.lowercase() else target
+                UnitExercise(
+                    0,
+                    form.copy(expectedForm = expected, otherForms = sentence.otherForms),
+                    sentence = sentence,
+                    source = SentenceSource.UNIT_SENTENCE,
+                    index = i,
+                    lemmaHint =
+                        form.entry?.lemma ?: sentence.contrastForm?.let { other ->
+                            // Two different verbs: show both lemmas in stable order without revealing the answer.
+                            listOf(target, other)
+                                .mapNotNull { word ->
+                                    val id =
+                                        tables.entries
+                                            .firstOrNull { (_, cells) ->
+                                                cells.any { it.form.equals(word, true) }
+                                            }?.key
+                                    entries[id]?.lemma
+                                }.distinct()
+                                .sorted()
+                                .takeIf { it.size == 2 }
+                                ?.joinToString(" / ")
+                        },
+                )
+            }
+        val examples =
+            familiar.flatMap { form ->
+                checkNotNull(form.entry).examples.mapIndexedNotNull { i, example ->
+                    if (!example.form.equals(form.expectedForm, true) ||
+                        !visible(example.units)
+                    ) {
+                        return@mapIndexedNotNull null
+                    }
+                    val sentence = UnitSentence(example.text, example.translation, example.units, example.otherForms)
+                    UnitExercise(
+                        0,
+                        form.copy(expectedForm = example.form, otherForms = example.otherForms),
+                        sentence = sentence,
+                        source = SentenceSource.ENTRY_EXAMPLE,
+                        index = i,
+                    )
+                }
+            }
+
+        fun pool(stage: Int): List<UnitExercise> =
+            when {
+                contrast -> {
+                    own.filter { it.sentence?.contrastForm != null }
+                }
+
+                stage == 3 -> {
+                    own + examples
+                }
+
+                agreement && stage == 1 -> {
+                    own.filter { it.form.entry?.id in known }
+                }
+
+                agreement -> {
+                    familiar.mapNotNull { form ->
+                        val context =
+                            (own + examples).firstOrNull {
+                                it.form.entry == form.entry &&
+                                    it.form.expectedCell == form.expectedCell
+                            }
+                        val gap = context?.gap ?: return@mapNotNull null
+                        val before =
+                            gap
+                                .substringBefore("_____")
+                                .trim()
+                                .split(' ')
+                                .takeLast(3)
+                                .joinToString(" ")
+                        val after =
+                            gap
+                                .substringAfter("_____")
+                                .trim()
+                                .split(' ')
+                                .take(2)
+                                .joinToString(" ")
+                        val suffix = if (after.firstOrNull()?.isLetterOrDigit() == true) " $after" else after
+                        UnitExercise(stage, form, phrase = "$before _____$suffix".trim())
+                    }
+                }
+
+                else -> {
+                    familiar.map { UnitExercise(stage, it) }
+                }
+            }
+
+        val selected = mutableListOf<UnitExercise>()
+        for (stage in stages) {
+            val previous = selected.lastOrNull()?.form ?: last[unit.id]
+            val candidates = if (check) stage downTo stage else stage downTo 1
+            val item =
+                candidates.firstNotNullOfOrNull { shown ->
+                    pool(shown)
+                        .filter { it.key !in used && selected.none { other -> other.key == it.key } }
+                        .shuffled(random)
+                        .sortedByDescending {
+                            val wrong = history.lastOrNull(it::matches)?.result == AnswerResult.WRONG
+                            (if (wrong) 4 else 0) + (if (it.form.entry != previous?.entry) 1 else 0) +
+                                (if (it.form.expectedCell != previous?.expectedCell) 1 else 0)
+                        }.firstNotNullOfOrNull pick@{ candidate ->
+                            if (shown != 1) return@pick candidate.copy(stage = stage)
+                            val choices = options(candidate, unlocked + unit.id) ?: return@pick null
+                            candidate.copy(stage = stage, options = choices)
+                        }
+                } ?: return emptyList()
+            selected += item
+        }
+        return selected
+    }
+
+    private fun options(
+        item: UnitExercise,
+        available: Set<String>,
+    ): List<String>? {
+        val target = item.form.expectedForm
+        item.sentence?.contrastForm?.let { return listOf(target, it.lowercase()).shuffled(random) }
+        val alternatives =
+            item.form.wordCells
+                .shuffled(random)
+                .sortedByDescending { available.containsAll(it.units) }
+                .map { it.form }
+                .distinctBy { it.lowercase() }
+                .filterNot { word -> (item.form.otherForms + target).any { it.equals(word, true) } }
+                .take(3)
+        if (alternatives.size < 3) return null
+        return (alternatives + target).shuffled(random)
+    }
+}

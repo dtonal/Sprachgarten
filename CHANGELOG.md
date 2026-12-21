@@ -6,6 +6,8 @@ Jeder Task, der auf dem Gerät etwas spürbar ändert, trägt das unter „Noch 
 
 ## Noch nicht ausgeliefert
 
+- Im Training kannst du Grammatikregeln mit Beispielen kennenlernen, dein Vorwissen prüfen und passende Formen auswählen oder tippen. Freigeschaltete Regeln findest du unter „Grammatik“ wieder (SG-64).
+
 - Für den nächsten Wortschatz liegen alle 50 spanischen Grammatik-Einheiten bereit, jede mit einer kurzen Einführung (Regel, Tabelle, Beispiele) und 15 bis 20 Übungssätzen. Auf dem Gerät kommen sie mit dem nächsten Wortschatz an, den die Auslieferung neu baut (SG-60).
 - Tippt man im Lückensatz eine andere Form des gesuchten Worts, z. B. „casas“ statt „casa“, zählt das als fast richtig mit dem Hinweis „Richtiges Wort, gesucht war aber die Form im Satz.“ Lückensätze zeigt die App künftig nur, wenn ihre Grammatik schon eingeführt ist; solange ein Wort auf Stufe 4 keinen passenden Satz hat, kommt stattdessen die Übung „Abrufen“ und zählt wie Stufe 4. Mit dem heutigen Wortschatz ändert sich daran noch nichts, weil er noch keine Grammatik-Einheiten enthält (SG-62).
 - Verben enden in der Wortleiter bei Stufe 3 (Abrufen), außer das Lexikon hat für sie einen Lückensatz mit der Grundform. Verben, die schon auf Stufe 4 standen, bekommen wieder die Übung aus Stufe 3; ihr Lernstand bleibt erhalten. Konjugierte Formen übt die App später in eigenen Grammatik-Übungen (SG-61).

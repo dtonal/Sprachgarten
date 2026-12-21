@@ -14,6 +14,7 @@ import de.dtonal.sprachgarten.core.model.ExerciseOccasion
 import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.model.SessionEndReason
 import de.dtonal.sprachgarten.core.model.SessionRecord
+import de.dtonal.sprachgarten.core.model.UnitLadder
 import de.dtonal.sprachgarten.core.srs.FsrsScheduler
 import java.time.Clock
 import java.time.Instant
@@ -50,7 +51,7 @@ class SessionStarter
             language: String,
             budgetMinutes: Int,
             random: Random = Random.Default,
-            includeGrammar: Boolean = true,
+            supportedLadders: Set<UnitLadder> = UnitLadder.entries.toSet(),
         ): TrainingSession {
             require(budgetMinutes in rules.sessionBudgetsMinutes) { "Budget $budgetMinutes is not offered." }
             closeUnfinished()
@@ -64,7 +65,7 @@ class SessionStarter
             if (dosage != dosageBefore) dosageRepository.save(dosage)
 
             val input =
-                planningInput(language, budgetMinutes, dosage.newWordsPer10Min, now, includeGrammar, accuracy)
+                planningInput(language, budgetMinutes, dosage.newWordsPer10Min, now, supportedLadders, accuracy)
             val plan = planner.plan(input)
             val record =
                 sessionRepository.start(
@@ -148,7 +149,7 @@ class SessionStarter
             budgetMinutes: Int,
             newWordsPer10Min: Int,
             now: Instant,
-            includeGrammar: Boolean,
+            supportedLadders: Set<UnitLadder>,
             accuracy: Double?,
         ): PlanningInput {
             // Only active entries of this language; deprecated, missing and foreign ids are skipped (S2.1).
@@ -163,7 +164,7 @@ class SessionStarter
 
             val learned = progress.values.filter { it.entryId in active && it.status != LearningStatus.IGNORED }
             val (due, notDue) = learned.partition { !it.card.due.isAfter(now) }
-            val units = if (includeGrammar) lexicon.grammarUnits(language).associateBy { it.id } else emptyMap()
+            val units = lexicon.grammarUnits(language).associateBy { it.id }
             val states = if (units.isEmpty()) emptyList() else unitProgress.allProgress().filter { it.unitId in units }
             val answeredUnits = today.mapNotNull { it.unitId }.toSet()
             val passedToday =
@@ -177,7 +178,11 @@ class SessionStarter
                     val risk = scheduler.retrievability(it.card, now)
                     PlanningEntry(it.unitId, it.stage, risk, units.getValue(it.unitId)) to it.card.due
                 }
-            val (dueUnits, laterUnits) = reviews.partition { it.second <= now }
+            val (dueUnits, laterUnits) =
+                reviews.filter { it.first.unit?.ladder in supportedLadders }.partition {
+                    it.second <=
+                        now
+                }
             val grammar =
                 if (states.size == units.size) {
                     null
@@ -193,6 +198,7 @@ class SessionStarter
                         accuracy,
                         ladder::finalStage,
                         ladder::checkLength,
+                        supportedLadders,
                     )
                 }
             return PlanningInput(

@@ -20,6 +20,7 @@ class UnitPlanning(
     private val accuracy: Double?,
     private val finalStage: (UnitLadder) -> Int,
     private val stages: (UnitLadder) -> Int = finalStage,
+    private val supportedLadders: Set<UnitLadder> = UnitLadder.entries.toSet(),
 ) {
     private val catalog = units.sortedBy { it.position }
     private val unlocked = progress.mapTo(mutableSetOf()) { it.unitId }
@@ -56,7 +57,7 @@ class UnitPlanning(
         val arrived = settled + passed
         val visibility = SentenceVisibility(catalog, available)
         return catalog.asSequence().filter {
-            it.id !in available && arrived.containsAll(it.prerequisites) &&
+            it.ladder in supportedLadders && it.id !in available && arrived.containsAll(it.prerequisites) &&
                 hasMaterial(it, visibility, rules)
         }
     }

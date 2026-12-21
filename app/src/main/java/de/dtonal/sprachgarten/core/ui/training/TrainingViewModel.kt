@@ -7,20 +7,31 @@ import de.dtonal.sprachgarten.core.audio.SoundSetting
 import de.dtonal.sprachgarten.core.audio.SpeechAvailability
 import de.dtonal.sprachgarten.core.audio.SpeechError
 import de.dtonal.sprachgarten.core.audio.SpeechOutput
+import de.dtonal.sprachgarten.core.data.learner.AnswerLogRepository
 import de.dtonal.sprachgarten.core.data.learner.LearningProgressRepository
 import de.dtonal.sprachgarten.core.data.learner.UnitProgressRepository
 import de.dtonal.sprachgarten.core.data.lexicon.LexiconRepository
 import de.dtonal.sprachgarten.core.learner.AnswerLexicon
 import de.dtonal.sprachgarten.core.learner.AnswerRecorder
 import de.dtonal.sprachgarten.core.learner.GivenAnswer
+import de.dtonal.sprachgarten.core.learner.GivenUnitAnswer
 import de.dtonal.sprachgarten.core.learner.Grade
 import de.dtonal.sprachgarten.core.learner.SentenceVisibility
+import de.dtonal.sprachgarten.core.learner.UnitAnswerGrader
+import de.dtonal.sprachgarten.core.learner.UnitAnswerRecorder
+import de.dtonal.sprachgarten.core.learner.UnitLadderPolicy
+import de.dtonal.sprachgarten.core.model.AnswerResult
+import de.dtonal.sprachgarten.core.model.ExerciseKind
+import de.dtonal.sprachgarten.core.model.ExerciseOccasion
 import de.dtonal.sprachgarten.core.model.GrammarUnit
 import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.model.LexiconEntry
 import de.dtonal.sprachgarten.core.model.ListeningMode
 import de.dtonal.sprachgarten.core.model.SessionEndReason
+import de.dtonal.sprachgarten.core.model.UnitCard
+import de.dtonal.sprachgarten.core.model.UnitLadder
 import de.dtonal.sprachgarten.core.session.ActiveTimeTracker
+import de.dtonal.sprachgarten.core.session.Exercise
 import de.dtonal.sprachgarten.core.session.ExerciseBuilder
 import de.dtonal.sprachgarten.core.session.ExerciseTask
 import de.dtonal.sprachgarten.core.session.SessionRules
@@ -28,6 +39,8 @@ import de.dtonal.sprachgarten.core.session.SessionStarter
 import de.dtonal.sprachgarten.core.session.SessionSummary
 import de.dtonal.sprachgarten.core.session.SummaryWord
 import de.dtonal.sprachgarten.core.session.TrainingSession
+import de.dtonal.sprachgarten.core.session.UnitExercise
+import de.dtonal.sprachgarten.core.session.UnitExercises
 import de.dtonal.sprachgarten.core.ui.LearningLanguage
 import de.dtonal.sprachgarten.lang.api.LanguageModule
 import de.dtonal.sprachgarten.lang.api.LanguageModules
@@ -45,6 +58,24 @@ import javax.inject.Inject
 
 /** What the training shows: nothing, the start of a session, one exercise or the end. */
 sealed interface TrainingUiState {
+    data class Rules(
+        val cards: List<Pair<String, UnitCard>>,
+    ) : TrainingUiState
+
+    data class Grammar(
+        val unit: GrammarUnit,
+        val card: UnitCard,
+        val locale: Locale,
+        val specialCharacters: List<String>,
+        val item: UnitExercise?,
+        val checkSize: Int,
+        val checking: Boolean = false,
+        val review: Boolean = false,
+        val feedback: Feedback? = null,
+        val cell: String? = null,
+        val soundOff: Boolean = false,
+    ) : TrainingUiState
+
     /** No session running. */
     data object Idle : TrainingUiState
 
@@ -118,6 +149,10 @@ class TrainingViewModel
     constructor(
         private val starter: SessionStarter,
         private val builder: ExerciseBuilder,
+        private val unitRecorder: UnitAnswerRecorder,
+        private val unitGrader: UnitAnswerGrader,
+        private val unitPolicy: UnitLadderPolicy,
+        private val answerLog: AnswerLogRepository,
         private val recorder: AnswerRecorder,
         private val progress: LearningProgressRepository,
         private val unitProgress: UnitProgressRepository,
@@ -147,6 +182,10 @@ class TrainingViewModel
             val answerLexicon: AnswerLexicon,
             val grammarUnits: List<GrammarUnit>,
         ) {
+            var materials: UnitExercises? = null
+            var checkItems = emptyList<UnitExercise>()
+            val checkAnswers = mutableListOf<GivenUnitAnswer>()
+            var availability: SpeechAvailability? = null
             val lastSentence = mutableMapOf<String, Int>()
             val summary = session.summary
             var shownAt: Instant = Instant.EPOCH
@@ -172,8 +211,14 @@ class TrainingViewModel
                 val all = lexicon.entriesByRank(language.locale.language)
                 val grammarUnits = lexicon.grammarUnits(language.locale.language)
                 val availability = speech.availability(language.locale)
-                // The word screen can only render word exercises until SG-64/65.
-                val session = starter.start(language.locale.language, budgetMinutes, includeGrammar = false)
+                // Sentence choice and puzzles follow in SG-65.
+                val session =
+                    starter.start(
+                        language.locale.language,
+                        budgetMinutes,
+                        supportedLadders =
+                            UnitLadder.entries.toSet() - UnitLadder.SYNTAX,
+                    )
                 val started =
                     Run(
                         session = session,
@@ -184,6 +229,179 @@ class TrainingViewModel
                     )
                 run = started
                 showNext(started, availability)
+            }
+        }
+
+        fun showRules() {
+            if (mutableState.value != TrainingUiState.Idle) return
+            mutableState.value = TrainingUiState.Starting
+            viewModelScope.launch {
+                val unlocked = unitProgress.allProgress().map { it.unitId }.toSet()
+                val cards =
+                    lexicon
+                        .grammarUnits(language.locale.language)
+                        .filter { it.id in unlocked }
+                        .mapNotNull { unit -> lexicon.unitCard(unit.id)?.let { unit.name to it } }
+                mutableState.value = TrainingUiState.Rules(cards)
+            }
+        }
+
+        fun readExample(text: String) = speak(text)
+
+        private suspend fun showUnit(
+            current: Run,
+            exercise: Exercise,
+            unit: GrammarUnit,
+        ): Boolean {
+            val card = lexicon.unitCard(unit.id) ?: return false
+            val unlocked = unitProgress.allProgress().associateBy { it.unitId }
+            val materials =
+                current.materials ?: UnitExercises(
+                    current.grammarUnits,
+                    current.entries,
+                    lexicon.formTables(current.entries.keys),
+                    progress
+                        .allProgress()
+                        .filter {
+                            it.stage >= rules.unitKnownWordMinStage &&
+                                it.status != LearningStatus.IGNORED
+                        }.map { it.entryId }
+                        .toSet(),
+                ).also { current.materials = it }
+            val stage = unlocked[unit.id]?.stage ?: 1
+            val items =
+                if (exercise.isIntro && !current.session.canCheck) {
+                    emptyList()
+                } else {
+                    materials.select(
+                        unit,
+                        unlocked.keys,
+                        lexicon.unitSentences(unit.id),
+                        answerLog.forUnit(unit.id),
+                        if (exercise.isIntro) 1..unitPolicy.checkLength(unit.ladder) else stage..stage,
+                        exercise.isIntro,
+                    )
+                }
+            if (!exercise.isIntro && items.isEmpty()) return false
+            if (run !== current) return true
+            current.checkAnswers.clear()
+            current.checkItems = if (exercise.isIntro) items else emptyList()
+            display(
+                current,
+                TrainingUiState.Grammar(
+                    unit,
+                    card,
+                    language.locale,
+                    language.specialCharacters,
+                    item = if (exercise.isIntro) null else items.single(),
+                    checkSize = current.checkItems.size,
+                ),
+            )
+            return true
+        }
+
+        private fun display(
+            current: Run,
+            state: TrainingUiState.Grammar,
+        ) {
+            if (run !== current) return
+            current.shownAt = clock.instant()
+            current.busy = false
+            mutableState.value =
+                state.copy(
+                    cell =
+                        state.item
+                            ?.form
+                            ?.expectedCell
+                            ?.let(language::cellLabel),
+                    soundOff = soundSetting.soundOff.value,
+                )
+        }
+
+        fun introduce(check: Boolean) {
+            val current = run ?: return
+            val state = mutableState.value as? TrainingUiState.Grammar ?: return
+            if (current.busy || state.item != null || state.review) return
+            if (check) {
+                val first = current.checkItems.firstOrNull() ?: return
+                display(current, state.copy(item = first, checking = true))
+                return
+            }
+            current.busy = true
+            current.recording =
+                viewModelScope.launch {
+                    unitRecorder.unlock(state.unit.id, clock.instant())
+                    current.session.onIntroduction()
+                    showNext(current, current.availability)
+                }
+        }
+
+        private fun answerUnit(
+            current: Run,
+            state: TrainingUiState.Grammar,
+            input: String,
+        ) {
+            val item = state.item ?: return
+            if (state.feedback != null || current.busy) return
+            current.busy = true
+            current.recording =
+                viewModelScope.launch {
+                    val choice = item.options.isNotEmpty()
+                    val grade =
+                        if (choice) {
+                            unitGrader.gradeFormChoice(item.form, input)
+                        } else {
+                            unitGrader.gradeTypedForm(item.form, input, current.answerLexicon)
+                        }
+                    val now = clock.instant()
+                    val exercise = checkNotNull(current.session.current)
+                    val answer =
+                        GivenUnitAnswer(
+                            unitId = state.unit.id,
+                            ladder = state.unit.ladder,
+                            exerciseStage = item.stage,
+                            exerciseKind = if (choice) ExerciseKind.CHOICE else ExerciseKind.TYPING,
+                            entryId = item.form.entry?.id,
+                            sentenceSource = item.source,
+                            sentenceIndex = item.index,
+                            expectedCell = item.form.expectedCell,
+                            input = input,
+                            grade = grade,
+                            responseTimeMillis = Duration.between(current.shownAt, now).toMillis().coerceAtLeast(0),
+                            answeredAt = now,
+                            sessionId = current.session.sessionId,
+                            occasion = if (state.checking) ExerciseOccasion.CHECK else exercise.occasion,
+                            contact = exercise.unitContact,
+                        )
+                    checkNotNull(current.materials).remember(state.unit, item)
+                    if (state.checking) {
+                        current.checkAnswers += answer
+                        if (grade.result == AnswerResult.WRONG || current.checkAnswers.size == state.checkSize) {
+                            unitRecorder.recordCheck(current.checkAnswers)
+                            current.session.onIntroduction(current.checkAnswers.map { it.grade.result })
+                        }
+                    } else {
+                        unitRecorder.record(answer, starter::isLaterLearningDay)
+                        current.session.onAnswer(grade.result)
+                    }
+                    if (run !== current) return@launch
+                    display(current, state.copy(feedback = Feedback(input, grade)))
+                    item.sentence?.let { speakAutomatically(it.plainText) }
+                }
+        }
+
+        private fun advanceUnit(
+            current: Run,
+            state: TrainingUiState.Grammar,
+        ) {
+            if (current.busy || (state.feedback == null && !state.review)) return
+            if (state.checking && state.feedback?.grade?.result == AnswerResult.WRONG) {
+                display(current, state.copy(item = null, checking = false, review = true, feedback = null))
+            } else if (state.checking && current.checkAnswers.size < state.checkSize) {
+                display(current, state.copy(item = current.checkItems[current.checkAnswers.size], feedback = null))
+            } else {
+                current.busy = true
+                viewModelScope.launch { showNext(current, current.availability) }
             }
         }
 
@@ -210,6 +428,7 @@ class TrainingViewModel
         /** After the feedback: the next exercise, or the end once the time is up (S1). */
         fun next() {
             val current = run ?: return
+            (mutableState.value as? TrainingUiState.Grammar)?.let { return advanceUnit(current, it) }
             val question = mutableState.value as? TrainingUiState.Question ?: return
             if (question.feedback == null || current.busy) return
             current.busy = true
@@ -236,6 +455,7 @@ class TrainingViewModel
         fun setSoundOff(off: Boolean) {
             soundSetting.setSoundOff(off)
             if (off) speech.stop()
+            mutableState.update { (it as? TrainingUiState.Grammar)?.copy(soundOff = off) ?: it }
             mutableState.update { state ->
                 if (state !is TrainingUiState.Question) return@update state
                 val task = state.task
@@ -257,7 +477,12 @@ class TrainingViewModel
 
         /** Leaves the end of a session. */
         fun close() {
-            if (mutableState.value is TrainingUiState.Finished) mutableState.value = TrainingUiState.Idle
+            if (mutableState.value is TrainingUiState.Finished ||
+                mutableState.value is TrainingUiState.Rules
+            ) {
+                speech.stop()
+                mutableState.value = TrainingUiState.Idle
+            }
         }
 
         /** The app went to the background; its time does not count (S1). */
@@ -275,7 +500,10 @@ class TrainingViewModel
         fun onForeground() {
             val current = run ?: return
             if (!current.tracker.onForeground(clock.instant())) {
-                viewModelScope.launch { finish(current, SessionEndReason.BACKGROUND_TIMEOUT) }
+                viewModelScope.launch {
+                    current.recording?.join()
+                    finish(current, SessionEndReason.BACKGROUND_TIMEOUT)
+                }
                 return
             }
             viewModelScope.launch {
@@ -292,6 +520,7 @@ class TrainingViewModel
 
         private fun answer(input: String) {
             val current = run ?: return
+            (mutableState.value as? TrainingUiState.Grammar)?.let { return answerUnit(current, it, input) }
             val question = waitingQuestion() ?: return
             if (current.busy) return
             current.busy = true
@@ -355,12 +584,19 @@ class TrainingViewModel
             availability: SpeechAvailability?,
         ) {
             if (run !== current) return
-            val exercise = current.session.next(current.tracker.activeMillis(clock.instant()))
+            current.availability = availability
+            var exercise = current.session.next(current.tracker.activeMillis(clock.instant()))
+            while (exercise != null && exercise.unit != null) {
+                if (showUnit(current, exercise, checkNotNull(exercise.unit))) return
+                current.session.skipUnavailableUnit()
+                exercise = current.session.next(current.tracker.activeMillis(clock.instant()))
+            }
             if (exercise == null) {
                 finish(current, checkNotNull(current.session.endReason))
                 return
             }
             // The planner only uses active entries of this lexicon, so the entry is there.
+            if (run !== current) return
             val entry = checkNotNull(current.entries[exercise.entryId]) { "Entry ${exercise.entryId} is not active." }
             val task =
                 builder.build(
@@ -381,6 +617,7 @@ class TrainingViewModel
                         ),
                     wordCells = lexicon.formTables(listOf(entry.id))[entry.id].orEmpty(),
                 )
+            if (run !== current) return
             current.shownAt = clock.instant()
             current.busy = false
             mutableState.value =
@@ -449,6 +686,7 @@ class TrainingViewModel
 
         /** Shows the latest [availability] with the exercise on screen, if any. */
         private fun showSpeech(availability: SpeechAvailability) {
+            run?.availability = availability
             mutableState.update { state ->
                 if (state !is TrainingUiState.Question) return@update state
                 val task = state.task
