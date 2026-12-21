@@ -9,7 +9,7 @@ tags:
 ---
 # Sprachgarten – Regeln für Übungsleiter und Wiederholung
 
-*Ergebnis von SG-11 · Grundlage: doc-1 (8.1), doc-2 (#4–#6), doc-3 (E10–E12) · Status: entschieden als Startstand (02.12.2026), wird nach den ersten Wochen Nutzung nachjustiert; ergänzt um die Grammatik-Einheiten aus doc-11 (SG-48, 18.12.2026)*
+*Ergebnis von SG-11 · Grundlage: doc-1 (8.1), doc-2 (#4–#6), doc-3 (E10–E12) · Status: entschieden als Startstand (02.12.2026), wird nach den ersten Wochen Nutzung nachjustiert; ergänzt um die Grammatik-Einheiten aus doc-11 (SG-48, 18.12.2026) und um KI-Lückensätze aus doc-12 (SG-41, 21.12.2026)*
 
 Dieses Dokument legt fest, was nach einer einzelnen Antwort mit einem Lexikon-Eintrag passiert und wie die Übungen der Stufen 1–4 bewertet werden. Umgesetzt wird es in SG-23 (`core.learner`), die sprachspezifischen Teile in SG-19 (`lang.api`). Die Zusammenstellung ganzer Sitzungen (Zeitbudget, Mischung, Wiederholung innerhalb einer Sitzung, Dosierung) regelt SG-18 in doc-8 „Regeln für Sitzungsplanung und Dosierung“.
 
@@ -49,7 +49,7 @@ Nach jeder Antwort zeigt die App das Ergebnis. Bei „fast richtig“, „falsch
 
 **Verben (ab `rulesVersion` 3, doc-11 G11.4):** Die Wortleiter eines Verbs endet bei Stufe 3. Endstufe 4 hat ein Verb nur, wenn es einen brauchbaren Satz hat, dessen markierte Form der Infinitiv ist. Den Lückensatz mit konjugierter Form übt die Grammatik-Einheit der Form. Ein Verb mit gespeicherter Stufe 4 rechnet mit der wirksamen Stufe 3 (doc-11 G16.3).
 
-**Stufe 4 ohne sichtbaren Satz (ab `rulesVersion` 3):** Die App zeigt nur Sätze, deren Grammatik-Einheiten freigeschaltet sind (doc-11 G11.2). Ist keiner der brauchbaren Sätze eines Eintrags auf Stufe 4 sichtbar, zeigt sie die Übung aus Stufe 3 und bewertet sie wie Stufe 4, wie bei der Hörübung ohne Ton unten. Die Endstufe ändert sich dadurch nicht.
+**Stufe 4 ohne sichtbaren Satz (ab `rulesVersion` 3):** Die App zeigt nur Sätze, deren Grammatik-Einheiten freigeschaltet sind (doc-11 G11.2). Ist keiner der brauchbaren Sätze eines Eintrags auf Stufe 4 sichtbar, zeigt sie die Übung aus Stufe 3 und bewertet sie wie Stufe 4, wie bei der Hörübung ohne Ton unten. Die Endstufe ändert sich dadurch nicht. Mit den KI-Lückensätzen nimmt die App vorher einen sichtbaren KI-Satz, falls einer da ist (doc-12 I2.3).
 
 **Stufe 2 ohne Sprachausgabe:** In zwei Fällen wird statt der Hörübung die Übung aus Stufe 1 gezeigt. Bewertet wird sie wie Stufe 2, der Eintrag bleibt also nicht hängen.
 
@@ -184,14 +184,14 @@ Zu einer deutschen Bedeutung kann es mehrere passende Wörter geben (*das Auto*:
 - Der Satz wird erst **nach** der Antwort vorgelesen, weil das Audio sonst die Lösung verrät.
 - Hat ein Eintrag mehrere Sätze, wird zufällig gewählt, aber nicht derselbe Satz wie beim letzten Mal in dieser Sitzung.
 - **Brauchbar** ist ein Satz, wenn er eine deutsche Übersetzung hat und die markierte Stelle kürzer als der ganze Satz ist.
-- **Sichtbar** (ab `rulesVersion` 3) muss er außerdem sein: Alle Grammatik-Einheiten, die er voraussetzt, sind freigeschaltet (doc-11 G11.2). Gewählt wird nur unter sichtbaren Sätzen; gibt es keinen, gilt die Ersatzübung aus R2.
+- **Sichtbar** (ab `rulesVersion` 3) muss er außerdem sein: Alle Grammatik-Einheiten, die er voraussetzt, sind freigeschaltet (doc-11 G11.2). Gewählt wird nur unter sichtbaren Sätzen; gibt es keinen, gilt die Ersatzübung aus R2. KI-Lückensätze aus dem Satzvorrat sind weitere Sätze des Eintrags und folgen denselben Regeln (doc-12 I2).
 
 **Begründung zur Grundform als Hinweis:** Verben werden auf den Stufen 1–3 nur in der Grundform gelernt. Ohne Hinweis musste der Lernende in Stufe 4 das Wort abrufen und zugleich eine Konjugation bilden, die die App nie eingeführt hat; das wirkte in der ersten Nutzung (SG-28) wie Raten. Mit dem Hinweis wird aus „abrufen und raten“ „Form im Kontext bilden“ (doc-1 8.6). Das Abrufen des Worts prüft weiterhin Stufe 3. Die Bewertung bleibt unverändert (R8.2): Eine andere falsche Form desselben Verbs zählt als falsch. Das war eine Übergangslösung (SG-46). SG-48 hat entschieden (doc-11): Der Lückensatz mit konjugierter Form gehört zur Grammatik-Einheit, die Wortleiter der Verben endet bei Stufe 3 (R2), und der Hinweis mit der Grundform gilt auch im Lückensatz der Einheiten (doc-11 G9.1).
 
 ### R8.2 Eingabe und Bewertung
 
 - Getippt wird die **Form, die im Satz steht** (z. B. *hablé* in „Ayer ___ con mi madre.“), nicht das Lemma und keine Auswahl (Entscheidung des Entwicklers).
-- Akzeptierte Antworten sind die markierte Form und die im Lexikon zur Lücke angegebenen weiteren passenden Formen (z. B. wenn mehrere Zeitformen grammatisch und inhaltlich passen).
+- Akzeptierte Antworten sind die markierte Form und die im Lexikon zur Lücke angegebenen weiteren passenden Formen (z. B. wenn mehrere Zeitformen grammatisch und inhaltlich passen). Bei KI-Lückensätzen sind es die vom LLM gelieferten weiteren Formen, die die Prüfung zugelassen hat (doc-12 I7.4).
 - Toleranz wie R6. Tippt der Lernende das Lemma und unterscheidet es sich von der Form, ist die Antwort fast richtig (`LEMMA_INSTEAD_OF_FORM`).
 - Ab `rulesVersion` 3: Tippt er eine andere Form desselben Worts aus dessen Formtabelle, ist die Antwort ebenfalls fast richtig (`OTHER_FORM_OF_WORD`, doc-11 G14.4). Das Wort ist abgerufen, die Form prüft die Grammatik-Einheit.
 - Synonym-Prüfung (R6.2 Schritt 2) entfällt; der Satz legt das Wort fest.
@@ -281,6 +281,7 @@ Damit die Regeln nach den ersten Wochen anhand echter Daten angepasst werden kö
 - `rulesVersion`
 - bei Stufe 2, wie die Übung gezeigt wurde: gehört, ohne Stimme oder mit „Ohne Ton“ (R2, ab SG-51; bei älteren Antworten leer)
 - ab `rulesVersion` 3: Lerngegenstand (Eintrag oder Grammatik-Einheit), Übungsart, Herkunft des Satzes, erwartete und gewählte Zelle bei Formfehlern (doc-11 G14.5)
+- ab `rulesVersion` 4 (geplant mit SG-79): KI-Lückensatz als Herkunft des Satzes mit ID von Inhalt und Anfrage; eine zurückgenommene Bewertung steht als Meldung mit Verweis auf die Antwort daneben, das Protokoll bleibt nur angehängt (doc-12 I8.1, I11.1)
 
 Typische Auswertungen: Anteil „fast richtig“ je Kategorie, Fehlerquote je Stufe, Fehlerquote in Stufe 2 mit und ohne Ton, Fehlstarts nach „kenne ich schon“ (R4), Zusammenhang zwischen Antwortzeit und späterem Behalten (R3).
 
@@ -301,6 +302,6 @@ Aus diesen Regeln folgen für das Austauschformat (SG-10.2) und die Aufbereitung
 ## R14 – Bewusst nicht im MVP, Muster für später
 
 - **LLM als Prüfer zur Laufzeit:** Im MVP nicht, weil Training immer offline funktionieren muss (doc-3 E18), die App keinen Key hat (E15), jede Antwort Wartezeit bekäme und eine schwankende Bewertung die FSRS-Planung verfälscht. Stattdessen liefert das LLM bei der Aufbereitung einmalig erlaubte Alternativen, Synonyme und weitere passende Formen, gegen die offline geprüft wird.
-- **Muster nach dem MVP, sobald Übungen zur Laufzeit erzeugt werden** (z. B. neue Lückensätze aus dem eigenen Wortschatz, Mini-Geschichten): Bei der Vorbereitung erzeugt das LLM über `core.ai` (E16) die Übung zusammen mit den akzeptierten Antworten. Die App speichert beides lokal und bewertet offline nach denselben Regeln (R6). Ohne Netz greift sie auf die Übungen aus dem Lexikon zurück.
+- **Muster nach dem MVP, sobald Übungen zur Laufzeit erzeugt werden** (z. B. neue Lückensätze aus dem eigenen Wortschatz, Mini-Geschichten): Bei der Vorbereitung erzeugt das LLM über `core.ai` (E16) die Übung zusammen mit den akzeptierten Antworten. Die App speichert beides lokal und bewertet offline nach denselben Regeln (R6). Ohne Netz greift sie auf die Übungen aus dem Lexikon zurück. Ausgearbeitet in doc-12 (SG-41): KI-Lückensätze als weitere Sätze auf Stufe 4 und den Lückenstufen der Einheiten, Prüfung in der App, Melden mit Zurücknahme der Bewertung.
 - **Einspruch bei Grenzfällen:** Ein „Doch richtig“-Knopf oder eine nachträgliche Prüfung durch das LLM, wenn eine Antwort als falsch gewertet wurde. Erst sinnvoll mit `core.ai`.
 - **Antwortzeit** als Easy-Signal (R3), **Einführungskarte** für neue Einträge (R3), **Gutschrift** für getippte Synonyme (R7.3): Entscheidung nach Auswertung des Antwortprotokolls. Grammatik-Einheiten haben eine Einführungskarte (doc-11 G10); für Wörter bleibt es beim Erstkontakt ohne Karte.
