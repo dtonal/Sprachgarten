@@ -7,7 +7,7 @@ status: Done
 assignee:
   - '@codex'
 created_date: '2026-12-18T07:04:40Z'
-updated_date: '2026-12-21T18:46:22Z'
+updated_date: '2026-12-21T18:47:15Z'
 labels:
   - lernlogik
   - ui
@@ -93,6 +93,37 @@ Hinweise:
 REVIEW-ERGEBNIS: BLOCKIERT
 
 Nachbesserung zum ersten Review. Die gemeinsame Regel aus R8.1 prüft die normalisierten Lösungen einschließlich weiterer Formen gegen Lemma und Alternativen. Bei einer verräterischen Wortgruppe dient die deutsche Bedeutung als Hilfe. Gleichlautende Kongruenzformen erhalten bei mehrdeutiger Zuordnung keine Zellangabe. Zwei Regressionstests ergänzt. Erneut auf Pixel 8 API 35 mit echtem Lexikon geprüft (27-joven und 28-joven-antwort). Der Hinweis lautet jung, die Antwort joven zählt als richtig und expected_cell bleibt im Protokoll leer. Alle vier Gradle-Prüfungen erfolgreich (495 JVM-Tests, keine Fehler, 12 bestehende Lint-Warnungen).
+
+### Review SG-64 (Projektmanager, 2026-12-21)
+
+Geprüft: sg-64-grammatik-ui, Stand 43c3e09
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | ok |
+
+Blockierend:
+
+keine
+
+Hinweise:
+- K2, K5, K7, K13: Beide Blocker des ersten Reviews sind behoben. Die gemeinsame Funktion `LexiconEntry.gapHint` prüft normalisierte akzeptierte Antworten einschließlich Alternativen. `UnitExercises.select` fasst gleichlautende Kongruenzformen zusammen und lässt die erwartete Zelle bei Mehrdeutigkeit leer. Die Wortgruppe erhält bei einem verräterischen Hinweis die deutsche Bedeutung. Beide Fälle sind in `UnitExercisesTest.kt` mit Regressionstests abgesichert.
+- K3, K4: `build/review.log` belegt den erfolgreichen Gradle-Lauf mit Build, JVM-Tests, Spotless und Lint. 495 JVM-Tests sind grün. Die zwölf bestehenden Lint-Warnungen betreffen unveränderte Dateien. Die erneute Emulatorprüfung mit echtem Lexikon ist unter `captures/sg-64/27-joven.png` und `28-joven-antwort.png` dokumentiert. Laut Prüfprotokoll zählt „joven“ als richtig und `expected_cell` bleibt leer.
+- K8, K10, K11, K12: Beide Commits seit `658cc7b` gehören zu SG-64. Der Worktree ist sauber. Satzbau bleibt bei SG-65. Der Diff enthält keine privaten Lexikondaten oder Screenshots. Noch kein PR. `CHANGELOG.md` schließt das Label `low-risk` aus.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
