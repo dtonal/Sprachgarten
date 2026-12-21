@@ -23,8 +23,51 @@ class TrainingSession(
     private val queue = plan.exercises.toMutableList()
     private val reserve = ArrayDeque(plan.reserveNewWords)
     private val pullForward = ArrayDeque(plan.pullForward)
-    private val answered = mutableSetOf<String>()
-    private val repeatsAfterWrong = mutableMapOf<String, Int>()
+    private val answered = mutableSetOf<Pair<Boolean, String>>()
+    private val grammar = plan.grammar
+    private val passed = mutableSetOf<String>()
+    val summary = SessionSummaryCollector()
+    var newUnits = 0
+        private set
+    var unitChecks = 0
+        private set
+    val passedUnitChecks get() = passed.size
+    val canCheck get() = current?.isIntro == true && unitChecks < rules.maxUnitChecksPerSession
+
+    /** Call after unlocking or committing a complete check through UnitAnswerRecorder. */
+    fun onIntroduction(checkResults: List<AnswerResult> = emptyList()) {
+        val intro = checkNotNull(current)
+        require(intro.isIntro)
+        val unit = checkNotNull(intro.unit)
+        val checked = checkResults.isNotEmpty()
+        require(!checked || canCheck)
+        if (checked) {
+            val length = checkNotNull(grammar).checkLength(unit)
+            require(checkResults.size <= length)
+            require(checkResults.dropLast(1).all { it.isPassing() })
+            val last = checkResults.last()
+            require(last == AnswerResult.WRONG || (last.isPassing() && checkResults.size == length))
+            unitChecks++
+        }
+        checkResults.forEach { summary.unitAnswer(unit.name, it) }
+        val success = checked && AnswerResult.WRONG !in checkResults
+        summary.introduce(unit.name, success)
+        current = null
+        answered += intro.key
+        if (success) {
+            passed += unit.id
+            val excluded = answered + queue.map { it.key }
+            val next = grammar?.candidates(rules, passed)?.firstOrNull { (true to it.id) !in excluded }
+            if (next != null) queue.add(0, Exercise(next.id, ExerciseOccasion.NEW_UNIT, unit = next))
+        } else {
+            newUnits++
+            insertRepetition(intro.copy(unitContact = 1))
+        }
+    }
+
+    private fun AnswerResult.isPassing() = this == AnswerResult.CORRECT || this == AnswerResult.NEAR_MISS
+
+    private val repeatsAfterWrong = mutableMapOf<Pair<Boolean, String>, Int>()
     private val repeatsAfterSynonym = mutableMapOf<String, Int>()
     private var knownAlreadyCount = 0
 
@@ -71,12 +114,25 @@ class TrainingSession(
     /** Applies the [result] of the current exercise to the rest of the session (S4.4, S5). */
     fun onAnswer(result: AnswerResult) {
         val exercise = checkNotNull(current) { "No exercise to answer." }
+        require(!exercise.isIntro)
+        exercise.unit?.let {
+            require(result.isPassing() || result == AnswerResult.WRONG)
+            summary.unitAnswer(it.name, result)
+        }
         current = null
-        answered += exercise.entryId
+        answered += exercise.key
         val entryId = exercise.entryId
         val contact = exercise.newWordContact
 
         when {
+            exercise.unitContact != null -> {
+                if (exercise.unitContact < rules.maxContactsNewUnit) {
+                    insertRepetition(
+                        exercise.copy(unitContact = exercise.unitContact + 1),
+                    )
+                }
+            }
+
             result == AnswerResult.KNOWN_ALREADY -> {
                 require(contact == 1) { "\"Kenne ich schon\" is only offered on the first contact of a new word." }
                 knownAlreadyCount++
@@ -90,9 +146,9 @@ class TrainingSession(
             }
 
             result == AnswerResult.WRONG && contact == null -> {
-                if (count(repeatsAfterWrong, entryId) < rules.maxRepeatsAfterWrong) {
-                    repeatsAfterWrong[entryId] = count(repeatsAfterWrong, entryId) + 1
-                    insertRepetition(Exercise(entryId, ExerciseOccasion.AFTER_WRONG))
+                if ((repeatsAfterWrong[exercise.key] ?: 0) < rules.maxRepeatsAfterWrong) {
+                    repeatsAfterWrong[exercise.key] = (repeatsAfterWrong[exercise.key] ?: 0) + 1
+                    insertRepetition(exercise.copy(occasion = ExerciseOccasion.AFTER_WRONG))
                 }
             }
 
@@ -130,7 +186,7 @@ class TrainingSession(
     private fun nextPulledForward(): Exercise? {
         while (true) {
             val candidate = pullForward.removeFirstOrNull() ?: return null
-            if (candidate.entryId !in answered) return candidate
+            if (candidate.key !in answered) return candidate
         }
     }
 

@@ -140,6 +140,9 @@ internal fun SessionEntity.toModel() =
         newWordsPer10MinBefore = newWordsPer10MinBefore,
         newWordsPer10MinAfter = newWordsPer10MinAfter,
         sessionRulesVersion = sessionRulesVersion,
+        newUnits = newUnits,
+        unitChecks = unitChecks,
+        passedUnitChecks = passedUnitChecks,
     )
 
 internal fun SessionRecord.toEntity() =
@@ -156,6 +159,9 @@ internal fun SessionRecord.toEntity() =
         newWordsPer10MinBefore = newWordsPer10MinBefore,
         newWordsPer10MinAfter = newWordsPer10MinAfter,
         sessionRulesVersion = sessionRulesVersion,
+        newUnits = newUnits,
+        unitChecks = unitChecks,
+        passedUnitChecks = passedUnitChecks,
     )
 
 internal fun NewWordDosageEntity.toModel() =

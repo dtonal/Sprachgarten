@@ -1,11 +1,18 @@
 package de.dtonal.sprachgarten.core.session
 
+import de.dtonal.sprachgarten.core.learner.LadderRules
+import de.dtonal.sprachgarten.core.learner.UnitLadderPolicy
 import de.dtonal.sprachgarten.core.model.AnswerResult
 import de.dtonal.sprachgarten.core.model.EntryProgress
 import de.dtonal.sprachgarten.core.model.ExerciseOccasion
+import de.dtonal.sprachgarten.core.model.GrammarUnit
 import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.model.NewWordDosage
 import de.dtonal.sprachgarten.core.model.SessionEndReason
+import de.dtonal.sprachgarten.core.model.UnitLadder
+import de.dtonal.sprachgarten.core.model.UnitProgress
+import de.dtonal.sprachgarten.core.model.UnitSentence
+import de.dtonal.sprachgarten.core.model.UnitType
 import de.dtonal.sprachgarten.core.srs.FsrsCard
 import de.dtonal.sprachgarten.core.srs.FsrsScheduler
 import de.dtonal.sprachgarten.core.srs.FsrsState
@@ -28,25 +35,87 @@ class SessionStarterTest {
             (1..60).map { lexiconEntry(esId(it), rank = it).copy(deprecated = it == 3) } +
                 lexiconEntry("sv-000001", rank = 1),
         )
+    private val unitProgress = FakeUnitProgress()
     private val progress = FakeProgress()
     private val answerLog = FakeAnswerLog(progress)
     private val sessions = FakeSessions()
     private val dosage = FakeDosage()
     private val clock = Clock.fixed(NOW, ZoneId.of("Europe/Berlin"))
 
-    private fun starter(at: Clock = clock) =
-        SessionStarter(
-            progressRepository = progress,
-            answerLog = answerLog,
-            lexicon = lexicon,
-            dosageRepository = dosage,
-            sessionRepository = sessions,
-            controller = NewWordDosageController(rules),
-            planner = SessionPlanner(rules),
-            scheduler = FsrsScheduler(random = { 0.5 }),
-            rules = rules,
-            clock = at,
-        )
+    private fun starter(
+        at: Clock = clock,
+        catalog: FakeLexicon = lexicon,
+    ) = SessionStarter(
+        unitProgress = unitProgress,
+        ladder = UnitLadderPolicy(LadderRules.DEFAULT, FsrsScheduler(random = { 0.5 })),
+        progressRepository = progress,
+        answerLog = answerLog,
+        lexicon = catalog,
+        dosageRepository = dosage,
+        sessionRepository = sessions,
+        controller = NewWordDosageController(rules),
+        planner = SessionPlanner(rules),
+        scheduler = FsrsScheduler(random = { 0.5 }),
+        rules = rules,
+        clock = at,
+    )
+
+    @Test
+    fun `day threshold uses four local time even on daylight saving change`() {
+        val before = Instant.parse("2026-03-29T01:59:59Z")
+        assertTrue(starter().isLaterLearningDay(before, before.plusSeconds(1)))
+        assertTrue(!starter().isLaterLearningDay(before, before))
+    }
+
+    @Test
+    fun `checks leave the daily word quota and pull forward untouched`() =
+        runTest {
+            val word = learned(1, NOW.plusSeconds(600))
+            repeat(20) {
+                progress.log +=
+                    answer(it.toLong(), entryId = word.entryId, stageBefore = null).copy(
+                        unitId = "u",
+                        occasion = ExerciseOccasion.CHECK,
+                        contact = null,
+                    )
+            }
+            val session = starter().start("es", 5)
+            assertEquals(3, session.pending.size)
+            val shown = generateSequence { session.next(0)?.also { session.onAnswer(AnswerResult.CORRECT) } }
+            assertEquals(word.entryId, shown.last().entryId)
+        }
+
+    @Test
+    fun `mixed accuracy gates new units from twenty and failed check counts once`() =
+        runTest {
+            val unit = GrammarUnit("u", "es", "Frage", UnitType.SYNTAX, UnitLadder.SYNTAX, "A1", 1)
+            val material = List(5) { UnitSentence("Test $it", "Test", setOf("u"), wrongVariants = listOf("a", "b")) }
+            val catalog = FakeLexicon(emptyList(), units = listOf(unit), sentences = mapOf("u" to material))
+            val starter = starter(catalog = catalog)
+            repeat(19) { progress.log += answer(it.toLong(), AnswerResult.WRONG) }
+            val session = starter.start("es", 5)
+            assertTrue(session.next(0)!!.isIntro)
+            session.onIntroduction(listOf(AnswerResult.WRONG))
+            assertEquals(listOf("Frage"), session.summary.summary().newUnits)
+            assertEquals(listOf("Frage"), session.summary.summary().unitsNeedingPractice)
+            starter.finish(session, SessionEndReason.ENDED_BY_LEARNER, 100)
+            val record = sessions.stored.single()
+            assertEquals(1, record.newUnits)
+            assertEquals(1, record.unitChecks)
+            assertEquals(0, record.passedUnitChecks)
+            progress.log += answer(20).copy(unitId = "another")
+            assertTrue(starter.start("es", 5).pending.isEmpty())
+        }
+
+    @Test
+    fun `unfinished session keeps introductions without a first answer`() =
+        runTest {
+            val session = starter().start("es", 5)
+            val state = UnitProgress("u", 1, LearningStatus.IN_TRAINING, FsrsCard.new(NOW), NOW.plusSeconds(5))
+            unitProgress.unlock(state)
+            starter(Clock.fixed(NOW.plusSeconds(60), clock.zone)).start("es", 5)
+            assertEquals(1, sessions.get(session.sessionId)!!.newUnits)
+        }
 
     private fun learned(
         rank: Int,

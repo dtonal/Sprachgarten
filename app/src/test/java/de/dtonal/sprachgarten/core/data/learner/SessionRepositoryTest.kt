@@ -41,6 +41,9 @@ internal class SessionRepositoryTest : LearnerDatabaseTest() {
                 started.copy(
                     endedAt = T0.plusSeconds(620),
                     activeMillis = 598_000,
+                    newUnits = 1,
+                    unitChecks = 3,
+                    passedUnitChecks = 2,
                     endReason = SessionEndReason.BACKGROUND_TIMEOUT,
                 )
 

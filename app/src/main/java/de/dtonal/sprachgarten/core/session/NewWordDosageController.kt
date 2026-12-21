@@ -2,6 +2,7 @@ package de.dtonal.sprachgarten.core.session
 
 import de.dtonal.sprachgarten.core.model.AnswerRecord
 import de.dtonal.sprachgarten.core.model.AnswerResult
+import de.dtonal.sprachgarten.core.model.ExerciseOccasion
 import de.dtonal.sprachgarten.core.model.NewWordDosage
 import java.time.Instant
 import javax.inject.Inject
@@ -17,7 +18,7 @@ class NewWordDosageController
          * entry, "kenne ich schon" and "anderes passendes Wort" (S4.1).
          */
         fun isEvaluable(answer: AnswerRecord): Boolean =
-            answer.stageBefore != null &&
+            answer.occasion != ExerciseOccasion.CHECK && answer.stageBefore != null &&
                 answer.result != AnswerResult.KNOWN_ALREADY &&
                 answer.result != AnswerResult.OTHER_MATCHING_WORD
 

@@ -29,6 +29,9 @@ data class SessionRecord(
     val newWordsPer10MinBefore: Int,
     val newWordsPer10MinAfter: Int,
     val sessionRulesVersion: Int,
+    val newUnits: Int = 0,
+    val unitChecks: Int = 0,
+    val passedUnitChecks: Int = 0,
 )
 
 /** Why a session ended (doc-8 S6). */

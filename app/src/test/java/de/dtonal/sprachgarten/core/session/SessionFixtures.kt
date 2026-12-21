@@ -80,6 +80,7 @@ internal class FakeLexicon(
     private val sources: List<LexiconSource> = emptyList(),
     private val units: List<GrammarUnit> = emptyList(),
     private val forms: Map<String, List<FormCell>> = emptyMap(),
+    private val sentences: Map<String, List<UnitSentence>> = emptyMap(),
 ) : LexiconRepository {
     override suspend fun version() = 1
 
@@ -109,7 +110,7 @@ internal class FakeLexicon(
 
     override suspend fun unitCard(unitId: String): UnitCard? = null
 
-    override suspend fun unitSentences(unitId: String) = emptyList<UnitSentence>()
+    override suspend fun unitSentences(unitId: String) = sentences[unitId].orEmpty()
 
     override suspend fun formTables(entryIds: Collection<String>) = forms.filterKeys { it in entryIds }
 }

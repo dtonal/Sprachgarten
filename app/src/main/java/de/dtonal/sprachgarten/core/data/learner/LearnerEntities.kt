@@ -74,6 +74,9 @@ internal data class SessionEntity(
     @ColumnInfo(name = "new_words_per_10_min_before") val newWordsPer10MinBefore: Int,
     @ColumnInfo(name = "new_words_per_10_min_after") val newWordsPer10MinAfter: Int,
     @ColumnInfo(name = "session_rules_version") val sessionRulesVersion: Int,
+    @ColumnInfo(name = "new_units", defaultValue = "0") val newUnits: Int,
+    @ColumnInfo(name = "unit_checks", defaultValue = "0") val unitChecks: Int,
+    @ColumnInfo(name = "passed_unit_checks", defaultValue = "0") val passedUnitChecks: Int,
 )
 
 /** Append-only answer log (doc-4 R12, doc-8 S8). */
