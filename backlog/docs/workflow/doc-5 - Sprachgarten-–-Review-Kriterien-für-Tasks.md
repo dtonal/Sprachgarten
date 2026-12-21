@@ -9,11 +9,12 @@ tags:
 ---
 # Sprachgarten – Review-Kriterien für Tasks
 
-*Ergebnis von SG-13 · Grundlage: CLAUDE.md (Arbeitsablauf, Architekturregeln, Datenschutz), `backlog/config.yml` (Definition of Done), doc-3 E19 · Status: Startstand (02.12.2026), K12 um das Label `low-risk` erweitert mit SG-16 (03.12.2026), K6 an doc-3 E15 angeglichen (04.12.2026), K13 Code-Qualität (nur lokal) mit SG-45 (06.12.2026)*
+*Ergebnis von SG-13 · Grundlage: CLAUDE.md (Arbeitsablauf, Architekturregeln, Datenschutz), `backlog/config.yml` (Definition of Done), doc-3 E19 · Status: Startstand (02.12.2026), K12 um das Label `low-risk` erweitert mit SG-16 (03.12.2026), K6 an doc-3 E15 angeglichen (04.12.2026), K13 Code-Qualität (nur lokal) mit SG-45 (06.12.2026), Codex-Reviewer als Verweis ergänzt mit SG-70 (21.12.2026)*
 
-Dieses Dokument legt fest, was das Review eines Tasks prüft und welche Befunde einen Merge blockieren. Es ist die einzige Quelle für die Prüfkriterien. Zwei Stellen verweisen darauf und wiederholen die Kriterien nicht:
+Dieses Dokument legt fest, was das Review eines Tasks prüft und welche Befunde einen Merge blockieren. Es ist die einzige Quelle für die Prüfkriterien. Drei Stellen verweisen darauf und wiederholen die Kriterien nicht:
 
 - der lokale Subagent `.claude/agents/projektmanager.md` (Rolle „Projektmanager“),
+- der lokale Codex-Subagent `.codex/agents/projektmanager.toml` (dieselbe Rolle, schreibgeschützt; das Review legt der Hauptagent ab, SG-69),
 - der Review-Workflow der Claude-Code-GitHub-Action (SG-14).
 
 Ändern sich die Kriterien, wird nur dieses Dokument angepasst.
@@ -215,6 +216,7 @@ Die letzte Zeile steht immer genau so da. SG-14 lässt den Job anhand dieser Zei
 ## Ablage
 
 - **Lokal** (Subagent `projektmanager`): Das Review wird an die Implementation Notes des geprüften Tasks angehängt, im Task-Branch über `backlog task edit <nr> --append-notes`. Backlog.md kennt keine Kommentare, die Notizen sind der nächstliegende Ort und gehen mit dem Squash-Merge auf `main` über.
+- **Lokal mit Codex** (`.codex/agents/projektmanager.toml`, SG-69): Der Subagent arbeitet schreibgeschützt und gibt das Review nur zurück. Der Codex-Hauptagent hängt es unverändert mit `backlog task edit <nr> --append-notes` an, im selben Format und an derselben Stelle wie oben.
 - **GitHub Action** (SG-14, `.github/workflows/claude-review.yml`): Das Review wird als PR-Review gepostet. Die Task-Datei bleibt unverändert. Der Job schlägt fehl, wenn das Ergebnis nicht `BESTANDEN` ist oder die letzte Zeile fehlt.
 
 ## Anleitung: lokales Review mit dem Projektmanager

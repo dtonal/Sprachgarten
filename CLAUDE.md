@@ -87,6 +87,7 @@ Claude-Review: `.github/workflows/claude-review.yml` prüft jeden PR nach doc-5,
   ```
   Ins Repo kommt nur die Datei aus dem Testlexikon. Das echte Lexikon nimmt der Build, wenn `sprachgarten.lexiconAssets` in `local.properties` auf den Ordner `app-assets` der privaten Ablage zeigt (absoluter Pfad). Ändert sich das Room-Schema der Lexikon-DB, wird das Tool im selben PR angepasst und das Testlexikon neu gebaut.
 - Der Review-Subagent `projektmanager` liegt unter `.claude/agents/`, sein Bash-Wächter unter `.claude/hooks/` (Tests: `python -m unittest discover -s .claude/hooks`).
+- Codex arbeitet im selben Projekt nach denselben Regeln. Seine Einstiegsdatei ist `AGENTS.md`, die auf diese Datei verweist; Konfiguration, Review-Subagent und Schutz-Hook liegen unter `.codex/` (Tests: `python -B -m unittest discover -s .codex/hooks`, SG-69). Beide Hook-Tests laufen auch in der CI.
 
 ## Konventionen
 
@@ -123,7 +124,7 @@ Jeder Task läuft auf einem eigenen Branch in einem eigenen Git-Worktree und end
    git push              # nur falls ahead: Backlog-Commits zuerst pushen
    git pull --ff-only
    backlog task edit <nr> -s "In Progress" -a @claude --plan "..."   # oder per Backlog-MCP
-   git add backlog/
+   git add "backlog/tasks/sg-<nr> - <Titel>.md"   # nur die eigene Task-Datei
    git commit -m "Backlog: SG-<nr> starten"
    git push
    ```
@@ -181,6 +182,8 @@ Jeder Task läuft auf einem eigenen Branch in einem eigenen Git-Worktree und end
 - Alle Worktrees teilen sich einen Emulator. Eine APK-Installation überschreibt die vorige, deshalb UI-Prüfungen nacheinander machen.
 - Tasks, die dieselben zentralen Dateien ändern (z. B. `gradle/libs.versions.toml`, `CLAUDE.md`), möglichst nicht parallel bearbeiten. Kommt es doch zum Konflikt, den späteren Branch vor dem Merge auf `main` rebasen.
 - Gradle-Daemon und Build-Cache werden geteilt, jeder Worktree hat einen eigenen `build`-Ordner. Der erste Build in einem neuen Worktree dauert daher länger.
+- Claude Code und Codex arbeiten parallel. Jeder Agent trägt sich beim Start als Assignee ein (`@claude` bzw. `@codex`). Einen Task, der In Progress ist und einem anderen Agenten gehört, übernimmt ein Agent nur nach Übergabe durch den Entwickler; der abgebende Agent hält Zwischenstand, offene Punkte und Tests vorher in den Task-Notizen fest.
+- Auf `main` stagt jeder Agent nur seine eigenen Dateien (`git add <datei>`, nie `git add backlog/` oder `git add -A`): Eine parallele Sitzung kann dort gerade Task-Dateien anlegen oder ändern. Vor dem Commit Status und Assignee erneut prüfen.
 
 ## Datenschutz
 
