@@ -76,7 +76,7 @@ Ohne Key, ohne Netz oder bei erreichtem Tageslimit ist „Neue Geschichte“ dea
 
 ### I3.2 Aufbau
 
-- 6 bis 10 Sätze (`storyMinSentences`, `storyMaxSentences`), solange der Lernende weniger als 300 bekannte Wörter hat 4 bis 6 Sätze (`storyShortMaxKnownWords`, `storyShortMinSentences`, `storyShortMaxSentences`), ein kurzer Titel, Thema aus dem Alltag. Das LLM wählt das Thema selbst; die Titel der letzten 5 Geschichten gehen mit, damit es sich nicht wiederholt.
+- 6 bis 10 Sätze (`storyMinSentences`, `storyMaxSentences`), solange der Lernende weniger als 300 bekannte Wörter hat 4 bis 6 Sätze (`storyFullMinKnownWords`, `storyShortMinSentences`, `storyShortMaxSentences`), ein kurzer Titel, Thema aus dem Alltag. Das LLM wählt das Thema selbst; die Titel der letzten 5 Geschichten gehen mit, damit es sich nicht wiederholt.
 - Die Geschichte enthält gezielt **Zielwörter**: 5 bekannte Einträge, die „fast sitzen“ (`storyTargetWords`), mindestens 3 davon müssen vorkommen (`storyMinTargetWordsUsed`). Auswahl: Einträge im Status „im Training“ ab Stufe 2 mit der niedrigsten Abrufwahrscheinlichkeit (doc-8 Begriffe), ohne Einträge, die schon Zielwort einer der letzten 3 Geschichten waren.
 - Mindestens 95 % der Wörter sind bekannt, höchstens 3 verschiedene Wörter sind es nicht, und jedes davon steht im Glossar (I7.3).
 
@@ -107,11 +107,11 @@ Am Anfang kennt der Lernende zu wenig Wörter und Grammatik für eine Geschichte
 
 - Vorher ist „Lesen“ auf dem Startbildschirm sichtbar, aber ohne „Neue Geschichte“. Es zeigt den Fortschritt, z. B. „Geschichten ab 150 Wörtern – du kennst 87“, und welche Grammatik noch fehlt. Es gibt keine Punkte und keinen Druck (doc-2, Nicht-Ziele). Es wird keine Anfrage gestellt.
 - Die Freischaltung ist einmalig und wird in der Lerner-DB gespeichert: Sinkt die Zahl bekannter Wörter später unter die Schwelle (z. B. nach einem Lexikon-Update durch veraltete Einträge), bleibt „Lesen“ offen. Die Prüfung (I7) sorgt weiter dafür, dass nur passende Geschichten erscheinen.
-- Bis 300 bekannte Wörter sind die Geschichten kürzer (I3.2).
+- Unter 300 bekannten Wörtern sind die Geschichten kürzer (I3.2).
 
 **Begründung:** Gut die Hälfte eines kurzen Texts sind Funktionswörter (*el, la, de, y, en, que*), die als häufigste Wörter zuerst gelernt werden. Die einfachsten Stufen von Lektüren für Lernende kommen mit etwa 150 bis 300 Grundwörtern aus. Ohne Präsens, Artikel und *ser* ist keine Geschichte möglich (doc-11 G5). Bei täglich 10 Minuten ist die Schwelle nach etwa drei bis vier Wochen erreicht; die Einheiten kommen in der Anlaufphase früher (doc-11 G13.3). Die Zahlen sind Schätzungen: Ob 150 passt, zeigt die Annahmequote der ersten Geschichten im Anfrageprotokoll (I11.3). Werden viele Geschichten verworfen oder wirken sie hölzern, steigt die Schwelle.
 
-**Begründung:** Eine Geschichte auf Wunsch kostet nur Geld, wenn sie gelesen wird, und passt beim Öffnen genau zum aktuellen Lernstand. Die Wartezeit ist in einem freiwilligen Lesebereich vertretbar. Außerhalb der Sitzung bleibt doc-8 unverändert, und das Zeitbudget gehört weiter ganz dem Training (Entscheidungen des Entwicklers).
+**Begründung zum Bereich „Lesen“ (I3.1–I3.5):** Eine Geschichte auf Wunsch kostet nur Geld, wenn sie gelesen wird, und passt beim Öffnen genau zum aktuellen Lernstand. Die Wartezeit ist in einem freiwilligen Lesebereich vertretbar. Außerhalb der Sitzung bleibt doc-8 unverändert, und das Zeitbudget gehört weiter ganz dem Training (Entscheidungen des Entwicklers).
 
 ## I4 – Zeitpunkt der Erzeugung und Haltbarkeit
 
@@ -313,7 +313,7 @@ Meldungen liegen in der Lerner-DB mit dem vollständigen Inhalt als Text (I11.1)
 
 ## I11 – Antwortprotokoll und Daten zum Nachjustieren
 
-Alles in der Lerner-DB, nur angehängt, mit echter Migration.
+Alles in der Lerner-DB, nur angehängt, mit echter Migration. Einziger Zustand außerhalb der Protokolle ist der Zeitpunkt, zu dem „Lesen“ freigeschaltet wurde (I3.6).
 
 ### I11.1 Antworten und Meldungen
 
@@ -334,7 +334,7 @@ Typische Auswertungen: Annahmequote je Art und Ablehnungsgrund (taugt die Arbeit
 
 - Satzvorrat und Archiv der Geschichten liegen in einer **dritten Room-Datenbank**, der Inhalts-DB (Entscheidung des Entwicklers). Sie ist ein Zwischenspeicher: nicht im Backup (doc-3 E9), bei Schemaänderungen darf sie verworfen und neu angelegt werden. Ihre Inhalte werden dann neu erzeugt.
 - Verbunden ist sie mit Lexikon und Lerner-DB nur über stabile IDs (Eintrags-IDs, Einheiten-IDs, IDs der Inhalte und Anfragen). Sie speichert keine Lexikon-Inhalte außer dem erzeugten Text selbst.
-- Die Lerner-DB bekommt nur Protokolle und Meldungen (I11), keine Inhalte zum Anzeigen. Ihre Regeln bleiben: nur echte Migrationen, keine Lexikon-Inhalte.
+- Die Lerner-DB bekommt nur Protokolle, Meldungen und den Zeitpunkt der Freischaltung von „Lesen“ (I11, I3.6), keine Inhalte zum Anzeigen. Ihre Regeln bleiben: nur echte Migrationen, keine Lexikon-Inhalte.
 - CLAUDE.md und doc-3 (E5, E6, E7, E9) werden mit der Umsetzung angepasst, nicht vorher (wie bei E16).
 
 **Begründung:** Der Satzvorrat ist wertvoll, aber jederzeit ersetzbar. Als Zwischenspeicher braucht er keine Migrationen und belastet die Lerner-DB nicht, deren Daten unersetzlich sind. Was zum Nachjustieren gebraucht wird, steht trotzdem gesichert in der Lerner-DB (Entscheidung des Entwicklers).
@@ -358,7 +358,7 @@ Die Werte liegen als benannte Konfiguration vor: Prüfung und Auswahl in `core.l
 | `storyMinKnownWords` | 150 | I3.6 |
 | `storyMinSentences` | 6 | I3.2 |
 | `storyMaxSentences` | 10 | I3.2 |
-| `storyShortMaxKnownWords` | 300 | I3.2, I3.6 |
+| `storyFullMinKnownWords` | 300 | I3.2, I3.6 (ab hier 6 bis 10 Sätze) |
 | `storyShortMinSentences` | 4 | I3.2 |
 | `storyShortMaxSentences` | 6 | I3.2 |
 | `storyTargetWords` | 5 | I3.2 |
@@ -381,7 +381,7 @@ Das Tageslimit für Anfragen (20) steht in doc-3 E16 und wird mit SG-74 umgesetz
 | `core.session` | Auswahl der Kandidaten für Lückensätze (I4.2), Zielwörter der Geschichte (I3.2), Streichen der Wiederholung bei Zurücknahme. |
 | `core.data` | Inhalts-DB (I12), Protokolle und Meldungen in der Lerner-DB (I11), Hintergrund-Erzeugung. |
 | `core.ui` | Bereich „Lesen“, Hinweis und „Satz melden“ in der Ergebnisanzeige. |
-| `lang.api`, `lang.es` | Zerlegung in Wörter (vorhanden für das Satzpuzzle), Anzeige der Zellen, sprachspezifische Teile der Arbeitsanweisung. |
+| `lang.api`, `lang.es` | Zerlegung in Wörter (vorhanden für das Satzpuzzle), Anzeige der Zellen, sprachspezifische Teile der Arbeitsanweisung, Liste der Einheiten für die Freischaltung von „Lesen“ (I3.6). |
 
 Die Abhängigkeitsregel bleibt (CLAUDE.md): `core` kennt nur `lang.api`.
 

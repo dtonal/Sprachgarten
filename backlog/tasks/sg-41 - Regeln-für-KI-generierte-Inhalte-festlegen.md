@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-05T19:39:43Z'
-updated_date: '2026-12-21T19:53:18Z'
+updated_date: '2026-12-21T19:55:49Z'
 labels:
   - konzept
   - ki
@@ -131,6 +131,44 @@ REVIEW-ERGEBNIS: BESTANDEN
 Nach dem Review (21.12.2026): K7-Hinweise behoben (Vorwärtsverweise in doc-3 E7/E16, doc-4 R2/R8.1/R8.2, doc-11 G9.2/G11.4, doc-8 S4.1, doc-2 Abschnitt 8; doc-12 I2.3, I3.1, I10 mit sessionRulesVersion ab SG-79, I16). K9: Die Obergrenze von 3 Glossar-Wörtern stand im Text der gewählten Option („höchstens 3 andere“) und stammt damit vom Entwickler. Keine Abhängigkeit an SG-53 gesetzt, weil SG-53 schon von SG-41 abhängt.
 
 2026-12-21 Entscheidung des Entwicklers nach Rückfrage: „Lesen“ schaltet sich erst ab 150 bekannten Wörtern und freigeschalteten Einheiten es.satz.aussage, es.nomen.genus-artikel, es.praes.ar, es.verb.ser frei; vorher nur Fortschrittsanzeige ohne Anfrage. Bis 300 bekannte Wörter 4–6 Sätze je Geschichte (doc-12 I3.6, I3.2, I13). SG-80 auf main ergänzt.
+
+### Review SG-41 (Projektmanager, 2026-12-21)
+
+Geprüft: Branch sg-41-ki-inhalte-regeln, Stand 32bb282 (zweites Review nach e0346d3)
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | entfällt |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | Hinweis |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | Hinweis |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt (noch kein PR) |
+| K13 Code-Qualität und Korrektheit (nur lokal) | entfällt |
+
+Belege zu den ok-Punkten:
+- Hinweise des ersten Reviews behoben (git diff e0346d3..32bb282): doc-3 E7 mit Vorwärtsverweis auf doc-12 I12 und SG-78, E16 nennt doc-12 I5 als maßgebliche Liste; doc-4 R2, R8.1, R8.2 und doc-11 G9.2, G11.4 verweisen auf doc-12 I2.3 bzw. I7.4; doc-8 S4.1 führt zurückgenommene Antworten in der Liste der nicht auswertbaren; doc-12 I10 erhöht sessionRulesVersion mit SG-79 (doc-8 S9); I3.1 Dauer an die Probe in E16 angeglichen; I16 nimmt SG-77 aus; I2.3 trennt Wörter (doc-4 R8.1) und Einheiten (doc-11 G9.4); doc-2 Abschnitt 8 ergänzt. K9: Herkunft der 3 Glossar-Wörter und fehlende SG-53-Abhängigkeit in der Notiz „Nach dem Review“ erklärt.
+- I3.6 passt zu doc-11: Die vier Einheiten sind Nr. 1 bis 4 der Progression (doc-11 Zeilen 76 bis 79), es.verb.ser und es.praes.ar sind Grundvorrat (G10.3); G5 und die Anlaufphase in G13.3 existieren wie zitiert. Zu doc-8: bei newWordsPer10Min 5 bis 10 (S4.2) und 10 Minuten täglich sind 150 Einträge in drei bis vier Wochen plausibel, „kenne ich schon“ beschleunigt eher. Zu I7.3: „bekannt“ ist in I3.6 wie in den Begriffen definiert (im Training oder sitzt). Zu I3.1 und I9: der Satz „Vor der Freischaltung zeigt Lesen nur den Fortschritt“ ergänzt I3.1, im Rückfall ist nichts zu ändern. I13 enthält alle neuen Namen (storyMinKnownWords, storyShortMaxKnownWords, storyShortMinSentences, storyShortMaxSentences) mit Verweis. Die sprachspezifische Liste über lang.api hält die Abhängigkeitsregel ein (K6).
+- SG-80 auf main (646def7) hat AC #6 und eine Notiz zu I3.6; der Commit liegt nur auf main, nicht im Branch (K8). Diff enthält nur backlog/docs/konzept und die Task-Datei; keine Namen, Pfade oder Secrets (git diff -G auf Benutzerpfade und Adressen ohne Treffer).
+
+Blockierend:
+- keine
+
+Hinweise:
+- K7: I3.6 widerspricht dem Wortlaut von I12 und I11 in doc-12 selbst. I3.6 (Zeile 109): „Die Freischaltung ist einmalig und wird in der Lerner-DB gespeichert“. I12 (Zeile 337): „Die Lerner-DB bekommt nur Protokolle und Meldungen (I11)“, I11 (Zeile 316): „Alles in der Lerner-DB, nur angehängt“. Ein dauerhafter Zustand „Lesen freigeschaltet“ ist weder Protokoll noch Meldung. Für SG-80 (Lerner-DB-Migration) sollte eindeutig sein, ob ein eigener Zustand gespeichert wird oder die Freischaltung aus einem Protokolleintrag folgt; ein Halbsatz in I12 (oder I11) genügt. Kleinere Unschärfen im selben Zug: (a) Grenze bei genau 300 Wörtern: I3.2 „weniger als 300“, I3.6 „Bis 300“, der Name storyShortMaxKnownWords legt eher „einschließlich“ nahe; (b) die neue Begründung von I3.6 (Zeile 112) steht direkt vor der alten Begründung zu I3.1 (Zeile 114, „Eine Geschichte auf Wunsch …“), die dadurch unter I3.6 gerutscht ist und wie dessen zweite Begründung wirkt; (c) I14 nennt bei lang.api nicht die Liste der Einheiten für die Freischaltung von „Lesen“.
+- K9: Die Final Summary erwähnt die Freischaltung von „Lesen“ (I3.6) und die kürzeren Geschichten nicht; die Notizen tun es. Reine Information ohne Entscheidungsbedarf.
+
+Zu K12 (low-risk): Nach den Pfaden wäre der PR zulässig (nur backlog/docs/konzept und backlog/tasks, weder backlog/config.yml noch doc-5, kein Code, keine Tests betroffen), und dieses Review bewertet K13. Solange der K7-Hinweis oben offen ist, darf der PR das Label nach doc-5 K12 nicht bekommen (Hinweis unter K7). Wird er behoben und bestätigt ein weiteres Review ohne K2/K7/K8-Hinweis, kann der PR low-risk sein.
+
+REVIEW-ERGEBNIS: BESTANDEN
+
+Nach dem zweiten Review: K7 behoben (Freischaltungszeitpunkt von „Lesen“ in I11 und I12 genannt, Grenze bei 300 als storyFullMinKnownWords eindeutig, Begründung zu I3.1–I3.5 benannt, I14 um die Einheitenliste ergänzt); K9: Abschlusszusammenfassung um I3.6 ergänzt.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
@@ -139,6 +177,7 @@ Nach dem Review (21.12.2026): K7-Hinweise behoben (Vorwärtsverweise in doc-3 E7
 Regeln für KI-generierte Inhalte in neuem doc-12 festgelegt (Entscheidungen des Entwicklers vom 21.12.2026):
 - Erster Ausbau: KI-Lückensätze in der Sitzung (weitere Satzquelle auf den Lückenstufen von Wörtern und Einheiten, bewertet offline nach doc-4/doc-11) und Mini-Geschichten mit Antippen, Übersetzung, Vorlesen und Verständnisfragen in einem eigenen Bereich „Lesen“ ohne Wirkung auf den Lernstand.
 - Lückensätze entstehen vorab im Hintergrund und bleiben als Satzvorrat; Geschichten entstehen auf Wunsch, die letzten 20 bleiben erhalten.
+- „Lesen“ schaltet sich ab 150 bekannten Wörtern und den Einheiten für einfache Sätze im Präsens frei; unter 300 bekannten Wörtern sind Geschichten kürzer (I3.6).
 - Prüfung in der App durch einen sprachunabhängigen Formabgleich gegen die Formtabellen der Lexikon-DB (beantwortet doc-11 G6), Lückensatz streng, Geschichte mit 95 % bekannten Wörtern.
 - Melden auf der Ergebnisanzeige nimmt die Bewertung zurück; Rückfall auf das Lexikon bei jedem Fehler, das Training bleibt offline vollständig.
 - Ablage in einer dritten DB als Zwischenspeicher, Protokolle und Meldungen in der Lerner-DB.
