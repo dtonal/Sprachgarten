@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-21T19:18:07Z'
-updated_date: '2026-12-22T11:09:04Z'
+updated_date: '2026-12-22T11:12:43Z'
 labels:
   - ki
 milestone: m-2
@@ -100,6 +100,50 @@ Beobachtungen:
 Prüfungen: assembleDebug, testDebugUnitTest, spotlessCheck und lint grün. Lint meldet nur Versionshinweise wie bisher. Emulator (Pixel_8_API_35, Debug mit Fake, Testlexikon): Die vorhandene Lerner-DB migriert auf Version 6, content.db wird angelegt. Der Worker läuft nach App-Start und Sitzungsende (Logcat „Gap sentences on APP_START/SESSION_END: NOTHING_TO_DO“, weil im Emulator nur ein Wort im Training ist). Das Training läuft unverändert. Screenshots liegen in captures/sg-78/.
 
 DoD 4: keine sichtbare UI-Änderung. Auslöser und Training sind trotzdem im Emulator geprüft.
+
+### Review SG-78 (Projektmanager, 2026-12-22)
+
+Geprüft: Branch sg-78-inhalts-db-ki-saetze, Stand 5e3c4fe
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | Hinweis |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | Hinweis |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K7/K13: Zuletzt freigeschaltete Einheit. doc-12 I4.2 nennt „die zuletzt freigeschaltete Einheit“, I4.4 präzisiert „zählt nur, wenn ihre Leiter eine Lücke hat“. Der Code nimmt dagegen die zuletzt freigeschaltete Einheit unter den Einheiten mit Lücke (`GapSentenceCandidates.kt` Z. 104-112, `sentenceUnits.maxByOrNull { unlockedAt }`), der Test `the unit unlocked last is a candidate even when not due` erwartet das ausdrücklich. Szenario: Form-Einheit A vor 30 Tagen freigeschaltet, nicht fällig, Stufe 0; Satzbau-Einheit B heute freigeschaltet. Nach dem Wortlaut von I4.4 kommt keine Einheit dazu, der Code nimmt A in die Anfrage. Wirkung gering (ein Zielgegenstand mehr), aber Doku und Code sagen Verschiedenes. Entscheidungsbedarf: I4.4 umformulieren („die zuletzt freigeschaltete Einheit mit Lücke“) oder Code anpassen.
+- K13: Zählung im Anfrageprotokoll. `delivered` = `check.accepted.size + check.rejections.size`, `accepted` = Zahl nach `withinRoom` (`GapSentenceGenerator.kt` Z. 145-157). Sätze, die `withinRoom` wegen fehlendem Platz verwirft, sind damit weder angenommen noch abgelehnt und erscheinen ohne Grund im Protokoll. Die Annahmequote aus I11.3 sinkt dann ohne erkennbaren Anlass. Erreichbar, wenn das LLM mehr Sätze je Ziel liefert als Platz ist (das Schema begrenzt `sentences` nicht mit `maxItems`, `withinRoom` begrenzt nur auf `aiSentencesMaxPerItem`, nicht auf `aiSentencesPerItemPerRequest`). Kein Datenverlust, nur unscharfe Auswertung; ggf. eigener Grund oder Begrenzung auf 2 je Ziel.
+- K13: `withinRoom` ist nicht direkt getestet. Der Test `a full pool takes no more sentences of a target` (GapSentenceGeneratorTest Z. 349-356) prüft tatsächlich die Schwelle `aiSentencePoolMin` der Kandidatenwahl (Ergebnis NOTHING_TO_DO), nicht das Abschneiden in `withinRoom`. Name irreführend.
+- K13: Duplikat. `SpanishLanguageModule.strictUnits`/`strictPrefixes` spiegeln `STRICT_UNITS`/`STRICT_PREFIXES` aus `tools/lexicon/lexicon_tools/es_unitcheck.py`; nichts prüft, dass beide Listen gleich bleiben. Driftgefahr, Kommentar nennt die Quelle immerhin.
+- K13: Performance. `plan()` lädt bei jedem Lauf die Sätze aller freigeschalteten Einheiten (`GapSentenceGenerator.kt` Z. 210-211) und berechnet `lexiconSentences` für die Kandidaten zweimal (Kandidatenwahl und `existing`). Bei der Größe des Katalogs unkritisch, läuft im Hintergrund.
+- K10: Die Notizen nennen offene Arbeit ohne Task-Verweis: Das private Lexikon-Asset hat noch Schema 3 und muss vor der nächsten Auslieferung neu gebaut werden (unabhängig von SG-78, aber die APK stürzt damit ab). Ein Task dafür findet `backlog search` nicht; Folge-Task auf main anlegen oder in doc-10 verankern. Ebenso „Eigene Vokabeln aus personal.db sind noch keine Kandidaten“ ohne Task.
+
+Geprüft im Einzelnen (ohne Befund):
+- K4: eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` im Worktree: BUILD SUCCESSFUL, Exit 0. Hook- und Lexikon-Tests entfallen (keine Änderung unter .claude/hooks, .codex/hooks, tools/lexicon).
+- Migration 5→6: SQL in `LearnerDatabase.kt` stimmt mit `createSql` und Indizes in `app/schemas/.../LearnerDatabase/6.json` überein; der generische Migrationstest baut alle exportierten Versionen nach und prüft die Kette. Die Ausnahme für `ContentDatabase.kt` im Verbotstest ist eng (Pfadvergleich auf genau diese Datei) und in doc-3 E7 begründet.
+- Grenzen I4.1: Zählung der Hintergrund-Anfragen des Lerntags aus dem Protokoll (nur GAP_SENTENCES mit APP_START/SESSION_END), App-Start nur ohne gelungene Anfrage am Lerntag, NO_KEY/DAILY_LIMIT ohne Protokolleintrag. WorkManager mit `enqueueUniqueWork(KEEP)` verhindert parallele Läufe, damit gibt es keine Race beim Zählen. Tests decken Limit, App-Start-Regel, abgelehnten Key, alle Fehlerfälle des Fakes und das Tageslimit aus E16 ab.
+- Kandidaten I4.2: Horizont = Beginn des Lerntags + 3 Tage (Ende des übernächsten Lerntags, Überfälliges eingeschlossen), Einträge Stufe ≥ 3 mit Endstufe 4, Einheiten ab Lückenstufe − 1, Satzbau ohne Lücke, Filter dünner Vorrat und Platz, Sortierung kleinster Vorrat dann früher fällig, höchstens 10. Entspricht doc-12 I4.2/I4.4 (bis auf den Hinweis oben).
+- `isContrastForm`: andere Wörter nur bei gleicher Zelle, Stufe ≥ 2, freigeschalteten Einheiten und disjunkten, nicht leeren Voraussetzungsmengen der Kontrast-Einheit. Szenarien es/está (angenommen), estoy, estar unter Stufe 2, estar gesperrt, hablé gegen desayuné (abgelehnt) sind getestet und entsprechen doc-12 I7.4/I7.7.
+- WorkManager-Verdrahtung: `Configuration.Provider` mit `HiltWorkerFactory`, Standard-Initializer im Manifest entfernt, Worker liefert immer `success` (kein sofortiger Neuversuch, I9), Log nur mit Anlass und Ergebnis. Auslöser im `StartViewModel` (Activity-Scope, einmal je Erzeugung) und in `TrainingViewModel.finish`; beides fire-and-forget, Training wartet nicht.
+- K6: `core.data.content` importiert nur `lang.api`; Versionen nur in `libs.versions.toml`; keine UI-Texte; Debug bindet weiter den Fake, Tests nutzen nur Fake/In-Memory. Inhalts-DB nicht im Backup (Regeln schließen nur ein, Test vorhanden).
+- K11: Diff, Task-Datei und Commit-Nachrichten ohne Klarnamen, Pfade mit Benutzernamen, E-Mail-Adressen oder Secrets.
+- K12: Es gibt noch keinen PR. Für den späteren PR gilt: nicht `low-risk` (CLAUDE.md, Gradle-Dateien, Abhängigkeiten, AndroidManifest.xml, gelockerter Migrationstest), wie in den Notizen festgehalten.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
