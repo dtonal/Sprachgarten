@@ -1,10 +1,11 @@
 ---
 id: SG-89
 title: Eigene Vokabeln im Bereich „Lesen“ berücksichtigen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-22T13:37:39Z'
-updated_date: '2026-12-22T13:37:51Z'
+updated_date: '2026-12-22T14:39:26Z'
 labels:
   - ki
 dependencies:
@@ -36,3 +37,9 @@ Nach SG-80 zählen für „Lesen“ nur Einträge des Lexikons. Trainierte eigen
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Entscheidung des Entwicklers (22.12.2026): Eigene trainierte Wörter gehen als bekannte Wörter (nicht als Zielwörter) in die Geschichten-Anfrage; doc-3 E20, doc-12 I3.6 und I5 anpassen. 2. Freischaltung von Lesen (I3.6) zählt trainierte eigene Wörter mit. 3. StoryWords: eigene Wörter samt Formen antippbar mit eigenen Angaben, Vorrang Lexikon vor eigenen Wörtern vor Glossar, mit Unit-Tests. 4. StoryService: eigene Wörter im bekannten Wortschatz der Anfrage, Formabgleich (I7) kennt sie; Fake-Tests. 5. CHANGELOG, Projektprüfungen, Emulator mit Fake, Review.
+<!-- SECTION:PLAN:END -->
