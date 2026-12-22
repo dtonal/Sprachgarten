@@ -50,6 +50,7 @@ data class StartActions(
     val onShowWords: () -> Unit,
     val onShowLicenses: () -> Unit,
     val onRules: () -> Unit = {},
+    val onShowAiSettings: () -> Unit = {},
 )
 
 /**
@@ -106,6 +107,9 @@ fun StartScreen(
                 Text(stringResource(R.string.start_session), style = MaterialTheme.typography.titleMedium)
             }
             SpeechHint(availability = state.speech, locale = state.locale)
+            TextButton(onClick = actions.onShowAiSettings) {
+                Text(stringResource(R.string.show_ai_settings))
+            }
             // The lexicon licenses require naming the sources (doc-6).
             TextButton(onClick = actions.onShowLicenses) {
                 Text(stringResource(R.string.show_licenses))

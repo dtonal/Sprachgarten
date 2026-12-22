@@ -1,0 +1,30 @@
+package de.dtonal.sprachgarten.core.ai
+
+import java.time.Duration
+
+/**
+ * Settings of the Claude implementation behind `core.ai` (doc-3 E16). Model and effort can change
+ * without changing the concept.
+ *
+ * @property model model id of the Claude API
+ * @property effort effort level of the request (`output_config.effort`)
+ * @property requestTimeout time limit of one request (doc-12 I13, `aiRequestTimeoutSeconds`)
+ */
+data class ClaudeSettings(
+    val model: String = "claude-sonnet-5-5",
+    val effort: String = "low",
+    val requestTimeout: Duration = Duration.ofSeconds(30),
+)
+
+/**
+ * Limits of the app for AI requests (doc-3 E16, Kostenbremse).
+ *
+ * @property dailyRequestLimit requests per device and learning day, failed ones included (doc-12 I9)
+ */
+data class AiLimits(
+    val dailyRequestLimit: Int = 20,
+) {
+    init {
+        require(dailyRequestLimit >= 0) { "dailyRequestLimit must not be negative." }
+    }
+}

@@ -90,7 +90,7 @@ Der Diff hält die Architekturregeln und Konventionen aus CLAUDE.md ein, insbeso
 - Fachlogik ohne Android- und UI-Abhängigkeiten;
 - UI-Texte nur in `strings.xml`, Versionen nur in `gradle/libs.versions.toml`;
 - Lexikon-DB und Lerner-DB getrennt, Lerner-DB nur mit echten Migrationen;
-- keine Internet-Berechtigung, kein Backend, kein KI-Key in der App im MVP (ein Key für die Lexikon-Aufbereitung unter `tools/` ist nach doc-3 E15 erlaubt und nur beim Entwickler);
+- Internet nur für KI über `core.ai`, kein Backend; Training und Fortschritt laufen ohne Netz (doc-3 E16, E18). KI-Keys der App gibt der Entwickler nur auf dem Gerät ein, nie in APK, Projektordner, Tests oder CI; Tests, Emulator und CI nutzen nur den Fake oder einen nachgebauten Server. Ein Key für die Lexikon-Aufbereitung unter `tools/` ist nach doc-3 E15 erlaubt und nur beim Entwickler;
 - Sprachausgabe nur über `core.audio`, KI nur über `core.ai`.
 
 - B: Eine dieser Regeln ist verletzt.
