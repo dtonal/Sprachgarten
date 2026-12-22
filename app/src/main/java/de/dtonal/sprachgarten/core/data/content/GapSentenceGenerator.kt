@@ -142,7 +142,16 @@ class GapSentenceGenerator
                 is AiResult.Success -> {
                     val response = result.response
                     val check = plan.checker.checkGapSentences(response.text, plan.targets.keys, plan.existing)
-                    val accepted = withinRoom(check.accepted, plan.targets)
+                    val (accepted, noRoom) = withinRoom(check.accepted, plan.targets)
+                    val rejections =
+                        check.rejections.map { AiRejectionRecord(it.reason, it.target, it.text) } +
+                            noRoom.map {
+                                AiRejectionRecord(
+                                    AiRejectReason.NO_ROOM,
+                                    it.sentence.target,
+                                    it.sentence.text,
+                                )
+                            }
                     val invalid = isInvalid(check)
                     val answered =
                         record.copy(
@@ -152,9 +161,9 @@ class GapSentenceGenerator
                             outputTokens = response.outputTokens,
                             durationMillis = response.durationMillis,
                             outcome = if (invalid) AiRequestOutcome.INVALID_FORMAT else AiRequestOutcome.SUCCESS,
-                            delivered = if (invalid) 0 else check.accepted.size + check.rejections.size,
+                            delivered = if (invalid) 0 else accepted.size + rejections.size,
                             accepted = accepted.size,
-                            rejections = check.rejections.map { AiRejectionRecord(it.reason, it.target, it.text) },
+                            rejections = rejections,
                         )
                     val logged = requestLog.record(answered)
                     pool.add(language, accepted, logged.id, now)
@@ -174,15 +183,28 @@ class GapSentenceGenerator
             check.accepted.isEmpty() &&
                 check.rejections.singleOrNull()?.let { it.reason == AiRejectReason.SCHEMA && it.target == null } == true
 
-        /** At most the room left in the pool per target (`aiSentencesMaxPerItem`). */
+        /**
+         * Per target at most the sentences asked for (`aiSentencesPerItemPerRequest`) and the room
+         * left in the pool (`aiSentencesMaxPerItem`); returns the kept and the dropped sentences.
+         */
         private fun withinRoom(
             accepted: List<CheckedGapSentence>,
             targets: Map<AiTarget, GapCandidate>,
-        ): List<CheckedGapSentence> =
-            accepted.groupBy { it.sentence.target }.flatMap { (target, sentences) ->
-                val room = rules.aiSentencesMaxPerItem - (targets[target]?.poolSentences ?: rules.aiSentencesMaxPerItem)
-                sentences.take(room.coerceAtLeast(0))
+        ): Pair<List<CheckedGapSentence>, List<CheckedGapSentence>> {
+            val kept = mutableListOf<CheckedGapSentence>()
+            val dropped = mutableListOf<CheckedGapSentence>()
+            accepted.groupBy { it.sentence.target }.forEach { (target, sentences) ->
+                val pooled = targets[target]?.poolSentences ?: rules.aiSentencesMaxPerItem
+                val room =
+                    minOf(
+                        rules.aiSentencesMaxPerItem - pooled,
+                        rules.aiSentencesPerItemPerRequest,
+                    ).coerceAtLeast(0)
+                kept += sentences.take(room)
+                dropped += sentences.drop(room)
             }
+            return kept to dropped
+        }
 
         /** Everything a request needs, or null if no target needs sentences. */
         private class Plan(

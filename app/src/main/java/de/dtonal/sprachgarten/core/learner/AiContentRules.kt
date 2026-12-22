@@ -87,4 +87,11 @@ enum class AiRejectReason {
 
     /** Fewer target words in a known form than required (I7.5). */
     TARGET_WORDS_MISSING,
+
+    /**
+     * Not a check of I7: the sentence passed, but its target already got as many sentences from the
+     * request as asked for, or the pool has no room (`aiSentencesPerItemPerRequest`,
+     * `aiSentencesMaxPerItem`, SG-78).
+     */
+    NO_ROOM,
 }

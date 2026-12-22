@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-21T19:18:07Z'
-updated_date: '2026-12-22T11:12:43Z'
+updated_date: '2026-12-22T11:17:32Z'
 labels:
   - ki
 milestone: m-2
@@ -144,6 +144,14 @@ Geprüft im Einzelnen (ohne Befund):
 - K12: Es gibt noch keinen PR. Für den späteren PR gilt: nicht `low-risk` (CLAUDE.md, Gradle-Dateien, Abhängigkeiten, AndroidManifest.xml, gelockerter Migrationstest), wie in den Notizen festgehalten.
 
 REVIEW-ERGEBNIS: BESTANDEN
+
+Nach Review 1:
+- Zuletzt freigeschaltete Einheit: Der Code folgt jetzt dem Wortlaut von doc-12 I4.4. Gezählt wird die zuletzt freigeschaltete Einheit überhaupt; ist sie eine Satzbau-Einheit, kommt keine Einheit dazu. Ein Test deckt das ab, I4.4 ist präzisiert.
+- Zählung im Anfrageprotokoll: Je Ziel werden höchstens aiSentencesPerItemPerRequest (2) Sätze angenommen und nur so viele, wie im Pool Platz ist. Überzählige stehen mit dem neuen Grund NO_ROOM im Protokoll, damit delivered = accepted + rejections gilt. Ein neuer Test prüft das. Der irreführend benannte Test heißt jetzt „a target with enough sentences in lexicon and pool is no candidate“.
+- Strenge Einheiten: Ein neuer Test in SpanishLanguageModuleTest gleicht isStrictUnit für jede Einheit des Katalogs mit STRICT_UNITS/STRICT_PREFIXES aus es_unitcheck.py ab.
+- Performance von plan(): bleibt unverändert, weil sie im Hintergrund läuft und der Katalog klein ist.
+- Folge-Tasks auf main: Neubau des privaten Lexikon-Assets und eigene Vokabeln als Kandidaten der KI-Sätze (IDs siehe unten).
+Prüfungen nach den Änderungen: assembleDebug, testDebugUnitTest, spotlessCheck und lint grün.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

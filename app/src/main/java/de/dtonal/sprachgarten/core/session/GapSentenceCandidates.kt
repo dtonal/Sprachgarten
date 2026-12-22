@@ -106,9 +106,11 @@ class GapSentenceCandidates(
             sentenceUnits
                 .filter { it.progress.card.due < horizon && onGapStage(it) }
                 .map { AiTarget(AiTargetKind.UNIT, it.progress.unitId) to it.progress.card.due }
+        // The unit unlocked last counts only if its ladder has a gap (doc-12 I4.4).
         val latest =
-            sentenceUnits
+            units
                 .maxByOrNull { it.progress.unlockedAt }
+                ?.takeIf { gapStage(it.ladder) != null }
                 ?.let { AiTarget(AiTargetKind.UNIT, it.progress.unitId) to it.progress.card.due }
         return (dueEntries + dueUnits + listOfNotNull(latest))
             .distinctBy { it.first }

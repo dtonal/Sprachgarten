@@ -107,11 +107,24 @@ class GapSentenceCandidatesTest {
                     listOf(
                         unit("old", stage = 1, due = horizon.plus(Duration.ofDays(5))),
                         unit("new", stage = 1, due = horizon.plus(Duration.ofDays(5)), unlockedAt = now),
-                        unit("newSyntax", UnitLadder.SYNTAX, stage = 1, unlockedAt = now.plusSeconds(1)),
                     ),
             )
 
         assertEquals(listOf(AiTarget(AiTargetKind.UNIT, "new")), selected.map { it.target })
+    }
+
+    @Test
+    fun `a syntax unit unlocked last brings no unit`() {
+        val selected =
+            select(
+                units =
+                    listOf(
+                        unit("old", stage = 1, due = horizon.plus(Duration.ofDays(5))),
+                        unit("newSyntax", UnitLadder.SYNTAX, stage = 1, unlockedAt = now),
+                    ),
+            )
+
+        assertEquals(emptyList<GapCandidate>(), selected)
     }
 
     @Test

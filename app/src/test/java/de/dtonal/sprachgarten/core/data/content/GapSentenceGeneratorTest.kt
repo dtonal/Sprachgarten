@@ -346,13 +346,38 @@ class GapSentenceGeneratorTest {
         }
 
     @Test
-    fun `a full pool takes no more sentences of a target`() =
+    fun `a target with enough sentences in lexicon and pool is no candidate`() =
         runTest {
             repeat(2) { pool.add("es", listOf(CheckedGapSentence(gapDraft("Hoy [[casa]] $it."), null, null)), 0, now) }
             answer = gapAnswer(gapItem(casa, gapSentence("Mi [[casa]] es pequeña.")))
 
             // Lexicon 1 + pool 2 = 3 sentences: not thin any more.
             assertEquals(GapGenerationResult.NOTHING_TO_DO, generate())
+        }
+
+    @Test
+    fun `sentences beyond those asked for are logged without room`() =
+        runTest {
+            answer =
+                gapAnswer(
+                    gapItem(
+                        casa,
+                        gapSentence("Mi [[casa]] es pequeña."),
+                        gapSentence("Hoy mi [[casa]] es pequeña."),
+                        gapSentence("Y mi [[casa]] es pequeña."),
+                    ),
+                )
+
+            assertEquals(GapGenerationResult.DONE, generate())
+
+            assertEquals(2, pool.stored.size)
+            val request = log.records.single()
+            assertEquals(3, request.delivered)
+            assertEquals(2, request.accepted)
+            assertEquals(
+                listOf(AiRejectionRecord(AiRejectReason.NO_ROOM, casa, "Y mi [[casa]] es pequeña.")),
+                request.rejections,
+            )
         }
 
     private fun gapDraft(text: String) = GapSentenceDraft(casa, text, "Übersetzung", units = setOf(AiEs.BASE))

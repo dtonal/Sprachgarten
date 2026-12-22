@@ -8,6 +8,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 import java.util.Locale
 
 class SpanishLanguageModuleTest {
@@ -149,6 +150,28 @@ class SpanishLanguageModuleTest {
         }
         listOf("es.adj.kongruenz", "es.verb.gustar", "es.pron.direkt", "es.satz.relativ").forEach {
             assertFalse(it, module.isStrictUnit(it))
+        }
+    }
+
+    @Test
+    fun `the strict units match the lexicon tool for every unit of the catalog`() {
+        // The list mirrors tools/lexicon/lexicon_tools/es_unitcheck.py (doc-11 G12.2); both must stay equal.
+        val tool = File("../tools/lexicon/lexicon_tools/es_unitcheck.py").readText()
+        val units =
+            Regex(
+                """STRICT_UNITS = frozenset\(\s*\{(.*?)}""",
+                RegexOption.DOT_MATCHES_ALL,
+            ).find(tool)!!.groupValues[1]
+        val prefixes = Regex("""STRICT_PREFIXES = \((.*?)\)""").find(tool)!!.groupValues[1]
+        val quoted = Regex(""""([^"]+)"""")
+        val strict = quoted.findAll(units).map { it.groupValues[1] }.toSet()
+        val strictPrefixes = quoted.findAll(prefixes).map { it.groupValues[1] }.toList()
+        val catalog = File("../tools/lexicon/grammar/es.catalog.json").readText()
+        val ids = Regex(""""id": "(es\.[^"]+)"""").findAll(catalog).map { it.groupValues[1] }.toList()
+
+        assertTrue(strict.isNotEmpty() && strictPrefixes.isNotEmpty() && ids.size > 40)
+        ids.forEach { id ->
+            assertEquals(id, id in strict || strictPrefixes.any { id.startsWith(it) }, module.isStrictUnit(id))
         }
     }
 }
