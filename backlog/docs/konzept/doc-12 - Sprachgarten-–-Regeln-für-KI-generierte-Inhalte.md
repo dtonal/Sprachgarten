@@ -133,6 +133,19 @@ Davon bekommen Sätze nur solche mit dünnem Vorrat: weniger als 3 sichtbare Sä
 - **Geschichten** entstehen beim Öffnen und kommen ins Archiv (I3.5).
 - Inhalte überleben keine Neuinstallation und keinen Gerätewechsel (I12). Der Satzvorrat füllt sich danach von selbst wieder.
 
+### I4.4 Umsetzung (SG-78)
+
+Die Erzeugung liegt in `core.data.content` (`GapSentenceGenerator`), die Auswahl der Kandidaten in `core.session` (`GapSentenceCandidates`, Werte in `AiGenerationRules`). Was der Text oben offenlässt, ist so umgesetzt:
+
+- **Auslöser:** App-Start und Sitzungsende melden sich über `AiContentTrigger`. WorkManager startet die Erzeugung nur mit Netz und hält höchstens einen wartenden Lauf; ein weiterer Anlass in der Zwischenzeit fügt nichts hinzu.
+- **Grenzen:** Gezählt werden die Lückensatz-Anfragen des Lerntags aus dem Anfrageprotokoll mit Anlass App-Start oder Sitzungsende, gelungene wie fehlgeschlagene. Beim App-Start entfällt die Erzeugung, wenn am selben Lerntag schon eine gelungen ist. Ohne Key oder mit abgelehntem Key wird nichts geladen und nichts gesendet.
+- **Fällig in den nächsten 2 Lerntagen:** fällig bis zum Ende des Lerntags, der 2 Lerntage nach dem heutigen liegt, Überfälliges eingeschlossen.
+- **Lückenstufe einer Einheit:** Stufe 3 bei Form und Kongruenz (Kandidat ab Stufe 2), jede Stufe bei Kontrast, keine bei Satzbau (doc-11 G9.1). Die zuletzt freigeschaltete Einheit zählt nur, wenn ihre Leiter eine Lücke hat.
+- **Sichtbare Sätze:** bei Einträgen die sichtbaren Lückensätze der Wortleiter (doc-11 G11.2), bei Einheiten ihre eigenen Sätze mit Markierung, die in ihren Übungen sichtbar sind, jeweils plus Satzvorrat. Vom Satzvorrat nimmt eine Anfrage je Gegenstand nur so viele Sätze an, wie bis `aiSentencesMaxPerItem` Platz ist.
+- **Zielgegenstand Einheit (I5):** Mitgesendet werden die Formen von höchstens 12 bekannten Wörtern ab Stufe 2 in den Zellen der Einheit. Bei Kontrast-Einheiten sind es die freigeschalteten Zellen, die eine Voraussetzung der Einheit oder deren Voraussetzung brauchen.
+- **Klasse „Hinweis“ (I5):** Das Sprachmodul nennt die strengen Einheiten (`LanguageModule.isStrictUnit`, wie im Prüfwerkzeug, doc-11 G12.2). Kontrast-Einheiten gelten immer als „Hinweis“.
+- **Fake:** Im Debug-Build baut der Fake die Lückensätze aus der Anfrage, damit der Satzvorrat im Emulator gefüllt wird (kein gutes Spanisch, aber prüfbar).
+
 ## I5 – Daten für die Erzeugung
 
 In eine Anfrage geht nur, was für die Erzeugung nötig ist (doc-3 E16, „Welche Daten an den Dienst gehen“):
@@ -214,6 +227,8 @@ Das LLM antwortet mit JSON nach einem festen Schema. Die Anfrage verlangt strukt
 Die Beispiele zeigen das Format, keine echten IDs. Das genaue Schema legt die Umsetzung fest und testet es mit dem Fake aus SG-74.
 
 Festgelegt mit SG-77: Ein Lückensatz darf wie die Geschichte eine Liste `names` mit Eigennamen tragen (optional, sonst leer), damit *Ana* im Satz nicht als unbekanntes Wort zählt (I7.2). `otherForms`, `names` und `glossary` dürfen fehlen; `units` ist Pflicht.
+
+Umgesetzt mit SG-78: Das JSON-Schema der Lückensätze liegt als Asset `ai/v1/gap-sentences.schema.json` neben der Arbeitsanweisung. Für die strukturierte Ausgabe der API sind dort alle Felder Pflicht, damit kein Wert verloren geht; `names` und `otherForms` dürfen leer sein, `contrastForm` darf `null` sein. Die Prüfung (I7.1) nimmt fehlende optionale Felder weiterhin an.
 
 ## I7 – Automatische Prüfung
 
@@ -343,11 +358,13 @@ Je geöffneter Geschichte: ID der Geschichte und der Anfrage, Zeitpunkt, aktive 
 
 Je Anfrage: Zeitpunkt, Art (Lückensätze, Geschichte), Anlass (Sitzungsende, App-Start, auf Wunsch, automatischer Neuversuch), Modell und effort, `aiPromptVersion`, `aiFormatVersion`, Tokens ein und aus, Dauer, Ergebnis (gelungen, kein Netz, Zeitüberschreitung, 401, 429, Serverfehler, ungültiges Format), Zahl der gelieferten und der angenommenen Inhalte und die Gründe der Ablehnungen nach I7 (z. B. `SCHEMA`, `UNKNOWN_WORD`, `LOCKED_UNIT`, `TARGET_FORM`, `TARGET_WORDS_MISSING`, `DUPLICATE`).
 
+Umsetzung (SG-78): Tabellen `ai_request` und `ai_rejection` der Lerner-DB (Version 6). Protokolliert werden nur Anfragen, die gesendet wurden; ohne Key oder mit erreichtem Tageslimit gibt es keinen Eintrag. Je abgelehntem Lückensatz stehen Grund, Zielgegenstand und Satztext im Protokoll, damit die Arbeitsanweisung nachjustiert werden kann. Eine Antwort, die als Ganzes nicht ins Schema passt, hat das Ergebnis „ungültiges Format“.
+
 Typische Auswertungen: Annahmequote je Art und Ablehnungsgrund (taugt die Arbeitsanweisung?), Meldungen je Grund (taugt der Formabgleich?), Fehlerquote auf KI-Sätzen gegen Lexikon-Sätze bei gleicher Stufe, angetippte Zielwörter gegen ihre spätere Fehlerquote (taugt Antippen als Signal?), Kosten je Monat aus den Tokens.
 
 ## I12 – Ablage: Inhalts-DB
 
-- Satzvorrat und Archiv der Geschichten liegen in einer **dritten Room-Datenbank**, der Inhalts-DB (Entscheidung des Entwicklers). Sie ist ein Zwischenspeicher: nicht im Backup (doc-3 E9), bei Schemaänderungen darf sie verworfen und neu angelegt werden. Ihre Inhalte werden dann neu erzeugt.
+- Satzvorrat und Archiv der Geschichten liegen in einer **eigenen Room-Datenbank**, der Inhalts-DB (Entscheidung des Entwicklers). Umgesetzt mit SG-78 als `content.db`; durch `personal.db` (SG-83) ist sie die vierte Datenbank der App. Sie ist ein Zwischenspeicher: nicht im Backup (doc-3 E9), bei Schemaänderungen darf sie verworfen und neu angelegt werden. Ihre Inhalte werden dann neu erzeugt.
 - Verbunden ist sie mit Lexikon und Lerner-DB nur über stabile IDs (Eintrags-IDs, Einheiten-IDs, IDs der Inhalte und Anfragen). Sie speichert keine Lexikon-Inhalte außer dem erzeugten Text selbst.
 - Die Lerner-DB bekommt nur Protokolle, Meldungen und den Zeitpunkt der Freischaltung von „Lesen“ (I11, I3.6), keine Inhalte zum Anzeigen. Ihre Regeln bleiben: nur echte Migrationen, keine Lexikon-Inhalte.
 - CLAUDE.md und doc-3 (E5, E6, E7, E9) werden mit der Umsetzung angepasst, nicht vorher (wie bei E16).

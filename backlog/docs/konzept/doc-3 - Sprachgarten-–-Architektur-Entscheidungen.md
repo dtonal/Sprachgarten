@@ -63,9 +63,10 @@ core/          sprachunabhängiger Kern
   learner/     Lernermodell
   srs/         Spaced Repetition
   session/     Sitzungsplaner
-  data/        Datenbank, Repositories
+  data/        Datenbanken, Repositories, Hintergrund-Erzeugung der KI-Inhalte (SG-78)
   audio/       Schnittstelle Sprachausgabe (E13)
-  ai/          Schnittstelle KI-Funktionen (E16) – im MVP noch leer, Implementierungen und Fake ab SG-74
+  ai/          Schnittstelle KI-Funktionen (E16) – im MVP noch leer, Implementierungen und Fake ab SG-74,
+               Arbeitsanweisungen als Asset `ai/v<aiPromptVersion>/` ab SG-78
   ui/          Screens, ViewModels, Theme
 lang/
   api/         Schnittstelle LanguageModule (Umfang im MVP siehe unten)
@@ -98,6 +99,7 @@ Ursprünglich waren Lemmatisierung, Besonderheiten und Metadaten vorgesehen. Lem
 - Genus und Wortart sind als gemeinsame Typen in `core.model` definiert, weil Kern, Lexikon und Sprachmodule sie teilen.
 - Der Kern holt ein Modul über `LanguageModules` (in `lang.api`) nach Sprach-Tag. `di` bindet die konkreten Module per Hilt-Multibinding in diese Menge; eine neue Sprache wird nur dort ergänzt.
 - Ablauf der Antwortbewertung, Abstand und Vergleich bleiben im Kern (doc-4 R6.2, R6.3). Weitere Inhalte (z. B. Lemmatisierung zur Laufzeit) kommen erst dazu, wenn eine Funktion sie braucht.
+- Für die KI-Funktionen (doc-12 I5, I14) kamen dazu: die Zerlegung eines Satzes in Wörter (SG-77) und die Klasse einer Einheit in der Lexikonprüfung (`isStrictUnit`, doc-11 G12.2, SG-78). Anfragen senden die Kurzregel nur bei Einheiten der Klasse „Hinweis“. Sprachspezifische Hinweise der Arbeitsanweisung liegen als Asset je Sprache (`gap-sentences.<sprache>.md`), damit der Kern keine Sprache kennt.
 
 ## E6 – Datenbank
 
@@ -105,15 +107,18 @@ Ursprünglich waren Lemmatisierung, Besonderheiten und Metadaten vorgesehen. Lem
 
 **Begründung:** Offizielle Jetpack-Bibliothek, gut mit Kotlin Coroutines/Flow integriert, Schema-Migrationen eingebaut. Für eine rein lokale App mit relationalen Daten (Lexikon, Lernstand pro Lemma, Wiederholungsdaten) die naheliegende Wahl.
 
+**Ergänzung (SG-78):** Die App hat vier Room-Datenbanken (E7): Lexikon, Lerner-DB, private Datenbank und die Inhalts-DB als Zwischenspeicher für KI-Inhalte. Die KI-Lückensätze erzeugt Android WorkManager im Hintergrund, nur mit Netz (doc-12 I4.1).
+
 ## E7 – Trennung von Lexikon und Lernerdaten
 
-**Entscheidung:** Drei getrennte Room-Datenbanken. Für KI-Inhalte ist ein zusätzlicher Zwischenspeicher geplant (SG-78, doc-12 I12).
+**Entscheidung:** Vier getrennte Room-Datenbanken: Lexikon-DB, Lerner-DB, private Datenbank und Inhalts-DB (SG-78, doc-12 I12).
 
 - **Lexikon-DB:** schreibgeschützt, wird mit der App ausgeliefert, enthält Einträge beider Sprachen.
 - **Lerner-DB:** enthält Lernstand, Wiederholungsdaten, Antwortprotokoll und Sitzungsdaten (E11). Seit Version 5 speichert sie für Vormerkungen nur die eindeutige Eintrags-ID und die Reihenfolge (SG-83).
 - **Private Datenbank:** `personal.db` enthält eigene spanische Wörter und Wendungen samt Formen und Beispielen (E20). Die lokale ID `personal:es:<UUIDv4>` bleibt bei Korrekturen und Wiederherstellungen erhalten. Ein anderes Wort oder eine andere Bedeutung erhält eine neue ID.
+- **Inhalts-DB:** `content.db` enthält den Satzvorrat der KI-Lückensätze (doc-12 I2.4), später auch das Archiv der Geschichten (SG-80). Sie ist ein Zwischenspeicher: nicht im Backup (E9), bei Schemaänderungen wird sie verworfen und leer neu angelegt, ihre Inhalte entstehen neu. Sie verweist nur über stabile IDs (Eintrags-, Einheiten-, Inhalts- und Anfrage-IDs) auf Lexikon und Lerner-DB und speichert außer dem erzeugten Text keine Lexikon-Inhalte.
 
-Die Lerner-DB verweist ausschließlich über stabile Eintrags-IDs auf beide Quellen. Sie enthält keine Wortinhalte. Das `VocabularyRepository` löst private IDs nur in der privaten Datenbank auf und meldet fehlende Verweise gesondert.
+Die Lerner-DB verweist ausschließlich über stabile Eintrags-IDs auf beide Quellen. Sie enthält keine Wortinhalte. Seit Version 6 enthält sie das Anfrageprotokoll der KI-Funktionen mit den Gründen abgelehnter Inhalte (doc-12 I11.3, SG-78), aber keine Inhalte zum Anzeigen. Das `VocabularyRepository` löst private IDs nur in der privaten Datenbank auf und meldet fehlende Verweise gesondert.
 
 **Begründung:** Das Lexikon wird außerhalb der App verbessert und per App-Update ersetzt. Durch die Trennung kann die Lexikon-DB komplett ausgetauscht werden, ohne den Lernfortschritt anzutasten. Die Anforderung an stabile IDs ist in SG-10.2 (AC #8) aufgenommen.
 
@@ -121,6 +126,7 @@ Die Lerner-DB verweist ausschließlich über stabile Eintrags-IDs auf beide Quel
 
 - Die Lexikon-DB trägt eine Versionsnummer. Bei neuer Version wird sie vollständig ersetzt; eine Migration ist nicht nötig, weil sie keine Nutzerdaten enthält.
 - Für die Lerner-DB und die private Datenbank gelten versionierte Room-Schemata und getestete Migrationen ohne destruktiven Rückfall. Die private Datenbank startet mit Version 1 (SG-83).
+- Die Inhalts-DB hat kein exportiertes Schema und keine Migrationen. Jede Versionsänderung verwirft sie (`fallbackToDestructiveMigration`). Der Test, der destruktive Migrationen verbietet, nimmt nur diese Datei aus (SG-78).
 - Verweist die Lerner-DB auf eine ID, die im neuen Lexikon fehlt oder als veraltet markiert ist, wird der Eintrag beim Training übersprungen, aber nicht gelöscht.
 - Umsetzung (SG-21): Room-Datenbank `learner.db` in `core.data.learner`. Ihr Schema wird nach `app/schemas/` exportiert und versioniert. Ein Migrationstest baut jede exportierte Version nach, öffnet sie mit den aktuellen Migrationen und prüft das Ergebnis gegen das aktuelle Schema; ein weiterer Test verbietet `fallbackToDestructiveMigration`. Sie ist im Auto Backup enthalten (E9).
 - Umsetzung (SG-20): Room-Datenbank `lexicon.db` in `core.data.lexicon`, Zugriff nur lesend über `LexiconRepository`. Sie enthält nur aktive Einträge (Stand `enriched`); veraltete stehen als ID mit `replacedBy` in einer eigenen Tabelle, Einträge im Stand `raw` fehlen (doc-7 F3, F4). Übersprungen wird über das Repository: Es liefert zu Lerner-IDs nur aktive Einträge.
@@ -142,7 +148,7 @@ Die Lerner-DB verweist ausschließlich über stabile Eintrags-IDs auf beide Quel
 
 ## E9 – Datensicherung
 
-**Entscheidung:** Android Auto Backup sichert den Lernstand und die eigenen Vokabeln. Ein manueller Export/Import kommt erst nach dem MVP.
+**Entscheidung:** Android Auto Backup sichert den Lernstand und die eigenen Vokabeln. Ein manueller Export/Import kommt erst nach dem MVP. Die Inhalts-DB (`content.db`) ist ein Zwischenspeicher und wird nicht gesichert; das Anfrageprotokoll in der Lerner-DB ist dagegen mit gesichert (SG-78).
 
 **Umsetzung (SG-83):** Cloud-Backup und Geräteübertragung schließen ausschließlich `learner.db`, `learner.db-wal`, `personal.db` und `personal.db-wal` ein. Lexikon, Markierungsdatei, Caches und Schlüssel bleiben ausgeschlossen. Tests prüfen die Dateiliste für jeden Sicherungsweg. Die Sicherung kann selbst eingegebene Texte enthalten. Vor dem ersten Speichern muss das Eingabeformular darauf hinweisen (SG-84).
 
