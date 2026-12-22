@@ -6,6 +6,8 @@ Jeder Task, der auf dem Gerät etwas spürbar ändert, trägt das unter „Noch 
 
 ## Noch nicht ausgeliefert
 
+- Du kannst spanische Vokabeln offline suchen, selbst ergänzen und zum Training vormerken. Die Einplanung folgt in einer späteren Version.
+
 - Neuer Bereich „KI-Funktionen“ auf dem Startbildschirm: Hier wird einmal ein API-Key für dieses Gerät eingegeben und die Verbindung getestet. Die App zeigt nur, ob ein Key gesetzt ist, nie den Key selbst. KI-Inhalte gibt es damit noch nicht, sie folgen mit den nächsten Versionen; Training und Fortschritt funktionieren weiter ohne Key und ohne Netz. Die App ist durch die KI-Anbindung deutlich größer geworden (SG-74).
 - Du kannst jetzt den spanischen Satzbau üben. Wähle den richtigen Satz oder setze ihn aus Wortkacheln zusammen. Auf der letzten Stufe bleiben Kacheln übrig.
 

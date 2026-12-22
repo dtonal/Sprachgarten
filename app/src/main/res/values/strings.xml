@@ -149,4 +149,57 @@
     <string name="grammar_puzzle_extra">Bilde den Satz. Einige Kacheln bleiben übrig.</string>
     <string name="grammar_placed">Dein Satz (%1$d/%2$d) · Zum Entfernen antippen</string>
     <string name="grammar_bank">Wortkacheln</string>
+    <string name="v_title">Vokabeln suchen</string>
+    <string name="v_query">Spanisch oder Deutsch</string>
+    <string name="v_add">Eigenes Wort ergänzen</string>
+    <string name="v_empty">Keine Treffer</string>
+    <string name="v_queue">Vorgemerkte Wörter</string>
+    <string name="v_none">Noch keine Vormerkungen</string>
+    <string name="v_missing">Einige vorgemerkte Wörter fehlen. Ihre Vormerkungen bleiben erhalten.</string>
+    <string name="v_personal">Eigenes Wort</string>
+    <string name="v_lexicon">Lexikon</string>
+    <string name="v_new">Neu</string>
+    <string name="v_ignored">Ignoriert</string>
+    <string name="v_overlap">Auch in der anderen Quelle vorhanden</string>
+    <string name="v_reserve">Zum Training vormerken</string>
+    <string name="v_cancel">Vormerkung zurücknehmen</string>
+    <string name="v_hint_needed">Dieselbe deutsche Aufgabe gibt es bereits. Ergänze einen unterscheidenden Hinweis.</string>
+    <string name="v_duplicate">Schon vorhanden. Du kannst den ersten Treffer auswählen.</string>
+    <string name="v_saved">Gespeichert</string>
+    <string name="v_failure">Vorgang fehlgeschlagen. Prüfe die Liste und versuche es erneut.</string>
+    <string name="v_lemma">Spanische Grundform oder Wendung</string>
+    <string name="v_meaning">Deutsche Hauptbedeutung</string>
+    <string name="v_hint">Hinweis zur Unterscheidung</string>
+    <string name="v_pos">Wortart auswählen</string>
+    <string name="v_male">Maskulin</string>
+    <string name="v_female">Feminin</string>
+    <string name="v_article">Spanischer Artikel</string>
+    <string name="v_no_article">Kein deutscher Artikel anwendbar</string>
+    <string name="v_noun">Bei Nomen den deutschen Artikel mit eingeben, z. B. das Haus.</string>
+    <string name="v_more">Weitere Angaben</string>
+    <string name="v_meanings">Weitere Bedeutungen · eine pro Zeile</string>
+    <string name="v_variants">Schreibvarianten · eine pro Zeile</string>
+    <string name="v_forms">Formen · z. B. pl = casas</string>
+    <string name="v_examples">Beispiele · z. B. [[Hablo]]. = Ich spreche.</string>
+    <string name="v_syntax">Je eine Form oder ein Satz pro Zeile. Markiere das Zielwort mit [[…]].</string>
+    <string name="v_save">Wort speichern</string>
+    <string name="v_backup">Eigene Texte können in der Android-Sicherung und bei der Geräteübertragung enthalten sein. Prüfe deine Angaben vor dem Speichern.</string>
+    <string name="v_invalid">Prüfe Grundform, Wortart, Bedeutung, Artikel und optionale Angaben. Vermeide leere oder doppelte Einträge.</string>
+    <string name="v_match">Treffer für „%1$s“</string>
+    <string name="v_detail">%1$s · %2$s · %3$s</string>
+    <string name="v_marked">Vorgemerkt</string>
+    <string-array name="v_parts">
+        <item>Nomen</item>
+        <item>Verb</item>
+        <item>Adjektiv</item>
+        <item>Adverb</item>
+        <item>Pronomen</item>
+        <item>Begleiter</item>
+        <item>Präposition</item>
+        <item>Konjunktion</item>
+        <item>Interjektion</item>
+        <item>Zahlwort</item>
+        <item>Partikel</item>
+        <item>Wendung</item>
+    </string-array>
 </resources>

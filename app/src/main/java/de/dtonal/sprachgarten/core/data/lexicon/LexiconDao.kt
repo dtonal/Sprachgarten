@@ -16,6 +16,9 @@ internal interface LexiconDao {
     @Query("SELECT id, lemma, pos, meanings, hint FROM entry WHERE language = :language")
     suspend fun summaries(language: String): List<SummaryRow>
 
+    @Query("SELECT * FROM entry WHERE language = 'es' ORDER BY rank, id")
+    suspend fun spanishWords(): List<EntryEntity>
+
     /** Entries of [language] by frequency rank, equal ranks by id so the order is stable. */
     @Transaction
     @Query("SELECT * FROM entry WHERE language = :language ORDER BY rank, id LIMIT :limit OFFSET :offset")
