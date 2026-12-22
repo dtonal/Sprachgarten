@@ -1,9 +1,11 @@
 ---
 id: SG-65
 title: Satzauswahl und Satzpuzzle für Satzbau-Einheiten in der Oberfläche
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@codex'
 created_date: '2026-12-18T07:04:43Z'
+updated_date: '2026-12-22T05:38:57Z'
 labels:
   - lernlogik
   - ui
@@ -40,3 +42,9 @@ Oberfläche nach doc-11 G9.1 für die Leiter Satzbau: richtigen Satz aus drei Va
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Sprachmodul um Kachelzerlegung ergänzen und mit JVM-Tests absichern. 2. Satzwahl und beide Puzzle-Stufen in Aufgabenaufbau, TrainingViewModel, Bewertung und Compose einbinden. 3. Grenzfälle testen, echtes Lexikon im Emulator prüfen, Screenshots sichern, CHANGELOG ergänzen und Projektprüfungen durchführen.
+<!-- SECTION:PLAN:END -->
