@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@codex'
 created_date: '2026-12-21T19:18:11Z'
-updated_date: '2026-12-22T16:52:37Z'
+updated_date: '2026-12-22T16:53:55Z'
 labels:
   - ki
   - lernlogik
@@ -98,6 +98,37 @@ Hinweise:
 REVIEW-ERGEBNIS: BLOCKIERT
 
 Nachbesserung zum Review 879048f. Nur RecheckOutcome.DELETE entfernt einen Satz. Die Auswahl der Einheit verwendet die aktuell geprüfte Zuordnung von Wort und Zelle. validAmbiguousSentenceSurvivesChangeInKnownWords prüft den Wechsel von zwei möglichen Wörtern zu einem bei unveränderter Inhalts-ID und erhaltenem Vorrat. Erneut gradlew.bat assembleDebug testDebugUnitTest spotlessCheck lint erfolgreich, 721 JVM-Tests ohne Fehler oder Auslassungen. Keine Änderung am Meldedialog.
+
+### Review SG-79 (Projektmanager, 2026-12-22)
+
+Geprüft: sg-79-ki-luecken, Stand 02ab00c
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | entfällt |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | ok |
+
+Blockierend:
+
+keine
+
+Hinweise:
+- K2, K7, K13: Der Blocker aus dem Review von 879048f ist behoben. `TrainingSentences.visible` löscht nur bei `RecheckOutcome.DELETE`. `UnitExercises.select` verwendet die erneut geprüfte Zuordnung. Der Regressionstest `validAmbiguousSentenceSurvivesChangeInKnownWords` belegt den Erhalt eines weiterhin gültigen Satzes einschließlich Inhalts-ID bei verändertem Lernstand.
+- K4: Der erneute Gradle-Lauf in `build/checks.log` ist erfolgreich. 721 JVM-Tests, keine Lintfehler. Die Nachweise für den unveränderten Meldedialog im Emulator mit Fake und die Python-Tests liegen vor.
+- K12: Noch kein PR vorhanden. Wegen `app/schemas/` und `CHANGELOG.md` ist `low-risk` ausgeschlossen.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
