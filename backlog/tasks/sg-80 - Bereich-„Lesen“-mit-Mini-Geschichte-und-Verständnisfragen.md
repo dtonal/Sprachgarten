@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-21T19:18:16Z'
-updated_date: '2026-12-22T13:07:17Z'
+updated_date: '2026-12-22T13:08:31Z'
 labels:
   - ki
   - ui
@@ -144,6 +144,40 @@ REVIEW-ERGEBNIS: BLOCKIERT
 - Offen gelassen: Transaktion um `insert`/`trim` im Archiv (nur Zwischenspeicher, höchstens eine Geschichte zu viel) und `FormIndex` auf dem Main-Thread (beim Testlexikon nicht spürbar; gehört, wenn nötig, zu einem eigenen Task).
 - Entscheidungsbedarf für den Entwickler: „Abbrechen“ beendet nur das Warten, die bezahlte Anfrage läuft zu Ende und landet im Archiv (doc-12 I3.7). Eigene Wörter bei Freischaltung und Zielwörtern von „Lesen“: SG-88 nennt bisher nur die Lückensätze; Erweiterung von SG-88 oder eigener Folge-Task.
 - `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint` danach erneut grün.
+
+### Review SG-80 (Projektmanager, 2026-12-22)
+
+Geprüft: Branch sg-80-lesen, Stand b554048
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | Hinweis |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok (Hinweis) |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | Hinweis |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | Hinweis |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt (noch kein PR) |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis |
+
+Blockierend:
+keine
+
+Hinweise:
+- K13 (Nachprüfung des blockierenden Befunds aus Stand 96ed034, behoben): `ReadingViewModel.newStory` zeigt das Ergebnis nur noch, wenn keine Geschichte offen ist (`ReadingViewModel.kt` Z. 145-146); `show()` sichert eine noch offene Lesung und stoppt die Sprachausgabe, bevor es eine andere Geschichte zeigt (Z. 327-330). Der neue Test `a story read from the archive while waiting stays open and keeps its reading time` in `ReadingViewModelTest` belegt 30 000 ms aktive Lesezeit. Ebenfalls behoben: Doppeltippen auf „Melden“ (Z. 299, Guard über `reporting`-Job) und die „letzten 3 Geschichten“ bzw. letzten 5 Titel nach Erstellung (`StoryService.kt` Z. 133-134, 138, 167; `StoryDao.latest` liefert das ganze Archiv ohne LIMIT, die Sortierung im Speicher ist also vollständig), mit Test in `StoryServiceTest` und Ergänzung in doc-12 I3.7.
+- K13 (klein, ohne Entscheidungsbedarf): `show()` prüft `reading != null` vor dem Suspendieren in `stories.words`. Starten zwei `show()` fast gleichzeitig (Ergebnis trifft bei leerer Ansicht ein und der Lesende tippt im selben Moment eine Archiv-Geschichte an), sichert die zweite die erste nicht nach; deren Öffnung behält nur die wenigen Millisekunden bis zum Wechsel. Folgen vernachlässigbar.
+- K13 (offen gelassen, in den Notizen begründet): `insert`/`trim` im Archiv ohne Transaktion (`RoomStoryArchiveRepository.add`) und `FormIndex`-Aufbau sowie Prüfung im `viewModelScope` auf dem Main-Thread (`StoryService.words`, `newStory`). Bei großem Lexikon kann das Öffnen kurz ruckeln; ggf. eigener Task.
+- K2/K7 (Entscheidungsbedarf, unverändert): „Abbrechen“ beendet nur das Warten, die bezahlte Anfrage läuft zu Ende und landet im Archiv; dasselbe gilt jetzt, wenn beim Eintreffen eine Archiv-Geschichte offen ist. Die neue Geschichte steht dann mit `read_at` = Erstellung oben im Archiv, obwohl sie nie angezeigt wurde, während doc-12 I3.1 „die Anfrage lässt sich abbrechen“ und I3.5 „gilt als gelesen, sobald sie angezeigt wurde“ sagen. Die Auslegung steht in doc-12 I3.7 und ist plausibel; der Entwickler bestätigt sie beim Merge.
+- K10 (Entscheidungsbedarf, unverändert): Die Notizen und doc-12 I3.7 verweisen für „eigene Wörter zählen bei Freischaltung und Zielwörtern noch nicht“ auf SG-88; SG-88 nennt bisher nur die Lückensätze. SG-88 auf main erweitern oder eigenen Folge-Task anlegen.
+- K4: Eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` auf b554048: BUILD SUCCESSFUL (Aufgaben up-to-date aus dem Lauf der Sitzung auf demselben Stand). Neue Lint-Warnung PluralsCandidate für `reading_locked_words`, in den Notizen begründet.
+- K6/UI (Information): Der Sprachhinweis in „Lesen“ nutzt `SpeechHint` mit dem Trainingstext; in den Notizen benannt.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
