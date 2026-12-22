@@ -1,9 +1,11 @@
 ---
 id: SG-77
 title: Prüfung KI-generierter Inhalte im Kern (Formabgleich)
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-21T19:17:37Z'
+updated_date: '2026-12-22T08:13:54Z'
 labels:
   - ki
   - lernlogik
@@ -54,3 +56,17 @@ Reine Fachlogik ohne Android-Abhängigkeit, ohne SG-74 umsetzbar.
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Abhängigkeit kotlinx-serialization-json (nur JsonElement, ohne Plugin) über libs.versions.toml.
+2. core.learner: AiContentRules (Werte aus I13 für Prüfung), AiRejectReason (Gründe für I11.3).
+3. lang.api: Zerlegung in Wörter (words) auf Basis der Satzpuzzle-Kacheln; Zahlen und Eigennamen nimmt der Kern aus (I7.2).
+4. core.learner: Formindex aus Lexikon und Formtabellen (Wendungen, mehrteilige Formen, Lemmata, Alternativen) und Formabgleich nach I7.3 mit Lesarten, bekannten Einträgen und freigeschalteten Einheiten (SentenceVisibility); Einheitenliste ergänzt um eindeutig erkannte Zellen.
+5. Schemaprüfung (I6, I7.1) für Lückensätze und Geschichte: JSON in Rohmodell, Prüfung zu geprüften Inhalten oder Ablehnungsgründen.
+6. Lückensätze: Schwelle streng, Zielform (Wortleiter, Einheit), weitere passende Formen, Gegenform, Dubletten (I7.4).
+7. Geschichte: 95 %, höchstens 3 unbekannte Wörter mit Glossar, gesperrte Zellen verwerfen, Zielwörter (I7.3, I7.5).
+8. Erneute Prüfung vor der Anzeige mit Ergebnis anzeigen, überspringen, löschen (I7.6).
+9. JVM-Unit-Tests für alle Regeln; Build, Tests, spotless, lint.
+<!-- SECTION:PLAN:END -->
