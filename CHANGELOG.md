@@ -10,6 +10,8 @@ Jeder Task, der auf dem Gerät etwas spürbar ändert, trägt das unter „Noch 
 
 - Mit eingerichtetem KI-Key sendet die App für Lückensätze jetzt auch eigene Wörter aus dem Training automatisch an Anthropic. Dazu können Formen, die deutsche Hauptbedeutung und Beispielsätze gehören.
 
+- „Lesen“ berücksichtigt jetzt auch deine eigenen Wörter aus dem Training: Sie zählen für die Freischaltung, und beim Antippen zeigen sie ihre eigenen Angaben mit dem Hinweis „Eigenes Wort“. Mit eingerichtetem KI-Key sendet die App für neue Geschichten auch ihre Grundform automatisch an Anthropic, damit die Geschichte sie verwenden kann.
+
 - Du kannst spanische Vokabeln offline suchen, selbst ergänzen und zum Training vormerken. Vorgemerkte Wörter kommen beim Lernen vor anderen neuen Wörtern dran. Brichst du ab, bleiben unbeantwortete Vormerkungen erhalten.
 
 - Mit gesetztem Key bereitet die App nach jeder Sitzung und beim Öffnen im Hintergrund KI-Übungssätze für die nächsten Tage vor, nur mit Internet und höchstens dreimal am Tag. Diese Anfragen zählen unter „KI-Funktionen“ zu den Anfragen des Tages. Im Training erscheinen die Sätze erst mit einer der nächsten Versionen; ohne Key oder Netz ändert sich nichts (SG-78).

@@ -205,7 +205,12 @@ class ReadingViewModel
                         readingId = readingId,
                         tappedAt = clock.instant(),
                         form = tapped.form,
-                        entryId = (info as? WordInfo.Lexicon)?.entryId,
+                        entryId =
+                            when (info) {
+                                is WordInfo.Lexicon -> info.entryId
+                                is WordInfo.Personal -> info.entryId
+                                else -> null
+                            },
                         targetWord = (info as? WordInfo.Lexicon)?.target == true,
                         glossaryWord = info is WordInfo.Glossary,
                     ),

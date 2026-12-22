@@ -14,6 +14,8 @@ import de.dtonal.sprachgarten.core.data.learner.AiReportKind
 import de.dtonal.sprachgarten.core.data.learner.AiReportReason
 import de.dtonal.sprachgarten.core.data.learner.AiRequestOccasion
 import de.dtonal.sprachgarten.core.data.learner.AiRequestOutcome
+import de.dtonal.sprachgarten.core.data.personal.TrainingVocabulary
+import de.dtonal.sprachgarten.core.data.personal.TrainingWords
 import de.dtonal.sprachgarten.core.learner.AiEs
 import de.dtonal.sprachgarten.core.learner.AiRejectReason
 import de.dtonal.sprachgarten.core.learner.CheckedStory
@@ -23,7 +25,10 @@ import de.dtonal.sprachgarten.core.learner.WordInfo
 import de.dtonal.sprachgarten.core.learner.glossary
 import de.dtonal.sprachgarten.core.learner.storyAnswer
 import de.dtonal.sprachgarten.core.model.EntryProgress
+import de.dtonal.sprachgarten.core.model.FormCell
 import de.dtonal.sprachgarten.core.model.LearningStatus
+import de.dtonal.sprachgarten.core.model.PartOfSpeech
+import de.dtonal.sprachgarten.core.model.PersonalWord
 import de.dtonal.sprachgarten.core.model.UnitProgress
 import de.dtonal.sprachgarten.core.session.FakeLexicon
 import de.dtonal.sprachgarten.core.session.FakeProgress
@@ -61,6 +66,7 @@ class StoryServiceTest {
     private val readingLog = InMemoryReadingLog()
     private val keyStore = InMemoryApiKeyStore("sk-test")
     private val quotaStore = InMemoryQuotaStore()
+    private val personal = mutableMapOf<String, PersonalWord>()
     private var online = true
 
     /** Scripted answers, one per request; the fake builds a story from the request when empty. */
@@ -99,6 +105,7 @@ class StoryServiceTest {
             network = { online },
             prompts = AiPrompts { path -> File("src/main/assets/$path").takeIf { it.isFile }?.readText() },
             lexicon = lexicon,
+            vocabulary = TrainingVocabulary { TrainingWords(personal) },
             entryProgress = progress,
             unitProgress = units,
             archive = archive,
@@ -397,4 +404,82 @@ class StoryServiceTest {
             questions = emptyList(),
             targetWordsUsed = emptySet(),
         )
+
+    /** *bonito* in training at stage 2 with the form *bonita*, *azul* not scheduled (SG-89). */
+    private fun ownWords() {
+        personal[BONITO] =
+            PersonalWord(
+                "bonito",
+                PartOfSpeech.ADJECTIVE,
+                listOf("hübsch"),
+                forms = listOf(FormCell("f.sg", "bonita", setOf(AiEs.ADJ))),
+            )
+        personal[AZUL] = PersonalWord("azul", PartOfSpeech.ADJECTIVE, listOf("blau"))
+        progress.stored[BONITO] = EntryProgress(BONITO, 2, LearningStatus.IN_TRAINING, FsrsCard.new(now))
+    }
+
+    @Test
+    fun `own words in training count for the unlocking`() =
+        runTest {
+            ownWords()
+
+            val overview = service(StoryRules(storyMinKnownWords = 23)).overview("es-ES")
+
+            assertEquals(23, overview.unlock.knownWords)
+            assertTrue(overview.unlock.unlocked)
+        }
+
+    @Test
+    fun `known own words go into the vocabulary of the request but never become target words`() =
+        runTest {
+            ownWords()
+
+            service().newStory("es-ES")
+
+            val json = input(client.requests.single())
+            val known = json.getValue("knownWords").jsonArray.map { it.jsonPrimitive.content }
+            assertEquals("Own words follow the ranked entries", "bonito", known.last())
+            assertFalse("Own words without training stay private", "azul" in known)
+            val targets =
+                json.getValue("targetWords").jsonArray.map {
+                    it.jsonObject
+                        .getValue("id")
+                        .jsonPrimitive.content
+                }
+            assertEquals(targetIds.toSet(), targets.toSet())
+        }
+
+    @Test
+    fun `the checks know the forms of own words and tapping shows their own data`() =
+        runTest {
+            ownWords()
+            answers +=
+                storyAnswer(
+                    listOf("Ana habla con el sol.", "Mi casa es bonita.", "Hoy Ana habla.", "Mi casa es roja."),
+                )
+
+            val result = service().newStory("es-ES") as StoryResult.Ready
+
+            assertTrue(
+                requestLog.records
+                    .single()
+                    .rejections
+                    .isEmpty(),
+            )
+            val bonita =
+                service()
+                    .words("es-ES", result.story)[1]
+                    .words
+                    .last()
+                    .info
+            assertEquals(
+                WordInfo.Personal(BONITO, "bonito", "hübsch", listOf(SpanishLanguageModule.cellLabel("f.sg"))),
+                bonita,
+            )
+        }
+
+    private companion object {
+        const val BONITO = "personal:es:bonito"
+        const val AZUL = "personal:es:azul"
+    }
 }

@@ -213,6 +213,7 @@
     <string name="reading_hide_translation">Übersetzung ausblenden</string>
     <string name="reading_tap_hint">Tippe auf ein Wort, um es nachzuschlagen.</string>
     <string name="reading_word_ai">Erklärung von der KI</string>
+    <string name="reading_word_personal">Eigenes Wort</string>
     <string name="reading_word_unknown">Zu diesem Wort gibt es keine Angaben.</string>
     <string name="reading_word_close">Schließen</string>
     <string name="reading_questions_heading">Fragen zur Geschichte</string>

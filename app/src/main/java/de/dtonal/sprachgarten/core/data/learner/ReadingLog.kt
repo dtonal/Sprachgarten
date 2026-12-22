@@ -71,7 +71,7 @@ data class StoryReading(
  * A tapped word (doc-12 I11.2).
  *
  * @property form the normalized word
- * @property entryId the entry shown, if the word is in the lexicon
+ * @property entryId the entry shown, if the word is in the lexicon or an own word (SG-89)
  * @property targetWord the entry is a target word of the story
  * @property glossaryWord the explanation came from the glossary
  */
