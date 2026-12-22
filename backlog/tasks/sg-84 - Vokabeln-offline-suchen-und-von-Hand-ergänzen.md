@@ -1,9 +1,11 @@
 ---
 id: SG-84
 title: Vokabeln offline suchen und von Hand ergänzen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@codex'
 created_date: '2026-12-22T07:34:15Z'
+updated_date: '2026-12-22T08:45:29Z'
 labels: []
 dependencies:
   - SG-83
@@ -34,3 +36,9 @@ Beide Quellen durchsuchen und Treffer oder neue Wörter für das Training vormer
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Offline-Suche für beide spanischen Quellen nach E20 implementieren und Rangfolge, Formen und Akzente testen. 2. Treffer mit Lernstatus und Vormerkung sowie Formular mit Validierung, Dublettenprüfung und Sicherungshinweis integrieren. 3. Vormerken und Zurücknehmen im Emulator prüfen, Projektprüfungen und Review durchführen.
+<!-- SECTION:PLAN:END -->
