@@ -6,7 +6,7 @@ Jeder Task, der auf dem Gerät etwas spürbar ändert, trägt das unter „Noch 
 
 ## Noch nicht ausgeliefert
 
-- Du kannst spanische Vokabeln offline suchen, selbst ergänzen und zum Training vormerken. Die Einplanung folgt in einer späteren Version.
+- Du kannst spanische Vokabeln offline suchen, selbst ergänzen und zum Training vormerken. Vorgemerkte Wörter kommen beim Lernen vor anderen neuen Wörtern dran. Brichst du ab, bleiben unbeantwortete Vormerkungen erhalten.
 
 - Mit gesetztem Key bereitet die App nach jeder Sitzung und beim Öffnen im Hintergrund KI-Übungssätze für die nächsten Tage vor, nur mit Internet und höchstens dreimal am Tag. Diese Anfragen zählen unter „KI-Funktionen“ zu den Anfragen des Tages. Im Training erscheinen die Sätze erst mit einer der nächsten Versionen; ohne Key oder Netz ändert sich nichts (SG-78).
 - Neuer Bereich „KI-Funktionen“ auf dem Startbildschirm: Hier wird einmal ein API-Key für dieses Gerät eingegeben und die Verbindung getestet. Die App zeigt nur, ob ein Key gesetzt ist, nie den Key selbst. KI-Inhalte gibt es damit noch nicht, sie folgen mit den nächsten Versionen; Training und Fortschritt funktionieren weiter ohne Key und ohne Netz. Die App ist durch die KI-Anbindung deutlich größer geworden (SG-74).

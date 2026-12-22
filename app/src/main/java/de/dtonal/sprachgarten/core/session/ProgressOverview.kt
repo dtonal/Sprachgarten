@@ -2,6 +2,8 @@ package de.dtonal.sprachgarten.core.session
 
 import de.dtonal.sprachgarten.core.data.learner.LearningProgressRepository
 import de.dtonal.sprachgarten.core.data.lexicon.LexiconRepository
+import de.dtonal.sprachgarten.core.data.personal.TrainingVocabulary
+import de.dtonal.sprachgarten.core.data.personal.TrainingWords
 import de.dtonal.sprachgarten.core.model.LearningStatus
 import javax.inject.Inject
 
@@ -18,7 +20,7 @@ data class LearningProgress(
 
 /**
  * Counts the learning progress of a language for the start screen (doc-2 #11). Only active entries
- * of its lexicon count, like in the planning (doc-8 S2.1): the learner database stores no language
+ * from both sources count, like in the planning (doc-8 S2.1): the learner database stores no language
  * (doc-3 E7), and deprecated entries are no longer practised.
  */
 class ProgressOverview
@@ -26,10 +28,12 @@ class ProgressOverview
     constructor(
         private val progressRepository: LearningProgressRepository,
         private val lexicon: LexiconRepository,
+        private val vocabulary: TrainingVocabulary = TrainingVocabulary { TrainingWords() },
     ) {
         /** The progress in [language], the language code of the lexicon (`es`, doc-7 F1). */
         suspend fun progress(language: String): LearningProgress {
             val active = lexicon.entriesByRank(language).mapTo(mutableSetOf()) { it.id }
+            if (language == "es") active += vocabulary.load().personal.keys
             val counts =
                 progressRepository
                     .allProgress()

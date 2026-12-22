@@ -15,6 +15,7 @@ import de.dtonal.sprachgarten.core.data.learner.UnitProgressRepository
 import de.dtonal.sprachgarten.core.data.lexicon.LexiconRepository
 import de.dtonal.sprachgarten.core.learner.AnswerLexicon
 import de.dtonal.sprachgarten.core.learner.AnswerRecorder
+import de.dtonal.sprachgarten.core.learner.FormIndex
 import de.dtonal.sprachgarten.core.learner.GivenAnswer
 import de.dtonal.sprachgarten.core.learner.GivenUnitAnswer
 import de.dtonal.sprachgarten.core.learner.Grade
@@ -22,6 +23,7 @@ import de.dtonal.sprachgarten.core.learner.SentenceVisibility
 import de.dtonal.sprachgarten.core.learner.UnitAnswerGrader
 import de.dtonal.sprachgarten.core.learner.UnitAnswerRecorder
 import de.dtonal.sprachgarten.core.learner.UnitLadderPolicy
+import de.dtonal.sprachgarten.core.learner.trainingEntry
 import de.dtonal.sprachgarten.core.model.AnswerResult
 import de.dtonal.sprachgarten.core.model.ExerciseKind
 import de.dtonal.sprachgarten.core.model.ExerciseOccasion
@@ -46,12 +48,14 @@ import de.dtonal.sprachgarten.core.session.UnitExercises
 import de.dtonal.sprachgarten.core.ui.LearningLanguage
 import de.dtonal.sprachgarten.lang.api.LanguageModule
 import de.dtonal.sprachgarten.lang.api.LanguageModules
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -183,6 +187,7 @@ class TrainingViewModel
             val session: TrainingSession,
             val tracker: ActiveTimeTracker,
             val entries: Map<String, LexiconEntry>,
+            val personalEntries: Map<String, LexiconEntry>,
             val answerLexicon: AnswerLexicon,
             val grammarUnits: List<GrammarUnit>,
         ) {
@@ -220,12 +225,34 @@ class TrainingViewModel
                         language.locale.language,
                         budgetMinutes,
                     )
+                val index =
+                    if (session.personal.values.any { it.examples.isNotEmpty() }) {
+                        withContext(
+                            Dispatchers.Default,
+                        ) { FormIndex(all, lexicon.formTables(all.map { it.id }), language) }
+                    } else {
+                        null
+                    }
+                val known =
+                    if (index == null) {
+                        emptySet()
+                    } else {
+                        progress
+                            .allProgress()
+                            .filter { it.status == LearningStatus.IN_TRAINING || it.status == LearningStatus.MASTERED }
+                            .mapTo(mutableSetOf()) { it.entryId }
+                    }
+                val personal =
+                    session.personal.mapValues { (id, word) ->
+                        word.trainingEntry(id, index, grammarUnits, known)
+                    }
                 val started =
                     Run(
                         session = session,
                         tracker = ActiveTimeTracker(clock.instant(), rules),
                         entries = all.associateBy { it.id },
-                        answerLexicon = AnswerLexicon(all, language),
+                        personalEntries = personal,
+                        answerLexicon = AnswerLexicon(all + personal.values, language),
                         grammarUnits = grammarUnits,
                     )
                 run = started
@@ -608,9 +635,12 @@ class TrainingViewModel
                 finish(current, checkNotNull(current.session.endReason))
                 return
             }
-            // The planner only uses active entries of this lexicon, so the entry is there.
+            // Private entries can be targets, but never distractors or grammar material.
             if (run !== current) return
-            val entry = checkNotNull(current.entries[exercise.entryId]) { "Entry ${exercise.entryId} is not active." }
+            val entry =
+                checkNotNull(current.entries[exercise.entryId] ?: current.personalEntries[exercise.entryId]) {
+                    "Entry ${exercise.entryId} is not active."
+                }
             val task =
                 builder.build(
                     exercise = exercise,

@@ -2,6 +2,9 @@ package de.dtonal.sprachgarten.core.session
 
 import de.dtonal.sprachgarten.core.data.learner.LearningProgressRepository
 import de.dtonal.sprachgarten.core.data.lexicon.LexiconRepository
+import de.dtonal.sprachgarten.core.data.personal.TrainingVocabulary
+import de.dtonal.sprachgarten.core.data.personal.TrainingWords
+import de.dtonal.sprachgarten.core.learner.trainingEntry
 import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.model.LexiconEntry
 import de.dtonal.sprachgarten.lang.api.LanguageModule
@@ -25,7 +28,7 @@ data class LearnedWord(
 /**
  * Lists the words and phrases of a language that have learning progress (SG-50), for viewing only:
  * it never changes the progress. Lexicon content and progress are joined only through the entry id
- * (doc-3 E7). Like [ProgressOverview], only active entries of the language's lexicon count, so
+ * (doc-3 E7). Like [ProgressOverview], active entries from both sources count, so
  * entries that are deprecated or missing from the lexicon are left out; so are unknown and ignored
  * ones (doc-4 R5).
  */
@@ -34,6 +37,7 @@ class WordOverview
     constructor(
         private val progressRepository: LearningProgressRepository,
         private val lexicon: LexiconRepository,
+        private val vocabulary: TrainingVocabulary = TrainingVocabulary { TrainingWords() },
     ) {
         /**
          * The learned words of [language], in alphabetical order of the lemma in its locale, so
@@ -48,8 +52,15 @@ class WordOverview
                     .associate { it.entryId to it.status }
             if (statusById.isEmpty()) return emptyList()
             val collator = Collator.getInstance(language.locale)
-            return lexicon
-                .entriesByRank(language.locale.language)
+            val personal =
+                if (language.locale.language == "es") {
+                    vocabulary.load().personal.filterKeys { it in statusById }.map { (id, word) ->
+                        word.trainingEntry(id, null, emptyList(), emptySet())
+                    }
+                } else {
+                    emptyList()
+                }
+            return (lexicon.entriesByRank(language.locale.language) + personal)
                 .filter { it.id in statusById }
                 .sortedWith(
                     compareBy<LexiconEntry, String>(collator) {

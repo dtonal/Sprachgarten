@@ -47,6 +47,7 @@ internal class RoomLearningProgressRepository
             require(answer.id == 0L) { "Answer ${answer.id} is already stored." }
             return database.withTransaction {
                 progressDao.upsert(progress.toEntity())
+                if (answer.stageBefore == null) database.reservations().cancel(answer.entryId)
                 answer.copy(id = answerLogDao.insert(answer.toEntity()))
             }
         }

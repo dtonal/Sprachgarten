@@ -2,6 +2,7 @@ package de.dtonal.sprachgarten.core.session
 
 import de.dtonal.sprachgarten.core.model.AnswerResult
 import de.dtonal.sprachgarten.core.model.ExerciseOccasion
+import de.dtonal.sprachgarten.core.model.PersonalWord
 import de.dtonal.sprachgarten.core.model.SessionEndReason
 import kotlin.random.Random
 
@@ -19,6 +20,7 @@ class TrainingSession(
     plan: SessionPlan,
     private val rules: SessionRules,
     private val random: Random = Random.Default,
+    internal val personal: Map<String, PersonalWord> = emptyMap(),
 ) {
     private val queue = plan.exercises.toMutableList()
     private val reserve = ArrayDeque(plan.reserveNewWords)

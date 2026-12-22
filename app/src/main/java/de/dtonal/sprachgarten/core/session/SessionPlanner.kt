@@ -32,7 +32,7 @@ data class PlanningEntry(
  * @property due due reviews, without ignored, deprecated and missing entries
  * @property notDue learned entries that are not due yet and were not answered on this learning
  *   day, without ignored, deprecated and missing entries; candidates for pulling forward (S7)
- * @property unknownByRank active entries without progress, most frequent first (S2.1)
+ * @property unknownByRank active entries without progress, reservations first, then by frequency (S2.1)
  * @property newWordsToday new words of this learning day so far (S4.3)
  */
 data class PlanningInput(

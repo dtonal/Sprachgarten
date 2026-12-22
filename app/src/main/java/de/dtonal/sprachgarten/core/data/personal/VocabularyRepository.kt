@@ -41,7 +41,9 @@ internal class VocabularyRepository
         private val personal: PersonalDatabase,
         learner: LearnerDatabase,
         private val lexicon: LexiconRepository,
-    ) {
+    ) : TrainingVocabulary {
+        override suspend fun load() = TrainingWords(personalWords(), reservedIds())
+
         private val reservations = learner.reservations()
 
         suspend fun resolve(ids: Collection<String>): Vocabulary {
