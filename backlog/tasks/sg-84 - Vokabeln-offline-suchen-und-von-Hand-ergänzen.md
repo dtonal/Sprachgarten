@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@codex'
 created_date: '2026-12-22T07:34:15Z'
-updated_date: '2026-12-22T11:13:26Z'
+updated_date: '2026-12-22T11:14:10Z'
 labels: []
 dependencies:
   - SG-83
@@ -78,6 +78,34 @@ Hinweise:
 REVIEW-ERGEBNIS: BESTANDEN
 
 Beide K13-Hinweise umgesetzt. Schmale Projektion für die Suche, Wiederverwendung des unveränderten Lexikons im ViewModel und deaktiviertes Suchfeld beim Laden. assembleDebug, testDebugUnitTest, spotlessCheck und lint erneut grün. Der gemeinsame Emulator hat inzwischen Lerner-Schema 6 aus SG-78. SG-84 startet mit dessen Daten nicht (kein Downgrade auf 5). Deshalb erneuten UI-Test mit eigener lokaler App-ID durchgeführt. Beim ersten und erneuten Öffnen liefert casa denselben Treffer, Screenshots 10 und 11.
+
+### Review SG-84 (Projektmanager, 2026-12-22)
+
+Geprüft: sg-84-vokabelsuche, Stand 997491a
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok – beide Commits seit 1736866 gehören zu SG-84 |
+| K2 Akzeptanzkriterien erfüllt | ok – Suchtests, lokale Validierung und Emulatorprüfung belegt |
+| K3 Definition of Done | ok – alle sechs Punkte erfüllt, Screenshots bis 11 vorhanden |
+| K4 Build, Tests, Stil | ok – assembleDebug, testDebugUnitTest, spotlessCheck und lint laut Prüfprotokoll erneut grün |
+| K5 Tests für Fachlogik | ok – VocabularySearchTest deckt Suchregeln und Sonderfälle ab |
+| K6 Architekturregeln | ok – getrennte Datenhaltung, reine Suchlogik und UI-Ressourcen |
+| K7 Konsistenz mit Konzept-Dokumenten | ok – Suche und Vormerkungen entsprechen E20 |
+| K8 Kein Scope Creep | ok – Änderungen auf SG-84 begrenzt |
+| K9 Task-Dokumentation | ok – Abschluss, erstes Review und Nachprüfung dokumentiert |
+| K10 Folge-Tasks | ok – SG-85 und SG-86 genannt |
+| K11 Datenschutz, Secrets, Sicherheit | ok – Diff und Commit-Nachrichten ohne vertrauliche Angaben |
+| K12 PR-Beschreibung und Label | entfällt – noch kein PR. CHANGELOG.md schließt low-risk aus |
+| K13 Code-Qualität und Korrektheit (nur lokal) | ok – beide Hinweise behoben. SearchRow beschränkt die Abfrage, SearchViewModel verwendet das Lexikon erneut und SearchScreen sperrt das Suchfeld während des Ladens |
+
+Blockierend:
+- keine
+
+Hinweise:
+- keine
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
