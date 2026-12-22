@@ -42,13 +42,16 @@ internal class SearchViewModel
     ) : ViewModel() {
         private val mutable = MutableStateFlow(SearchState())
         val state = mutable.asStateFlow()
+        private var bundled: List<SearchWord>? = null
         private var words = emptyList<SearchWord>()
         private var searchJob: Job? = null
 
         fun refresh() = change { load() }
 
         private suspend fun load() {
-            val all = withContext(Dispatchers.Default) { index.bundled() + index.personal() }
+            // The bundled asset cannot change during this activity's lifetime.
+            val lexicon = bundled ?: withContext(Dispatchers.Default) { index.bundled() }.also { bundled = it }
+            val all = withContext(Dispatchers.Default) { lexicon + index.personal() }
             val reserved = vocabulary.reservedIds().toSet()
             val statuses = index.statuses()
             val current = mutable.value

@@ -62,6 +62,7 @@ internal fun SearchScreen(
             } else {
                 OutlinedTextField(
                     value = state.query,
+                    enabled = !state.busy,
                     onValueChange = onSearch,
                     label = { Text(stringResource(R.string.v_query)) },
                     singleLine = true,
