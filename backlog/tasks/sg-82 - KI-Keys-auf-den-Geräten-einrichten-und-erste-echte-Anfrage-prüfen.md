@@ -1,10 +1,11 @@
 ---
 id: SG-82
 title: KI-Keys auf den Geräten einrichten und erste echte Anfrage prüfen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-22T07:15:54Z'
-updated_date: '2026-12-22T17:36:47Z'
+updated_date: '2026-12-22T18:12:11Z'
 labels:
   - ki
 milestone: m-2
@@ -46,3 +47,14 @@ Zu prüfen: Das Anthropic-Java-SDK sendet den Key als „Authorization: Bearer�
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Entwickler: Workspace „Sprachgarten App“ in der Claude-Console mit Monatslimit 10 USD und Ratenlimit für claude-sonnet-5-5 anlegen, E-Mail-Benachrichtigung falls verfügbar
+2. Entwickler: Key „Gerät Person A“ ohne Ablaufdatum erzeugen, auf dem Gerät unter KI-Funktionen eingeben, Verbindung testen
+3. Claude Code: Ergebnis auf dem Gerät ablesen (Status in der App, Anfrageprotokoll), ohne Key-Zugriff; Bearer-Form (AC 3) aus dem Ergebnis festhalten
+4. Bei „Key abgelehnt“ trotz gültigem Key: eigener Task, Client auf x-api-key umstellen
+5. Gerät von Person B: erst mit Schwedisch (Entscheidung des Entwicklers), sonst offen in den Notizen
+6. Notizen, AC, Abschluss als Backlog-Pflege auf main
+<!-- SECTION:PLAN:END -->
