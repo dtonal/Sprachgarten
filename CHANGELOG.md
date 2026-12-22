@@ -6,27 +6,22 @@ Jeder Task, der auf dem Gerät etwas spürbar ändert, trägt das unter „Noch 
 
 ## Noch nicht ausgeliefert
 
+## 1.3 (Build 4) – 22.12.2026
+
 - Beim Ergänzen eines eigenen Worts kannst du dir Vorschläge von der KI holen: Wortart, Artikel, weitere Bedeutungen, Formen und Beispielsätze. Vorher zeigt die App, was an Anthropic geht (nur die Grundform und, wenn du willst, Wortart und Bedeutung), und sendet erst nach deiner Bestätigung. Die App prüft die Vorschläge, du übernimmst sie einzeln, gespeichert wird erst mit „Wort speichern“. Ohne Key, ohne Netz oder beim Abbrechen bleibt das Formular, wie es ist. Jede Anfrage zählt zu den KI-Anfragen des Tages (SG-86).
 - Im Training können zusätzliche Lückensätze von der KI erscheinen. Wenn ein Satz fehlerhaft ist, tippe direkt nach der Antwort auf „Satz melden“. Der Satz verschwindet und die Antwort zählt nicht mehr für deinen Lernstand (SG-79).
-
 - Neuer Bereich „Lesen“ auf dem Startbildschirm: Auf Wunsch schreibt die KI eine kurze Geschichte aus deinem Wortschatz. Tippe auf ein Wort, um Grundform und Bedeutung zu sehen; jeder Satz lässt sich übersetzen und vorlesen, am Ende gibt es freiwillige Verständnisfragen. Die letzten 20 Geschichten bleiben auch ohne Netz lesbar, unpassende lassen sich melden. Geschichten gibt es ab 150 bekannten Wörtern und der Grammatik für einfache Sätze im Präsens, bis dahin zeigt „Lesen“ den Fortschritt. Neue Geschichten brauchen Key und Netz und zählen zu den KI-Anfragen des Tages. Lesen ändert nichts am Lernstand (SG-80).
-
 - Mit eingerichtetem KI-Key sendet die App für Lückensätze jetzt auch eigene Wörter aus dem Training automatisch an Anthropic. Dazu können Formen, die deutsche Hauptbedeutung und Beispielsätze gehören.
-
 - „Lesen“ berücksichtigt jetzt auch deine eigenen Wörter aus dem Training: Sie zählen für die Freischaltung, und beim Antippen zeigen sie ihre eigenen Angaben mit dem Hinweis „Eigenes Wort“. Mit eingerichtetem KI-Key sendet die App für neue Geschichten auch ihre Grundform automatisch an Anthropic, damit die Geschichte sie verwenden kann.
-
 - Du kannst spanische Vokabeln offline suchen, selbst ergänzen und zum Training vormerken. Vorgemerkte Wörter kommen beim Lernen vor anderen neuen Wörtern dran. Brichst du ab, bleiben unbeantwortete Vormerkungen erhalten.
-
-- Mit gesetztem Key bereitet die App nach jeder Sitzung und beim Öffnen im Hintergrund KI-Übungssätze für die nächsten Tage vor, nur mit Internet und höchstens dreimal am Tag. Diese Anfragen zählen unter „KI-Funktionen“ zu den Anfragen des Tages. Im Training erscheinen die Sätze erst mit einer der nächsten Versionen; ohne Key oder Netz ändert sich nichts (SG-78).
-- Neuer Bereich „KI-Funktionen“ auf dem Startbildschirm: Hier wird einmal ein API-Key für dieses Gerät eingegeben und die Verbindung getestet. Die App zeigt nur, ob ein Key gesetzt ist, nie den Key selbst. KI-Inhalte gibt es damit noch nicht, sie folgen mit den nächsten Versionen; Training und Fortschritt funktionieren weiter ohne Key und ohne Netz. Die App ist durch die KI-Anbindung deutlich größer geworden (SG-74).
+- Mit gesetztem Key bereitet die App nach jeder Sitzung und beim Öffnen im Hintergrund KI-Übungssätze für die nächsten Tage vor, nur mit Internet und höchstens dreimal am Tag. Diese Anfragen zählen unter „KI-Funktionen“ zu den Anfragen des Tages. Ohne Key oder Netz ändert sich nichts (SG-78).
+- Neuer Bereich „KI-Funktionen“ auf dem Startbildschirm: Hier wird einmal ein API-Key für dieses Gerät eingegeben und die Verbindung getestet. Die App zeigt nur, ob ein Key gesetzt ist, nie den Key selbst. Training und Fortschritt funktionieren weiter ohne Key und ohne Netz. Die App ist durch die KI-Anbindung deutlich größer geworden (SG-74).
 - Du kannst jetzt den spanischen Satzbau üben. Wähle den richtigen Satz oder setze ihn aus Wortkacheln zusammen. Auf der letzten Stufe bleiben Kacheln übrig.
-
 - Im Training kannst du Grammatikregeln mit Beispielen kennenlernen, dein Vorwissen prüfen und passende Formen auswählen oder tippen. Freigeschaltete Regeln findest du unter „Grammatik“ wieder (SG-64).
-
-- Für den nächsten Wortschatz liegen alle 50 spanischen Grammatik-Einheiten bereit, jede mit einer kurzen Einführung (Regel, Tabelle, Beispiele) und 15 bis 20 Übungssätzen. Auf dem Gerät kommen sie mit dem nächsten Wortschatz an, den die Auslieferung neu baut (SG-60).
-- Tippt man im Lückensatz eine andere Form des gesuchten Worts, z. B. „casas“ statt „casa“, zählt das als fast richtig mit dem Hinweis „Richtiges Wort, gesucht war aber die Form im Satz.“ Lückensätze zeigt die App künftig nur, wenn ihre Grammatik schon eingeführt ist; solange ein Wort auf Stufe 4 keinen passenden Satz hat, kommt stattdessen die Übung „Abrufen“ und zählt wie Stufe 4. Mit dem heutigen Wortschatz ändert sich daran noch nichts, weil er noch keine Grammatik-Einheiten enthält (SG-62).
-- Verben enden in der Wortleiter bei Stufe 3 (Abrufen), außer das Lexikon hat für sie einen Lückensatz mit der Grundform. Verben, die schon auf Stufe 4 standen, bekommen wieder die Übung aus Stufe 3; ihr Lernstand bleibt erhalten. Konjugierte Formen übt die App später in eigenen Grammatik-Übungen (SG-61).
-- Wortschatz Version 4: dieselben 299 spanischen Wörter, Wendungen und Sätze, jetzt mit Angaben zu Grammatik und Wortformen für die kommenden Grammatik-Übungen. Beim Üben ändert sich dadurch noch nichts; der Lernstand bleibt erhalten (SG-59).
+- Alle 50 spanischen Grammatik-Einheiten sind da, jede mit einer kurzen Einführung (Regel, Tabelle, Beispiele) und 15 bis 20 Übungssätzen (SG-60).
+- Tippt man im Lückensatz eine andere Form des gesuchten Worts, z. B. „casas“ statt „casa“, zählt das als fast richtig mit dem Hinweis „Richtiges Wort, gesucht war aber die Form im Satz.“ Lückensätze zeigt die App künftig nur, wenn ihre Grammatik schon eingeführt ist; solange ein Wort auf Stufe 4 keinen passenden Satz hat, kommt stattdessen die Übung „Abrufen“ und zählt wie Stufe 4 (SG-62).
+- Verben enden in der Wortleiter bei Stufe 3 (Abrufen), außer das Lexikon hat für sie einen Lückensatz mit der Grundform. Verben, die schon auf Stufe 4 standen, bekommen wieder die Übung aus Stufe 3; ihr Lernstand bleibt erhalten. Konjugierte Formen übt die App in eigenen Grammatik-Übungen (SG-61).
+- Wortschatz Version 5: dieselben 299 spanischen Wörter, Wendungen und Sätze, jetzt mit Angaben zu Grammatik und Wortformen und mit den 50 Grammatik-Einheiten; der Lernstand bleibt erhalten (SG-59, SG-60, SG-87).
 
 ## 1.2 (Build 3) – 17.12.2026
 
