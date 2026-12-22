@@ -23,7 +23,30 @@ class UnitExercisesTest {
             ->
             FormCell("c$i", text, setOf("u"))
         }
-    private val exercises = UnitExercises(listOf(unit), mapOf("w" to entry), mapOf("w" to cells), setOf("w"), Random(1))
+    private val exercises =
+        UnitExercises(
+            listOf(unit),
+            mapOf("w" to entry),
+            mapOf("w" to cells),
+            setOf("w"),
+            Random(1),
+            SpanishLanguageModule,
+        )
+
+    @Test
+    fun `tiles preserve punctuation accents and repeated words`() {
+        assertEquals(listOf("¿cómo", "está", "Ana?"), SpanishLanguageModule.sentenceTiles("¿Cómo está Ana ?"))
+        val example =
+            sentence("Hoy no trabajo aquí.").copy(
+                wrongVariants = listOf("Hoy no no trabajo aquí."),
+                alternativeOrders = listOf("No trabajo aquí hoy."),
+            )
+        repeat(50) {
+            val puzzle = checkNotNull(example.puzzle(SpanishLanguageModule, true, Random(it)))
+            assertEquals(2, puzzle.tiles.count { tile -> tile == "no" })
+            assertEquals(listOf("no", "trabajo", "aquí.", "hoy"), puzzle.orders.last())
+        }
+    }
 
     private fun sentence(text: String) = UnitSentence(text, "Example", setOf("u"))
 
@@ -43,7 +66,14 @@ class UnitExercisesTest {
     fun `shared endings do not imply a gender or mix up singular and plural`() {
         val shared = listOf("joven", "jóvenes", "joven", "jóvenes").mapIndexed { i, text -> cells[i].copy(form = text) }
         val word = entry.copy(lemma = "joven")
-        val picker = UnitExercises(listOf(unit), mapOf("w" to word), mapOf("w" to shared), setOf("w"))
+        val picker =
+            UnitExercises(
+                listOf(unit),
+                mapOf("w" to word),
+                mapOf("w" to shared),
+                setOf("w"),
+                language = SpanishLanguageModule,
+            )
         val sentences = listOf(sentence("Mi madre es muy [[joven]]."))
         val item = picker.select(unit, setOf("u"), sentences, emptyList(), 2..2, false).single()
         assertEquals("madre es muy _____.", item.phrase)
@@ -54,7 +84,14 @@ class UnitExercisesTest {
     @Test
     fun `gap hints do not reveal any normalized accepted answer`() {
         val word = entry.copy(alternatives = listOf("colorado"))
-        val picker = UnitExercises(listOf(unit), mapOf("w" to word), mapOf("w" to cells), setOf("w"))
+        val picker =
+            UnitExercises(
+                listOf(unit),
+                mapOf("w" to word),
+                mapOf("w" to cells),
+                setOf("w"),
+                language = SpanishLanguageModule,
+            )
 
         fun hint(
             text: String,

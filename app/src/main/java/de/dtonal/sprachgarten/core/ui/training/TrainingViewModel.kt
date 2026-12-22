@@ -212,13 +212,10 @@ class TrainingViewModel
                 val all = lexicon.entriesByRank(language.locale.language)
                 val grammarUnits = lexicon.grammarUnits(language.locale.language)
                 val availability = speech.availability(language.locale)
-                // Sentence choice and puzzles follow in SG-65.
                 val session =
                     starter.start(
                         language.locale.language,
                         budgetMinutes,
-                        supportedLadders =
-                            UnitLadder.entries.toSet() - UnitLadder.SYNTAX,
                     )
                 val started =
                     Run(
@@ -268,6 +265,7 @@ class TrainingViewModel
                                 it.status != LearningStatus.IGNORED
                         }.map { it.entryId }
                         .toSet(),
+                    language = language,
                 ).also { current.materials = it }
             val stage = unlocked[unit.id]?.stage ?: 1
             val items =
@@ -350,7 +348,11 @@ class TrainingViewModel
                 viewModelScope.launch {
                     val choice = item.options.isNotEmpty()
                     val grade =
-                        if (choice) {
+                        if (item.puzzle != null) {
+                            unitGrader.gradePuzzle(item.puzzle.orders, input.split(' '))
+                        } else if (state.unit.ladder == UnitLadder.SYNTAX) {
+                            unitGrader.gradeSentenceChoice(item.form.expectedForm, input)
+                        } else if (choice) {
                             unitGrader.gradeFormChoice(item.form, input)
                         } else {
                             unitGrader.gradeTypedForm(item.form, input, current.answerLexicon)
@@ -362,7 +364,13 @@ class TrainingViewModel
                             unitId = state.unit.id,
                             ladder = state.unit.ladder,
                             exerciseStage = item.stage,
-                            exerciseKind = if (choice) ExerciseKind.CHOICE else ExerciseKind.TYPING,
+                            exerciseKind =
+                                when {
+                                    item.puzzle != null -> ExerciseKind.SENTENCE_PUZZLE
+                                    state.unit.ladder == UnitLadder.SYNTAX -> ExerciseKind.SENTENCE_CHOICE
+                                    choice -> ExerciseKind.CHOICE
+                                    else -> ExerciseKind.TYPING
+                                },
                             entryId = item.form.entry?.id,
                             sentenceSource = item.source,
                             sentenceIndex = item.index,

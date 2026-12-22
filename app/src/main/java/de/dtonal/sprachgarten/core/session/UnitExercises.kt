@@ -23,6 +23,7 @@ data class UnitExercise(
     val source: SentenceSource? = null,
     val index: Int? = null,
     val phrase: String? = null,
+    val puzzle: SentencePuzzle? = null,
     val hintEntries: List<LexiconEntry> = listOfNotNull(form.entry),
 ) {
     fun lemmaHint(language: LanguageModule): String? {
@@ -49,6 +50,7 @@ class UnitExercises(
     private val tables: Map<String, List<FormCell>>,
     private val known: Set<String>,
     private val random: Random = Random.Default,
+    private val language: LanguageModule,
 ) {
     private val used = mutableSetOf<String>()
     private val last = mutableMapOf<String, FormTask>()
@@ -79,23 +81,58 @@ class UnitExercises(
             own: Boolean = false,
         ) = visibility.isVisibleInUnit(ids, unit.id, own, check)
 
-        val forms =
-            tables.flatMap { (id, cells) ->
-                val entry = entries[id] ?: return@flatMap emptyList()
-                val visibleCells = cells.filter { unit.id in it.units && visible(it.units) }
-                if (agreement) {
-                    // A marker such as "joven" does not distinguish the two genders. Never guess one.
-                    visibleCells.groupBy { it.form }.map { (text, matching) ->
-                        FormTask(
-                            text,
-                            expectedCell = matching.singleOrNull()?.cell,
-                            entry = entry,
-                            wordCells = cells,
-                            agreement = true,
+        val syntax = unit.ladder == UnitLadder.SYNTAX
+
+        fun syntaxPool(stage: Int): List<UnitExercise> {
+            val material =
+                sentences.mapIndexedNotNull { i, sentence ->
+                    if (!visible(sentence.units, true)) return@mapIndexedNotNull null
+                    UnitExercise(
+                        stage,
+                        FormTask(sentence.plainText),
+                        sentence = sentence,
+                        source = SentenceSource.UNIT_SENTENCE,
+                        index = i,
+                    )
+                }
+            if (stage != 2) return material
+            return material +
+                entries.values.flatMap { entry ->
+                    entry.examples.mapIndexedNotNull { i, example ->
+                        if (unit.id !in example.units || !visible(example.units)) return@mapIndexedNotNull null
+                        UnitExercise(
+                            stage,
+                            FormTask(example.plainText, entry = entry),
+                            sentence = UnitSentence(example.text, example.translation, example.units),
+                            source = SentenceSource.ENTRY_EXAMPLE,
+                            index = i,
+                            hintEntries = emptyList(),
                         )
                     }
-                } else {
-                    visibleCells.map { FormTask(it.form, expectedCell = it.cell, entry = entry, wordCells = cells) }
+                }
+        }
+
+        val forms =
+            if (syntax) {
+                emptyList()
+            } else {
+                tables.flatMap { (id, cells) ->
+                    val entry = entries[id] ?: return@flatMap emptyList()
+                    val visibleCells = cells.filter { unit.id in it.units && visible(it.units) }
+                    if (agreement) {
+                        // A marker such as "joven" does not distinguish the two genders. Never guess one.
+                        visibleCells.groupBy { it.form }.map { (text, matching) ->
+                            FormTask(
+                                text,
+                                expectedCell = matching.singleOrNull()?.cell,
+                                entry = entry,
+                                wordCells = cells,
+                                agreement = true,
+                            )
+                        }
+                    } else {
+                        visibleCells.map { FormTask(it.form, expectedCell = it.cell, entry = entry, wordCells = cells) }
+                    }
                 }
             }
         val familiar = forms.filter { it.entry?.id in known }
@@ -159,6 +196,10 @@ class UnitExercises(
 
         fun pool(stage: Int): List<UnitExercise> =
             when {
+                syntax -> {
+                    syntaxPool(stage)
+                }
+
                 contrast -> {
                     own.filter { it.sentence?.contrastForm != null }
                 }
@@ -221,6 +262,19 @@ class UnitExercises(
                             (if (wrong) 4 else 0) + (if (it.form.entry != previous?.entry) 1 else 0) +
                                 (if (it.form.expectedCell != previous?.expectedCell) 1 else 0)
                         }.firstNotNullOfOrNull pick@{ candidate ->
+                            if (syntax) {
+                                val sentence = checkNotNull(candidate.sentence)
+                                if (shown == 1) {
+                                    val wrong = sentence.wrongVariants.distinct() - sentence.plainText
+                                    if (wrong.size < 2) return@pick null
+                                    return@pick candidate.copy(
+                                        stage = stage,
+                                        options = (wrong.take(2) + sentence.plainText).shuffled(random),
+                                    )
+                                }
+                                val puzzle = sentence.puzzle(language, shown == 3, random) ?: return@pick null
+                                return@pick candidate.copy(stage = stage, puzzle = puzzle)
+                            }
                             if (shown != 1) return@pick candidate.copy(stage = stage)
                             val choices = options(candidate, unlocked + unit.id) ?: return@pick null
                             candidate.copy(stage = stage, options = choices)

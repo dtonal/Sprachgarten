@@ -158,6 +158,52 @@ internal class TrainingViewModelTest {
 
     private val TrainingViewModel.grammar get() = state.value as TrainingUiState.Grammar
 
+    @Test
+    fun `syntax check offers three sentences then two puzzles and accepts an alternative order`() {
+        val unit = BASE_UNIT
+        onlyDue(2, Es.trabajar)
+        val sentences =
+            (1..5).map {
+                UnitSentence(
+                    "Hoy trabajo en casa $it.",
+                    "Beispiel",
+                    setOf(unit.id),
+                    wrongVariants = listOf("Hoy trabajo no en casa $it.", "Hoy en trabajo casa $it."),
+                    alternativeOrders = listOf("Trabajo en casa $it hoy."),
+                )
+            }
+        val lexicon =
+            FakeLexicon(
+                listOf(Es.trabajar),
+                units = listOf(unit),
+                sentences = mapOf(unit.id to sentences),
+                cards = mapOf(unit.id to UnitCard(unit.id, "Rule")),
+            )
+        val vm = viewModel(lexicon = lexicon)
+        vm.start(10)
+        vm.introduce(true)
+        val choice = checkNotNull(vm.grammar.item)
+        assertEquals(3, choice.options.distinct().size)
+        vm.choose(checkNotNull(choice.sentence).plainText)
+        vm.next()
+        val simple = checkNotNull(vm.grammar.item?.puzzle)
+        assertEquals(simple.size, simple.tiles.size)
+        assertTrue(simple.tiles !in simple.orders)
+        vm.submit(simple.orders.last().joinToString(" "))
+        vm.next()
+        val hard = checkNotNull(vm.grammar.item?.puzzle)
+        assertEquals(hard.size + 1, hard.tiles.size)
+        assertTrue("no" in hard.tiles)
+        vm.submit(hard.orders.first().joinToString(" "))
+        assertTrue(
+            unitProgress.stored.values
+                .single()
+                .isSettled,
+        )
+        vm.end()
+        vm.close()
+    }
+
     private fun startUnit(): TrainingViewModel {
         val unit = BASE_UNIT.copy(id = "es.forms", type = UnitType.FORM, ladder = UnitLadder.FORM)
         val word = Es.trabajar
