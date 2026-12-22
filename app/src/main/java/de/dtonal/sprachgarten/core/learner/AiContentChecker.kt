@@ -238,7 +238,7 @@ class AiContentChecker(
             CheckedGapSentence(
                 sentence =
                     draft.copy(
-                        otherForms = fittingOtherForms(draft.otherForms, formKey, contrastForm, targetEntries),
+                        otherForms = fittingOtherForms(draft.otherForms, formKey, contrastForm, targetEntries, unit),
                         contrastForm = contrastForm,
                         units = draft.units + recognized,
                     ),
@@ -250,15 +250,28 @@ class AiContentChecker(
 
     /**
      * I7.4: further fitting forms only from the same entry; others are dropped, the sentence stays.
-     * The contrast form is the wrong counterpart and never counts as correct.
+     * For a form or agreement unit only cells of that unit count (decision of the developer,
+     * doc-12 I7.7), so a form of another tense never passes as correct. The contrast form is the
+     * wrong counterpart and never counts as correct.
      */
     private fun fittingOtherForms(
         otherForms: List<String>,
         formKey: String,
         contrastForm: String?,
         targetEntries: Set<String>,
+        unit: GrammarUnit?,
     ): List<String> {
-        val sameEntry = targetEntries.flatMapTo(mutableSetOf()) { index.formsOf(it) }
+        val sameEntry =
+            if (unit != null && unit.ladder != UnitLadder.CONTRAST) {
+                targetEntries.flatMapTo(mutableSetOf()) { id ->
+                    index.formTables[id]
+                        .orEmpty()
+                        .filter { unit.id in it.units }
+                        .map { index.normalize(it.form) }
+                }
+            } else {
+                targetEntries.flatMapTo(mutableSetOf()) { index.formsOf(it) }
+            }
         val excluded = setOfNotNull(formKey, contrastForm?.let(index::normalize))
         return otherForms
             .filter { index.normalize(it).let { key -> key.isNotEmpty() && key !in excluded && key in sameEntry } }

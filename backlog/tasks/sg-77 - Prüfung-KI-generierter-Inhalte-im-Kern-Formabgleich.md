@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-21T19:17:37Z'
-updated_date: '2026-12-22T08:41:43Z'
+updated_date: '2026-12-22T08:47:08Z'
 labels:
   - ki
   - lernlogik
@@ -174,10 +174,12 @@ Belege:
 - K12: noch kein PR zum Branch.
 
 REVIEW-ERGEBNIS: BESTANDEN
+
+Nach Review 2 (BESTANDEN), Entscheidung des Entwicklers vom 22.12.2026: Bei Form- und Kongruenz-Einheiten zählen in otherForms nur Zellen desselben Worts, die zur Ziel-Einheit gehören (fittingOtherForms). Kontrast und Wortleiter bleiben bei jeder Form desselben Eintrags. Tests: 'for a unit only cells of that unit count as further fitting forms', angepasst 'further fitting forms are kept only if they are forms of the same entry' (jetzt Wortleiter) und AiRecheckTest (hablamos statt hablo). doc-12 I7.7 ergänzt. Prüfungen erneut grün; erneutes Review nötig, weil sich Code geändert hat.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-Die Prüfung KI-generierter Inhalte nach doc-12 I7 liegt als reine Fachlogik in core.learner. Schemaprüfung der Antworten für Lückensätze und Geschichten (JSON mit kotlinx-serialization), Zerlegung in Wörter über das Sprachmodul ohne Zahlen und Eigennamen, Formabgleich mit festen Wendungen, längster Form, mehreren Lesarten, bekannten Einträgen und freigeschalteten Einheiten, Ergänzung der Einheitenliste um eindeutig erkannte Zellen. Lückensätze werden streng geprüft, mit Zielform für Wortleiter und Einheiten, gefilterten weiteren Formen, Gegenform bei Kontrast und Dubletten. Geschichten brauchen 95 % bekannte Wörter, höchstens 3 unbekannte mit Glossar und genug Zielwörter. Die erneute Prüfung vor der Anzeige unterscheidet löschen (Lexikon geändert) und überspringen (Lernstand). Prüfwerte aus I13 in AiContentRules, Ablehnungsgründe in AiRejectReason; Umsetzungsdetails in doc-12 I7.7. Kontrast ser/estar mit zwei Wörtern fällt nach I7.4 noch durch; die Lockerung hat der Entwickler entschieden, sie folgt mit SG-78. Offen für den Entwickler: Einschränkung von otherForms bei Einheiten-Zielen.
+Die Prüfung KI-generierter Inhalte nach doc-12 I7 liegt als reine Fachlogik in core.learner. Schemaprüfung der Antworten für Lückensätze und Geschichten (JSON mit kotlinx-serialization), Zerlegung in Wörter über das Sprachmodul ohne Zahlen und Eigennamen, Formabgleich mit festen Wendungen, längster Form, mehreren Lesarten, bekannten Einträgen und freigeschalteten Einheiten, Ergänzung der Einheitenliste um eindeutig erkannte Zellen. Lückensätze werden streng geprüft, mit Zielform für Wortleiter und Einheiten, gefilterten weiteren Formen, Gegenform bei Kontrast und Dubletten. Geschichten brauchen 95 % bekannte Wörter, höchstens 3 unbekannte mit Glossar und genug Zielwörter. Die erneute Prüfung vor der Anzeige unterscheidet löschen (Lexikon geändert) und überspringen (Lernstand). Prüfwerte aus I13 in AiContentRules, Ablehnungsgründe in AiRejectReason; Umsetzungsdetails in doc-12 I7.7. Kontrast ser/estar mit zwei Wörtern fällt nach I7.4 noch durch; die Lockerung hat der Entwickler entschieden, sie folgt mit SG-78. Weitere passende Formen bei Form- und Kongruenz-Einheiten nur aus Zellen der Ziel-Einheit (Entscheidung des Entwicklers).
 <!-- SECTION:FINAL_SUMMARY:END -->

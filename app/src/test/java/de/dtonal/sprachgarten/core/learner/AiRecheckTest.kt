@@ -28,7 +28,7 @@ class AiRecheckTest {
             target = unitTarget(INDEF),
             text = "Ayer [[hablé]] con el sol.",
             translation = "Gestern habe ich mit der Sonne gesprochen.",
-            otherForms = listOf("hablo"),
+            otherForms = listOf("hablamos"),
             units = setOf(BASE, INDEF),
         )
 
@@ -48,12 +48,12 @@ class AiRecheckTest {
         val result = AiEs.checker().recheck(stored)
 
         assertEquals(SHOW, result.outcome)
-        assertEquals(listOf("hablé", "hablo"), result.sentence?.acceptedForms)
+        assertEquals(listOf("hablé", "hablamos"), result.sentence?.acceptedForms)
         assertEquals("indef.1sg", result.sentence?.cell)
 
         // A form the lexicon no longer has for the word is dropped, the sentence stays.
         val tables =
-            AiEs.tables + (AiEs.hablar.id to AiEs.tables.getValue(AiEs.hablar.id).filterNot { it.form == "hablo" })
+            AiEs.tables + (AiEs.hablar.id to AiEs.tables.getValue(AiEs.hablar.id).filterNot { it.form == "hablamos" })
         val fewer = AiEs.checker(index = index(tables = tables)).recheck(stored)
         assertEquals(SHOW, fewer.outcome)
         assertEquals(emptyList<String>(), fewer.sentence?.sentence?.otherForms)

@@ -225,15 +225,27 @@ class AiGapSentenceCheckTest {
     fun `further fitting forms are kept only if they are forms of the same entry`() {
         val checked =
             accepted(
+                entryTarget(AiEs.rojo.id),
+                gapSentence("Mi casa es [[roja]].", otherForms = listOf("rojo", "pequeña", "roja", "Rojo", "rosa")),
+            )
+
+        assertEquals(listOf("rojo"), checked.sentence.otherForms)
+        assertEquals(listOf("roja", "rojo"), checked.acceptedForms)
+    }
+
+    @Test
+    fun `for a unit only cells of that unit count as further fitting forms`() {
+        // decision of the developer, doc-12 I7.7: hablé (Indefinido) is no correct answer for the Präsens
+        val checked =
+            accepted(
                 unitTarget(AR),
                 gapSentence(
                     "Hoy [[hablo]] con el sol.",
-                    otherForms = listOf("hablé", "rojo", "hablo", "Hablé", "comí"),
+                    otherForms = listOf("hablé", "habla", "hablar", "rojo", "Habla"),
                 ),
             )
 
-        assertEquals(listOf("hablé"), checked.sentence.otherForms)
-        assertEquals(listOf("hablo", "hablé"), checked.acceptedForms)
+        assertEquals(listOf("habla"), checked.sentence.otherForms)
     }
 
     @Test
