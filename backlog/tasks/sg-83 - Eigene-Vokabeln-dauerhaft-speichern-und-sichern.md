@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-22T07:34:08Z'
-updated_date: '2026-12-22T08:11:08Z'
+updated_date: '2026-12-22T08:12:03Z'
 labels: []
 dependencies: []
 priority: medium
@@ -82,4 +82,35 @@ Hinweise:
 REVIEW-ERGEBNIS: BLOCKIERT
 
 Nach Review c166995: Korrekturen verlangen die gleiche normalisierte Grundform, Wortart und Hauptbedeutung. Andere Identitäten werden neu angelegt. Zellen je Wortart nach G15.1 geprüft. Dublettenprüfung beider Quellen lädt nur Vergleichsfelder und Hinweise. Regressionstests für Schloss, unpassende Formen und schmale Lexikonabfrage ergänzt. Erneut Gradle assembleDebug testDebugUnitTest (557 grün) spotlessCheck lint erfolgreich. Diff geprüft. E7 und E9 noch ausstehend.
+
+### Review SG-83 (Projektmanager, 2026-12-22)
+
+Geprüft: sg-83-private-vokabeln, Stand 39bc21b
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok – beide Commits seit 740735e gehören zu SG-83 |
+| K2 Akzeptanzkriterien erfüllt | blockiert – AC 1 und 2 belegt, AC 3 noch offen |
+| K3 Definition of Done | blockiert |
+| K4 Build, Tests, Stil | ok – assembleDebug, testDebugUnitTest (557), spotlessCheck und lint laut Prüfprotokoll erfolgreich |
+| K5 Tests für Fachlogik | ok – Regressionstests für Identität, Formzellen und Lexikonabfrage ergänzt |
+| K6 Architekturregeln | ok – getrennte Datenbanken und additive Migration |
+| K7 Konsistenz mit Konzept-Dokumenten | blockiert |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | blockiert |
+| K10 Folge-Tasks | ok – SG-84 und SG-85 genannt |
+| K11 Datenschutz, Secrets, Sicherheit | ok – keine vertraulichen Inhalte im Diff, Backup auf beide dauerhaften Datenbanken samt WAL beschränkt |
+| K12 PR-Beschreibung und Label | entfällt – kein PR, low-risk wegen CLAUDE.md und app/schemas ausgeschlossen |
+| K13 Code-Qualität und Korrektheit (nur lokal) | ok – `VocabularyRepository.save` schützt die Wortidentität und nutzt schmale Abfragen. `PersonalWord.validCell` prüft die Wortart. Beide bisherigen Blocker behoben |
+
+Blockierend:
+- K2: AC 3 bleibt wegen der ausstehenden Architektur-Dokumentation offen (Task-Notizen).
+- K3: DoD 5 steht noch aus. DoD 4 entfällt nachvollziehbar.
+- K7: doc-3 E7 nennt weiterhin zwei Datenbanken und E9 ausschließlich die Lerner-DB samt WAL. Die Ergänzungen gemäß E20 fehlen.
+- K9: SG-83 steht auf In Progress, die Final Summary fehlt.
+
+Hinweise:
+- keine
+
+REVIEW-ERGEBNIS: BLOCKIERT
 <!-- SECTION:NOTES:END -->
