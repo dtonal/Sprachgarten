@@ -1,9 +1,11 @@
 ---
 id: SG-74
 title: KI-Anbindung in der App umsetzen (core.ai, Key-Dialog, Fake)
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-21T18:20:54Z'
+updated_date: '2026-12-22T05:41:39Z'
 labels:
   - ki
 milestone: m-2
@@ -49,3 +51,16 @@ Welche Inhalte erzeugt werden und wie die App sie prüft, legt SG-41 fest; diese
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. core.ai: Schnittstelle AiClient (Anfrage mit Art, Anweisung, Text, optionalem JSON-Schema; Ergebnis Text mit Tokens und Dauer oder Fehlerart). Echte Implementierung ClaudeAiClient mit dem offiziellen Anthropic-Java-SDK (Sonnet 5.5, effort low, 30 s Zeitlimit, keine automatischen Neuversuche nach doc-12 I9). FakeAiClient mit festen Beispielinhalten nach doc-12 I6 und Fehlerfällen (kein Netz, Zeitüberschreitung, 401, 429, Serverfehler, ungültiges JSON), im Emulator über Test-Keys auswählbar.
+2. AiService in core.ai: prüft Key-Zustand und Tageslimit, ruft den Client, zählt jede Anfrage, setzt den Key bei 401 auf abgelehnt. Tageslimit 20 je Lerntag (AiRequestQuota, reine Logik mit Unit-Tests).
+3. Key-Ablage: AES-GCM-Schlüssel im Android Keystore, verschlüsselter Key in eigenen SharedPreferences, die die Backup-Regeln nicht aufnehmen (Test). Zustand gesetzt, fehlt, abgelehnt.
+4. Einstellungsbildschirm „KI“ vom Startbildschirm: Zustand, Anfragen heute, Key eingeben/einfügen (verdeckt), entfernen, Verbindung testen (für die erste echte Anfrage auf dem Gerät).
+5. di: Debug-Build bindet den Fake, Release-Build den echten Client. Internet-Berechtigung im Manifest.
+6. Tests: Unit-Tests für Quota, Service, Fake, Key-Ablage (Robolectric mit Ersatz-Cipher), ClaudeAiClient gegen MockWebServer; Instrumented-Test für den Keystore-Cipher. Emulator-Prüfung nur mit Fake.
+7. CLAUDE.md (Architekturregeln, Secrets: viertes Secret) und doc-3 E16 (Umsetzung) anpassen, CHANGELOG ergänzen.
+8. AC #5 (Workspace, Keys auf den Geräten, erste echte Anfrage) erledigt der Entwickler nach der Auslieferung.
+<!-- SECTION:PLAN:END -->
