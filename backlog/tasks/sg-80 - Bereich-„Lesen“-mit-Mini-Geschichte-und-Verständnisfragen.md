@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-21T19:18:16Z'
-updated_date: '2026-12-22T13:42:11Z'
+updated_date: '2026-12-22T13:43:58Z'
 labels:
   - ki
   - ui
@@ -183,6 +183,40 @@ REVIEW-ERGEBNIS: BESTANDEN
 - „Abbrechen“ beendet nur das Warten, die Anfrage läuft zu Ende und landet im Archiv: bestätigt. doc-12 I3.1 und I3.7 entsprechend angepasst.
 - Eigene Wörter im Bereich „Lesen“: SG-88 ist gemergt und deckt nur die Lückensätze ab; Folge-Task SG-89 auf main angelegt. Verweise in doc-12 I3.7 und im Code-Kommentar von `StoryService` zeigen jetzt auf SG-89 und doc-3 E20.
 - Branch auf main mit SG-88 und SG-89 rebased (Konflikt nur in CHANGELOG.md). `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint` danach grün.
+
+### Review SG-80 (Projektmanager, 2026-12-22)
+
+Geprüft: Branch sg-80-lesen, Stand ebf41cf (PR #85, dort noch Stand ea8fe70)
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok (Hinweis) |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok (Hinweis) |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | Hinweis |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis |
+
+Blockierend:
+keine
+
+Hinweise:
+- K7/K13 (Zusammenführung mit SG-88, geprüft, stimmig): Der Branch enthält nach dem Rebase nur die eigenen vier Commits auf Basis 507447f (Backlog: SG-89 anlegen). In `GapSentenceGenerator.kt` ändert der Branch gegenüber main nur die Auslagerung von `unlockedUnitInputs` (Z. 321, 399-408); die SG-88-Logik (personal.db über `TrainingVocabulary`, `knownPersonal`, Formtabellen eigener Wörter, Z. 228-296) ist unverändert, `GapSentenceGeneratorTest` aus SG-88 steht nicht im Diff und läuft grün. `StoryService.snapshot` filtert den Lernstand auf Lexikon-Einträge (`StoryService.kt` Z. 322-323), damit gehen keine eigenen Wörter in Freischaltung, Zielwörter oder Anfrage. Das deckt sich mit doc-12 I5 (aus SG-88: „Geschichten erhalten keine eigenen Wörter aus der privaten Datenbank“), doc-3 E20 (SG-86: „Für Geschichten gilt diese Ausnahme nicht“) und doc-12 I3.7 mit Verweis auf SG-89. SG-88 hat die Lerner-DB nicht geändert (`LearnerDatabase.kt` nicht in `git diff b554048 HEAD`), Version 7 und `Migration6To7` bleiben gültig. CHANGELOG: SG-80-Eintrag steht neu oben unter „Noch nicht ausgeliefert“, der SG-88-Eintrag zu eigenen Wörtern in Lückensätzen ist erhalten.
+- K2/K7/K10 (früherer Entscheidungsbedarf, erledigt): „Abbrechen“ beendet nur das Warten, vom Entwickler bestätigt und in doc-12 I3.1 Punkt 2 und I3.7 nachgezogen. Eigene Wörter in „Lesen“: Folge-Task SG-89 liegt auf main (Teil der Basis 507447f), hängt von SG-80 ab und hält fest, dass die Übermittlung an den Anbieter eine Entscheidung mit Anpassung von E20 und I5 braucht.
+- K4: Eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` auf ebf41cf: BUILD SUCCESSFUL (68 Aufgaben, 67 up-to-date aus dem Lauf der Sitzung auf demselben Stand). Neue Lint-Warnung PluralsCandidate für `reading_locked_words`, in den Notizen begründet. `gh pr checks 85` zeigt nur GitGuardian (pass) für den alten PR-Stand; CI und Claude-Review laufen erst nach dem Push von ebf41cf.
+- K12: PR #85 steht auf ea8fe70, der lokale Branch ist davon abgewichen (Rebase, 8 und 3 Commits), also noch nicht gepusht. Die PR-Beschreibung nennt unter „Hinweise für das Review“ beide Entscheidungen noch als offen („SG-88 erweitern oder eigener Folge-Task“); nach dem Push auf den bestätigten Stand und SG-89 anpassen. Kein Label `low-risk`, zu Recht (CLAUDE.md, Lerner-DB-Migration).
+- K9 (Information): Die erste Umsetzungsnotiz sagt noch „Eigene Wörter zählen für Freischaltung und Zielwörter noch nicht, wie bei den Lückensätzen (SG-88)“; seit SG-88 zählen sie bei Lückensätzen. Die letzte Notiz stellt das richtig, die alte Zeile ist nur historisch.
+- K13 (offen gelassen, ohne Entscheidungsbedarf, unverändert seit b554048): `insert`/`trim` im Archiv ohne Transaktion (`RoomStoryArchiveRepository.add`), `FormIndex`-Aufbau und Prüfung im `viewModelScope` auf dem Main-Thread (`StoryService.words`, `newStory`), kleines Zeitfenster bei zwei fast gleichzeitigen `show()`-Aufrufen in `ReadingViewModel`.
+- K6/UI (Information): Der Sprachhinweis in „Lesen“ nutzt `SpeechHint` mit dem Trainingstext; in den Notizen benannt.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
