@@ -74,7 +74,7 @@ data class GapCandidate(
  */
 class GapSentenceCandidates(
     private val rules: AiGenerationRules = AiGenerationRules.DEFAULT,
-    private val ladder: LadderRules = LadderRules(),
+    private val ladder: LadderRules = LadderRules.DEFAULT,
     private val dayStartHour: Int = SessionRules().dayStartHour,
 ) {
     /**

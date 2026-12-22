@@ -6,6 +6,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import de.dtonal.sprachgarten.core.audio.SoundSetting
 import de.dtonal.sprachgarten.core.audio.SpeechAvailability
 import de.dtonal.sprachgarten.core.audio.SpeechOutput
+import de.dtonal.sprachgarten.core.data.content.AiContentTrigger
+import de.dtonal.sprachgarten.core.data.learner.AiRequestOccasion
 import de.dtonal.sprachgarten.core.session.LearningProgress
 import de.dtonal.sprachgarten.core.session.ProgressOverview
 import de.dtonal.sprachgarten.core.session.SessionRules
@@ -55,6 +57,7 @@ class StartViewModel
         private val soundSetting: SoundSetting,
         rules: SessionRules,
         languageModules: LanguageModules,
+        aiContent: AiContentTrigger,
     ) : ViewModel() {
         private val language: LanguageModule = languageModules[LearningLanguage.TAG]
 
@@ -73,6 +76,8 @@ class StartViewModel
         init {
             refreshProgress()
             checkSpeech()
+            // Gap sentences for the next sessions, in the background (doc-12 I4.1).
+            aiContent.onOccasion(LearningLanguage.TAG, AiRequestOccasion.APP_START)
             // Also switched during a session, so the start screen follows the setting.
             viewModelScope.launch {
                 soundSetting.soundOff.collect { off -> mutableState.update { it.copy(soundOff = off) } }

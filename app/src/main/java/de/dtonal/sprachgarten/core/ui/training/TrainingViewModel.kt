@@ -7,6 +7,8 @@ import de.dtonal.sprachgarten.core.audio.SoundSetting
 import de.dtonal.sprachgarten.core.audio.SpeechAvailability
 import de.dtonal.sprachgarten.core.audio.SpeechError
 import de.dtonal.sprachgarten.core.audio.SpeechOutput
+import de.dtonal.sprachgarten.core.data.content.AiContentTrigger
+import de.dtonal.sprachgarten.core.data.learner.AiRequestOccasion
 import de.dtonal.sprachgarten.core.data.learner.AnswerLogRepository
 import de.dtonal.sprachgarten.core.data.learner.LearningProgressRepository
 import de.dtonal.sprachgarten.core.data.learner.UnitProgressRepository
@@ -163,6 +165,7 @@ class TrainingViewModel
         private val rules: SessionRules,
         private val clock: Clock,
         languageModules: LanguageModules,
+        private val aiContent: AiContentTrigger,
     ) : ViewModel() {
         private val language: LanguageModule = languageModules[LearningLanguage.TAG]
 
@@ -651,6 +654,8 @@ class TrainingViewModel
             run = null
             speech.stop()
             starter.finish(current.session, reason, current.tracker.activeMillis(clock.instant()))
+            // Gap sentences for the next sessions, in the background (doc-12 I4.1).
+            aiContent.onOccasion(LearningLanguage.TAG, AiRequestOccasion.SESSION_END)
             val summary = current.summary.summary()
             val endReason = checkNotNull(current.session.endReason)
             // Ended early without an answer, there is nothing to sum up (S6).

@@ -2,6 +2,7 @@ package de.dtonal.sprachgarten.core.ui.start
 
 import de.dtonal.sprachgarten.core.audio.SoundSetting
 import de.dtonal.sprachgarten.core.audio.SpeechAvailability
+import de.dtonal.sprachgarten.core.data.learner.AiRequestOccasion
 import de.dtonal.sprachgarten.core.model.EntryProgress
 import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.session.FakeLexicon
@@ -43,6 +44,16 @@ internal class StartViewModelTest {
 
     @After
     fun resetMain() = Dispatchers.resetMain()
+
+    private val occasions = mutableListOf<Pair<String, AiRequestOccasion>>()
+
+    @Test
+    fun `opening the app starts the background generation of gap sentences`() =
+        runTest {
+            viewModel()
+
+            assertEquals(listOf("es-ES" to AiRequestOccasion.APP_START), occasions)
+        }
 
     @Test
     fun `offers the session budgets and starts with 10 minutes`() =
@@ -159,6 +170,7 @@ internal class StartViewModelTest {
             soundSetting = soundSetting,
             rules = rules,
             languageModules = LanguageModules(setOf(SpanishLanguageModule)),
+            aiContent = { tag, occasion -> occasions += tag to occasion },
         )
 
     private fun store(
