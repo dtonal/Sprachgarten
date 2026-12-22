@@ -2,6 +2,7 @@ package de.dtonal.sprachgarten.core.data.lexicon
 
 import com.lemonappdev.konsist.api.Konsist
 import de.dtonal.sprachgarten.core.data.learner.LearnerDatabase
+import de.dtonal.sprachgarten.core.data.personal.PersonalDatabase
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -61,25 +62,37 @@ internal class LexiconDatabaseRulesTest {
     }
 
     @Test
-    fun `auto backup includes the learner database and nothing of the lexicon`() {
-        listOf("data_extraction_rules.xml", "backup_rules.xml").forEach { name ->
-            val paths = includedPaths(File("src/main/res/xml/$name"))
-
-            assertTrue("$name does not back up the learner database", LearnerDatabase.FILE_NAME in paths)
-            assertTrue(
-                "$name backs up more than the learner database: $paths",
-                paths.all { it == LearnerDatabase.FILE_NAME || it.startsWith("${LearnerDatabase.FILE_NAME}-") },
+    fun `each backup mode includes exactly the two durable databases and their WAL files`() {
+        val expected = listOf(LearnerDatabase.FILE_NAME, PersonalDatabase.FILE_NAME).flatMap { listOf(it, "$it-wal") }
+        val modes =
+            mapOf(
+                "data_extraction_rules.xml" to listOf("cloud-backup", "device-transfer"),
+                "backup_rules.xml" to listOf("full-backup-content"),
             )
-            assertTrue("$name mentions the lexicon", paths.none { it.startsWith(LexiconDatabase.FILE_NAME) })
+        modes.forEach { (name, sections) ->
+            val document =
+                DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(
+                    File("src/main/res/xml/$name"),
+                )
+            assertEquals(0, document.getElementsByTagName("exclude").length)
+            assertEquals(expected.size * sections.size, document.getElementsByTagName("include").length)
+            sections.forEach { section ->
+                val includes =
+                    (
+                        document
+                            .getElementsByTagName(
+                                section,
+                            ).item(0) as Element
+                    ).getElementsByTagName("include")
+                val paths =
+                    (0 until includes.length).map {
+                        val rule = includes.item(it) as Element
+                        assertEquals("database", rule.getAttribute("domain"))
+                        rule.getAttribute("path")
+                    }
+                assertEquals(section, expected.sorted(), paths.sorted())
+            }
         }
-    }
-
-    /** Paths of all include rules; the rules only include, so everything else is not backed up. */
-    private fun includedPaths(file: File): List<String> {
-        val document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file)
-        val includes = document.getElementsByTagName("include")
-        assertEquals("$file must not use exclude rules", 0, document.getElementsByTagName("exclude").length)
-        return (0 until includes.length).map { (includes.item(it) as Element).getAttribute("path") }
     }
 
     private companion object {

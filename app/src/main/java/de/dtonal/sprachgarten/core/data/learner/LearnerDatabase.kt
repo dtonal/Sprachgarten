@@ -20,6 +20,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  */
 @Database(
     entities = [
+        Reservation::class,
         EntryProgressEntity::class,
         UnitProgressEntity::class,
         SessionEntity::class,
@@ -31,6 +32,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 )
 @TypeConverters(LearnerConverters::class)
 internal abstract class LearnerDatabase : RoomDatabase() {
+    abstract fun reservations(): ReservationDao
+
     abstract fun entryProgressDao(): EntryProgressDao
 
     abstract fun unitProgressDao(): UnitProgressDao
@@ -42,13 +45,13 @@ internal abstract class LearnerDatabase : RoomDatabase() {
     abstract fun newWordDosageDao(): NewWordDosageDao
 
     companion object {
-        const val VERSION = 4
+        const val VERSION = 5
 
         /** File name in the app's database folder; the backup rules refer to it. */
         const val FILE_NAME = "learner.db"
 
         /** All migrations, one from each older version to the next. Never remove one. */
-        val MIGRATIONS: List<Migration> = listOf(Migration1To2, Migration2To3, Migration3To4)
+        val MIGRATIONS: List<Migration> = listOf(Migration1To2, Migration2To3, Migration3To4, Migration4To5)
 
         /** Opens the learner database file. No destructive fallback (doc-3 E7). */
         fun open(context: Context): LearnerDatabase =
@@ -98,5 +101,14 @@ internal object Migration3To4 : Migration(3, 4) {
         listOf("new_units", "unit_checks", "passed_unit_checks").forEach {
             db.execSQL("ALTER TABLE session ADD COLUMN `$it` INTEGER NOT NULL DEFAULT 0")
         }
+    }
+}
+
+internal object Migration4To5 : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE reservation (entryId TEXT NOT NULL, position INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL)",
+        )
+        db.execSQL("CREATE UNIQUE INDEX index_reservation_entryId ON reservation (entryId)")
     }
 }
