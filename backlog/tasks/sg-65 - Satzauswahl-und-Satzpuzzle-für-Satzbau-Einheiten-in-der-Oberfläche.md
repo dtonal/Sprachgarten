@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@codex'
 created_date: '2026-12-18T07:04:43Z'
-updated_date: '2026-12-22T06:12:05Z'
+updated_date: '2026-12-22T06:13:03Z'
 labels:
   - lernlogik
   - ui
@@ -87,6 +87,40 @@ Hinweise:
 REVIEW-ERGEBNIS: BLOCKIERT
 
 K7 und K13 nachgebessert. Die Auswahl der Satzbauübungen priorisiert nur zuletzt falsche Antworten und mischt bei Gleichstand beide Satzquellen zufällig. Regressionstest mit 32 festen Seeds. Erneut grün sind Build, 498 JVM-Tests, Spotless und Lint (build/review2.log). Die Änderung betrifft ausschließlich die Gewichtung vor der Anzeige.
+
+### Review SG-65 (Projektmanager, 2026-12-22)
+
+Geprüft: sg-65-satzbau, Stand 0957b88
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | entfällt |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | ok |
+
+Blockierend:
+
+keine
+
+Hinweise:
+
+- K2, K3: Satzauswahl und beide Puzzle-Stufen sind umgesetzt. Acht lokale Screenshots unter `captures/sg-65` belegen den vollständigen Check mit echtem Lexikon. `CHANGELOG.md` ist ergänzt.
+- K4: `build/review2.log` belegt den erfolgreichen erneuten Lauf von `assembleDebug`, `testDebugUnitTest`, `spotlessCheck` und `lint`. 498 JVM-Tests erfolgreich, Lint ohne Fehler mit zwölf Warnungen.
+- K5, K7, K13: Der vorherige Blocker ist behoben. `UnitExercises.kt:262` priorisiert bei Satzbau ausschließlich die Fehlerhistorie. Die vorherige Mischung bleibt bei Gleichstand erhalten. Der neue Regressionstest in `UnitExercisesTest.kt:53–73` prüft mit 32 festen Seeds, dass beide Satzquellen tatsächlich zum Zug kommen. Die Prüfung der alternativen Reihenfolgen, wiederholten Wörter und Fehlerkategorien bleibt abgedeckt.
+- K11: Der vollständige Diff enthält keine privaten Daten, Secrets, Screenshots oder privaten Lexikondateien.
+- K12: Noch kein PR. `CHANGELOG.md` liegt außerhalb der für `low-risk` zugelassenen Pfade.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
