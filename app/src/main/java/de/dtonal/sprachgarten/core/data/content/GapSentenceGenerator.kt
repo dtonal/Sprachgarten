@@ -17,6 +17,7 @@ import de.dtonal.sprachgarten.core.data.learner.AiRequestRecord
 import de.dtonal.sprachgarten.core.data.learner.LearningProgressRepository
 import de.dtonal.sprachgarten.core.data.learner.UnitProgressRepository
 import de.dtonal.sprachgarten.core.data.lexicon.LexiconRepository
+import de.dtonal.sprachgarten.core.data.personal.TrainingVocabulary
 import de.dtonal.sprachgarten.core.learner.AiContentChecker
 import de.dtonal.sprachgarten.core.learner.AiContentRules
 import de.dtonal.sprachgarten.core.learner.AiLearnerState
@@ -28,6 +29,7 @@ import de.dtonal.sprachgarten.core.learner.ExerciseRules
 import de.dtonal.sprachgarten.core.learner.FormIndex
 import de.dtonal.sprachgarten.core.learner.GapSentencesCheck
 import de.dtonal.sprachgarten.core.learner.SentenceVisibility
+import de.dtonal.sprachgarten.core.learner.trainingEntry
 import de.dtonal.sprachgarten.core.model.FormCell
 import de.dtonal.sprachgarten.core.model.GrammarUnit
 import de.dtonal.sprachgarten.core.model.LexiconEntry
@@ -82,6 +84,7 @@ class GapSentenceGenerator
         private val ai: AiService,
         private val prompts: AiPrompts,
         private val lexicon: LexiconRepository,
+        private val vocabulary: TrainingVocabulary,
         private val entryProgress: LearningProgressRepository,
         private val unitProgress: UnitProgressRepository,
         private val pool: SentencePoolRepository,
@@ -220,14 +223,30 @@ class GapSentenceGenerator
             languageTag: String,
         ): Plan? {
             val language = languageTag.substringBefore('-')
-            val entries = lexicon.entriesByRank(language)
-            val byId = entries.associateBy { it.id }
+            val bundled = lexicon.entriesByRank(language)
+            val bundledIds = bundled.mapTo(mutableSetOf()) { it.id }
+            val personal = if (language == "es") vocabulary.load().personal else emptyMap()
             val catalog = lexicon.grammarUnits(language)
             val units = catalog.associateBy { it.id }
-            val progress = entryProgress.allProgress().filter { it.entryId in byId }
+            val progress = entryProgress.allProgress().filter { it.entryId in bundledIds || it.entryId in personal }
             val unitStates = unitProgress.allProgress().filter { it.unitId in units }
             val learner = AiLearnerState.of(progress, unitStates, sessionRules.unitKnownWordMinStage)
             val visibility = SentenceVisibility(catalog, learner.unlockedUnits)
+            val knownPersonal = personal.filterKeys { it in learner.knownEntries }
+            // Only bundled forms may qualify a personal example for stage four (doc-4 R2).
+            val bundledForms =
+                if (knownPersonal.values.any { it.examples.isNotEmpty() }) {
+                    lexicon.formTables(bundledIds)
+                } else {
+                    null
+                }
+            val exampleIndex = bundledForms?.let { FormIndex(bundled, it, module) }
+            val entries =
+                bundled +
+                    knownPersonal.map { (id, word) ->
+                        word.trainingEntry(id, exampleIndex, catalog, learner.knownEntries)
+                    }
+            val byId = entries.associateBy { it.id }
             val poolCounts = pool.counts(language)
             val unitSentences = mutableMapOf<String, List<UnitSentence>>()
             for (state in unitStates) unitSentences[state.unitId] = lexicon.unitSentences(state.unitId)
@@ -252,7 +271,7 @@ class GapSentenceGenerator
             val candidates =
                 GapSentenceCandidates(rules, dayStartHour = sessionRules.dayStartHour).select(
                     entries =
-                        progress.map {
+                        progress.filter { it.entryId in byId }.map {
                             EntryCandidate(
                                 it,
                                 exerciseRules.finalStage(byId.getValue(it.entryId), module),
@@ -272,7 +291,8 @@ class GapSentenceGenerator
                 targets.keys.associateWith { target ->
                     lexiconSentences(target) + pooled[target].orEmpty().map { it.sentence.text }
                 }
-            val formTables = lexicon.formTables(byId.keys)
+            val formTables =
+                (bundledForms ?: lexicon.formTables(bundledIds)) + knownPersonal.mapValues { it.value.forms }
             val index = FormIndex(entries, formTables, module)
             val knownByRank = entries.filter { it.id in learner.knownEntries }
             val inputs =

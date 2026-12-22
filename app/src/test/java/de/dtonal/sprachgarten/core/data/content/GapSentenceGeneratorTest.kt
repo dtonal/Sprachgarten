@@ -17,6 +17,8 @@ import de.dtonal.sprachgarten.core.data.learner.AiRequestLogRepository
 import de.dtonal.sprachgarten.core.data.learner.AiRequestOccasion
 import de.dtonal.sprachgarten.core.data.learner.AiRequestOutcome
 import de.dtonal.sprachgarten.core.data.learner.AiRequestRecord
+import de.dtonal.sprachgarten.core.data.personal.TrainingVocabulary
+import de.dtonal.sprachgarten.core.data.personal.TrainingWords
 import de.dtonal.sprachgarten.core.learner.AiEs
 import de.dtonal.sprachgarten.core.learner.AiRejectReason
 import de.dtonal.sprachgarten.core.learner.AiTarget
@@ -30,7 +32,10 @@ import de.dtonal.sprachgarten.core.learner.gapItem
 import de.dtonal.sprachgarten.core.learner.gapSentence
 import de.dtonal.sprachgarten.core.model.EntryProgress
 import de.dtonal.sprachgarten.core.model.ExampleSentence
+import de.dtonal.sprachgarten.core.model.FormCell
 import de.dtonal.sprachgarten.core.model.LearningStatus
+import de.dtonal.sprachgarten.core.model.PartOfSpeech
+import de.dtonal.sprachgarten.core.model.PersonalWord
 import de.dtonal.sprachgarten.core.model.UnitCard
 import de.dtonal.sprachgarten.core.model.UnitProgress
 import de.dtonal.sprachgarten.core.model.UnitSentence
@@ -86,6 +91,7 @@ class GapSentenceGeneratorTest {
                         },
                 ),
         )
+    private val personal = mutableMapOf<String, PersonalWord>()
     private val progress = FakeProgress()
     private val units = FakeUnitProgress()
     private val pool = InMemoryPool()
@@ -121,6 +127,7 @@ class GapSentenceGeneratorTest {
                 ),
             prompts = AiPrompts { path -> File("src/main/assets/$path").takeIf { it.isFile }?.readText() },
             lexicon = lexicon,
+            vocabulary = TrainingVocabulary { TrainingWords(personal) },
             entryProgress = progress,
             unitProgress = units,
             pool = pool,
@@ -133,6 +140,60 @@ class GapSentenceGeneratorTest {
 
     private suspend fun generate(occasion: AiRequestOccasion = AiRequestOccasion.SESSION_END) =
         generator().generate("es-ES", occasion)
+
+    @Test
+    fun `personal target and known inflected context pass while unscheduled words stay private`() =
+        runTest {
+            val target = AiTarget(AiTargetKind.ENTRY, "personal:es:uno")
+            personal[target.id] =
+                PersonalWord(
+                    "verde",
+                    PartOfSpeech.ADJECTIVE,
+                    listOf("grün"),
+                    examples =
+                        listOf(
+                            ExampleSentence("La casa es [[verde]].", "Das Haus ist grün.", units = setOf(AiEs.BASE)),
+                        ),
+                )
+            personal["personal:es:dos"] =
+                PersonalWord(
+                    "bonito",
+                    PartOfSpeech.ADJECTIVE,
+                    listOf("hübsch"),
+                    forms = listOf(FormCell("f.sg", "bonita", setOf(AiEs.BASE))),
+                )
+            personal["personal:es:tres"] = PersonalWord("azul", PartOfSpeech.ADJECTIVE, listOf("blau"))
+            progress.stored[target.id] = EntryProgress(target.id, 3, LearningStatus.IN_TRAINING, FsrsCard.new(now))
+            progress.stored["personal:es:dos"] =
+                EntryProgress("personal:es:dos", 1, LearningStatus.IN_TRAINING, FsrsCard.new(now))
+            answer =
+                gapAnswer(
+                    gapItem(target, gapSentence("Mi casa es [[verde]].")),
+                    gapItem(casa, gapSentence("Mi [[casa]] es bonita."), gapSentence("Mi [[casa]] es azul.")),
+                )
+
+            assertEquals(GapGenerationResult.DONE, generate())
+            val input = Json.parseToJsonElement(client.requests.single().input).jsonObject
+            val words = input.getValue("knownWords").jsonArray.map { it.jsonPrimitive.content }
+            assertTrue("verde" in words && "bonito" in words && "azul" !in words)
+            val targets = input.getValue("targets").jsonArray.map { it.jsonObject }
+            val own = targets.single { it.getValue("id").jsonPrimitive.content == target.id }
+            assertEquals(
+                "La casa es [[verde]].",
+                own
+                    .getValue("existingSentences")
+                    .jsonArray
+                    .single()
+                    .jsonPrimitive.content,
+            )
+            assertEquals(setOf(target, casa), pool.stored.map { it.sentence.target }.toSet())
+            val rejection =
+                log.records
+                    .single()
+                    .rejections
+                    .single()
+            assertEquals(AiRejectionRecord(AiRejectReason.UNKNOWN_WORD, casa, "Mi [[casa]] es azul."), rejection)
+        }
 
     private fun logged(
         requestedAt: Instant,
@@ -206,6 +267,7 @@ class GapSentenceGeneratorTest {
                         ),
                     prompts = AiPrompts { path -> File("src/main/assets/$path").takeIf { it.isFile }?.readText() },
                     lexicon = lexicon,
+                    vocabulary = TrainingVocabulary { TrainingWords(personal) },
                     entryProgress = progress,
                     unitProgress = units,
                     pool = pool,
