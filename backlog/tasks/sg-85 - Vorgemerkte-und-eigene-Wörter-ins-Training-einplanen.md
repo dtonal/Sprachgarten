@@ -1,9 +1,11 @@
 ---
 id: SG-85
 title: Vorgemerkte und eigene Wörter ins Training einplanen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@codex'
 created_date: '2026-12-22T07:34:22Z'
+updated_date: '2026-12-22T11:55:50Z'
 labels: []
 dependencies:
   - SG-83
@@ -35,3 +37,9 @@ Wortauswahl und Übungen nach doc-8 S4 und doc-4 R2 für persönliche Einträge 
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. SessionStarter und SessionPlanner um priorisierte Vormerkungen, eigene Einträge und Dublettenschutz erweitern. 2. Vormerkung mit erster Antwort atomar entfernen, Übungen und Satzfreigabe nach R2 prüfen. 3. Auswahl, Abbruch, Überlast, Bewertung und Wiederholung testen, Changelog ergänzen. 4. Gradle-Prüfungen, Offline-Test im Emulator, Review und PR.
+<!-- SECTION:PLAN:END -->
