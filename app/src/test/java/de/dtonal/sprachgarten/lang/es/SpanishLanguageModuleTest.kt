@@ -4,7 +4,9 @@ import de.dtonal.sprachgarten.core.model.Gender
 import de.dtonal.sprachgarten.core.model.PartOfSpeech
 import de.dtonal.sprachgarten.lang.api.ArticleSplit
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Locale
 
@@ -138,5 +140,15 @@ class SpanishLanguageModuleTest {
     fun `has no language-specific normalization`() {
         assertEquals("hablar", module.normalizeAnswer("hablar", PartOfSpeech.VERB))
         assertEquals("a ver", module.normalizeAnswer("a ver", null))
+    }
+
+    @Test
+    fun `knows the strict units of the lexicon check`() {
+        listOf("es.verb.ser", "es.praes.ar", "es.indef.regular", "es.det.possessiv", "es.satz.aussage").forEach {
+            assertTrue(it, module.isStrictUnit(it))
+        }
+        listOf("es.adj.kongruenz", "es.verb.gustar", "es.pron.direkt", "es.satz.relativ").forEach {
+            assertFalse(it, module.isStrictUnit(it))
+        }
     }
 }

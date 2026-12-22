@@ -1,0 +1,169 @@
+package de.dtonal.sprachgarten.core.ai
+
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+
+/** Reads a text file the app ships as an asset, e.g. `ai/v1/gap-sentences.md`. */
+fun interface AiAssets {
+    /** The file at [path] below the asset folder, or null if there is none. */
+    fun read(path: String): String?
+}
+
+/**
+ * A target of a gap sentence request with the data doc-12 I5 allows to send. Only Spanish (or the
+ * language learned) and German from lexicon and catalog; no stages, FSRS data or answers.
+ */
+sealed interface GapTargetInput {
+    val id: String
+
+    /** Sentences the target has already, from lexicon and sentence pool, so none is repeated. */
+    val existingSentences: List<String>
+
+    /** A lexicon entry: id, lemma, part of speech, gender and German main meaning. */
+    data class Entry(
+        override val id: String,
+        val lemma: String,
+        val partOfSpeech: String?,
+        val genders: List<String>,
+        val meaning: String,
+        override val existingSentences: List<String> = emptyList(),
+    ) : GapTargetInput
+
+    /**
+     * A grammar unit: id, name, short rule of its card and the forms of known words in its cells.
+     *
+     * @property contrast the unit is on the contrast ladder and its sentences need a contrast form
+     * @property forms per known word its lemma and its forms in the cells of the unit; for a contrast
+     *   unit the forms of the words it contrasts
+     */
+    data class Unit(
+        override val id: String,
+        val name: String,
+        val rule: String?,
+        val contrast: Boolean,
+        val forms: List<WordForms>,
+        override val existingSentences: List<String> = emptyList(),
+    ) : GapTargetInput
+}
+
+/** Forms of one known word, by lemma. */
+data class WordForms(
+    val lemma: String,
+    val forms: List<String>,
+)
+
+/** An unlocked unit; [rule] only for units of the class "Hinweis" (doc-12 I5, doc-11 G12.2). */
+data class UnlockedUnitInput(
+    val id: String,
+    val name: String,
+    val rule: String? = null,
+)
+
+/**
+ * Everything one gap sentence request sends (doc-12 I5).
+ *
+ * @property languageTag BCP 47 tag of the language learned, e.g. `es-ES`
+ * @property knownWords lemmas of known entries, at most `aiMaxVocabularyWords`, the targets included
+ */
+data class GapSentenceInput(
+    val languageTag: String,
+    val sentencesPerTarget: Int,
+    val targets: List<GapTargetInput>,
+    val knownWords: List<String>,
+    val unlockedUnits: List<UnlockedUnitInput>,
+)
+
+/**
+ * The working instructions and the answer schema for AI content (doc-12 I5, I6), versioned as assets
+ * under `ai/v<aiPromptVersion>/`. The instructions are language independent; the notes of a language
+ * come from `gap-sentences.<language>.md` next to them, so the core knows no language (doc-2
+ * section 7). Raise [PROMPT_VERSION] with every change of the texts and put them in a new folder,
+ * so the request log (doc-12 I11.3) tells the versions apart.
+ */
+class AiPrompts(
+    private val assets: AiAssets,
+) {
+    /** Builds the request for gap sentences; fails if an asset of this version is missing. */
+    fun gapSentences(input: GapSentenceInput): AiRequest {
+        val language = input.languageTag.substringBefore('-')
+        val instructions =
+            listOfNotNull(require("gap-sentences.md"), assets.read(path("gap-sentences.$language.md")))
+                .joinToString("\n\n") { it.trim() }
+        return AiRequest(
+            kind = AiRequestKind.GAP_SENTENCES,
+            instructions = instructions,
+            input = inputJson(input).toString(),
+            jsonSchema = require("gap-sentences.schema.json"),
+        )
+    }
+
+    private fun require(name: String): String =
+        checkNotNull(assets.read(path(name))) { "Missing asset ${path(name)} of prompt version $PROMPT_VERSION." }
+
+    private fun path(name: String) = "ai/v$PROMPT_VERSION/$name"
+
+    private fun inputJson(input: GapSentenceInput): JsonObject =
+        buildJsonObject {
+            put("language", input.languageTag)
+            put("sentencesPerTarget", input.sentencesPerTarget)
+            put("targets", JsonArray(input.targets.map(::targetJson)))
+            put("knownWords", strings(input.knownWords))
+            put(
+                "unlockedUnits",
+                JsonArray(
+                    input.unlockedUnits.map { unit ->
+                        buildJsonObject {
+                            put("id", unit.id)
+                            put("name", unit.name)
+                            unit.rule?.let { put("rule", it) }
+                        }
+                    },
+                ),
+            )
+        }
+
+    private fun targetJson(target: GapTargetInput): JsonObject =
+        buildJsonObject {
+            when (target) {
+                is GapTargetInput.Entry -> {
+                    put("kind", "entry")
+                    put("id", target.id)
+                    put("lemma", target.lemma)
+                    target.partOfSpeech?.let { put("partOfSpeech", it) }
+                    if (target.genders.isNotEmpty()) put("genders", strings(target.genders))
+                    put("meaning", target.meaning)
+                }
+
+                is GapTargetInput.Unit -> {
+                    put("kind", "unit")
+                    put("id", target.id)
+                    put("name", target.name)
+                    target.rule?.let { put("rule", it) }
+                    put("contrast", target.contrast)
+                    put(
+                        "forms",
+                        JsonArray(
+                            target.forms.map {
+                                buildJsonObject {
+                                    put("lemma", it.lemma)
+                                    put("forms", strings(it.forms))
+                                }
+                            },
+                        ),
+                    )
+                }
+            }
+            put("existingSentences", strings(target.existingSentences))
+        }
+
+    private fun strings(values: List<String>): JsonArray = buildJsonArray { values.forEach { add(JsonPrimitive(it)) } }
+
+    companion object {
+        /** `aiPromptVersion` (doc-12 I13), logged with every request (I11.3). */
+        const val PROMPT_VERSION = 1
+    }
+}

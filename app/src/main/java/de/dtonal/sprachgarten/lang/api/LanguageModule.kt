@@ -33,6 +33,13 @@ interface LanguageModule {
      */
     fun words(sentence: String): List<String> = sentenceTiles(sentence).map(::tileWord).filter { it.isNotEmpty() }
 
+    /**
+     * Whether the lexicon check of the unit is strict (doc-11 G12.2, class "streng"). Units of the
+     * class "Hinweis" are checked more weakly, so AI requests send their rule along (doc-12 I5).
+     * Contrast units are never strict; the core checks the ladder itself.
+     */
+    fun isStrictUnit(unitId: String): Boolean = false
+
     /** Learner-facing name of a form table cell (G18.1). */
     fun cellLabel(cell: String): String = cell
 

@@ -79,7 +79,7 @@ enum class AiRejectReason {
     /** The marked form is no allowed form of the target (I7.4). */
     TARGET_FORM,
 
-    /** The contrast form is missing or no other unlocked cell of the same word (I7.4). */
+    /** The contrast form is missing or no fitting counterpart of the marked form (I7.4). */
     CONTRAST_FORM,
 
     /** The sentence equals another sentence of the same target after normalization (I7.4). */
