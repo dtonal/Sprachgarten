@@ -61,6 +61,7 @@ data class AnswerRecord(
     val listeningMode: ListeningMode?,
     val unitId: String? = null,
     val exerciseKind: ExerciseKind? = null,
+    val aiSentence: AiSentenceRef? = null,
     val sentenceSource: SentenceSource? = null,
     val expectedCell: String? = null,
     val givenCell: String? = null,
@@ -70,3 +71,8 @@ data class AnswerRecord(
         require(entryId?.isNotEmpty() ?: true) { "Use null, not an empty entry id." }
     }
 }
+
+data class AiSentenceRef(
+    val contentId: String,
+    val requestId: Long,
+)

@@ -196,6 +196,7 @@ internal fun GrammarScreen(
                 )
                 Text(feedback.input)
                 Text(stringResource(R.string.training_solution, item.sentence?.plainText ?: item.form.expectedForm))
+                if (feedback.ai) SentenceReport(state.locale, actions)
                 feedback.grade.categories.forEach { Text(stringResource(categoryHint(it))) }
                 if (state.checking && item.stage == state.checkSize &&
                     result != AnswerResult.WRONG

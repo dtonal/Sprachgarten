@@ -46,4 +46,5 @@ enum class SentenceSource {
 
     /** Sentence written for the grammar unit [AnswerRecord.unitId] (doc-11 G10.3). */
     UNIT_SENTENCE,
+    AI_SENTENCE,
 }

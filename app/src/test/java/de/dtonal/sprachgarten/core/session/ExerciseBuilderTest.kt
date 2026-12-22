@@ -12,6 +12,7 @@ import de.dtonal.sprachgarten.core.learner.trainingEntry
 import de.dtonal.sprachgarten.core.model.AnswerCategory
 import de.dtonal.sprachgarten.core.model.AnswerResult
 import de.dtonal.sprachgarten.core.model.EntryProgress
+import de.dtonal.sprachgarten.core.model.ExampleSentence
 import de.dtonal.sprachgarten.core.model.ExerciseOccasion
 import de.dtonal.sprachgarten.core.model.FormCell
 import de.dtonal.sprachgarten.core.model.GrammarUnit
@@ -58,6 +59,7 @@ class ExerciseBuilderTest {
         visibility: SentenceVisibility = SentenceVisibility.EVERYTHING,
         wordCells: List<FormCell> = emptyList(),
         random: Random = Random(1),
+        extra: List<ExampleSentence> = emptyList(),
     ) = builder.build(
         exercise = exercise,
         entry = entry,
@@ -70,6 +72,7 @@ class ExerciseBuilderTest {
         visibility = visibility,
         wordCells = wordCells,
         random = random,
+        extraSentences = extra,
     )
 
     @Test
@@ -305,5 +308,16 @@ class ExerciseBuilderTest {
 
     private companion object {
         val BASE_UNIT = GrammarUnit("es.satz.aussage", "es", "Aussagesatz", UnitType.SYNTAX, UnitLadder.SYNTAX, "A1", 1)
+    }
+
+    @Test
+    fun poolFillsHiddenGapWithoutRaisingFinalStage() {
+        val visibility = SentenceVisibility(listOf(BASE_UNIT), setOf(BASE_UNIT.id))
+        val extra = listOf(ExampleSentence("Es [[rojo]].", "Es ist rot.", units = setOf(BASE_UNIT.id)))
+        val gap = build(Es.rojo, progress(Es.rojo, 4), visibility = visibility, extra = extra) as ExerciseTask.Gap
+        assertEquals(extra.single(), gap.sentence)
+        assertEquals(AnswerResult.CORRECT, builder.grade(gap, "rojo", lexicon).result)
+        val bare = Es.rojo.copy(examples = emptyList())
+        assertEquals(3, build(bare, progress(bare, 4), extra = extra).finalStage)
     }
 }

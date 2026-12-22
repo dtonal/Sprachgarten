@@ -153,6 +153,7 @@ class ExerciseBuilder
             visibility: SentenceVisibility,
             wordCells: List<FormCell> = emptyList(),
             random: Random = Random.Default,
+            extraSentences: List<ExampleSentence> = emptyList(),
         ): ExerciseTask {
             require(exercise.entryId == entry.id) { "Exercise for ${exercise.entryId}, not ${entry.id}." }
             val finalStage = exerciseRules.finalStage(entry, language)
@@ -160,9 +161,17 @@ class ExerciseBuilder
             val stage = rules.effectiveStage(progress?.stage, finalStage)
             val word = language.displayForm(entry.lemma, entry.partOfSpeech, entry.genders, entry.articles)
             val wordSpeech = language.speechText(entry.lemma, entry.partOfSpeech, entry.genders, entry.articles)
+            val choices =
+                if (extraSentences.isEmpty()) {
+                    entry
+                } else {
+                    entry.copy(
+                        examples = entry.examples + extraSentences,
+                    )
+                }
             val sentenceIndex =
                 if (stage > STAGE_RECALL) {
-                    exerciseRules.pickSentence(entry, language, lastSentenceIndex, visibility, random)
+                    exerciseRules.pickSentence(choices, language, lastSentenceIndex, visibility, random)
                 } else {
                     null
                 }
@@ -210,8 +219,8 @@ class ExerciseBuilder
                         word = word,
                         wordSpeech = wordSpeech,
                         sentenceIndex = sentenceIndex,
-                        sentence = entry.examples[sentenceIndex],
-                        hint = exerciseRules.gapHint(entry, entry.examples[sentenceIndex], language),
+                        sentence = choices.examples[sentenceIndex],
+                        hint = exerciseRules.gapHint(entry, choices.examples[sentenceIndex], language),
                         wordCells = wordCells,
                     )
                 }

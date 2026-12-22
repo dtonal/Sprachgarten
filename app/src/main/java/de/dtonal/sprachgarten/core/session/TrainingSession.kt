@@ -124,6 +124,14 @@ class TrainingSession(
         current = null
     }
 
+    /** I8.1: consume the exercise without counting it or scheduling another contact. */
+    fun discardReported() {
+        val key = checkNotNull(current).key
+        answered += key
+        queue.removeAll { it.key == key }
+        current = null
+    }
+
     /** Applies the [result] of the current exercise to the rest of the session (S4.4, S5). */
     fun onAnswer(result: AnswerResult) {
         val exercise = checkNotNull(current) { "No exercise to answer." }

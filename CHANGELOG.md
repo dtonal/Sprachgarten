@@ -7,6 +7,7 @@ Jeder Task, der auf dem Gerät etwas spürbar ändert, trägt das unter „Noch 
 ## Noch nicht ausgeliefert
 
 - Beim Ergänzen eines eigenen Worts kannst du dir Vorschläge von der KI holen: Wortart, Artikel, weitere Bedeutungen, Formen und Beispielsätze. Vorher zeigt die App, was an Anthropic geht (nur die Grundform und, wenn du willst, Wortart und Bedeutung), und sendet erst nach deiner Bestätigung. Die App prüft die Vorschläge, du übernimmst sie einzeln, gespeichert wird erst mit „Wort speichern“. Ohne Key, ohne Netz oder beim Abbrechen bleibt das Formular, wie es ist. Jede Anfrage zählt zu den KI-Anfragen des Tages (SG-86).
+- Im Training können zusätzliche Lückensätze von der KI erscheinen. Wenn ein Satz fehlerhaft ist, tippe direkt nach der Antwort auf „Satz melden“. Der Satz verschwindet und die Antwort zählt nicht mehr für deinen Lernstand (SG-79).
 
 - Neuer Bereich „Lesen“ auf dem Startbildschirm: Auf Wunsch schreibt die KI eine kurze Geschichte aus deinem Wortschatz. Tippe auf ein Wort, um Grundform und Bedeutung zu sehen; jeder Satz lässt sich übersetzen und vorlesen, am Ende gibt es freiwillige Verständnisfragen. Die letzten 20 Geschichten bleiben auch ohne Netz lesbar, unpassende lassen sich melden. Geschichten gibt es ab 150 bekannten Wörtern und der Grammatik für einfache Sätze im Präsens, bis dahin zeigt „Lesen“ den Fortschritt. Neue Geschichten brauchen Key und Netz und zählen zu den KI-Anfragen des Tages. Lesen ändert nichts am Lernstand (SG-80).
 

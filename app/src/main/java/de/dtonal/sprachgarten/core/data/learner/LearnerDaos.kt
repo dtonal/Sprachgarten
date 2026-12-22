@@ -55,24 +55,38 @@ internal data class StatusCount(
     val count: Int,
 )
 
+// Reports retract the rating, while the original row stays in the append-only log.
+private const val ACTIVE_ANSWERS =
+    "SELECT * FROM answer_log WHERE id NOT IN (SELECT answer_id FROM ai_report WHERE answer_id IS NOT NULL)"
+
 @Dao
 internal interface AnswerLogDao {
     @Insert
     suspend fun insert(answer: AnswerLogEntity): Long
 
-    @Query("SELECT * FROM answer_log ORDER BY id DESC LIMIT :limit")
+    @Query(
+        ACTIVE_ANSWERS + " ORDER BY id DESC LIMIT :limit",
+    )
     suspend fun latest(limit: Int): List<AnswerLogEntity>
 
-    @Query("SELECT * FROM answer_log WHERE answered_at >= :from ORDER BY id")
+    @Query(
+        ACTIVE_ANSWERS + " AND answered_at >= :from ORDER BY id",
+    )
     suspend fun since(from: Instant): List<AnswerLogEntity>
 
-    @Query("SELECT * FROM answer_log WHERE entry_id = :entryId AND unit_id IS NULL ORDER BY id")
+    @Query(
+        ACTIVE_ANSWERS + " AND entry_id = :entryId AND unit_id IS NULL ORDER BY id",
+    )
     suspend fun forEntry(entryId: String): List<AnswerLogEntity>
 
-    @Query("SELECT * FROM answer_log WHERE unit_id = :unitId ORDER BY id")
+    @Query(
+        ACTIVE_ANSWERS + " AND unit_id = :unitId ORDER BY id",
+    )
     suspend fun forUnit(unitId: String): List<AnswerLogEntity>
 
-    @Query("SELECT * FROM answer_log WHERE session_id = :sessionId ORDER BY id")
+    @Query(
+        ACTIVE_ANSWERS + " AND session_id = :sessionId ORDER BY id",
+    )
     suspend fun forSession(sessionId: Long): List<AnswerLogEntity>
 }
 

@@ -84,6 +84,7 @@ class MainActivity : ComponentActivity() {
                                     onKnownAlready = viewModel::knownAlready,
                                     onSubmit = viewModel::submit,
                                     onNext = viewModel::next,
+                                    onReport = viewModel::report,
                                     onReadAloud = viewModel::readAloud,
                                     onEnd = viewModel::end,
                                     onClose = close,
