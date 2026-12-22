@@ -1,6 +1,7 @@
 package de.dtonal.sprachgarten.core.learner
 
 import de.dtonal.sprachgarten.core.data.learner.UnitProgressRepository
+import de.dtonal.sprachgarten.core.model.AiSentenceRef
 import de.dtonal.sprachgarten.core.model.AnswerRecord
 import de.dtonal.sprachgarten.core.model.AnswerResult
 import de.dtonal.sprachgarten.core.model.ExerciseKind
@@ -38,9 +39,11 @@ data class GivenUnitAnswer(
     val sessionId: Long?,
     val occasion: ExerciseOccasion,
     val contact: Int?,
+    val aiSentence: AiSentenceRef? = null,
 ) {
     init {
-        require((sentenceSource == null) == (sentenceIndex == null)) { "A sentence needs source and index." }
+        require((sentenceSource == SentenceSource.AI_SENTENCE) == (aiSentence != null))
+        require((sentenceSource != null && aiSentence == null) == (sentenceIndex != null))
         require((occasion == ExerciseOccasion.NEW_UNIT) == (contact != null)) {
             "Exactly new units carry a contact number: $occasion $contact"
         }
@@ -140,6 +143,7 @@ class UnitAnswerRecorder
             unitId = unitId,
             exerciseKind = exerciseKind,
             sentenceSource = sentenceSource,
+            aiSentence = aiSentence,
             expectedCell = expectedCell,
             givenCell = grade.givenCell,
         )

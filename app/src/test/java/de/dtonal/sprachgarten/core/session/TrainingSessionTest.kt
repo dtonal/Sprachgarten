@@ -216,4 +216,13 @@ class TrainingSessionTest {
 
         assertThrows(IllegalArgumentException::class.java) { session.onAnswer(AnswerResult.KNOWN_ALREADY) }
     }
+
+    @Test
+    fun reportedAnswerAddsNeitherRepeatNorSummaryEntry() {
+        val training = session(listOf(due(1), due(2)))
+        assertEquals(due(1), training.next(0))
+        training.discardReported()
+        assertEquals(listOf(due(2)), training.pending)
+        assertEquals(0, training.summary.summary().answers)
+    }
 }

@@ -3,6 +3,7 @@ package de.dtonal.sprachgarten.core.session
 import de.dtonal.sprachgarten.core.learner.FormTask
 import de.dtonal.sprachgarten.core.learner.SentenceVisibility
 import de.dtonal.sprachgarten.core.learner.gapHint
+import de.dtonal.sprachgarten.core.model.AiSentenceRef
 import de.dtonal.sprachgarten.core.model.AnswerRecord
 import de.dtonal.sprachgarten.core.model.AnswerResult
 import de.dtonal.sprachgarten.core.model.FormCell
@@ -24,6 +25,7 @@ data class UnitExercise(
     val index: Int? = null,
     val phrase: String? = null,
     val puzzle: SentencePuzzle? = null,
+    val aiSentence: AiSentenceRef? = null,
     val hintEntries: List<LexiconEntry> = listOfNotNull(form.entry),
 ) {
     fun lemmaHint(language: LanguageModule): String? {
@@ -36,7 +38,7 @@ data class UnitExercise(
     internal val key get() = sentence?.plainText ?: "${form.entry?.id}:${form.expectedCell ?: form.expectedForm}"
 
     internal fun matches(record: AnswerRecord) =
-        record.sentenceSource == source && record.sentenceIndex == index &&
+        record.aiSentence == aiSentence && record.sentenceSource == source && record.sentenceIndex == index &&
             (
                 source == SentenceSource.UNIT_SENTENCE ||
                     (record.entryId == form.entry?.id && record.expectedCell == form.expectedCell)
@@ -71,6 +73,7 @@ class UnitExercises(
         history: List<AnswerRecord>,
         stages: IntRange,
         check: Boolean,
+        extraSentences: Map<AiSentenceRef, UnitSentence> = emptyMap(),
     ): List<UnitExercise> {
         val visibility = SentenceVisibility(catalog, unlocked)
         val agreement = unit.ladder == UnitLadder.AGREEMENT
@@ -136,8 +139,16 @@ class UnitExercises(
                 }
             }
         val familiar = forms.filter { it.entry?.id in known }
+        val extra =
+            if (!check && !syntax &&
+                (contrast || stages.first == 3)
+            ) {
+                extraSentences.entries.toList()
+            } else {
+                emptyList()
+            }
         val own =
-            sentences.mapIndexedNotNull { i, sentence ->
+            (sentences + extra.map { it.value }).mapIndexedNotNull { i, sentence ->
                 val target = sentence.form ?: return@mapIndexedNotNull null
                 if (!visible(sentence.units, true)) return@mapIndexedNotNull null
                 val form =
@@ -151,13 +162,15 @@ class UnitExercises(
                     } else {
                         forms.firstOrNull { it.expectedForm.equals(target, true) } ?: return@mapIndexedNotNull null
                     }
+                val ref = extra.getOrNull(i - sentences.size)?.key
                 val expected = if (agreement || contrast) target.lowercase() else target
                 UnitExercise(
                     0,
                     form.copy(expectedForm = expected, otherForms = sentence.otherForms),
                     sentence = sentence,
-                    source = SentenceSource.UNIT_SENTENCE,
-                    index = i,
+                    source = if (ref == null) SentenceSource.UNIT_SENTENCE else SentenceSource.AI_SENTENCE,
+                    aiSentence = ref,
+                    index = i.takeIf { ref == null },
                     hintEntries =
                         form.entry?.let { listOf(it) } ?: sentence.contrastForm
                             ?.let { other ->

@@ -201,7 +201,7 @@ Alle Schwellwerte liegen an **einer** Stelle als benannte Konfiguration in `core
 
 | Name | Startwert | Regel |
 |---|---|---|
-| `sessionRulesVersion` | 1 | S8, S9 |
+| `sessionRulesVersion` | 3 | S8, S9 (2 für Grammatik, 3 für die Rücknahme gemeldeter KI-Sätze, SG-79) |
 | `sessionBudgetsMinutes` | 5, 10, 20 | S1 |
 | `estimatedSecondsChoice` | 8 | S1 (Stufe 1 und 2) |
 | `estimatedSecondsTyping` | 15 | S1 (Stufe 3 und 4) |

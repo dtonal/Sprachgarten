@@ -1,11 +1,11 @@
 ---
 id: SG-79
 title: KI-Lückensätze in den Übungen mit Melden und Zurücknahme
-status: In Progress
+status: Done
 assignee:
   - '@codex'
 created_date: '2026-12-21T19:18:11Z'
-updated_date: '2026-12-22T16:17:44Z'
+updated_date: '2026-12-22T16:44:10Z'
 labels:
   - ki
   - lernlogik
@@ -38,21 +38,21 @@ UI-Änderung: im Emulator mit dem Fake prüfen.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 KI-Lückensätze erscheinen auf den Lückenstufen nach doc-12 I2.1/I2.3 und werden nach denselben Regeln wie Lexikon-Sätze bewertet
-- [ ] #2 Ein KI-Satz ersetzt die Ersatzübung, wenn kein Lexikon-Satz sichtbar ist; Endstufe und Freischaltung hängen weiter nur am Lexikon
-- [ ] #3 „Satz melden“ auf der Ergebnisanzeige stellt den Lernstand von vor der Antwort wieder her, streicht die geplante Wiederholung und löscht den Satz (I8.1)
-- [ ] #4 Zurückgenommene Antworten zählen nicht für Trefferquote, Zusammenfassung und Regler; Meldung und Satzquelle stehen in der Lerner-DB (echte Migration, rulesVersion 4)
-- [ ] #5 Die Fachlogik ist mit Unit-Tests abgedeckt; die Oberfläche ist im Emulator mit dem Fake geprüft
+- [x] #1 KI-Lückensätze erscheinen auf den Lückenstufen nach doc-12 I2.1/I2.3 und werden nach denselben Regeln wie Lexikon-Sätze bewertet
+- [x] #2 Ein KI-Satz ersetzt die Ersatzübung, wenn kein Lexikon-Satz sichtbar ist; Endstufe und Freischaltung hängen weiter nur am Lexikon
+- [x] #3 „Satz melden“ auf der Ergebnisanzeige stellt den Lernstand von vor der Antwort wieder her, streicht die geplante Wiederholung und löscht den Satz (I8.1)
+- [x] #4 Zurückgenommene Antworten zählen nicht für Trefferquote, Zusammenfassung und Regler; Meldung und Satzquelle stehen in der Lerner-DB (echte Migration, rulesVersion 4)
+- [x] #5 Die Fachlogik ist mit Unit-Tests abgedeckt; die Oberfläche ist im Emulator mit dem Fake geprüft
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 `./gradlew assembleDebug` baut fehlerfrei
-- [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
-- [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
-- [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
-- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
-- [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
+- [x] #1 `./gradlew assembleDebug` baut fehlerfrei
+- [x] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
+- [x] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
+- [x] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
+- [x] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [x] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -60,3 +60,17 @@ UI-Änderung: im Emulator mit dem Fake prüfen.
 <!-- SECTION:PLAN:BEGIN -->
 1. Satzvorrat vor Anzeige erneut prüfen und in Wort- und Einheitenübungen integrieren. 2. Satzquelle, Meldungen und Rücknahme mit Room-Migration und rulesVersion 4 umsetzen. 3. Ergebnisansicht und Meldedialog ergänzen. 4. Fachlogik, Migration, Projektprüfungen und Fake im Emulator prüfen, Review und PR.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Satzvorrat vor Anzeige per AiContentChecker nachprüfen. Die Antwort wird sofort gespeichert, Wiederholung und Zusammenfassung erst beim Weitergehen oder Beenden übernommen. Bei Meldung stellt eine Room-Transaktion den vorherigen Lernstand wieder her und verknüpft die Meldung mit der Antwort. Die Abfragen schließen gemeldete Antworten aus. Migration 7 auf 8, rulesVersion 4 und sessionRulesVersion 3 (doc-8 führte noch 1, Implementierung bereits 2). Emulator mit FakeAiClient und SentenceReportTest bestanden, Screenshot captures/sg-79/61-satzmeldung.png. Kodierungsfehler im ersten Durchlauf korrigiert.
+
+Prüfung mit gradlew.bat assembleDebug testDebugUnitTest spotlessCheck lint erfolgreich. 720 JVM-Tests inklusive Migration, Wort- und Einheitenrücknahme, Sitzungsplanung und Auswahl. Android Lint 0 Fehler, 16 Warnungen, 1 Hinweis. Instrumentierter Compose-Test mit Fake-Satz auf dem Emulator grün. Python unittest discover mit tools/lexicon (201, requirements.txt lokal im ignorierten Build-Ordner), .claude/hooks (7) und .codex/hooks (5) grün. Diff geprüft. Kein low-risk wegen Room-Schema und CHANGELOG.md.
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Das Training wählt zusätzlich erneut geprüfte KI-Lückensätze aus dem lokalen Vorrat. Auf der Ergebnisanzeige kann der Lernende sie mit optionalem Grund melden. Die Meldung nimmt die Bewertung zurück, entfernt den Satz und schließt die Antwort von Statistik und Regler aus. Endstufe und Freischaltung bleiben vom Lexikon abhängig.
+<!-- SECTION:FINAL_SUMMARY:END -->

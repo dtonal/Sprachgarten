@@ -9,7 +9,7 @@ import de.dtonal.sprachgarten.core.srs.Rating
  * it is written to the answer log (doc-4 R12).
  */
 data class LadderRules(
-    val rulesVersion: Int = 3,
+    val rulesVersion: Int = 4,
     // R2: ladder
     val minStage: Int = 1,
     val maxStage: Int = 4,

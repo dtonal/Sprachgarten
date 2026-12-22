@@ -1,6 +1,7 @@
 package de.dtonal.sprachgarten.core.learner
 
 import de.dtonal.sprachgarten.core.data.learner.LearningProgressRepository
+import de.dtonal.sprachgarten.core.model.AiSentenceRef
 import de.dtonal.sprachgarten.core.model.AnswerRecord
 import de.dtonal.sprachgarten.core.model.EntryProgress
 import de.dtonal.sprachgarten.core.model.ExerciseKind
@@ -29,6 +30,7 @@ data class GivenAnswer(
     val newWordContact: Int?,
     /** Stage 2 only: how the exercise was presented (R2, SG-51); null for other stages. */
     val listeningMode: ListeningMode?,
+    val aiSentence: AiSentenceRef? = null,
 )
 
 /**
@@ -73,7 +75,15 @@ class AnswerRecorder
                         } else {
                             ExerciseKind.TYPING
                         },
-                    sentenceSource = answer.sentenceIndex?.let { SentenceSource.ENTRY_EXAMPLE },
+                    aiSentence = answer.aiSentence,
+                    sentenceSource =
+                        if (answer.aiSentence !=
+                            null
+                        ) {
+                            SentenceSource.AI_SENTENCE
+                        } else {
+                            answer.sentenceIndex?.let { SentenceSource.ENTRY_EXAMPLE }
+                        },
                     givenCell = answer.grade.givenCell,
                 )
             return progressRepository.recordAnswer(update.progress, record) to update.progress

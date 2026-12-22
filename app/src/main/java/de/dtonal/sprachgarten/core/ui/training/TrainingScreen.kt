@@ -63,6 +63,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import de.dtonal.sprachgarten.R
 import de.dtonal.sprachgarten.core.audio.SpeechAvailability
+import de.dtonal.sprachgarten.core.data.learner.AiReportReason
 import de.dtonal.sprachgarten.core.learner.Grade
 import de.dtonal.sprachgarten.core.model.AnswerCategory
 import de.dtonal.sprachgarten.core.model.AnswerResult
@@ -78,6 +79,7 @@ import de.dtonal.sprachgarten.core.session.SessionSummary
 import de.dtonal.sprachgarten.core.session.SummaryWord
 import de.dtonal.sprachgarten.core.ui.garden.Blossom
 import de.dtonal.sprachgarten.core.ui.garden.Sprout
+import de.dtonal.sprachgarten.core.ui.reading.ReportDialog
 import de.dtonal.sprachgarten.core.ui.speech.SpeechHint
 import de.dtonal.sprachgarten.ui.theme.LeafShape
 import de.dtonal.sprachgarten.ui.theme.SprachgartenTheme
@@ -94,6 +96,7 @@ data class TrainingActions(
     val onClose: () -> Unit,
     val onIntroduce: (Boolean) -> Unit = {},
     val onExample: (String) -> Unit = {},
+    val onReport: (AiReportReason?) -> Unit = {},
     /** Switches "ohne Ton" (SG-51); without it the switch is not shown. */
     val onSetSoundOff: ((Boolean) -> Unit)? = null,
 )
@@ -191,6 +194,7 @@ private fun Question(
         }
         state.feedback?.let { feedback ->
             FeedbackPanel(state.task, feedback)
+            if (feedback.ai) SentenceReport(state.locale, actions)
             Button(
                 onClick = actions.onNext,
                 modifier =
@@ -782,5 +786,23 @@ private fun FinishedPreview() {
                 ),
             actions = previewActions,
         )
+    }
+}
+
+@Composable
+internal fun SentenceReport(
+    locale: Locale,
+    actions: TrainingActions,
+) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    Column {
+        Text(stringResource(R.string.training_ai_sentence), style = MaterialTheme.typography.bodySmall)
+        TextButton(onClick = { open = true }) { Text(stringResource(R.string.training_report)) }
+        if (open) {
+            ReportDialog(locale, { reason ->
+                open = false
+                actions.onReport(reason)
+            }, { open = false }, sentence = true)
+        }
     }
 }

@@ -1,5 +1,6 @@
 package de.dtonal.sprachgarten.core.session
 
+import de.dtonal.sprachgarten.core.model.AiSentenceRef
 import de.dtonal.sprachgarten.core.model.EntryKind
 import de.dtonal.sprachgarten.core.model.ExampleSentence
 import de.dtonal.sprachgarten.core.model.FormCell
@@ -168,5 +169,19 @@ class UnitExercisesTest {
         assertTrue(item.options.isEmpty())
         assertEquals(null, item.sentence)
         assertTrue(exercises.select(form, emptySet(), emptyList(), emptyList(), 1..3, true).isEmpty())
+    }
+
+    @Test
+    fun pooledAgreementGapIsUsedOnlyOnce() {
+        val ref = AiSentenceRef("content", 42)
+        val extra = mapOf(ref to sentence("Es [[rojo]]."))
+
+        fun select() = exercises.select(unit, setOf("u"), emptyList(), emptyList(), 3..3, false, extra).single()
+        val item = select()
+        assertEquals(ref, item.aiSentence)
+        assertEquals(null, item.index)
+        assertEquals(SentenceSource.AI_SENTENCE, item.source)
+        exercises.remember(unit, item)
+        assertEquals(null, select().aiSentence)
     }
 }

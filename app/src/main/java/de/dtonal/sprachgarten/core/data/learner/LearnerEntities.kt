@@ -118,6 +118,8 @@ internal data class AnswerLogEntity(
     // Added in version 3 (SG-61, doc-11 G14.5); null for answers logged before.
     @ColumnInfo(name = "unit_id") val unitId: String?,
     @ColumnInfo(name = "exercise_kind") val exerciseKind: ExerciseKind?,
+    @ColumnInfo(name = "ai_content_id") val aiContentId: String? = null,
+    @ColumnInfo(name = "ai_request_id") val aiRequestId: Long? = null,
     @ColumnInfo(name = "sentence_source") val sentenceSource: SentenceSource?,
     @ColumnInfo(name = "expected_cell") val expectedCell: String?,
     @ColumnInfo(name = "given_cell") val givenCell: String?,

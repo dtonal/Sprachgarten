@@ -245,7 +245,7 @@ Alle Schwellwerte liegen an **einer** Stelle als benannte Konfiguration in `core
 
 | Name | Startwert | Regel |
 |---|---|---|
-| `rulesVersion` | 3 | R11, R12 (2: Grundform als Hinweis im Lückensatz, R8.1; 3: Grammatik-Einheiten, Endstufe der Verben und Kategorien bei „falsch“, doc-11, SG-61) |
+| `rulesVersion` | 4 | R11, R12 (2: Grundform als Hinweis im Lückensatz, R8.1; 3: Grammatik-Einheiten, Endstufe der Verben und Kategorien bei „falsch“, doc-11, SG-61, 4 für KI-Sätze und Rücknahmen, SG-79) |
 | `minStage` | 1 | R2 |
 | `maxStage` | 4 | R2 |
 | `stepsUpOnCorrect` | 1 | R2 |
@@ -285,7 +285,7 @@ Damit die Regeln nach den ersten Wochen anhand echter Daten angepasst werden kö
 - `rulesVersion`
 - bei Stufe 2, wie die Übung gezeigt wurde: gehört, ohne Stimme oder mit „Ohne Ton“ (R2, ab SG-51; bei älteren Antworten leer)
 - ab `rulesVersion` 3: Lerngegenstand (Eintrag oder Grammatik-Einheit), Übungsart, Herkunft des Satzes, erwartete und gewählte Zelle bei Formfehlern (doc-11 G14.5)
-- ab `rulesVersion` 4 (geplant mit SG-79): KI-Lückensatz als Herkunft des Satzes mit ID von Inhalt und Anfrage; eine zurückgenommene Bewertung steht als Meldung mit Verweis auf die Antwort daneben, das Protokoll bleibt nur angehängt (doc-12 I8.1, I11.1)
+- ab `rulesVersion` 4 (SG-79): KI-Lückensatz als Herkunft des Satzes mit ID von Inhalt und Anfrage; eine zurückgenommene Bewertung steht als Meldung mit Verweis auf die Antwort daneben, das Protokoll bleibt nur angehängt (doc-12 I8.1, I11.1)
 
 Typische Auswertungen: Anteil „fast richtig“ je Kategorie, Fehlerquote je Stufe, Fehlerquote in Stufe 2 mit und ohne Ton, Fehlstarts nach „kenne ich schon“ (R4), Zusammenhang zwischen Antwortzeit und späterem Behalten (R3).
 

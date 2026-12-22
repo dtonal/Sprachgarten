@@ -60,7 +60,7 @@ interface UnitProgressRepository {
     ): List<AnswerRecord>
 }
 
-/** Read access to the append-only answer log (doc-4 R12). Answers are written by [LearningProgressRepository.recordAnswer]. */
+/** Answers still counted for planning and grading. Retracted rows remain in the database (doc-12 I8.1). */
 interface AnswerLogRepository {
     /** The newest [limit] answers, newest first (doc-8 S4.1). */
     suspend fun latest(limit: Int): List<AnswerRecord>
