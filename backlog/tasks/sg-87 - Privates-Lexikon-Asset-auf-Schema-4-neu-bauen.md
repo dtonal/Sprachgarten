@@ -1,9 +1,11 @@
 ---
 id: SG-87
 title: Privates Lexikon-Asset auf Schema 4 neu bauen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-22T11:18:11Z'
+updated_date: '2026-12-22T11:45:45Z'
 labels:
   - lexikon
 dependencies: []
@@ -33,3 +35,13 @@ Das private Lexikon-Asset (local.properties, sprachgarten.lexiconAssets) hat noc
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Worktree sg-87-lexikon-schema-4 anlegen
+2. Echtes Lexikon mit build_db.py --data-dir ../Sprachgarten-lexikon --version 5 neu bauen (Schema 4, P2-Prüfung gegen vorige Zieldatei)
+3. Schema und Version des Assets prüfen, Debug-APK mit privatem Asset bauen, im Emulator starten und Lexikon öffnen (Screenshot)
+4. Sicherung mit backup.py create erzeugen, Archiv per Drive-Connector hochladen, Größe und Freigabe prüfen
+5. Gradle-Prüfungen, Task-Notizen, Abschluss, Review, PR
+<!-- SECTION:PLAN:END -->
