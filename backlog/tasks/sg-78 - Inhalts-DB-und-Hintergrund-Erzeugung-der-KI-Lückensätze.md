@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-21T19:18:07Z'
-updated_date: '2026-12-22T11:18:42Z'
+updated_date: '2026-12-22T11:20:47Z'
 labels:
   - ki
 milestone: m-2
@@ -154,6 +154,53 @@ Nach Review 1:
 Prüfungen nach den Änderungen: assembleDebug, testDebugUnitTest, spotlessCheck und lint grün.
 
 Folge-Tasks: SG-87 (privates Lexikon-Asset auf Schema 4 neu bauen), SG-88 (eigene Vokabeln in der Erzeugung der KI-Lückensätze).
+
+### Review 2 SG-78 (Projektmanager, 2026-12-22)
+
+Geprüft: Branch sg-78-inhalts-db-ki-saetze, Stand c4f829a (Schwerpunkt: Änderungen seit Review 1, Stand 5e3c4fe)
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | Hinweis |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K13: `NO_ROOM` zählt im Anfrageprotokoll als Ablehnung. Damit gilt delivered = accepted + rejections (gewollt), die Annahmequote aus doc-12 I11.3 („taugt die Arbeitsanweisung?“) sinkt aber auch dann, wenn das Modell nur mehr Sätze liefert als verlangt. Die Auswertung muss `NO_ROOM` herausfiltern. doc-12 I4.4 (Z. 144) beschreibt den Grund, die Liste der Ablehnungsgründe (Z. 295) und I11.3 (Z. 359) nennen ihn nicht. Reiner Informationshinweis, keine Fehlfunktion.
+- K13: Der neue Abgleichstest `the strict units match the lexicon tool for every unit of the catalog` (SpanishLanguageModuleTest.kt Z. 156-176) liest `../tools/lexicon/lexicon_tools/es_unitcheck.py` und `es.catalog.json`, die keine Gradle-Eingaben von `testDebugUnitTest` sind. Ändert sich nur eine dieser Dateien, bleibt der Test lokal UP-TO-DATE und läuft nicht neu; die CI baut frisch und fängt die Drift. Pfad relativ zum Modulordner, passt zum Gradle-Standard.
+- K13: Performance von `plan()` (Review 1) bleibt bewusst unverändert, Begründung in den Notizen nachvollziehbar.
+- K9: Die Final Summary nennt das private Lexikon-Asset mit Schema 3 weiterhin nur mit „siehe Notizen“, ohne Verweis auf den inzwischen angelegten Folge-Task SG-87.
+
+Hinweise aus Review 1, Stand der Erledigung:
+- K7/K13 zuletzt freigeschaltete Einheit: erledigt. `GapSentenceCandidates.kt` Z. 110-114 nimmt jetzt das Maximum über alle `units` und verwirft es, wenn die Leiter keine Lücke hat (`takeIf { gapStage(it.ladder) != null }`). Entspricht dem Wortlaut von doc-12 I4.4, der im Branch zusätzlich präzisiert ist (Z. 143). Neuer Test `a syntax unit unlocked last brings no unit`; der bisherige Test enthält die Satzbau-Einheit nicht mehr.
+- K13 Zählung im Protokoll: erledigt. `withinRoom` (GapSentenceGenerator.kt Z. 190-207) begrenzt je Ziel auf min(`aiSentencesMaxPerItem` - Pool, `aiSentencesPerItemPerRequest`), nicht negativ, und gibt die überzähligen Sätze zurück; sie landen mit `NO_ROOM`, Ziel und Text in den Ablehnungen (Z. 146-154). kept + dropped = check.accepted, also bleibt delivered gleich der Zahl der gelieferten Sätze. Ziele ohne Plan-Eintrag bekommen Platz 0 (vorher schon durch UNKNOWN_TARGET im Prüfer abgefangen). Neuer Test `sentences beyond those asked for are logged without room` prüft 3 geliefert, 2 angenommen, 1 `NO_ROOM`.
+- K13 irreführender Testname: erledigt (jetzt `a target with enough sentences in lexicon and pool is no candidate`).
+- K13 Duplikat der strengen Einheiten: erledigt durch den Abgleichstest (siehe Hinweis oben zur Gradle-Eingabe). Regex auf `STRICT_UNITS = frozenset(` und `STRICT_PREFIXES = (` passt zum aktuellen Stand von es_unitcheck.py (Z. 49, 69); der Test prüft alle 50 Katalog-IDs und sichert gegen leere Treffer ab.
+- K10 offene Arbeit ohne Task: erledigt. SG-87 und SG-88 sind auf main angelegt (Commit 7927625 „Backlog: SG-87 und SG-88 aus SG-78 anlegen“), die Notizen verweisen darauf.
+
+Geprüft im Einzelnen (ohne Befund):
+- K4: eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` im Worktree: BUILD SUCCESSFUL (Aufgaben überwiegend UP-TO-DATE aus dem Lauf der umsetzenden Sitzung auf demselben Stand). Hook- und Lexikon-Tests entfallen (keine Änderung unter .claude/hooks, .codex/hooks, tools/lexicon).
+- `AiRejectReason.NO_ROOM` am Ende des Enums: Room speichert Enums ohne eigenen Converter als Namen (LearnerConverters enthält keinen für AiRejectReason), daher keine Schemaänderung und keine Migration nötig. Kein erschöpfendes `when` über das Enum in app/src/main, das ergänzt werden müsste.
+- K8: Die Änderungen seit Review 1 betreffen nur die Befunde des Reviews und die Doku dazu.
+- K11: neue Commits, Notizen und Tests ohne Klarnamen, Pfade mit Benutzernamen oder Secrets.
+- `git status`: sauber. Kein PR vorhanden (`gh pr list --head` leer); für den späteren PR gilt weiter: nicht `low-risk` (CLAUDE.md, Gradle-Dateien, Abhängigkeiten, AndroidManifest.xml, gelockerter Migrationstest).
+
+REVIEW-ERGEBNIS: BESTANDEN
+
+Nach Review 2: NO_ROOM steht in doc-12 I7.7 und I11.3. Für die Annahmequote wird NO_ROOM herausgerechnet. Die Zusammenfassung verweist auf SG-87. Nur Doku geändert, kein Code. Der Abgleichstest liest Dateien unter tools/, die keine Gradle-Eingaben sind. Lokal kann er deshalb UP-TO-DATE bleiben, die CI baut frisch und fängt Abweichungen; build.gradle.kts bleibt dafür unverändert.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
@@ -164,10 +211,10 @@ Die App erzeugt KI-Lückensätze jetzt vorab im Hintergrund und legt sie geprüf
 - Inhalts-DB content.db als Zwischenspeicher: destruktiv neu anlegbar, nicht im Backup, nur über stabile IDs verbunden.
 - Anfrageprotokoll mit Ablehnungsgründen in der Lerner-DB (Version 6, echte Migration).
 - Arbeitsanweisung und JSON-Schema (mit names) als versioniertes Asset ai/v1/, Anfrage nur mit den Daten aus I5.
-- Kandidaten nach I4.2 in core.session; Generator mit den Grenzen aus I4.1 und dem Rückfall nach I9.
+- Kandidaten nach I4.2 in core.session; Generator mit den Grenzen aus I4.1 und dem Rückfall nach I9, höchstens 2 Sätze je Ziel (überzählige mit NO_ROOM im Protokoll).
 - WorkManager mit Netz-Bedingung, ausgelöst bei App-Start und Sitzungsende.
 - Kontrast-Gegenform auch vom anderen Wort der Kontrast-Einheit (ser/estar).
 - Doku: CLAUDE.md, doc-3, doc-12, CHANGELOG.
 
-Offen für Folge-Tasks: Anzeige der Sätze mit erneuter Prüfung (SG-79). Das private Lexikon-Asset hat noch Schema 3 und muss vor der nächsten Auslieferung neu gebaut werden (siehe Notizen).
+Folge-Tasks: Anzeige der Sätze mit erneuter Prüfung (SG-79), Neubau des privaten Lexikon-Assets auf Schema 4 vor der nächsten Auslieferung (SG-87), eigene Vokabeln in der Erzeugung (SG-88).
 <!-- SECTION:FINAL_SUMMARY:END -->
