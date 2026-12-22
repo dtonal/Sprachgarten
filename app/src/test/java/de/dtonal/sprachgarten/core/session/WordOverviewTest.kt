@@ -1,10 +1,13 @@
 package de.dtonal.sprachgarten.core.session
 
+import de.dtonal.sprachgarten.core.data.personal.TrainingVocabulary
+import de.dtonal.sprachgarten.core.data.personal.TrainingWords
 import de.dtonal.sprachgarten.core.model.EntryKind
 import de.dtonal.sprachgarten.core.model.EntryProgress
 import de.dtonal.sprachgarten.core.model.Gender
 import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.model.PartOfSpeech
+import de.dtonal.sprachgarten.core.model.PersonalWord
 import de.dtonal.sprachgarten.core.srs.FsrsCard
 import de.dtonal.sprachgarten.lang.es.SpanishLanguageModule
 import de.dtonal.sprachgarten.lang.sv.SwedishLanguageModule
@@ -39,6 +42,22 @@ class WordOverviewTest {
             ),
         )
     private val overview = WordOverview(progress, lexicon)
+
+    @Test
+    fun `personal words count and appear only in Spanish after first contact`() =
+        runTest {
+            val id = "personal:es:test"
+            val word = PersonalWord("brillar", PartOfSpeech.VERB, listOf("leuchten"))
+            val source = TrainingVocabulary { TrainingWords(mapOf(id to word)) }
+            val list = WordOverview(progress, lexicon, source)
+            val counts = ProgressOverview(progress, lexicon, source)
+            assertEquals(emptyList<LearnedWord>(), list.learnedWords(SpanishLanguageModule))
+            store(id, LearningStatus.IN_TRAINING)
+            assertEquals("brillar", list.learnedWords(SpanishLanguageModule).single().word)
+            assertEquals(1, counts.progress("es").inTraining)
+            assertEquals(0, counts.progress("sv").inTraining)
+            assertEquals(emptyList<LearnedWord>(), list.learnedWords(SwedishLanguageModule))
+        }
 
     @Test
     fun `nothing learned yet`() =

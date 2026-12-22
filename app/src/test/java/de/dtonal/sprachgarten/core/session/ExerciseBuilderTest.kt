@@ -5,8 +5,10 @@ import de.dtonal.sprachgarten.core.learner.AnswerLexicon
 import de.dtonal.sprachgarten.core.learner.DistractorPicker
 import de.dtonal.sprachgarten.core.learner.Es
 import de.dtonal.sprachgarten.core.learner.ExerciseRules
+import de.dtonal.sprachgarten.core.learner.FormIndex
 import de.dtonal.sprachgarten.core.learner.LadderRules
 import de.dtonal.sprachgarten.core.learner.SentenceVisibility
+import de.dtonal.sprachgarten.core.learner.trainingEntry
 import de.dtonal.sprachgarten.core.model.AnswerCategory
 import de.dtonal.sprachgarten.core.model.AnswerResult
 import de.dtonal.sprachgarten.core.model.EntryProgress
@@ -16,6 +18,7 @@ import de.dtonal.sprachgarten.core.model.GrammarUnit
 import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.model.LexiconEntry
 import de.dtonal.sprachgarten.core.model.ListeningMode
+import de.dtonal.sprachgarten.core.model.PersonalWord
 import de.dtonal.sprachgarten.core.model.UnitLadder
 import de.dtonal.sprachgarten.core.model.UnitType
 import de.dtonal.sprachgarten.core.srs.FsrsCard
@@ -68,6 +71,34 @@ class ExerciseBuilderTest {
         wordCells = wordCells,
         random = random,
     )
+
+    @Test
+    fun `personal words use normal grading and only verified sentences advance the final stage`() {
+        val word = PersonalWord("lila", Es.rojo.partOfSpeech, listOf("violett"))
+        val index = FormIndex(Es.all, emptyMap(), language)
+
+        fun entry(text: String) =
+            word
+                .copy(
+                    examples =
+                        listOf(
+                            Es.rojo.examples
+                                .first()
+                                .copy(text = text, units = setOf(BASE_UNIT.id)),
+                        ),
+                ).trainingEntry("personal:es:test", index, listOf(BASE_UNIT), setOf(Es.casa.id))
+        val invalid = entry("Desconocidox [[lila]].")
+        val recall = build(invalid, progress(invalid, 4))
+        assertEquals(3, recall.finalStage)
+        assertEquals(AnswerResult.CORRECT, builder.grade(recall, "lila", lexicon).result)
+        assertTrue(entry("Casa [[lilas]].").examples.isEmpty())
+        val valid = entry("Casa [[lila]].")
+        val locked = build(valid, progress(valid, 4), visibility = SentenceVisibility(listOf(BASE_UNIT), emptySet()))
+        assertEquals(4, locked.finalStage)
+        assertTrue(locked is ExerciseTask.Recall)
+        val gap = build(valid, progress(valid, 4)) as ExerciseTask.Gap
+        assertEquals(AnswerResult.CORRECT, builder.grade(gap, "lila", lexicon).result)
+    }
 
     @Test
     fun `an unknown entry starts on stage 1 with four options and kenne ich schon`() {

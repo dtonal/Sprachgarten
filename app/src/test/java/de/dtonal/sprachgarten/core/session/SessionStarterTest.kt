@@ -1,5 +1,7 @@
 package de.dtonal.sprachgarten.core.session
 
+import de.dtonal.sprachgarten.core.data.personal.TrainingVocabulary
+import de.dtonal.sprachgarten.core.data.personal.TrainingWords
 import de.dtonal.sprachgarten.core.learner.LadderRules
 import de.dtonal.sprachgarten.core.learner.UnitLadderPolicy
 import de.dtonal.sprachgarten.core.model.AnswerResult
@@ -8,6 +10,7 @@ import de.dtonal.sprachgarten.core.model.ExerciseOccasion
 import de.dtonal.sprachgarten.core.model.GrammarUnit
 import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.model.NewWordDosage
+import de.dtonal.sprachgarten.core.model.PersonalWord
 import de.dtonal.sprachgarten.core.model.SessionEndReason
 import de.dtonal.sprachgarten.core.model.UnitLadder
 import de.dtonal.sprachgarten.core.model.UnitProgress
@@ -45,7 +48,9 @@ class SessionStarterTest {
     private fun starter(
         at: Clock = clock,
         catalog: FakeLexicon = lexicon,
+        words: TrainingWords = TrainingWords(),
     ) = SessionStarter(
+        vocabulary = TrainingVocabulary { words },
         unitProgress = unitProgress,
         ladder = UnitLadderPolicy(LadderRules.DEFAULT, FsrsScheduler(random = { 0.5 })),
         progressRepository = progress,
@@ -59,6 +64,53 @@ class SessionStarterTest {
         rules = rules,
         clock = at,
     )
+
+    private val own = "personal:es:test"
+    private val word = PersonalWord("por favor", null, listOf("bitte"))
+    private val words =
+        TrainingWords(mapOf(own to word), listOf("missing", esId(3), own, esId(8), esId(8), esId(9), esId(10)))
+
+    @Test
+    fun `reservations survive abort and supply replacements in order`() =
+        runTest {
+            val starter = starter(words = words)
+            val first = starter.start("es", 5)
+            assertEquals(listOf(own, esId(8), esId(9)), first.pending.map { it.entryId })
+            starter.finish(first, SessionEndReason.ENDED_BY_LEARNER, 0)
+            val second = starter.start("es", 5)
+            assertEquals(own, second.next(0)?.entryId)
+            second.onAnswer(AnswerResult.KNOWN_ALREADY)
+            assertEquals(esId(10), second.next(0)?.entryId)
+        }
+
+    @Test
+    fun `reservations respect daily limit and overload`() =
+        runTest {
+            repeat(rules.maxNewWordsPerDay - 1) {
+                progress.log +=
+                    answer(it + 1L, entryId = esId(30 + it), stageBefore = null)
+            }
+            assertEquals(listOf(own), starter(words = words).start("es", 5).pending.map { it.entryId })
+            for (i in 1..50) learned(i, NOW.minusSeconds(600))
+            assertTrue(starter(words = words).start("es", 5).pending.none { it.occasion == ExerciseOccasion.NEW_WORD })
+        }
+
+    @Test
+    fun `only reserved or learned private words participate and suppress identical new lexicon words`() =
+        runTest {
+            val overlap =
+                lexiconEntry(
+                    esId(1),
+                    rank = 1,
+                ).copy(lemma = word.lemma, partOfSpeech = null, meanings = word.meanings)
+            val unreserved = words.copy(reserved = emptyList())
+            assertEquals(listOf(esId(1)), unreserved.candidates(listOf(overlap), emptySet()))
+            assertEquals(listOf(own), words.candidates(listOf(overlap), emptySet()))
+            assertTrue(unreserved.candidates(listOf(overlap), setOf(own)).isEmpty())
+            progress.stored[own] = learned(5, NOW.minusSeconds(5)).copy(entryId = own)
+            val session = starter(words = unreserved).start("es", 5)
+            assertTrue(session.pending.any { it.entryId == own && it.occasion == ExerciseOccasion.DUE })
+        }
 
     @Test
     fun `day threshold uses four local time even on daylight saving change`() {

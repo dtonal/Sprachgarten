@@ -23,6 +23,18 @@ internal class LearningProgressRepositoryTest : LearnerDatabaseTest() {
     }
 
     @Test
+    fun `first stored contact consumes only its own reservation`() =
+        runTest {
+            val id = "personal:es:test"
+            val reservations = database.reservations()
+            reservations.add(Reservation(id))
+            reservations.add(Reservation("es-000002"))
+            repository.recordAnswer(progress(id), answer(id).copy(stageBefore = null))
+            assertEquals(listOf("es-000002"), reservations.ids())
+            assertEquals(progress(id), repository.progress(id))
+        }
+
+    @Test
     fun `unknown entry has no progress`() =
         runTest {
             assertNull(repository.progress("es-000001"))

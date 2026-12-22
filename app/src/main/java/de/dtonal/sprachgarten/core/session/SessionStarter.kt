@@ -6,6 +6,8 @@ import de.dtonal.sprachgarten.core.data.learner.NewWordDosageRepository
 import de.dtonal.sprachgarten.core.data.learner.SessionRepository
 import de.dtonal.sprachgarten.core.data.learner.UnitProgressRepository
 import de.dtonal.sprachgarten.core.data.lexicon.LexiconRepository
+import de.dtonal.sprachgarten.core.data.personal.TrainingVocabulary
+import de.dtonal.sprachgarten.core.data.personal.TrainingWords
 import de.dtonal.sprachgarten.core.learner.UnitLadderPolicy
 import de.dtonal.sprachgarten.core.model.AnswerRecord
 import de.dtonal.sprachgarten.core.model.AnswerResult
@@ -42,6 +44,7 @@ class SessionStarter
         private val clock: Clock,
         private val unitProgress: UnitProgressRepository,
         private val ladder: UnitLadderPolicy,
+        private val vocabulary: TrainingVocabulary = TrainingVocabulary { TrainingWords() },
     ) {
         /**
          * Plans and records a session of [budgetMinutes] for [language], the language code of the
@@ -64,8 +67,9 @@ class SessionStarter
             val dosage = controller.adjust(dosageBefore, recent, now)
             if (dosage != dosageBefore) dosageRepository.save(dosage)
 
+            val words = if (language == "es") vocabulary.load() else TrainingWords()
             val input =
-                planningInput(language, budgetMinutes, dosage.newWordsPer10Min, now, supportedLadders, accuracy)
+                planningInput(words, language, budgetMinutes, dosage.newWordsPer10Min, now, supportedLadders, accuracy)
             val plan = planner.plan(input)
             val record =
                 sessionRepository.start(
@@ -83,7 +87,19 @@ class SessionStarter
                         sessionRulesVersion = rules.sessionRulesVersion,
                     ),
                 )
-            return TrainingSession(record.id, budgetMinutes, plan, rules, random)
+            val plannedIds = (plan.exercises + plan.pullForward).mapTo(mutableSetOf()) { it.entryId }
+            plannedIds += plan.reserveNewWords
+            return TrainingSession(
+                record.id,
+                budgetMinutes,
+                plan,
+                rules,
+                random,
+                words.personal.filterKeys {
+                    it in
+                        plannedIds
+                },
+            )
         }
 
         /** Callback for UnitAnswerRecorder.record, using local learning dates even across DST. */
@@ -145,6 +161,7 @@ class SessionStarter
         }
 
         private suspend fun planningInput(
+            words: TrainingWords,
             language: String,
             budgetMinutes: Int,
             newWordsPer10Min: Int,
@@ -155,7 +172,7 @@ class SessionStarter
             // Only active entries of this language; deprecated, missing and foreign ids are skipped (S2.1).
             val entries = lexicon.entriesByRank(language)
             val activeByRank = entries.map { it.id }
-            val active = activeByRank.toSet()
+            val active = activeByRank.toSet() + words.personal.keys
             val progress = progressRepository.allProgress().associateBy { it.entryId }
 
             val dayStart = LearningDay.start(now, clock.zone, rules.dayStartHour)
@@ -190,7 +207,10 @@ class SessionStarter
                     UnitPlanning(
                         units.values.toList(),
                         states,
-                        learned.filter { it.stage >= rules.unitKnownWordMinStage }.map { it.entryId }.toSet(),
+                        learned
+                            .filter { it.entryId !in words.personal && it.stage >= rules.unitKnownWordMinStage }
+                            .map { it.entryId }
+                            .toSet(),
                         entries,
                         lexicon.formTables(activeByRank),
                         units.keys.associateWith { lexicon.unitSentences(it) },
@@ -208,7 +228,7 @@ class SessionStarter
                 notDue =
                     notDue.filter { it.entryId !in answeredToday }.map { it.toPlanningEntry(now) } +
                         laterUnits.map { it.first }.filter { it.entryId !in answeredUnits },
-                unknownByRank = activeByRank.filter { it !in progress },
+                unknownByRank = words.candidates(entries, progress.keys),
                 newWordsPer10Min = newWordsPer10Min,
                 newWordsToday = today.count(::isNewWordOfTheDay),
             )
