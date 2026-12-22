@@ -243,6 +243,29 @@ class StoryServiceTest {
         }
 
     @Test
+    fun `reading an old story again does not block its target words`() =
+        runTest {
+            val old = archive.add("es", sampleStory("Alt"), setOf(AiEs.hablar.id), 1, now.minusSeconds(400))
+            listOf("Eins", "Zwei", "Drei").forEachIndexed { index, title ->
+                archive.add("es", sampleStory(title), emptySet(), index + 2L, now.minusSeconds(300 - index * 60L))
+            }
+            archive.markRead(old.id, now.minusSeconds(10))
+
+            service().newStory("es-ES")
+
+            val targets =
+                input(client.requests.single())
+                    .getValue("targetWords")
+                    .jsonArray
+                    .map {
+                        it.jsonObject
+                            .getValue("id")
+                            .jsonPrimitive.content
+                    }
+            assertTrue(AiEs.hablar.id in targets)
+        }
+
+    @Test
     fun `a story that fails the checks is tried once more`() =
         runTest {
             answers += storyAnswer(listOf("Ana tiene un perro.", "El perro es rojo.", "Ana habla.", "Hoy no."))

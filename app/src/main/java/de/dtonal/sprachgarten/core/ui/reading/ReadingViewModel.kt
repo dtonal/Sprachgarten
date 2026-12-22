@@ -110,6 +110,7 @@ class ReadingViewModel
 
         private var request: Job? = null
         private var showResult = true
+        private var reporting: Job? = null
         private var reading: StoryReading? = null
 
         /** Active time of the open story: foreground only (doc-12 I11.2). */
@@ -141,7 +142,8 @@ class ReadingViewModel
                     val result = stories.newStory(LearningLanguage.TAG)
                     if (showResult) {
                         mutableState.update { it.copy(request = result.requestState()) }
-                        if (result is StoryResult.Ready) show(result.story)
+                        // A story opened from the archive meanwhile stays open; the new one waits there.
+                        if (result is StoryResult.Ready && mutableState.value.open == null) show(result.story)
                     }
                     refresh()
                 }
@@ -294,11 +296,13 @@ class ReadingViewModel
         /** Reports the open story with an optional reason; it leaves the archive (doc-12 I8.3). */
         fun report(reason: AiReportReason?) {
             val story = mutableState.value.open?.story ?: return
-            viewModelScope.launch {
-                stories.report(story, reason)
-                close()
-                mutableState.update { it.copy(reported = true) }
-            }
+            if (reporting?.isActive == true) return
+            reporting =
+                viewModelScope.launch {
+                    stories.report(story, reason)
+                    close()
+                    mutableState.update { it.copy(reported = true) }
+                }
         }
 
         /** The app went to the background: the reading time stops (doc-12 I11.2). */
@@ -320,6 +324,10 @@ class ReadingViewModel
         override fun onCleared() = speech.stop()
 
         private suspend fun show(story: ArchivedStory) {
+            if (reading != null) {
+                saveReading()
+                speech.stop()
+            }
             val sentences = stories.words(LearningLanguage.TAG, story)
             val now = clock.instant()
             activeBefore = Duration.ZERO

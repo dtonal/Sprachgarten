@@ -130,7 +130,8 @@ class StoryService
             block()?.let { return StoryResult.Blocked(it) }
             val snapshot = snapshot(languageTag)
             if (!unlock(snapshot).unlocked) return StoryResult.NoFittingStory
-            val latest = archive.latest(snapshot.language)
+            // The latest stories by creation: reading an old one again does not make it recent (I3.2).
+            val latest = archive.latest(snapshot.language).sortedByDescending { it.createdAt }
             val targets =
                 StoryTargetWords(scheduler, rules).select(
                     snapshot.progress,

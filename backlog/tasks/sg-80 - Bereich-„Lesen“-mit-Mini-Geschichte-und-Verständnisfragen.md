@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-21T19:18:16Z'
-updated_date: '2026-12-22T12:58:21Z'
+updated_date: '2026-12-22T13:07:17Z'
 labels:
   - ki
   - ui
@@ -102,6 +102,48 @@ DoD:
 - #1–#3 `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint` grün (22.12.2026, nach dem letzten Code-Stand).
 - #4 Emulator wie oben.
 - #6 Diff ohne private Daten geprüft; nur Fake-Keys in Tests.
+
+### Review SG-80 (Projektmanager, 2026-12-22)
+
+Geprüft: Branch sg-80-lesen, Stand 96ed034
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | Hinweis |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok (Hinweis) |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | Hinweis |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | Hinweis |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt (noch kein PR) |
+| K13 Code-Qualität und Korrektheit (nur lokal) | blockiert |
+
+Blockierend:
+- K13: Eine geöffnete Archiv-Geschichte wird beim Eintreffen einer laufenden Anfrage ersetzt, ohne dass ihre Öffnung nachgetragen wird; die aktive Lesezeit dieser Öffnung geht still verloren. Ablauf: „Neue Geschichte“ tippen; während des Wartens bleibt die Archivliste sichtbar und antippbar (`ReadingScreen.kt` Z. 145-150, `NewStory` kehrt nur aus seiner eigenen Spalte zurück). Geschichte A aus dem Archiv öffnen (`ReadingViewModel.open` -> `show`, legt die Öffnung mit `activeMillis = 0` an), 30 s lesen. Die Anfrage kommt zurück, `showResult` ist noch true (`ReadingViewModel.kt` Z. 142-144), `show(neue Geschichte)` setzt `reading`, `activeBefore` und `foregroundSince` neu (Z. 322-330), ohne vorher `saveReading()` für A aufzurufen. Die Zeile von A in `story_reading` behält `active_millis` 0 (bzw. den Stand der letzten Zählung), und der Lesende wird ohne eigene Aktion aus A in die neue Geschichte versetzt; Sprachausgabe von A wird nicht gestoppt. Das widerspricht dem Klassenkommentar („brought up to date with every change, so the counts survive“) und doc-12 I3.7 („bei jeder Änderung, beim Schließen und beim Wechsel in den Hintergrund nachgetragen“). Abhilfe z. B.: in `show()` eine offene Öffnung zuerst wie in `close()` sichern, oder das Archiv während des Wartens sperren bzw. das Ergebnis bei offener Geschichte nur ins Archiv legen; dazu ein ViewModel-Test.
+
+Hinweise:
+- K2/K7: „Abbrechen“ beendet nur das Warten, die Anfrage läuft weiter und landet bei bestandener Prüfung im Archiv, ohne angezeigt zu werden. doc-12 I3.1 sagt „die Anfrage lässt sich abbrechen“, I3.5 „gilt als gelesen, sobald sie angezeigt wurde“. Die Abweichung ist in doc-12 I3.7 und den Notizen begründet (Anfrage bezahlt, zählt zum Tageslimit) und plausibel; der Entwickler sollte die Auslegung beim Merge bestätigen (Entscheidungsbedarf).
+- K7/K13: Die „letzten 3 Geschichten“ für den Ausschluss von Zielwörtern ergeben sich aus der Archivreihenfolge nach letztem Lesen (`StoryService.newStory` Z. 133-137, `StoryDao.latest` sortiert nach `read_at`). Wer eine alte Geschichte erneut öffnet, schließt damit deren Zielwörter wieder aus und gibt die einer neueren frei. doc-12 I3.2 meint vermutlich die zuletzt erzeugten; I3.7 legt das nicht eindeutig fest (Entscheidungsbedarf, ggf. nach `created_at` sortieren).
+- K13 (Performance): `StoryService.words` und `newStory` bauen den `FormIndex` über das ganze Lexikon und prüfen die Geschichte im `viewModelScope`, also auf dem Main-Thread (die Room-Aufrufe selbst sind suspend). `SearchViewModel` legt vergleichbare Arbeit auf `Dispatchers.Default`. Bei größerem Lexikon kann das Öffnen einer Geschichte kurz ruckeln.
+- K13 (klein): `RoomStoryArchiveRepository.add` führt `insert` und `trim` ohne Transaktion aus; `ReadingViewModel.report` lässt bei schnellem Doppeltippen auf „Melden“ zwei Meldungen zu. Beides ohne spürbare Folgen.
+- K4: Eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` mit BUILD SUCCESSFUL (Aufgaben großteils up-to-date aus dem Lauf auf demselben Stand). Neue Lint-Warnung PluralsCandidate für `reading_locked_words`, in den Notizen begründet.
+- K10: Die Notizen verweisen für „eigene Wörter zählen bei Freischaltung und Zielwörtern noch nicht“ auf SG-88; SG-88 nennt in Titel und Kriterien aber nur die Lückensätze. Entweder SG-88 auf main um „Lesen“ erweitern oder einen eigenen Folge-Task anlegen.
+- K6/UI (Information): Der Sprachhinweis in „Lesen“ nutzt `SpeechHint` mit dem Text zum Training („Bis dahin geht das Training ohne Ton weiter“); in den Notizen benannt, für „Lesen“ nicht ganz passend.
+
+REVIEW-ERGEBNIS: BLOCKIERT
+
+2026-12-22 Befunde aus dem Review behoben (Claude):
+- K13 blockierend: Kommt eine Anfrage zurück, während eine Geschichte aus dem Archiv offen ist, bleibt diese offen, und die neue landet nur im Archiv. `show()` sichert außerdem eine noch offene Lesung und stoppt die Sprachausgabe, bevor es eine andere Geschichte zeigt. Neuer ViewModel-Test (aktive Lesezeit 30 s bleibt erhalten); er schlug ohne die Korrektur fehl.
+- K7/K13 „letzte 3 Geschichten“: Gezählt wird jetzt nach Erstellung, nicht nach letztem Lesen (gilt auch für die letzten 5 Titel). Neuer Test in `StoryServiceTest`; doc-12 I3.7 ergänzt.
+- K13 klein: Doppeltippen auf „Melden“ erzeugt nur noch eine Meldung.
+- Offen gelassen: Transaktion um `insert`/`trim` im Archiv (nur Zwischenspeicher, höchstens eine Geschichte zu viel) und `FormIndex` auf dem Main-Thread (beim Testlexikon nicht spürbar; gehört, wenn nötig, zu einem eigenen Task).
+- Entscheidungsbedarf für den Entwickler: „Abbrechen“ beendet nur das Warten, die bezahlte Anfrage läuft zu Ende und landet im Archiv (doc-12 I3.7). Eigene Wörter bei Freischaltung und Zielwörtern von „Lesen“: SG-88 nennt bisher nur die Lückensätze; Erweiterung von SG-88 oder eigener Folge-Task.
+- `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint` danach erneut grün.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

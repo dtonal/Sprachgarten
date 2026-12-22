@@ -247,6 +247,37 @@ internal class ReadingViewModelTest {
         }
 
     @Test
+    fun `a story read from the archive while waiting stays open and keeps its reading time`() =
+        runTest {
+            val viewModel = viewModel()
+            viewModel.newStory()
+            viewModel.close()
+            val archived = requireNotNull(viewModel.state.value.overview).archive.single()
+            fixture.client = FakeAiClient(delayMillis = 5_000)
+            val waiting = viewModel()
+            waiting.newStory()
+
+            waiting.open(archived.id)
+            later(30)
+            advanceUntilIdle()
+
+            assertEquals(
+                archived.id,
+                waiting.state.value.open
+                    ?.story
+                    ?.id,
+            )
+            assertEquals(2, requireNotNull(waiting.state.value.overview).archive.size)
+            waiting.close()
+            assertEquals(
+                30_000L,
+                fixture.readingLog.stored
+                    .last()
+                    .activeMillis,
+            )
+        }
+
+    @Test
     fun `asking again while a cancelled request runs waits for that one`() =
         runTest {
             fixture.client = FakeAiClient(delayMillis = 5_000)
