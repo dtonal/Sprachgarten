@@ -319,7 +319,7 @@ class StoryService
             val byId = entries.associateBy { it.id }
             val catalog = lexicon.grammarUnits(language)
             val unitIds = catalog.mapTo(mutableSetOf()) { it.id }
-            // Only entries of the lexicon count; own words are not part of stories yet (SG-88).
+            // Only entries of the lexicon count; own words are not part of stories yet (doc-3 E20, SG-89).
             val progress = entryProgress.allProgress().filter { it.entryId in byId }
             val units = unitProgress.allProgress().filter { it.unitId in unitIds }
             val learner = AiLearnerState.of(progress, units, sessionRules.unitKnownWordMinStage)

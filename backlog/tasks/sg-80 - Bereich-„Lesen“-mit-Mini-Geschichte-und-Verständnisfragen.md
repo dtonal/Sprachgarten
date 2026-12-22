@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-21T19:18:16Z'
-updated_date: '2026-12-22T13:08:31Z'
+updated_date: '2026-12-22T13:42:11Z'
 labels:
   - ki
   - ui
@@ -178,6 +178,11 @@ Hinweise:
 - K6/UI (Information): Der Sprachhinweis in „Lesen“ nutzt `SpeechHint` mit dem Trainingstext; in den Notizen benannt.
 
 REVIEW-ERGEBNIS: BESTANDEN
+
+2026-12-22 Entscheidungen des Entwicklers nach dem PR (Claude):
+- „Abbrechen“ beendet nur das Warten, die Anfrage läuft zu Ende und landet im Archiv: bestätigt. doc-12 I3.1 und I3.7 entsprechend angepasst.
+- Eigene Wörter im Bereich „Lesen“: SG-88 ist gemergt und deckt nur die Lückensätze ab; Folge-Task SG-89 auf main angelegt. Verweise in doc-12 I3.7 und im Code-Kommentar von `StoryService` zeigen jetzt auf SG-89 und doc-3 E20.
+- Branch auf main mit SG-88 und SG-89 rebased (Konflikt nur in CHANGELOG.md). `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint` danach grün.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
