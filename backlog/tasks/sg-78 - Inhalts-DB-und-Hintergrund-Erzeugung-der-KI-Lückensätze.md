@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-21T19:18:07Z'
-updated_date: '2026-12-22T11:17:32Z'
+updated_date: '2026-12-22T11:18:42Z'
 labels:
   - ki
 milestone: m-2
@@ -152,6 +152,8 @@ Nach Review 1:
 - Performance von plan(): bleibt unverändert, weil sie im Hintergrund läuft und der Katalog klein ist.
 - Folge-Tasks auf main: Neubau des privaten Lexikon-Assets und eigene Vokabeln als Kandidaten der KI-Sätze (IDs siehe unten).
 Prüfungen nach den Änderungen: assembleDebug, testDebugUnitTest, spotlessCheck und lint grün.
+
+Folge-Tasks: SG-87 (privates Lexikon-Asset auf Schema 4 neu bauen), SG-88 (eigene Vokabeln in der Erzeugung der KI-Lückensätze).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
