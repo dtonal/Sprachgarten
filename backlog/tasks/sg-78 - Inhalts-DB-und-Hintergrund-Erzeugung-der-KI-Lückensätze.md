@@ -4,7 +4,7 @@ title: Inhalts-DB und Hintergrund-Erzeugung der KI-Lückensätze
 status: To Do
 assignee: []
 created_date: '2026-12-21T19:18:07Z'
-updated_date: '2026-12-22T08:35:31Z'
+updated_date: '2026-12-22T10:02:31Z'
 labels:
   - ki
 milestone: m-2
@@ -63,4 +63,6 @@ Tests nur mit dem Fake bzw. nachgebautem Server aus SG-74, nie gegen die echte A
 
 <!-- SECTION:NOTES:BEGIN -->
 Entscheidung des Entwicklers vom 22.12.2026 (aus SG-77): Die Kontrast-Regel aus doc-12 I7.4 (Gegenform nur desselben Worts) wird für Kontraste zwischen zwei Wörtern gelockert, damit es.verb.ser-estar-adj KI-Sätze bekommen kann. Vorschlag für die Regel: Gegenform ist eine andere freigeschaltete Zelle desselben Worts oder dieselbe Zelle eines anderen bekannten Worts (ab Stufe 2) mit anderem Text; die genaue Fassung legt SG-78 fest.
+
+Aus dem Review von SG-77: Die KDoc von CheckedGapSentence.sentence (core/learner/AiContent.kt) beschreibt otherForms noch als 'forms of the same entry'. Seit SG-77 gilt bei Form- und Kongruenz-Einheiten die engere Regel (nur Zellen der Ziel-Einheit, doc-12 I7.7). Beim nächsten Anfassen der Datei angleichen.
 <!-- SECTION:NOTES:END -->
