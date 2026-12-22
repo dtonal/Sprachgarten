@@ -29,6 +29,8 @@ class ClaudeAiClient(
     private val settings: ClaudeSettings,
     private val baseUrl: String? = null,
 ) : AiClient {
+    override val provider = AiProvider.ANTHROPIC
+
     private var cached: Pair<String, AnthropicClientAsync>? = null
 
     override suspend fun send(

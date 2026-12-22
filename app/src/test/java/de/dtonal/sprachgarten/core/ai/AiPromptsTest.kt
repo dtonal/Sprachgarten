@@ -238,4 +238,27 @@ class AiPromptsTest {
             }
         }
     }
+
+    @Test
+    fun `the input aid for own words sends only lemma, part of speech and meaning`() {
+        val request = prompts.wordSuggestion(WordSuggestionInput("es-ES", "mesa", "noun", "der Tisch"))
+        val bare = prompts.wordSuggestion(WordSuggestionInput("es-ES", "mesa", null, null))
+
+        assertEquals(AiRequestKind.WORD_SUGGESTION, request.kind)
+        assertEquals(
+            mapOf("language" to "es-ES", "lemma" to "mesa", "partOfSpeech" to "noun", "meaning" to "der Tisch"),
+            Json.parseToJsonElement(request.input).jsonObject.mapValues { it.value.jsonPrimitive.content },
+        )
+        assertEquals(setOf("language", "lemma"), Json.parseToJsonElement(bare.input).jsonObject.keys)
+        assertTrue(request.instructions.contains("Language notes for Spanish"))
+        val schema = Json.parseToJsonElement(request.jsonSchema!!).jsonObject
+        assertEquals(
+            setOf("formatVersion", "partOfSpeech", "gender", "article", "meanings", "forms", "examples"),
+            schema
+                .getValue("required")
+                .jsonArray
+                .map { it.jsonPrimitive.content }
+                .toSet(),
+        )
+    }
 }

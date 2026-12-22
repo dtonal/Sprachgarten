@@ -1,0 +1,42 @@
+{
+  "type": "object",
+  "properties": {
+    "formatVersion": { "type": "integer", "enum": [1] },
+    "partOfSpeech": {
+      "type": "string",
+      "enum": [
+        "noun", "verb", "adjective", "adverb", "pronoun", "determiner", "preposition",
+        "conjunction", "interjection", "numeral", "particle", "phrase"
+      ]
+    },
+    "gender": { "type": ["string", "null"] },
+    "article": { "type": ["string", "null"] },
+    "meanings": { "type": "array", "items": { "type": "string" } },
+    "forms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "cell": { "type": "string" },
+          "form": { "type": "string" }
+        },
+        "required": ["cell", "form"],
+        "additionalProperties": false
+      }
+    },
+    "examples": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "text": { "type": "string" },
+          "translation": { "type": "string" }
+        },
+        "required": ["text", "translation"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["formatVersion", "partOfSpeech", "gender", "article", "meanings", "forms", "examples"],
+  "additionalProperties": false
+}

@@ -101,6 +101,19 @@ data class StoryInput(
 )
 
 /**
+ * Everything one request of the input aid for own words sends (doc-3 E20): the lemma and, if the
+ * user leaves them in the preview, the part of speech and one German meaning. Nothing else.
+ *
+ * @property partOfSpeech e.g. `noun`, or `phrase` for a fixed phrase
+ */
+data class WordSuggestionInput(
+    val languageTag: String,
+    val lemma: String,
+    val partOfSpeech: String?,
+    val meaning: String?,
+)
+
+/**
  * The working instructions and the answer schema for AI content (doc-12 I5, I6), versioned as assets
  * under `ai/v<aiPromptVersion>/`. The instructions are language independent; the notes of a language
  * come from `gap-sentences.<language>.md` next to them, so the core knows no language (doc-2
@@ -135,6 +148,27 @@ class AiPrompts(
             instructions = instructions,
             input = storyJson(input).toString(),
             jsonSchema = require("story.schema.json"),
+        )
+    }
+
+    /** Builds the request of the input aid for own words (SG-86); fails if an asset is missing. */
+    fun wordSuggestion(input: WordSuggestionInput): AiRequest {
+        val language = input.languageTag.substringBefore('-')
+        val instructions =
+            listOfNotNull(require("word-suggestion.md"), assets.read(path("word-suggestion.$language.md")))
+                .joinToString("\n\n") { it.trim() }
+        return AiRequest(
+            kind = AiRequestKind.WORD_SUGGESTION,
+            instructions = instructions,
+            input =
+                buildJsonObject {
+                    put("language", input.languageTag)
+                    put("lemma", input.lemma)
+                    input.partOfSpeech?.let { put("partOfSpeech", it) }
+                    input.meaning?.let { put("meaning", it) }
+                }.toString(),
+            jsonSchema = require("word-suggestion.schema.json"),
+            maxOutputTokens = WORD_SUGGESTION_MAX_OUTPUT_TOKENS,
         )
     }
 
@@ -230,5 +264,8 @@ class AiPrompts(
     companion object {
         /** `aiPromptVersion` (doc-12 I13), logged with every request (I11.3). */
         const val PROMPT_VERSION = 1
+
+        /** A word with forms and two sentences needs far less than a story. */
+        const val WORD_SUGGESTION_MAX_OUTPUT_TOKENS = 4_000
     }
 }

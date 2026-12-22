@@ -7,6 +7,7 @@ import de.dtonal.sprachgarten.R
 import de.dtonal.sprachgarten.core.data.personal.SaveResult
 import de.dtonal.sprachgarten.core.data.personal.VocabularyIndex
 import de.dtonal.sprachgarten.core.data.personal.VocabularyRepository
+import de.dtonal.sprachgarten.core.data.personal.WordSuggestionService
 import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.model.PersonalWord
 import de.dtonal.sprachgarten.core.model.SearchHit
@@ -39,9 +40,13 @@ internal class SearchViewModel
     constructor(
         private val vocabulary: VocabularyRepository,
         private val index: VocabularyIndex,
+        suggestions: WordSuggestionService,
     ) : ViewModel() {
         private val mutable = MutableStateFlow(SearchState())
         val state = mutable.asStateFlow()
+
+        /** The input form and its optional AI aid (SG-86). */
+        val assist = WordAssist(viewModelScope, suggestions)
         private var bundled: List<SearchWord>? = null
         private var words = emptyList<SearchWord>()
         private var searchJob: Job? = null
@@ -97,6 +102,7 @@ internal class SearchViewModel
         fun edit(open: Boolean) {
             if (!mutable.value.busy) {
                 searchJob?.cancel()
+                if (open) assist.start(mutable.value.query) else assist.stop()
                 mutable.value = mutable.value.copy(editing = open, message = null)
                 if (!open) search(mutable.value.query)
             }
@@ -118,7 +124,19 @@ internal class SearchViewModel
                     )
             }
 
-        fun save(
+        fun save() {
+            val draft = assist.state.value.draft
+            val word =
+                try {
+                    draft.toWord()
+                } catch (_: IllegalArgumentException) {
+                    assist.markInvalid()
+                    return
+                }
+            save(word, draft.reserve)
+        }
+
+        private fun save(
             word: PersonalWord,
             reserve: Boolean,
         ) = change {
@@ -129,6 +147,7 @@ internal class SearchViewModel
 
                 else -> {
                     val existing = result is SaveResult.Existing
+                    assist.stop()
                     mutable.value =
                         mutable.value.copy(
                             query = word.lemma,

@@ -60,25 +60,8 @@ data class PersonalWord(
                 },
             )
             if (partOfSpeech == PartOfSpeech.NOUN) {
-                val valid =
-                    when (gender) {
-                        Gender.MASCULINE -> {
-                            article in setOf("el", "los")
-                        }
-
-                        Gender.FEMININE -> {
-                            article in setOf("la", "las") ||
-                                (article == "el" && lemma.comparisonKey().matches(Regex("h?[aá].*")))
-                        }
-
-                        else -> {
-                            false
-                        }
-                    }
-                require(valid)
-                if (germanArticleApplicable) {
-                    require(meanings.first().comparisonKey().matches(Regex("(der|die|das) .+")))
-                }
+                require(validNounArticle(lemma, gender, article))
+                if (germanArticleApplicable) require(hasGermanArticle(meanings.first()))
             } else {
                 require(article == null && gender == null && germanArticleApplicable)
             }
@@ -91,10 +74,37 @@ data class PersonalWord(
     }
 }
 
+/** Whether [article] is a Spanish article of a noun [lemma] with [gender], e.g. *el agua*. */
+internal fun validNounArticle(
+    lemma: String,
+    gender: Gender?,
+    article: String?,
+): Boolean {
+    val key = article?.comparisonKey()
+    return when (gender) {
+        Gender.MASCULINE -> {
+            key in setOf("el", "los")
+        }
+
+        Gender.FEMININE -> {
+            key in setOf("la", "las") ||
+                (key == "el" && lemma.comparisonKey().matches(Regex("h?[aá].*")))
+        }
+
+        else -> {
+            false
+        }
+    }
+}
+
+/** Whether a German noun meaning starts with its article, e.g. *das Haus*. */
+internal fun hasGermanArticle(meaning: String): Boolean = meaning.comparisonKey().matches(Regex("(der|die|das) .+"))
+
 // Spanish cell names from doc-11 G15.1. Different cells may have the same surface form.
 private val verbCell = Regex("""(pres|indef|impf|perf)\.[123](sg|pl)|imp\.[23](sg|pl)|ger|part""")
 
-private fun validCell(
+/** Whether [cell] is a cell name of doc-11 G15.1 that a word of [pos] can have. */
+internal fun validCell(
     cell: String,
     pos: PartOfSpeech?,
 ): Boolean =

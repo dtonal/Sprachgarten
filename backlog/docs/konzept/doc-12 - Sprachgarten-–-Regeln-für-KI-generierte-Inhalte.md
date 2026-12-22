@@ -375,6 +375,8 @@ Je Anfrage: Zeitpunkt, Art (Lückensätze, Geschichte), Anlass (Sitzungsende, Ap
 
 Umsetzung (SG-78): Tabellen `ai_request` und `ai_rejection` der Lerner-DB (Version 6). Protokolliert werden nur Anfragen, die gesendet wurden; ohne Key oder mit erreichtem Tageslimit gibt es keinen Eintrag. Je abgelehntem Lückensatz stehen Grund, Zielgegenstand und Satztext im Protokoll, damit die Arbeitsanweisung nachjustiert werden kann. Eine Antwort, die als Ganzes nicht ins Schema passt, hat das Ergebnis „ungültiges Format“. Sätze mit dem Grund `NO_ROOM` sind geprüft und nur überzählig; für die Annahmequote der Arbeitsanweisung werden sie herausgerechnet.
 
+Die Eingabehilfe für eigene Wörter (SG-86, doc-3 E20) protokolliert ihre Anfragen als eigene Art mit dem Anlass „auf Wunsch“. Gezählt werden die gelieferten und übernehmbaren Felder, die Ablehnungsgründe stehen ohne Text im Protokoll, weil die Lerner-DB keine Wortinhalte enthält. Dazu kommen die Gründe `FIELD_MISMATCH` (Feld passt nicht zur Wortart, zur Anfrage oder zu den Pflichtangaben) und `WRONG_LANGUAGE` (spanisches Feld nicht spanisch, deutsches nicht deutsch).
+
 Typische Auswertungen: Annahmequote je Art und Ablehnungsgrund (taugt die Arbeitsanweisung?), Meldungen je Grund (taugt der Formabgleich?), Fehlerquote auf KI-Sätzen gegen Lexikon-Sätze bei gleicher Stufe, angetippte Zielwörter gegen ihre spätere Fehlerquote (taugt Antippen als Signal?), Kosten je Monat aus den Tokens.
 
 ## I12 – Ablage: Inhalts-DB
