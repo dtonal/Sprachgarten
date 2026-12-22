@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-21T18:20:54Z'
-updated_date: '2026-12-22T07:22:44Z'
+updated_date: '2026-12-22T07:24:16Z'
 labels:
   - ki
 milestone: m-2
@@ -134,6 +134,44 @@ Behebung der Review-Befunde (22.12.2026):
 - Hinweis Keywechsel in ClaudeAiClient (alter Client wird geschlossen, während eine Anfrage laufen könnte): nicht geändert, weil die Folge höchstens ein NO_NETWORK ist und ein Wechsel nur über die Einstellungen kommt, die während des Tests gesperrt sind.
 
 Danach: 546 Unit-Tests grün, assembleDebug, spotlessCheck und lint ohne Fehler; Einstellungen im Emulator erneut geprüft (Debug-Build mit Testlexikon, nur Fake).
+
+### Review SG-74 (Projektmanager, 2026-12-22)
+
+Geprüft: Branch sg-74-ki-anbindung, Stand 2a3b072 (zweite Prüfung nach dem Review zu 6b673c0)
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | Hinweis |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis |
+
+Blockierend:
+keine
+
+Behobene Befunde aus dem ersten Review:
+- K10: Folge-Task SG-82 liegt auf origin/main (Commit fa1cdd2 „Backlog: SG-82 anlegen“), hängt von SG-74 ab und übernimmt AC #5 samt Prüfung der Bearer-Form des Keys (dort AC #3). Die Notizen verweisen darauf (Abschnitt „Behebung der Review-Befunde“).
+- K13 Main-Thread: `AiService` liest Key-Zustand, Key und Tageszählung in `send` und `refreshStatus` nur noch in `withContext(ioDispatcher)` (core/ai/AiService.kt), di übergibt `Dispatchers.IO` (di/AiModule.kt, `aiService`). Der Konstruktor liest nichts mehr, `status` startet mit null und wird beim Öffnen der Einstellungen über `LaunchedEffect` -> `refresh()` gezählt (MainActivity.kt:97). `EncryptedApiKeyStore` liest seinen Zustand per `lazy` erst beim ersten Zugriff (EncryptedApiKeyStore.kt:37), `save`, `clear`, `markRejected` und `read` wechseln auf IO. `AiRequestQuota` ist `@Synchronized`, daher entsteht durch den Wechsel auf IO keine neue Race bei gleichzeitigen Anfragen.
+- K13 Race: `markRejected(key)` markiert nur, wenn der entschlüsselte gespeicherte Key dem gesendeten entspricht (EncryptedApiKeyStore.kt:69-76); `AiService.send` übergibt den gesendeten Key. Zusätzlich sperrt `keyLocked` Eingabe, Speichern, Entfernen und Test während eines laufenden Tests in ViewModel und Screen. Abgedeckt durch `AiServiceTest` („a key saved while a request runs is not marked by its 401“), `EncryptedApiKeyStoreTest` („marking another key than the stored one changes nothing“) und `AiSettingsViewModelTest` („while the test runs the key cannot change“).
+- K13 Hinweis Keystore-Fehler: `save` meldet Fehler als `KeyStorageException`, das ViewModel fängt sie und zeigt `ai_key_save_failed` (Text in strings.xml); `read` verwirft den Key bei `ProviderException` nicht mehr. Tests vorhanden.
+
+Hinweise:
+- K2: AC #5 und DoD #5 sind weiterhin nicht abgehakt; begründet in den Notizen und jetzt mit Folge-Task SG-82. Der Entwickler entscheidet, ob der Task so als Done gemergt wird (Entscheidungsbedarf im Sinne von K12).
+- K13: Schlägt die Entschlüsselung in `send` nur vorübergehend fehl (`ProviderException`, `decryptStored` liefert null), meldet `send` `NO_KEY`, obwohl der Zustand SET bleibt; der Verbindungstest zeigt dann „kein Key“ statt eines Fehlers. Folge nur eine irreführende Meldung, nichts wird gezählt oder gelöscht (AiService.kt, Zweig `key == null -> null to AiError.NO_KEY`).
+- K13: Der Hinweis aus dem ersten Review zu `ClaudeAiClient.clientFor` (alter SDK-Client wird beim Keywechsel geschlossen) bleibt bewusst unverändert; die Begründung in den Notizen ist nachvollziehbar, weil der Keywechsel während eines Tests jetzt gesperrt ist. Für spätere Aufrufer aus SG-78 bis SG-80, die im Hintergrund senden, gilt die Sperre nicht; Folge wäre höchstens ein gezähltes `NO_NETWORK`.
+
+Ausgeführt: `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` -> BUILD SUCCESSFUL (Exit 0; Aufgaben für denselben Stand waren aus dem Lauf der umsetzenden Sitzung aktuell). Hook- und Lexikon-Tests entfallen (keine Änderung unter `.claude/hooks/`, `.codex/hooks/`, `tools/lexicon/`). `git status` sauber. Kein PR vorhanden (`gh pr list --head sg-74-ki-anbindung` leer). Der Branch enthält nur die beiden SG-74-Commits ab 319940c. Die übrigen Bewertungen (K1, K3, K5 bis K9, K11) aus dem ersten Review gelten unverändert; der Fix-Commit ändert nur Code und Tests in core.ai, core.data.ai, core.ui.ai, di, einen String und die Task-Datei.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
