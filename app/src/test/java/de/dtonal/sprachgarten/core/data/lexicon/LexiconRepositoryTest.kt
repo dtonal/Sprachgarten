@@ -98,6 +98,16 @@ internal class LexiconRepositoryTest {
     }
 
     @Test
+    fun summariesMatchActiveSpanishEntries() =
+        runTest {
+            val expected =
+                repository.entriesByRank("es").map {
+                    WordSummary(it.id, it.lemma, it.partOfSpeech, it.mainMeaning, it.hint)
+                }
+            assertEquals(expected.toSet(), repository.summaries("es").toSet())
+        }
+
+    @Test
     fun `version is the lexicon version of the file`() =
         runTest {
             assertEquals(7, repository.version())

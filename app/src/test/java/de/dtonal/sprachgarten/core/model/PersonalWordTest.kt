@@ -23,9 +23,26 @@ class PersonalWordTest {
             noun.copy(alternatives = listOf("CASA")),
             noun.copy(forms = listOf(form, form.copy(cell = " PL "))),
             noun.copy(hint = " "),
+            noun.copy(forms = listOf(FormCell("pres.1sg", "hablo", emptySet()))),
         ).forEach { invalid -> assertThrows(IllegalArgumentException::class.java) { invalid.validated() } }
         assertEquals(noun, noun.validated())
         noun.copy(lemma = "agua", article = "el", meanings = listOf("das Wasser")).validated()
+    }
+
+    @Test
+    fun formsMustBelongToTheirPartOfSpeech() {
+        val verb = PersonalWord("hablar", PartOfSpeech.VERB, listOf("sprechen"))
+        val cell = FormCell("pres.1sg", "hablo", emptySet())
+        verb.copy(forms = listOf(cell)).validated()
+        assertThrows(IllegalArgumentException::class.java) {
+            verb.copy(forms = listOf(cell.copy(cell = "imp.1sg"))).validated()
+        }
+        PersonalWord(
+            "rojo",
+            PartOfSpeech.ADJECTIVE,
+            listOf("rot"),
+            forms = listOf(FormCell("f.pl", "rojas", emptySet())),
+        ).validated()
     }
 
     @Test

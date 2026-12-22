@@ -47,7 +47,12 @@ data class PersonalWord(
             requireUnique(meanings)
             requireUnique(alternatives + lemma)
             requireUnique(forms.map { it.cell })
-            require(forms.all { it.form.isNotEmpty() && it.units.none(String::isBlank) })
+            require(
+                forms.all {
+                    validCell(it.cell, partOfSpeech) && it.form.isNotEmpty() &&
+                        it.units.none(String::isBlank)
+                },
+            )
             require(
                 examples.all {
                     it.translation.isNotBlank() && it.form.isNotBlank() &&
@@ -85,3 +90,17 @@ data class PersonalWord(
         require(values.none(String::isBlank) && values.map { it.comparisonKey() }.distinct().size == values.size)
     }
 }
+
+// Spanish cell names from doc-11 G15.1. Different cells may have the same surface form.
+private val verbCell = Regex("""(pres|indef|impf|perf)\.[123](sg|pl)|imp\.[23](sg|pl)|ger|part""")
+
+private fun validCell(
+    cell: String,
+    pos: PartOfSpeech?,
+): Boolean =
+    when (pos) {
+        PartOfSpeech.NOUN -> cell in setOf("sg", "pl")
+        PartOfSpeech.VERB -> verbCell.matches(cell)
+        PartOfSpeech.ADJECTIVE, PartOfSpeech.DETERMINER -> cell in setOf("m.sg", "f.sg", "m.pl", "f.pl")
+        else -> false
+    }

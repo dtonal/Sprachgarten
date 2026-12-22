@@ -4,9 +4,37 @@ import de.dtonal.sprachgarten.core.model.FormCell
 import de.dtonal.sprachgarten.core.model.GrammarUnit
 import de.dtonal.sprachgarten.core.model.LexiconEntry
 import de.dtonal.sprachgarten.core.model.LexiconSource
+import de.dtonal.sprachgarten.core.model.PartOfSpeech
 import de.dtonal.sprachgarten.core.model.UnitCard
 import de.dtonal.sprachgarten.core.model.UnitSentence
 import javax.inject.Inject
+
+data class WordSummary(
+    val id: String,
+    val lemma: String,
+    val partOfSpeech: PartOfSpeech?,
+    val mainMeaning: String,
+    val hint: String?,
+)
+
+internal data class SummaryRow(
+    val id: String,
+    val lemma: String,
+    val pos: String?,
+    val meanings: String,
+    val hint: String?,
+) {
+    fun summary() =
+        WordSummary(
+            id,
+            lemma,
+            pos?.let {
+                PartOfSpeech.valueOf(it.uppercase())
+            },
+            jsonList(meanings).first(),
+            hint,
+        )
+}
 
 /**
  * Read access to the lexicon (doc-3 E7). It returns active entries only; deprecated and missing ids
@@ -27,6 +55,10 @@ interface LexiconRepository {
         limit: Int = Int.MAX_VALUE,
         offset: Int = 0,
     ): List<LexiconEntry>
+
+    /** Only the fields used for duplicate and ambiguity checks. */
+    suspend fun summaries(language: String): List<WordSummary> =
+        entriesByRank(language).map { WordSummary(it.id, it.lemma, it.partOfSpeech, it.mainMeaning, it.hint) }
 
     /** The active entry [id], or null if it is deprecated or missing. */
     suspend fun entry(id: String): LexiconEntry?
@@ -85,6 +117,8 @@ internal class RoomLexiconRepository
             require(limit >= 0 && offset >= 0) { "limit and offset must not be negative." }
             return dao.byRank(language, limit, offset).map { it.toModel() }
         }
+
+        override suspend fun summaries(language: String) = dao.summaries(language).map { it.summary() }
 
         override suspend fun entry(id: String): LexiconEntry? = dao.get(id)?.toModel()
 

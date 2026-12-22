@@ -10,6 +10,7 @@ import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Update
+import de.dtonal.sprachgarten.core.data.lexicon.SummaryRow
 import de.dtonal.sprachgarten.core.model.ExampleSentence
 import de.dtonal.sprachgarten.core.model.FormCell
 import de.dtonal.sprachgarten.core.model.Gender
@@ -95,6 +96,9 @@ internal interface PersonalDao {
 
     @Query("SELECT * FROM personal_word WHERE id IN (:ids)")
     suspend fun find(ids: List<String>): List<PersonalRow>
+
+    @Query("SELECT id, lemma, pos, meanings, hint FROM personal_word")
+    suspend fun summaries(): List<SummaryRow>
 
     @Insert
     suspend fun insert(row: PersonalRow)

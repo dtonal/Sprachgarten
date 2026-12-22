@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import de.dtonal.sprachgarten.core.data.learner.LearnerDatabase
 import de.dtonal.sprachgarten.core.data.learner.Reservation
 import de.dtonal.sprachgarten.core.data.lexicon.LexiconRepository
+import de.dtonal.sprachgarten.core.data.lexicon.WordSummary
 import de.dtonal.sprachgarten.core.model.LexiconEntry
 import de.dtonal.sprachgarten.core.model.PersonalWord
 import de.dtonal.sprachgarten.core.model.WordKey
@@ -31,7 +32,7 @@ internal sealed interface SaveResult {
     data object NeedsHint : SaveResult
 }
 
-private fun LexiconEntry.key() = WordKey(lemma.comparisonKey(), partOfSpeech, mainMeaning.comparisonKey())
+private fun WordSummary.key() = WordKey(lemma.comparisonKey(), partOfSpeech, mainMeaning.comparisonKey())
 
 /** Spanish vocabulary (E20). Only explicit lookups see private content. */
 internal class VocabularyRepository
@@ -83,29 +84,19 @@ internal class VocabularyRepository
         ): SaveResult =
             withContext(Dispatchers.Default) {
                 val key = word.key()
-                val matches = mutableListOf<LexiconEntry>()
-                var offset = 0
-                do {
-                    val page = lexicon.entriesByRank("es", limit = 500, offset = offset)
-                    matches.addAll(page.filter { it.mainMeaning.comparisonKey() == key.meaning })
-                    offset += page.size
-                } while (page.size == 500)
+                val matches = lexicon.summaries("es").filter { it.mainMeaning.comparisonKey() == key.meaning }
                 personal.withTransaction {
-                    val existing = personalWords()
-                    val old = id?.let { existing.getValue(it) }
-                    require(old == null || old.key().meaning == key.meaning)
-                    val others = existing.filterKeys { it != id }
-                    others.entries.firstOrNull { it.value.key() == key }?.let {
-                        return@withTransaction SaveResult.Existing(it.key)
-                    }
+                    val existing = personal.words().summaries().map { it.summary() }
+                    if (id != null) require(existing.single { it.id == id }.key() == key)
+                    val others = existing.filter { it.id != id && it.mainMeaning.comparisonKey() == key.meaning }
+                    val duplicate = others.firstOrNull { it.key() == key }
+                    if (duplicate != null) return@withTransaction SaveResult.Existing(duplicate.id)
                     // An asset update can introduce an overlap. Keep the original private identity.
-                    if (old?.key() != key) {
-                        val duplicate = matches.firstOrNull { it.key() == key }
-                        if (duplicate != null) return@withTransaction SaveResult.Existing(duplicate.id)
+                    if (id == null) {
+                        val bundled = matches.firstOrNull { it.key() == key }
+                        if (bundled != null) return@withTransaction SaveResult.Existing(bundled.id)
                     }
-                    val hints =
-                        matches.filter { it.key() != key }.map { it.hint } +
-                            others.values.filter { it.key().meaning == key.meaning }.map { it.hint }
+                    val hints = matches.filter { it.key() != key }.map { it.hint } + others.map { it.hint }
                     val hint = word.hint?.comparisonKey()
                     if (hints.isNotEmpty() && (hint == null || hints.any { it?.comparisonKey() == hint })) {
                         return@withTransaction SaveResult.NeedsHint

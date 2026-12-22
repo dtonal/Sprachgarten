@@ -112,6 +112,19 @@ internal class VocabularyRepositoryTest {
         }
 
     @Test
+    fun sameGermanPromptCannotTransferIdentity() =
+        runBlocking {
+            val repo = VocabularyRepository(db, learner, FakeLexicon(emptyList()))
+            val castle = PersonalWord("castillo", PartOfSpeech.NOUN, listOf("das Schloss"), Gender.MASCULINE, "el")
+            val id = (repo.create(castle) as SaveResult.Saved).id
+            val lock = castle.copy(lemma = "cerradura", gender = Gender.FEMININE, article = "la", hint = "Tür")
+            assertTrue(runCatching { repo.correct(id, lock) }.exceptionOrNull() is IllegalArgumentException)
+            val newId = (repo.create(lock) as SaveResult.Saved).id
+            assertEquals(mapOf(id to castle, newId to lock), repo.personalWords())
+            assertEquals(listOf(id, newId), repo.reservedIds())
+        }
+
+    @Test
     fun privateSchemaIsVersioned() {
         assertTrue(File("schemas/${PersonalDatabase::class.java.name}/1.json").isFile)
         assertEquals(1, db.openHelper.writableDatabase.version)
