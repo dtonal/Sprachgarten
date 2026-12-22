@@ -107,19 +107,20 @@ Ursprünglich waren Lemmatisierung, Besonderheiten und Metadaten vorgesehen. Lem
 
 ## E7 – Trennung von Lexikon und Lernerdaten
 
-**Entscheidung:** Zwei getrennte Room-Datenbanken (mit den KI-Inhalten kommt eine dritte als Zwischenspeicher dazu, doc-12 I12; dieser Abschnitt wird mit SG-78 angepasst):
+**Entscheidung:** Drei getrennte Room-Datenbanken. Für KI-Inhalte ist ein zusätzlicher Zwischenspeicher geplant (SG-78, doc-12 I12).
 
 - **Lexikon-DB:** schreibgeschützt, wird mit der App ausgeliefert, enthält Einträge beider Sprachen.
-- **Lerner-DB:** veränderlich, enthält Lernstand, Wiederholungsdaten, das Antwortprotokoll und die Sitzungsdaten (E11).
+- **Lerner-DB:** enthält Lernstand, Wiederholungsdaten, Antwortprotokoll und Sitzungsdaten (E11). Seit Version 5 speichert sie für Vormerkungen nur die eindeutige Eintrags-ID und die Reihenfolge (SG-83).
+- **Private Datenbank:** `personal.db` enthält eigene spanische Wörter und Wendungen samt Formen und Beispielen (E20). Die lokale ID `personal:es:<UUIDv4>` bleibt bei Korrekturen und Wiederherstellungen erhalten. Ein anderes Wort oder eine andere Bedeutung erhält eine neue ID.
 
-Verbunden sind beide ausschließlich über eine **stabile Eintrags-ID** (Wort oder feste Wendung). Die Lerner-DB speichert keine Lexikon-Inhalte, nur IDs.
+Die Lerner-DB verweist ausschließlich über stabile Eintrags-IDs auf beide Quellen. Sie enthält keine Wortinhalte. Das `VocabularyRepository` löst private IDs nur in der privaten Datenbank auf und meldet fehlende Verweise gesondert.
 
 **Begründung:** Das Lexikon wird außerhalb der App verbessert und per App-Update ersetzt. Durch die Trennung kann die Lexikon-DB komplett ausgetauscht werden, ohne den Lernfortschritt anzutasten. Die Anforderung an stabile IDs ist in SG-10.2 (AC #8) aufgenommen.
 
 **Folgerungen:**
 
 - Die Lexikon-DB trägt eine Versionsnummer. Bei neuer Version wird sie vollständig ersetzt; eine Migration ist nicht nötig, weil sie keine Nutzerdaten enthält.
-- Die Lerner-DB wird mit echten Room-Migrationen gepflegt, nie destruktiv.
+- Für die Lerner-DB und die private Datenbank gelten versionierte Room-Schemata und getestete Migrationen ohne destruktiven Rückfall. Die private Datenbank startet mit Version 1 (SG-83).
 - Verweist die Lerner-DB auf eine ID, die im neuen Lexikon fehlt oder als veraltet markiert ist, wird der Eintrag beim Training übersprungen, aber nicht gelöscht.
 - Umsetzung (SG-21): Room-Datenbank `learner.db` in `core.data.learner`. Ihr Schema wird nach `app/schemas/` exportiert und versioniert. Ein Migrationstest baut jede exportierte Version nach, öffnet sie mit den aktuellen Migrationen und prüft das Ergebnis gegen das aktuelle Schema; ein weiterer Test verbietet `fallbackToDestructiveMigration`. Sie ist im Auto Backup enthalten (E9).
 - Umsetzung (SG-20): Room-Datenbank `lexicon.db` in `core.data.lexicon`, Zugriff nur lesend über `LexiconRepository`. Sie enthält nur aktive Einträge (Stand `enriched`); veraltete stehen als ID mit `replacedBy` in einer eigenen Tabelle, Einträge im Stand `raw` fehlen (doc-7 F3, F4). Übersprungen wird über das Repository: Es liefert zu Lerner-IDs nur aktive Einträge.
@@ -141,9 +142,11 @@ Verbunden sind beide ausschließlich über eine **stabile Eintrags-ID** (Wort od
 
 ## E9 – Datensicherung
 
-**Entscheidung:** Android Auto Backup für die Lerner-DB. Die Lexikon-DB wird vom Backup ausgeschlossen. Ein manueller Export/Import kommt erst nach dem MVP.
+**Entscheidung:** Android Auto Backup sichert den Lernstand und die eigenen Vokabeln. Ein manueller Export/Import kommt erst nach dem MVP.
 
-**Umsetzung (SG-21, SG-20):** Die Backup-Regeln nehmen nur `learner.db` und `learner.db-wal` auf. Alles andere, auch `lexicon.db` und deren Markierungsdatei, bleibt draußen. Ein Test prüft das.
+**Umsetzung (SG-83):** Cloud-Backup und Geräteübertragung schließen ausschließlich `learner.db`, `learner.db-wal`, `personal.db` und `personal.db-wal` ein. Lexikon, Markierungsdatei, Caches und Schlüssel bleiben ausgeschlossen. Tests prüfen die Dateiliste für jeden Sicherungsweg. Die Sicherung kann selbst eingegebene Texte enthalten. Vor dem ersten Speichern muss das Eingabeformular darauf hinweisen (SG-84).
+
+Auto Backup garantiert keinen gemeinsamen aktuellen Stand beider Datenbanken. Deshalb wird der Inhalt vor der Vormerkung gespeichert. Fehlt nach einer Wiederherstellung ein Eintrag, bleibt seine ID erhalten. Die App überspringt ihn und kann ihn wieder auflösen, sobald er verfügbar ist. Eigene Wörter bleiben auch ohne Lernstand auffindbar.
 
 **Begründung:** Auto Backup läuft ohne eigenen Code über das Google-Konto und deckt den Handywechsel ab. Das Lexikon kommt ohnehin mit der App und muss nicht gesichert werden. Ein eigener Export lohnt erst, wenn Auto Backup nicht reicht.
 

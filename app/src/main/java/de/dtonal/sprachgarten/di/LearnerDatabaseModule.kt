@@ -18,6 +18,7 @@ import de.dtonal.sprachgarten.core.data.learner.RoomSessionRepository
 import de.dtonal.sprachgarten.core.data.learner.RoomUnitProgressRepository
 import de.dtonal.sprachgarten.core.data.learner.SessionRepository
 import de.dtonal.sprachgarten.core.data.learner.UnitProgressRepository
+import de.dtonal.sprachgarten.core.data.personal.PersonalDatabase
 import javax.inject.Singleton
 
 /** Provides the learner database (doc-3 E7) and binds its repositories. */
@@ -40,6 +41,12 @@ internal abstract class LearnerDatabaseModule {
     abstract fun newWordDosage(impl: RoomNewWordDosageRepository): NewWordDosageRepository
 
     companion object {
+        @Provides
+        @Singleton
+        fun personalDatabase(
+            @ApplicationContext context: Context,
+        ): PersonalDatabase = PersonalDatabase.open(context)
+
         @Provides
         @Singleton
         fun learnerDatabase(
