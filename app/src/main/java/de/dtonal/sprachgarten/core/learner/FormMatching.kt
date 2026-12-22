@@ -54,7 +54,9 @@ class FormIndex(
             if (entry.kind == EntryKind.PHRASE) {
                 // I7.3 step 1: the lemma or the marked form of one of its example sentences
                 (lemmas + entry.examples.map { it.form }).forEach { form ->
-                    key(form, pos)?.let { phrases.getOrPut(it) { mutableSetOf() } += entry.id }
+                    val key = key(form, pos) ?: return@forEach
+                    phrases.getOrPut(key) { mutableSetOf() } += entry.id
+                    formsByEntry.getOrPut(entry.id) { mutableSetOf() } += key.joinToString(" ")
                 }
             } else {
                 lemmas.forEach { add(it, pos, Reading(entry.id)) }
@@ -93,20 +95,16 @@ class FormIndex(
         language.words(text).flatMap { word -> normalize(word).split(' ').filter { it.isNotEmpty() } }
 
     /** Ids of the phrases with lemma or form [words]. */
-    fun phrasesFor(words: List<String>): Set<String> = phrases[words].orEmpty()
+    fun phrasesFor(words: List<String>): Set<String> = phrases[words]?.toSet().orEmpty()
 
     /** All readings of the words [words] as one form of a word. */
-    fun readingsFor(words: List<String>): Set<Reading> = forms[words].orEmpty()
+    fun readingsFor(words: List<String>): Set<Reading> = forms[words]?.toSet().orEmpty()
 
     /**
      * Normalized lemma, alternatives and forms of entry [entryId]: its form table for words, the
      * forms of its example sentences for phrases.
      */
-    fun formsOf(entryId: String): Set<String> {
-        val entry = entries[entryId] ?: return emptySet()
-        if (entry.kind == EntryKind.WORD) return formsByEntry[entryId].orEmpty()
-        return phrases.filterValues { entryId in it }.keys.mapTo(mutableSetOf()) { it.joinToString(" ") }
-    }
+    fun formsOf(entryId: String): Set<String> = formsByEntry[entryId]?.toSet().orEmpty()
 }
 
 /** How a word of AI content counts (doc-12 I7.3 points 3 and 4). */

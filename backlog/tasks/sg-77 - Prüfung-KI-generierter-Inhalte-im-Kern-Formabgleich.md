@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-21T19:17:37Z'
-updated_date: '2026-12-22T08:33:48Z'
+updated_date: '2026-12-22T08:40:39Z'
 labels:
   - ki
   - lernlogik
@@ -87,6 +87,53 @@ Hinweis mit Entscheidungsbedarf:
 DoD 4 entfällt: keine UI-Änderung, reine Fachlogik.
 
 Prüfungen: assembleDebug, testDebugUnitTest (45 neue Tests in FormMatchingTest, AiGapSentenceCheckTest, AiStoryCheckTest, AiRecheckTest, AiLearnerStateTest, dazu SentenceVisibilityTest und SpanishLanguageModuleTest), spotlessCheck und lint grün. Lint meldet nur Versionshinweise wie bei den übrigen Abhängigkeiten.
+
+### Review SG-77 (Projektmanager, 2026-12-22)
+
+Geprüft: Branch sg-77-ki-pruefung-formabgleich, Stand 99cce6d
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | Hinweis |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | Hinweis |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | blockiert |
+
+Blockierend:
+- K13: Auf der Kontrastleiter kann die Gegenform zugleich als richtige Antwort durchgehen. `evaluate` prüft die Gegenform mit `isContrastForm`, filtert `otherForms` danach aber nur mit `fittingOtherForms(draft.otherForms, formKey, targetEntries)`. Dort wird nur die markierte Form ausgeschlossen, die Gegenform nicht. Szenario mit den Testdaten (PERF freigeschaltet): Ziel `es.indef.perf-kontrast`, Text `Ayer [[desayuné]] en casa.`, `contrastForm` `he desayunado`, `otherForms` `["he desayunado"]`. Der Satz wird angenommen, `contrastForm` ist `he desayunado`, und `acceptedForms` ist `[desayuné, he desayunado]`. Damit ist dieselbe Form laut KDoc zugleich „the wrong counterpart of the marked form“ (`GapSentenceDraft.contrastForm`) und eine Antwort, die als richtig zählt (`CheckedGapSentence.acceptedForms`), und in der Kontrastübung wären beide Optionen richtig. Das widerspricht dem eigenen Kommentar und dem Zweck von I7.4 („So kann das LLM keine falsche Antwort als richtig einschleusen“). Gerade bei Indefinido/Perfekt ist das realistisch, weil ein LLM beide Zeiten oft für passend hält. Behebung z. B.: bei gesetzter Gegenform Formen mit deren normalisiertem Schlüssel aus `otherForms` streichen (oder den Satz mit `CONTRAST_FORM` verwerfen), dazu ein Test in `AiGapSentenceCheckTest`. (AiContentChecker.kt Z. 224-244, 252-261; AiContent.kt Z. 25, 54-56)
+
+Hinweise:
+- K7: Der in den Notizen genannte Punkt mit Entscheidungsbedarf bleibt offen. I7.4 verlangt die Gegenform „desselben Worts“, die Kontrast-Einheit `es.verb.ser-estar-adj` stellt aber zwei Wörter gegenüber. KI-Sätze dieser Einheit fallen deshalb immer mit `CONTRAST_FORM` durch (`isContrastForm` verlangt `it.entryId in targetEntries`, AiContentChecker.kt Z. 264-274). Die Umsetzung folgt dem Text von doc-12, die Regel passt aber nicht zum Katalog. Das entscheidet der Entwickler.
+- K7: I7.4 lässt in `otherForms` jede Form desselben Eintrags zu, auch Zellen anderer Einheiten. Bei Einheiten-Zielen zählt dann eine Form aus einer anderen Zeit als richtig, z. B. `hablo` bei Ziel `es.indef.ar` im gespeicherten Satz `Ayer [[hablé]] con el sol.` (AiRecheckTest.kt Z. 26-33, 51) oder `hablé` bei Ziel `es.praes.ar` (AiGapSentenceCheckTest.kt Z. 225-236). Das ist doc-konform, schwächt aber die Einheitenübung. Ob `otherForms` bei Einheiten-Zielen auf Zellen der Ziel-Einheit beschränkt werden, entscheidet der Entwickler.
+- K10: Die Entscheidung zu ser/estar verweist nur vage auf SG-78 („z. B. mit SG-78“). Ein Folge-Task oder ein Eintrag in SG-78 fehlt, damit der Punkt nicht verloren geht. (Task-Notizen, Abschnitt „Hinweis mit Entscheidungsbedarf“)
+- K13: `FormIndex.formsOf` durchsucht für Wendungen bei jedem Aufruf alle Wendungsschlüssel (`phrases.filterValues { … }`, FormMatching.kt Z. 105-109). Das ist bei einem Lexikon mit wenigen hundert Wendungen unkritisch, ein Index je Eintrag wie `formsByEntry` wäre aber einfacher. Nur Performance, kein Entscheidungsbedarf.
+- K13: `phrasesFor` und `readingsFor` geben die internen `MutableSet`s des Index zurück (FormMatching.kt Z. 96-99). Ein Aufrufer könnte sie per Cast ändern. Nur Robustheit, kein Entscheidungsbedarf.
+
+Belege:
+- K4: eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` im Worktree auf 99cce6d: BUILD SUCCESSFUL, Exit-Code 0.
+- K5: 45 neue Tests (FormMatchingTest, AiGapSentenceCheckTest, AiStoryCheckTest, AiRecheckTest, AiLearnerStateTest) plus SentenceVisibilityTest und SpanishLanguageModuleTest. Sie decken Schema, Wendungen, längste Form, Lesarten, Namen, Zahlen, Schwellen, Glossar, Zielwörter, Kontrast und Löschen/Überspringen ab.
+- K6: `core.learner` importiert nur `core.model`, `lang.api` und `kotlinx.serialization.json` (keine Android-Abhängigkeit). Die Version steht nur in `gradle/libs.versions.toml`. Die Testdaten importieren `lang.es` nur im Testcode, wie bestehende Tests.
+- K8: `LanguageModule.words` und `SentenceVisibility.areUnlocked` sind direkt für die Prüfung nötig. Die doc-12-Ergänzungen (I6, I7.7) dokumentieren die Umsetzung.
+- K11: kotlinx-serialization-json steht unter Apache 2.0. Diff und Commit enthalten keine privaten Angaben und keine Secrets.
+- K12: Zum Branch gibt es noch keinen PR (`gh pr list --head sg-77-ki-pruefung-formabgleich --state all` ohne Ausgabe).
+
+REVIEW-ERGEBNIS: BLOCKIERT
+
+Nach Review 1 (BLOCKIERT):
+- Behoben: Die Gegenform wird aus otherForms gestrichen und zählt nie als richtig (fittingOtherForms); Test 'the contrast form never counts as a further fitting form'.
+- Behoben (K13 ohne Entscheidungsbedarf): FormIndex.formsOf nutzt für Wendungen eine vorab gebaute Zuordnung; phrasesFor, readingsFor und formsOf geben Kopien zurück.
+- Kontrast ser/estar: entschieden durch den Entwickler am 22.12.2026, die Regel wird gelockert. Umsetzung mit SG-78 (Akzeptanzkriterium dort ergänzt, auf main gepusht); SG-77 bleibt beim Wortlaut von I7.4.
+- Offen für den Entwickler: otherForms bei Einheiten-Zielen folgt I7.4 (jede Form desselben Eintrags). Ob sie auf Zellen der Ziel-Einheit beschränkt werden, ist nicht entschieden; bis dahin doc-konform.
+- Prüfungen erneut: assembleDebug, testDebugUnitTest, spotlessCheck, lint grün.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

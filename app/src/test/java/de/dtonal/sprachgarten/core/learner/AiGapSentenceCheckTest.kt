@@ -253,6 +253,20 @@ class AiGapSentenceCheckTest {
     }
 
     @Test
+    fun `the contrast form never counts as a further fitting form`() {
+        val sentence =
+            gapSentence(
+                "Ayer [[desayuné]] en casa.",
+                contrastForm = "he desayunado",
+                otherForms = listOf("He desayunado", "desayuno"),
+            )
+
+        val checked = accepted(unitTarget(CONTRAST), sentence, learner(AiEs.unlocked + PERF))
+
+        assertEquals(listOf("desayuné", "desayuno"), checked.acceptedForms)
+    }
+
+    @Test
     fun `a contrast form outside the contrast ladder is dropped`() {
         val checked = accepted(unitTarget(INDEF), gapSentence("Ayer [[hablé]] con mi casa.", contrastForm = "hablo"))
 
