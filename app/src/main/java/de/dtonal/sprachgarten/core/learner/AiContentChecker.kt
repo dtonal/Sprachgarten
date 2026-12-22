@@ -224,7 +224,7 @@ class AiContentChecker(
         val contrastForm =
             if (unit?.ladder == UnitLadder.CONTRAST) {
                 val contrast = draft.contrastForm
-                if (contrast == null || !isContrastForm(contrast, formKey, targetEntries)) {
+                if (contrast == null || !isContrastForm(contrast, formKey, targetReadings, unit)) {
                     return Failed(AiRejectReason.CONTRAST_FORM)
                 }
                 contrast
@@ -278,18 +278,48 @@ class AiContentChecker(
             .distinctBy { index.normalize(it) }
     }
 
-    /** I7.4: the contrast form is another unlocked cell of the same word with another text. */
+    /**
+     * I7.4: the contrast form has another text and is an unlocked cell of the same word, or the same
+     * cell of another word from stage `unitKnownWordMinStage` on (doc-12 I7.4, decision of the
+     * developer for *ser* and *estar*). Another word only counts if the two words belong to different
+     * prerequisites of the contrast unit: *es* of *ser* (`es.verb.ser`) against *está* of *estar*
+     * (`es.verb.estar`). So *hablé* is no counterpart of *desayuné* in a contrast of tenses.
+     */
     private fun isContrastForm(
         contrast: String,
         formKey: String,
-        targetEntries: Set<String>,
+        targetReadings: Set<Reading>,
+        unit: GrammarUnit,
     ): Boolean {
         val key = index.normalize(contrast)
-        return key != formKey &&
-            index.readingsFor(key.split(' ')).any {
-                it.entryId in targetEntries && it.cell != null && visibility.areUnlocked(it.units)
-            }
+        if (key == formKey) return false
+        val targetEntries = targetReadings.mapTo(mutableSetOf()) { it.entryId }
+        val targetCells = targetReadings.mapNotNullTo(mutableSetOf()) { it.cell }
+        val targetUnits = targetEntries.flatMapTo(mutableSetOf()) { prerequisiteUnitsOf(it, unit) }
+        return index.readingsFor(key.split(' ')).any { reading ->
+            val sameWord = reading.entryId in targetEntries
+            val otherWord =
+                reading.cell in targetCells &&
+                    reading.entryId in learner.unitWords &&
+                    isOtherWordOfContrast(prerequisiteUnitsOf(reading.entryId, unit), targetUnits)
+            reading.cell != null && visibility.areUnlocked(reading.units) && (sameWord || otherWord)
+        }
     }
+
+    /** Both words need prerequisites of the contrast unit, and not the same ones. */
+    private fun isOtherWordOfContrast(
+        units: Set<String>,
+        targetUnits: Set<String>,
+    ): Boolean = units.isNotEmpty() && targetUnits.isNotEmpty() && units.none { it in targetUnits }
+
+    /** The prerequisites of the contrast [unit] that cells of the entry need, e.g. `es.verb.ser`. */
+    private fun prerequisiteUnitsOf(
+        entryId: String,
+        unit: GrammarUnit,
+    ): Set<String> =
+        index.formTables[entryId]
+            .orEmpty()
+            .flatMapTo(mutableSetOf()) { cell -> cell.units.filter { it in unit.prerequisites } }
 
     /** Word ladder: lemma, alternative or an unlocked cell of the entry; verbs only the infinitive. */
     private fun entryReadings(

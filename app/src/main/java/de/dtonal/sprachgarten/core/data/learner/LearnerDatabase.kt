@@ -9,7 +9,8 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 /**
- * Learner database (doc-3 E7): learning progress, answer log and session data.
+ * Learner database (doc-3 E7): learning progress, answer log, session data and the request log of
+ * the AI functions (doc-12 I11.3).
  *
  * It is only ever changed with real migrations, never destructively: losing it would lose all
  * learning progress. To change the schema, raise [VERSION], add a migration from the previous
@@ -26,6 +27,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         SessionEntity::class,
         AnswerLogEntity::class,
         NewWordDosageEntity::class,
+        AiRequestEntity::class,
+        AiRejectionEntity::class,
     ],
     version = LearnerDatabase.VERSION,
     exportSchema = true,
@@ -44,14 +47,17 @@ internal abstract class LearnerDatabase : RoomDatabase() {
 
     abstract fun newWordDosageDao(): NewWordDosageDao
 
+    abstract fun aiRequestLogDao(): AiRequestLogDao
+
     companion object {
-        const val VERSION = 5
+        const val VERSION = 6
 
         /** File name in the app's database folder; the backup rules refer to it. */
         const val FILE_NAME = "learner.db"
 
         /** All migrations, one from each older version to the next. Never remove one. */
-        val MIGRATIONS: List<Migration> = listOf(Migration1To2, Migration2To3, Migration3To4, Migration4To5)
+        val MIGRATIONS: List<Migration> =
+            listOf(Migration1To2, Migration2To3, Migration3To4, Migration4To5, Migration5To6)
 
         /** Opens the learner database file. No destructive fallback (doc-3 E7). */
         fun open(context: Context): LearnerDatabase =
@@ -110,5 +116,27 @@ internal object Migration4To5 : Migration(4, 5) {
             "CREATE TABLE reservation (entryId TEXT NOT NULL, position INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL)",
         )
         db.execSQL("CREATE UNIQUE INDEX index_reservation_entryId ON reservation (entryId)")
+    }
+}
+
+/** Version 6 (SG-78, doc-12 I11.3): request log of the AI functions with the rejected content. */
+internal object Migration5To6 : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `ai_request` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`requested_at` INTEGER NOT NULL, `kind` TEXT NOT NULL, `occasion` TEXT NOT NULL, " +
+                "`language` TEXT NOT NULL, `model` TEXT, `effort` TEXT, `prompt_version` INTEGER NOT NULL, " +
+                "`format_version` INTEGER NOT NULL, `input_tokens` INTEGER, `output_tokens` INTEGER, " +
+                "`duration_millis` INTEGER, `outcome` TEXT NOT NULL, `delivered` INTEGER NOT NULL, " +
+                "`accepted` INTEGER NOT NULL)",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_ai_request_requested_at` ON `ai_request` (`requested_at`)")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `ai_rejection` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`request_id` INTEGER NOT NULL, `reason` TEXT NOT NULL, `target_kind` TEXT, `target_id` TEXT, " +
+                "`text` TEXT, FOREIGN KEY(`request_id`) REFERENCES `ai_request`(`id`) " +
+                "ON UPDATE NO ACTION ON DELETE CASCADE )",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_ai_rejection_request_id` ON `ai_rejection` (`request_id`)")
     }
 }

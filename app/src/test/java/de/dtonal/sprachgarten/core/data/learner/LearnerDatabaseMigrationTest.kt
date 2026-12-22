@@ -83,11 +83,13 @@ internal class LearnerDatabaseMigrationTest {
 
     @Test
     fun `no production code allows a destructive migration`() {
+        // Only the content database is a cache that may be rebuilt empty (doc-12 I12).
         val offenders =
             Konsist
                 .scopeFromProduction()
                 .files
                 .filter { it.text.contains("fallbackToDestructiveMigration") }
+                .filterNot { it.path.replace('\\', '/').endsWith("/core/data/content/ContentDatabase.kt") }
                 .map { it.path }
 
         assertTrue("Destructive migration is not allowed (doc-3 E7): $offenders", offenders.isEmpty())

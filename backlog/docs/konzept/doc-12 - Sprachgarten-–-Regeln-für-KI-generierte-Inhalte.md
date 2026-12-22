@@ -133,6 +133,19 @@ Davon bekommen Sätze nur solche mit dünnem Vorrat: weniger als 3 sichtbare Sä
 - **Geschichten** entstehen beim Öffnen und kommen ins Archiv (I3.5).
 - Inhalte überleben keine Neuinstallation und keinen Gerätewechsel (I12). Der Satzvorrat füllt sich danach von selbst wieder.
 
+### I4.4 Umsetzung (SG-78)
+
+Die Erzeugung liegt in `core.data.content` (`GapSentenceGenerator`), die Auswahl der Kandidaten in `core.session` (`GapSentenceCandidates`, Werte in `AiGenerationRules`). Was der Text oben offenlässt, ist so umgesetzt:
+
+- **Auslöser:** App-Start und Sitzungsende melden sich über `AiContentTrigger`. WorkManager startet die Erzeugung nur mit Netz und hält höchstens einen wartenden Lauf; ein weiterer Anlass in der Zwischenzeit fügt nichts hinzu.
+- **Grenzen:** Gezählt werden die Lückensatz-Anfragen des Lerntags aus dem Anfrageprotokoll mit Anlass App-Start oder Sitzungsende, gelungene wie fehlgeschlagene. Beim App-Start entfällt die Erzeugung, wenn am selben Lerntag schon eine gelungen ist. Ohne Key oder mit abgelehntem Key wird nichts geladen und nichts gesendet.
+- **Fällig in den nächsten 2 Lerntagen:** fällig bis zum Ende des Lerntags, der 2 Lerntage nach dem heutigen liegt, Überfälliges eingeschlossen.
+- **Lückenstufe einer Einheit:** Stufe 3 bei Form und Kongruenz (Kandidat ab Stufe 2), jede Stufe bei Kontrast, keine bei Satzbau (doc-11 G9.1). Die zuletzt freigeschaltete Einheit zählt nur, wenn ihre Leiter eine Lücke hat; ist sie eine Satzbau-Einheit, kommt keine Einheit dazu.
+- **Sichtbare Sätze:** bei Einträgen die sichtbaren Lückensätze der Wortleiter (doc-11 G11.2), bei Einheiten ihre eigenen Sätze mit Markierung, die in ihren Übungen sichtbar sind, jeweils plus Satzvorrat. Je Gegenstand nimmt eine Anfrage höchstens `aiSentencesPerItemPerRequest` geprüfte Sätze an und nur so viele, wie bis `aiSentencesMaxPerItem` Platz ist. Überzählige stehen mit dem Grund `NO_ROOM` im Anfrageprotokoll.
+- **Zielgegenstand Einheit (I5):** Mitgesendet werden die Formen von höchstens 12 bekannten Wörtern ab Stufe 2 in den Zellen der Einheit. Bei Kontrast-Einheiten sind es die freigeschalteten Zellen, die eine Voraussetzung der Einheit oder deren Voraussetzung brauchen.
+- **Klasse „Hinweis“ (I5):** Das Sprachmodul nennt die strengen Einheiten (`LanguageModule.isStrictUnit`, wie im Prüfwerkzeug, doc-11 G12.2). Kontrast-Einheiten gelten immer als „Hinweis“.
+- **Fake:** Im Debug-Build baut der Fake die Lückensätze aus der Anfrage, damit der Satzvorrat im Emulator gefüllt wird (kein gutes Spanisch, aber prüfbar).
+
 ## I5 – Daten für die Erzeugung
 
 In eine Anfrage geht nur, was für die Erzeugung nötig ist (doc-3 E16, „Welche Daten an den Dienst gehen“):
@@ -215,6 +228,8 @@ Die Beispiele zeigen das Format, keine echten IDs. Das genaue Schema legt die Um
 
 Festgelegt mit SG-77: Ein Lückensatz darf wie die Geschichte eine Liste `names` mit Eigennamen tragen (optional, sonst leer), damit *Ana* im Satz nicht als unbekanntes Wort zählt (I7.2). `otherForms`, `names` und `glossary` dürfen fehlen; `units` ist Pflicht.
 
+Umgesetzt mit SG-78: Das JSON-Schema der Lückensätze liegt als Asset `ai/v1/gap-sentences.schema.json` neben der Arbeitsanweisung. Für die strukturierte Ausgabe der API sind dort alle Felder Pflicht, damit kein Wert verloren geht; `names` und `otherForms` dürfen leer sein, `contrastForm` darf `null` sein. Die Prüfung (I7.1) nimmt fehlende optionale Felder weiterhin an.
+
 ## I7 – Automatische Prüfung
 
 Jeder Inhalt wird geprüft, bevor er gespeichert wird. Fällt ein Teil durch, wird nur dieser Teil verworfen: ein einzelner Satz bzw. die ganze Geschichte. Der Grund kommt ins Anfrageprotokoll (I11.3). Die Prüfung ist Fachlogik ohne Android-Abhängigkeit und wird mit JVM-Unit-Tests abgedeckt.
@@ -256,7 +271,7 @@ Statt die Gegenprüfung des Werkzeugs (doc-11 G12) nach Kotlin zu übertragen, g
 - **Wortleiter:** Die markierte Form ist Lemma, Alternative oder eine Form aus der Formtabelle des Zieleintrags mit freigeschalteten Einheiten; bei Verben nur Infinitiv (I2.1).
 - **Einheit:** Die markierte Form ist eine Zelle der Einheit eines Worts ab Stufe 2 (`unitKnownWordMinStage`, doc-11 G13.2), deren übrige Einheiten freigeschaltet sind (doc-11 G9.3).
 - **Weitere passende Formen** (`otherForms`) werden nur übernommen, wenn sie Formen desselben Eintrags sind (Formtabelle, Lemma oder Alternative). Andere werden gestrichen, der Satz bleibt. So kann das LLM keine falsche Antwort als richtig einschleusen.
-- **Gegenform** (Kontrast) ist eine andere Zelle desselben Worts mit anderem Text aus einer freigeschalteten Einheit, sonst wird der Satz verworfen.
+- **Gegenform** (Kontrast) hat einen anderen Text als die markierte Form und ist eine andere Zelle desselben Worts aus einer freigeschalteten Einheit oder dieselbe Zelle eines anderen Worts ab Stufe 2, sonst wird der Satz verworfen. Ein anderes Wort gilt nur, wenn die beiden Wörter zu verschiedenen Voraussetzungen der Kontrast-Einheit gehören (*es* von *ser* gegen *está* von *estar*; Entscheidung des Entwicklers vom 22.12.2026, SG-78).
 - Der Satz unterscheidet sich nach Normalisierung von allen Sätzen desselben Lerngegenstands.
 
 ### I7.5 Zielwörter (Geschichte)
@@ -274,10 +289,10 @@ Die Prüfung liegt in `core.learner` (`AiContentChecker`, `FormIndex`, `FormMatc
 - **Wendungen:** Nur bekannte Wendungen zählen in Schritt 1 als ein Wort. Die Wörter einer unbekannten Wendung werden einzeln abgeglichen.
 - **Eindeutig erkannte Zelle:** Ergänzt werden die Einheiten, die alle passenden Lesarten eines Worts gemeinsam haben. Bei *hablamos* mit Präsens und Indefinido freigeschaltet kommt also keine Einheit dazu.
 - **Gesperrt oder unbekannt:** Ein Wort gilt als gesperrt, wenn alle seine Lesarten Zellen mit gesperrten Einheiten sind. Hat es auch eine Lesart ohne gesperrte Einheiten, die nur zu einem unbekannten Eintrag gehört, gilt es als unbekannt und kann im Glossar einer Geschichte stehen.
-- **Kontrast:** Kontrast-Einheiten haben keine eigenen Zellen (doc-11 G9.1). Die markierte Form ist dort eine freigeschaltete Zelle eines Worts ab Stufe 2, die Gegenform eine andere freigeschaltete Zelle desselben Worts. Die Ziel-Einheit kommt immer in die gespeicherte Einheitenliste.
+- **Kontrast:** Kontrast-Einheiten haben keine eigenen Zellen (doc-11 G9.1). Die markierte Form ist dort eine freigeschaltete Zelle eines Worts ab Stufe 2, die Gegenform eine andere freigeschaltete Zelle desselben Worts oder dieselbe freigeschaltete Zelle eines anderen Worts ab Stufe 2 (SG-78). Für das andere Wort zählt, welche Voraussetzungen der Kontrast-Einheit seine Zellen brauchen: Die beiden Mengen dürfen nicht leer sein und keine Einheit teilen. Bei `es.verb.ser-estar-adj` braucht *ser* `es.verb.ser` und *estar* `es.verb.estar`, also gilt *está* als Gegenform zu *es*, auch *estaba* zu *era*. Beim Zeitkontrast `es.indef.perf-kontrast` brauchen *desayunar* und *hablar* dieselbe Voraussetzung, also ist *hablé* keine Gegenform zu *desayuné*. Die Ziel-Einheit kommt immer in die gespeicherte Einheitenliste.
 - **Weitere passende Formen bei Einheiten:** Bei Form- und Kongruenz-Einheiten zählen in `otherForms` nur Zellen desselben Worts, die zur Ziel-Einheit gehören (Entscheidung des Entwicklers vom 22.12.2026). So gilt beim Ziel Indefinido *hablo* nicht als richtig. Bei Kontrast und auf der Wortleiter bleibt es bei jeder Form desselben Eintrags; die Gegenform zählt nie als richtig.
 - **Zielwörter:** Werden weniger als `storyMinTargetWordsUsed` Zielwörter angefragt, müssen alle vorkommen.
-- **Ablehnungsgründe:** `SCHEMA`, `UNKNOWN_TARGET`, `UNKNOWN_UNIT`, `LOCKED_UNIT`, `UNKNOWN_WORD`, `TOO_MANY_UNKNOWN_WORDS`, `GLOSSARY_MISSING`, `TARGET_FORM`, `CONTRAST_FORM`, `DUPLICATE`, `TARGET_WORDS_MISSING`. Ein Lückensatz bekommt einen Grund (den ersten, der zutrifft), eine Geschichte alle zutreffenden.
+- **Ablehnungsgründe:** `SCHEMA`, `UNKNOWN_TARGET`, `UNKNOWN_UNIT`, `LOCKED_UNIT`, `UNKNOWN_WORD`, `TOO_MANY_UNKNOWN_WORDS`, `GLOSSARY_MISSING`, `TARGET_FORM`, `CONTRAST_FORM`, `DUPLICATE`, `TARGET_WORDS_MISSING`; dazu `NO_ROOM` für geprüfte Sätze über die Zahl je Gegenstand hinaus (SG-78, I4.4), keine Prüfung von I7. Ein Lückensatz bekommt einen Grund (den ersten, der zutrifft), eine Geschichte alle zutreffenden.
 - **Löschen oder überspringen (I7.6):** Gelöscht wird, wenn das Lexikon entscheidet: Zielgegenstand oder Einheit fehlt, ein Wort fehlt im Lexikon, die markierte Form oder die Gegenform passt nicht mehr, ein Wort steht nur noch in gesperrten Zellen (freigeschaltete Einheiten bleiben freigeschaltet, also hat sich die Zelle geändert) oder der Satz steht jetzt als Dublette im Lexikon. Übersprungen wird, wenn der Lernstand entscheidet: ein Wort gehört zu einem Eintrag, der nicht mehr bekannt ist, das Wort einer Einheit liegt unter Stufe 2 oder eine Einheit der Liste ist nicht freigeschaltet.
 
 ## I8 – Melden und Zurücknehmen
@@ -343,11 +358,13 @@ Je geöffneter Geschichte: ID der Geschichte und der Anfrage, Zeitpunkt, aktive 
 
 Je Anfrage: Zeitpunkt, Art (Lückensätze, Geschichte), Anlass (Sitzungsende, App-Start, auf Wunsch, automatischer Neuversuch), Modell und effort, `aiPromptVersion`, `aiFormatVersion`, Tokens ein und aus, Dauer, Ergebnis (gelungen, kein Netz, Zeitüberschreitung, 401, 429, Serverfehler, ungültiges Format), Zahl der gelieferten und der angenommenen Inhalte und die Gründe der Ablehnungen nach I7 (z. B. `SCHEMA`, `UNKNOWN_WORD`, `LOCKED_UNIT`, `TARGET_FORM`, `TARGET_WORDS_MISSING`, `DUPLICATE`).
 
+Umsetzung (SG-78): Tabellen `ai_request` und `ai_rejection` der Lerner-DB (Version 6). Protokolliert werden nur Anfragen, die gesendet wurden; ohne Key oder mit erreichtem Tageslimit gibt es keinen Eintrag. Je abgelehntem Lückensatz stehen Grund, Zielgegenstand und Satztext im Protokoll, damit die Arbeitsanweisung nachjustiert werden kann. Eine Antwort, die als Ganzes nicht ins Schema passt, hat das Ergebnis „ungültiges Format“. Sätze mit dem Grund `NO_ROOM` sind geprüft und nur überzählig; für die Annahmequote der Arbeitsanweisung werden sie herausgerechnet.
+
 Typische Auswertungen: Annahmequote je Art und Ablehnungsgrund (taugt die Arbeitsanweisung?), Meldungen je Grund (taugt der Formabgleich?), Fehlerquote auf KI-Sätzen gegen Lexikon-Sätze bei gleicher Stufe, angetippte Zielwörter gegen ihre spätere Fehlerquote (taugt Antippen als Signal?), Kosten je Monat aus den Tokens.
 
 ## I12 – Ablage: Inhalts-DB
 
-- Satzvorrat und Archiv der Geschichten liegen in einer **dritten Room-Datenbank**, der Inhalts-DB (Entscheidung des Entwicklers). Sie ist ein Zwischenspeicher: nicht im Backup (doc-3 E9), bei Schemaänderungen darf sie verworfen und neu angelegt werden. Ihre Inhalte werden dann neu erzeugt.
+- Satzvorrat und Archiv der Geschichten liegen in einer **eigenen Room-Datenbank**, der Inhalts-DB (Entscheidung des Entwicklers). Umgesetzt mit SG-78 als `content.db`; durch `personal.db` (SG-83) ist sie die vierte Datenbank der App. Sie ist ein Zwischenspeicher: nicht im Backup (doc-3 E9), bei Schemaänderungen darf sie verworfen und neu angelegt werden. Ihre Inhalte werden dann neu erzeugt.
 - Verbunden ist sie mit Lexikon und Lerner-DB nur über stabile IDs (Eintrags-IDs, Einheiten-IDs, IDs der Inhalte und Anfragen). Sie speichert keine Lexikon-Inhalte außer dem erzeugten Text selbst.
 - Die Lerner-DB bekommt nur Protokolle, Meldungen und den Zeitpunkt der Freischaltung von „Lesen“ (I11, I3.6), keine Inhalte zum Anzeigen. Ihre Regeln bleiben: nur echte Migrationen, keine Lexikon-Inhalte.
 - CLAUDE.md und doc-3 (E5, E6, E7, E9) werden mit der Umsetzung angepasst, nicht vorher (wie bei E16).

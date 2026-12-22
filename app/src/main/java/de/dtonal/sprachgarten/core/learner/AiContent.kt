@@ -40,7 +40,8 @@ data class GapSentenceDraft(
  * A gap sentence that passed the checks of doc-12 I7.1 to I7.4, ready to be stored.
  *
  * @property sentence the sentence with the fields the check changed: [GapSentenceDraft.otherForms]
- *   only with forms of the same entry, [GapSentenceDraft.contrastForm] only on the contrast ladder,
+ *   only with forms of the same entry, for a form or agreement unit only with cells of that unit
+ *   (doc-12 I7.7), [GapSentenceDraft.contrastForm] only on the contrast ladder,
  *   [GapSentenceDraft.units] together with the units of the cells recognized unambiguously (I7.3
  *   point 5)
  * @property entryId the word of the marked form, for the hint; null if several words fit

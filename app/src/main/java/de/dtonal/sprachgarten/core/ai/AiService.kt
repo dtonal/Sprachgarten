@@ -36,6 +36,9 @@ class AiService(
     /** Null until counted the first time through [refreshStatus] or a request. */
     val status: StateFlow<AiStatus?> = mutableStatus.asStateFlow()
 
+    /** Whether a key is set, so background work can skip early without sending (doc-12 I9). */
+    val keyState: ApiKeyState get() = keyStore.state.value
+
     suspend fun send(request: AiRequest): AiResult {
         val (key, failure) =
             withContext(ioDispatcher) {

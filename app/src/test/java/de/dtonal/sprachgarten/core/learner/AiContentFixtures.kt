@@ -29,11 +29,14 @@ internal object AiEs {
     const val PLURAL = "es.nomen.plural"
     const val CONTRAST = "es.indef.perf-kontrast"
     const val NEG = "es.neg.no"
+    const val ESTAR = "es.verb.estar"
+    const val SER_ESTAR = "es.verb.ser-estar-adj"
 
     private fun unit(
         id: String,
         position: Int,
         ladder: UnitLadder = UnitLadder.FORM,
+        prerequisites: List<String> = emptyList(),
     ) = GrammarUnit(
         id,
         "es",
@@ -42,6 +45,7 @@ internal object AiEs {
         ladder,
         "A1",
         position,
+        prerequisites,
     )
 
     val catalog =
@@ -55,8 +59,10 @@ internal object AiEs {
             unit(PERF, 7),
             unit(ADJ, 8, UnitLadder.AGREEMENT),
             unit(PLURAL, 9),
-            unit(CONTRAST, 10, UnitLadder.CONTRAST),
+            unit(CONTRAST, 10, UnitLadder.CONTRAST, listOf(INDEF)),
             unit(NEG, 11, UnitLadder.SYNTAX),
+            unit(ESTAR, 12),
+            unit(SER_ESTAR, 13, UnitLadder.CONTRAST, listOf(SER, ADJ, ESTAR)),
         )
 
     private fun noun(
@@ -71,6 +77,7 @@ internal object AiEs {
     val tener = word("es-102", "tener", PartOfSpeech.VERB, listOf("haben"))
     val desayunar = word("es-103", "desayunar", PartOfSpeech.VERB, listOf("frühstücken"))
     val entrar = word("es-104", "entrar", PartOfSpeech.VERB, listOf("hineingehen"))
+    val estar = word("es-105", "estar", PartOfSpeech.VERB, listOf("sein, sich befinden"))
     val casa = noun("es-110", "casa", "das Haus", Gender.FEMININE)
     val cafe = noun("es-111", "café", "das Café", Gender.MASCULINE)
     val sol = noun("es-112", "sol", "die Sonne", Gender.MASCULINE)
@@ -103,6 +110,7 @@ internal object AiEs {
             tener,
             desayunar,
             entrar,
+            estar,
             casa,
             cafe,
             sol,
@@ -143,6 +151,7 @@ internal object AiEs {
                     FormCell("perf.1sg", "he desayunado", setOf(PERF)),
                 ),
             entrar.id to listOf(FormCell("pres.3sg", "entra", setOf(AR))),
+            estar.id to listOf(FormCell("pres.1sg", "estoy", setOf(ESTAR)), FormCell("pres.3sg", "está", setOf(ESTAR))),
             casa.id to listOf(FormCell("pl", "casas", setOf(PLURAL))),
             rojo.id to
                 listOf(

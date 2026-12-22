@@ -4,11 +4,13 @@ import de.dtonal.sprachgarten.core.learner.AiEs.ADJ
 import de.dtonal.sprachgarten.core.learner.AiEs.AR
 import de.dtonal.sprachgarten.core.learner.AiEs.BASE
 import de.dtonal.sprachgarten.core.learner.AiEs.CONTRAST
+import de.dtonal.sprachgarten.core.learner.AiEs.ESTAR
 import de.dtonal.sprachgarten.core.learner.AiEs.INDEF
 import de.dtonal.sprachgarten.core.learner.AiEs.NEG
 import de.dtonal.sprachgarten.core.learner.AiEs.PERF
 import de.dtonal.sprachgarten.core.learner.AiEs.PLURAL
 import de.dtonal.sprachgarten.core.learner.AiEs.SER
+import de.dtonal.sprachgarten.core.learner.AiEs.SER_ESTAR
 import de.dtonal.sprachgarten.core.learner.AiEs.entryTarget
 import de.dtonal.sprachgarten.core.learner.AiEs.unitTarget
 import de.dtonal.sprachgarten.core.learner.AiRejectReason.CONTRAST_FORM
@@ -262,6 +264,35 @@ class AiGapSentenceCheckTest {
         assertEquals(CONTRAST_FORM, rejected(target, gapSentence(sentence), withPerfect))
         assertEquals(CONTRAST_FORM, rejected(target, gapSentence(sentence, contrastForm = "Desayuné"), withPerfect))
         assertEquals(CONTRAST_FORM, rejected(target, gapSentence(sentence, contrastForm = "hablé"), withPerfect))
+    }
+
+    @Test
+    fun `a contrast form may be the same cell of another known word of the contrast`() {
+        val target = unitTarget(SER_ESTAR)
+        val sentence = "La casa [[es]] pequeña."
+        val unlocked = AiEs.unlocked + ESTAR + SER_ESTAR
+        val words = AiEs.unitWords + AiEs.ser.id + AiEs.estar.id
+        val bothWords = AiEs.checker(AiLearnerState(AiEs.known, words, unlocked))
+
+        val checked = accepted(target, gapSentence(sentence, contrastForm = "está"), bothWords)
+        assertEquals("está", checked.sentence.contrastForm)
+        assertEquals(AiEs.ser.id, checked.entryId)
+        assertEquals(setOf(BASE, SER, ADJ, SER_ESTAR), checked.sentence.units)
+
+        // another cell of the other word, the other word below stage 2, its unit locked
+        assertEquals(CONTRAST_FORM, rejected(target, gapSentence(sentence, contrastForm = "estoy"), bothWords))
+        val estarNew = AiEs.checker(AiLearnerState(AiEs.known, words - AiEs.estar.id, unlocked))
+        assertEquals(CONTRAST_FORM, rejected(target, gapSentence(sentence, contrastForm = "está"), estarNew))
+        val estarLocked = AiEs.checker(AiLearnerState(AiEs.known, words, unlocked - ESTAR))
+        assertEquals(CONTRAST_FORM, rejected(target, gapSentence(sentence, contrastForm = "está"), estarLocked))
+    }
+
+    @Test
+    fun `another word of the same prerequisite is no contrast form`() {
+        // hablé and desayuné are the same cell of two known words, both of the tense the contrast needs
+        val sentence = gapSentence("Ayer [[desayuné]] en casa.", contrastForm = "hablé")
+
+        assertEquals(CONTRAST_FORM, rejected(unitTarget(CONTRAST), sentence, learner(AiEs.unlocked + PERF)))
     }
 
     @Test

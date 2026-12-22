@@ -3,6 +3,7 @@ package de.dtonal.sprachgarten.core.ui.training
 import de.dtonal.sprachgarten.core.audio.SoundSetting
 import de.dtonal.sprachgarten.core.audio.SpeechAvailability
 import de.dtonal.sprachgarten.core.audio.SpeechError
+import de.dtonal.sprachgarten.core.data.learner.AiRequestOccasion
 import de.dtonal.sprachgarten.core.learner.AnswerGrader
 import de.dtonal.sprachgarten.core.learner.AnswerRecorder
 import de.dtonal.sprachgarten.core.learner.DistractorPicker
@@ -81,6 +82,7 @@ internal class TrainingViewModelTest {
     private val soundSetting = SoundSetting()
     private val unitProgress = FakeUnitProgress()
     private val spanish = Locale.forLanguageTag("es-ES")
+    private val occasions = mutableListOf<Pair<String, AiRequestOccasion>>()
 
     @Before
     fun setMain() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -129,6 +131,7 @@ internal class TrainingViewModelTest {
         rules = sessionRules,
         clock = clock,
         languageModules = LanguageModules(setOf(SpanishLanguageModule)),
+        aiContent = { tag, occasion -> occasions += tag to occasion },
     )
 
     /** Only [entries] at [stage] are due, no new words are planned. */
@@ -662,6 +665,17 @@ internal class TrainingViewModelTest {
         assertFalse(finished.finishedForToday)
         assertEquals(SessionEndReason.COMPLETED, finished.reason)
         assertEquals(360_000L, sessions.stored.single().activeMillis)
+    }
+
+    @Test
+    fun `the end of a session starts the background generation of gap sentences`() {
+        val viewModel = viewModel()
+        viewModel.start(5)
+        assertEquals(emptyList<Pair<String, AiRequestOccasion>>(), occasions)
+
+        viewModel.end()
+
+        assertEquals(listOf("es-ES" to AiRequestOccasion.SESSION_END), occasions)
     }
 
     @Test

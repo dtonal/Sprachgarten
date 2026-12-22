@@ -79,7 +79,7 @@ enum class AiRejectReason {
     /** The marked form is no allowed form of the target (I7.4). */
     TARGET_FORM,
 
-    /** The contrast form is missing or no other unlocked cell of the same word (I7.4). */
+    /** The contrast form is missing or no fitting counterpart of the marked form (I7.4). */
     CONTRAST_FORM,
 
     /** The sentence equals another sentence of the same target after normalization (I7.4). */
@@ -87,4 +87,11 @@ enum class AiRejectReason {
 
     /** Fewer target words in a known form than required (I7.5). */
     TARGET_WORDS_MISSING,
+
+    /**
+     * Not a check of I7: the sentence passed, but its target already got as many sentences from the
+     * request as asked for, or the pool has no room (`aiSentencesPerItemPerRequest`,
+     * `aiSentencesMaxPerItem`, SG-78).
+     */
+    NO_ROOM,
 }

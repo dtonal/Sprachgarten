@@ -1,13 +1,23 @@
 package de.dtonal.sprachgarten.core.ai
 
 import kotlinx.coroutines.delay
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.put
 
 /**
  * Fake behind [AiClient] for unit tests, the emulator and the debug build (doc-3 E16): never
  * calls a service, so no real key is needed or used.
  *
- * Without further setup it answers each kind with fixed, valid sample content in the format of
- * doc-12 I6. The error cases come from the key, so they can be tried in the emulator through the
+ * Without further setup it answers each kind with valid sample content in the format of doc-12 I6.
+ * Gap sentences come from the request (see [echoGapSentences]), so the debug build fills the
+ * sentence pool in the emulator. The error cases come from the key, so they can be tried in the emulator through the
  * settings: a key from [FAILURE_KEYS] (e.g. `fake-401`) fails with that error, any other key
  * succeeds. [ERROR_INVALID_JSON] answers with text that is not JSON.
  *
@@ -68,12 +78,66 @@ class FakeAiClient(
         /** Fixed, valid sample content per kind in the format of doc-12 I6. */
         fun sampleContent(request: AiRequest): String =
             when (request.kind) {
-                AiRequestKind.GAP_SENTENCES -> SAMPLE_GAP_SENTENCES
+                AiRequestKind.GAP_SENTENCES -> echoGapSentences(request.input) ?: SAMPLE_GAP_SENTENCES
                 AiRequestKind.STORY -> SAMPLE_STORY
                 AiRequestKind.CONNECTION_TEST -> SAMPLE_CONNECTION_TEST
             }
 
         const val SAMPLE_CONNECTION_TEST = "listo"
+
+        /**
+         * Gap sentences built from the request input of `AiPrompts`: for every entry target with an
+         * existing sentence one new sentence, that sentence with a known word put in front, e.g.
+         * *Sol, la [[casa]] es pequeña.* Not good Spanish, but every word is known, so the checks of
+         * doc-12 I7 can accept it. Null if the input is not such a request.
+         */
+        fun echoGapSentences(input: String): String? {
+            val root = runCatching { Json.parseToJsonElement(input).jsonObject }.getOrNull() ?: return null
+            val targets = (root["targets"] as? JsonArray)?.mapNotNull { it as? JsonObject } ?: return null
+            val words = (root["knownWords"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content }.orEmpty()
+            val unit =
+                (root["unlockedUnits"] as? JsonArray)
+                    ?.firstNotNullOfOrNull { ((it as? JsonObject)?.get("id") as? JsonPrimitive)?.content }
+                    ?: return null
+            val items =
+                targets.mapNotNull { target ->
+                    val kind = (target["kind"] as? JsonPrimitive)?.content
+                    val lemma = (target["lemma"] as? JsonPrimitive)?.content
+                    val existing = (target["existingSentences"] as? JsonArray)?.firstOrNull() as? JsonPrimitive
+                    val word = words.firstOrNull { it != lemma && ' ' !in it }
+                    if (kind != "entry" || existing == null || word == null) return@mapNotNull null
+                    val sentence = existing.content.replaceFirstChar { it.lowercase() }
+                    buildJsonObject {
+                        put(
+                            "target",
+                            buildJsonObject {
+                                put("kind", "entry")
+                                put("id", target.getValue("id"))
+                            },
+                        )
+                        put(
+                            "sentences",
+                            buildJsonArray {
+                                add(
+                                    buildJsonObject {
+                                        put("text", "${word.replaceFirstChar { it.uppercase() }}, $sentence")
+                                        put("translation", "Beispielsatz des Fakes")
+                                        put("otherForms", JsonArray(emptyList()))
+                                        put("contrastForm", JsonNull)
+                                        put("units", buildJsonArray { add(JsonPrimitive(unit)) })
+                                        put("names", JsonArray(emptyList()))
+                                    },
+                                )
+                            },
+                        )
+                    }
+                }
+            if (items.isEmpty()) return null
+            return buildJsonObject {
+                put("formatVersion", 1)
+                put("items", JsonArray(items))
+            }.toString()
+        }
 
         val SAMPLE_GAP_SENTENCES =
             """
