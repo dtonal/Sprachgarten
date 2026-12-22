@@ -1,9 +1,11 @@
 ---
 id: SG-79
 title: KI-Lückensätze in den Übungen mit Melden und Zurücknahme
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@codex'
 created_date: '2026-12-21T19:18:11Z'
+updated_date: '2026-12-22T16:17:44Z'
 labels:
   - ki
   - lernlogik
@@ -52,3 +54,9 @@ UI-Änderung: im Emulator mit dem Fake prüfen.
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Satzvorrat vor Anzeige erneut prüfen und in Wort- und Einheitenübungen integrieren. 2. Satzquelle, Meldungen und Rücknahme mit Room-Migration und rulesVersion 4 umsetzen. 3. Ergebnisansicht und Meldedialog ergänzen. 4. Fachlogik, Migration, Projektprüfungen und Fake im Emulator prüfen, Review und PR.
+<!-- SECTION:PLAN:END -->
