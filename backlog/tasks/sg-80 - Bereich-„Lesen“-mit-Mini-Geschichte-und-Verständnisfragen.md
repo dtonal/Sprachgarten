@@ -1,10 +1,11 @@
 ---
 id: SG-80
 title: Bereich „Lesen“ mit Mini-Geschichte und Verständnisfragen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-21T19:18:16Z'
-updated_date: '2026-12-21T19:53:21Z'
+updated_date: '2026-12-22T12:10:54Z'
 labels:
   - ki
   - ui
@@ -56,6 +57,19 @@ UI-Änderung: im Emulator mit dem Fake prüfen.
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Vorläufig, wird nach Code-Recherche im Branch präzisiert:
+1. lang.api: Liste der Einheiten für die Freischaltung (I3.6), lang.es liefert die vier Präsens-Einheiten.
+2. core.session: Zielwörter der Geschichte (I3.2), Freischaltung und Länge (I3.6), Werte in StoryRules.
+3. core.ai: Anfrage für Geschichten (Arbeitsanweisung und Schema als Asset, neue aiPromptVersion-Ordner falls nötig), Fake liefert prüfbare Geschichten.
+4. core.learner: Prüfung der Geschichte aus SG-77 anbinden (I7.3, I7.5).
+5. core.data: Archiv der letzten 20 Geschichten in content.db; Lesedaten, Meldungen und Freischaltungszeitpunkt in der Lerner-DB mit echter Migration.
+6. core.ui: Bereich Lesen mit Startkarte, Neue Geschichte (Warten, Abbrechen, ein Neuversuch), Antippen, Übersetzung je Satz, Vorlesen, Verständnisfragen, Archiv, Melden; Deaktivierung mit Grund (I9).
+7. Tests, CHANGELOG, Emulator-Prüfung mit dem Fake.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
