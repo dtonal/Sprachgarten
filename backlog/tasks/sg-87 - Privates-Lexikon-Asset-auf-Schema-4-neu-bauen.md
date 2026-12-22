@@ -1,11 +1,11 @@
 ---
 id: SG-87
 title: Privates Lexikon-Asset auf Schema 4 neu bauen
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-22T11:18:11Z'
-updated_date: '2026-12-22T11:45:45Z'
+updated_date: '2026-12-22T11:52:38Z'
 labels:
   - lexikon
 dependencies: []
@@ -21,19 +21,19 @@ Das private Lexikon-Asset (local.properties, sprachgarten.lexiconAssets) hat noc
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Das private Asset hat das aktuelle Schema der Lexikon-DB und eine höhere Lexikon-Version
-- [ ] #2 Eine Debug-APK mit dem privaten Asset startet im Emulator ohne Absturz
-- [ ] #3 Die Sicherung in Google Drive ist aktualisiert (tools/lexicon/README.md, Abschnitt Sicherung)
+- [x] #1 Das private Asset hat das aktuelle Schema der Lexikon-DB und eine höhere Lexikon-Version
+- [x] #2 Eine Debug-APK mit dem privaten Asset startet im Emulator ohne Absturz
+- [x] #3 Die Sicherung in Google Drive ist aktualisiert (tools/lexicon/README.md, Abschnitt Sicherung)
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 `./gradlew assembleDebug` baut fehlerfrei
-- [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
-- [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
-- [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
-- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
-- [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
+- [x] #1 `./gradlew assembleDebug` baut fehlerfrei
+- [x] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
+- [x] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
+- [x] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
+- [x] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [x] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -45,3 +45,23 @@ Das private Lexikon-Asset (local.properties, sprachgarten.lexiconAssets) hat noc
 4. Sicherung mit backup.py create erzeugen, Archiv per Drive-Connector hochladen, Größe und Freigabe prüfen
 5. Gradle-Prüfungen, Task-Notizen, Abschluss, Review, PR
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Umsetzung:
+- Vorher: privates Asset mit PRAGMA user_version 3 und Lexikon-Version 4.
+- build_db.py --data-dir ../Sprachgarten-lexikon --version 5 (venv mit requirements.txt) ist ohne Fehler durchgelaufen. P2 gegen die vorige Zieldatei bestanden. es: 299 Einträge, 1 veraltet, 50 Grammatik-Einheiten, 914 Sätze, 201 Formtabellen. sv: 50 Einträge. Zwei bekannte Warnungen (es-000043 imp.3pl, P11-Stichprobe).
+- Nachher: user_version 4, lexicon_info 5, Identity-Hash gleich dem exportierten Schema 4.json.
+- Debug-APK enthält das private Asset (gleiche Größe). Im Emulator: Start, Meine Wörter und Sitzungsstart (Erkennen-Übung) laufen ohne Absturz, Crash-Log leer. Screenshots unter captures/sg-87/.
+- Sicherung: backup.py create, Archiv sprachgarten-lexikon-2026-12-22.zip in den Drive-Ordner hochgeladen. Größe stimmt mit der lokalen Datei überein, nur der Besitzer hat Zugriff.
+- Gradle: assembleDebug, testDebugUnitTest, spotlessCheck und lint grün.
+- Im Repo ändert sich nur diese Task-Datei. Asset und Sicherung liegen privat. CHANGELOG entfällt, denn auf dem Gerät ändert sich gegenüber der ausgelieferten APK nichts spürbar. Der Absturz betraf nur lokale Builds mit veraltetem Asset.
+DoD: #2 ohne neue Fachlogik (nur Prüfung), #4 durch Emulator-Prüfung mit Screenshots erfüllt.
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Das private Lexikon-Asset wurde mit build_db.py auf Room-Schema 4 und Lexikon-Version 5 neu gebaut. Die P2-Prüfung gegen die vorige Datei ist bestanden, der Identity-Hash passt zu 4.json. Eine Debug-APK mit dem Asset startet im Emulator, Wörterliste und Sitzung laufen ohne Absturz. Die Sicherung in Google Drive ist aktualisiert (Archiv vom 2026-12-22, nur für den Besitzer freigegeben). Im Repo ändert sich nur die Task-Datei.
+<!-- SECTION:FINAL_SUMMARY:END -->
