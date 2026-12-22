@@ -49,6 +49,7 @@ data class StartActions(
     val onStartSession: () -> Unit,
     val onShowWords: () -> Unit,
     val onShowLicenses: () -> Unit,
+    val onSearch: () -> Unit = {},
     val onRules: () -> Unit = {},
     val onShowAiSettings: () -> Unit = {},
 )
@@ -90,6 +91,7 @@ fun StartScreen(
                 )
             }
             ProgressCard(progress = state.progress, onShowWords = actions.onShowWords)
+            TextButton(onClick = actions.onSearch) { Text(stringResource(R.string.v_title)) }
             TextButton(onClick = actions.onRules) { Text(stringResource(R.string.grammar)) }
             BudgetChoice(
                 budgetsMinutes = state.budgetsMinutes,

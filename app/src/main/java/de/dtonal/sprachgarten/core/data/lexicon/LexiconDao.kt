@@ -4,6 +4,17 @@ import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Transaction
 
+internal data class SearchRow(
+    val id: String,
+    val lemma: String,
+    val pos: String?,
+    val meanings: String,
+    val hint: String?,
+    val articles: String,
+    val genders: String,
+    val alternatives: String,
+)
+
 /**
  * Read access to the lexicon database. The app never writes to it (doc-3 E7): only SELECT queries
  * belong here, which a test checks.
@@ -15,6 +26,12 @@ internal interface LexiconDao {
 
     @Query("SELECT id, lemma, pos, meanings, hint FROM entry WHERE language = :language")
     suspend fun summaries(language: String): List<SummaryRow>
+
+    @Query(
+        "SELECT id, lemma, pos, meanings, hint, articles, genders, alternatives " +
+            "FROM entry WHERE language = 'es' ORDER BY rank, id",
+    )
+    suspend fun spanishWords(): List<SearchRow>
 
     /** Entries of [language] by frequency rank, equal ranks by id so the order is stable. */
     @Transaction

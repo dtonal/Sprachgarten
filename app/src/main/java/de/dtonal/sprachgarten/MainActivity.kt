@@ -25,6 +25,8 @@ import de.dtonal.sprachgarten.core.ui.training.TrainingActions
 import de.dtonal.sprachgarten.core.ui.training.TrainingScreen
 import de.dtonal.sprachgarten.core.ui.training.TrainingUiState
 import de.dtonal.sprachgarten.core.ui.training.TrainingViewModel
+import de.dtonal.sprachgarten.core.ui.words.SearchScreen
+import de.dtonal.sprachgarten.core.ui.words.SearchViewModel
 import de.dtonal.sprachgarten.core.ui.words.WordsScreen
 import de.dtonal.sprachgarten.core.ui.words.WordsViewModel
 import de.dtonal.sprachgarten.ui.theme.SprachgartenTheme
@@ -34,6 +36,7 @@ class MainActivity : ComponentActivity() {
     private val startViewModel: StartViewModel by viewModels()
     private val licensesViewModel: LicensesViewModel by viewModels()
     private val trainingViewModel: TrainingViewModel by viewModels()
+    private val searchViewModel: SearchViewModel by viewModels()
     private val wordsViewModel: WordsViewModel by viewModels()
     private val aiSettingsViewModel: AiSettingsViewModel by viewModels()
 
@@ -42,7 +45,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             SprachgartenTheme {
-                // Five screens, so the training state and three flags are enough for the navigation.
+                var showSearch by rememberSaveable { mutableStateOf(false) }
                 var showLicenses by rememberSaveable { mutableStateOf(false) }
                 var showWords by rememberSaveable { mutableStateOf(false) }
                 var showAiSettings by rememberSaveable { mutableStateOf(false) }
@@ -108,6 +111,15 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
+                    showSearch -> {
+                        val model = searchViewModel
+                        val state by model.state.collectAsState()
+                        LaunchedEffect(model) { model.refresh() }
+                        val back: () -> Unit = { if (state.editing) model.edit(false) else showSearch = false }
+                        BackHandler(onBack = back)
+                        SearchScreen(state, model::search, model::edit, model::toggle, model::save, back)
+                    }
+
                     showWords -> {
                         BackHandler { showWords = false }
                         // Loaded each time the overview is shown, so it includes the sessions since,
@@ -131,6 +143,7 @@ class MainActivity : ComponentActivity() {
                                     onSetSoundOff = startViewModel::setSoundOff,
                                     onStartSession = { trainingViewModel.start(state.selectedBudgetMinutes) },
                                     onShowWords = { showWords = true },
+                                    onSearch = { showSearch = true },
                                     onRules = trainingViewModel::showRules,
                                     onShowLicenses = { showLicenses = true },
                                     onShowAiSettings = { showAiSettings = true },
