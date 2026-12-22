@@ -8,13 +8,19 @@ import de.dtonal.sprachgarten.core.audio.SpeechAvailability
 import de.dtonal.sprachgarten.core.audio.SpeechError
 import de.dtonal.sprachgarten.core.audio.SpeechOutput
 import de.dtonal.sprachgarten.core.data.content.AiContentTrigger
+import de.dtonal.sprachgarten.core.data.content.PooledGapSentence
+import de.dtonal.sprachgarten.core.data.learner.AiReportReason
 import de.dtonal.sprachgarten.core.data.learner.AiRequestOccasion
 import de.dtonal.sprachgarten.core.data.learner.AnswerLogRepository
 import de.dtonal.sprachgarten.core.data.learner.LearningProgressRepository
+import de.dtonal.sprachgarten.core.data.learner.TrainingSentences
 import de.dtonal.sprachgarten.core.data.learner.UnitProgressRepository
 import de.dtonal.sprachgarten.core.data.lexicon.LexiconRepository
+import de.dtonal.sprachgarten.core.learner.AiTarget
+import de.dtonal.sprachgarten.core.learner.AiTargetKind
 import de.dtonal.sprachgarten.core.learner.AnswerLexicon
 import de.dtonal.sprachgarten.core.learner.AnswerRecorder
+import de.dtonal.sprachgarten.core.learner.CheckedGapSentence
 import de.dtonal.sprachgarten.core.learner.FormIndex
 import de.dtonal.sprachgarten.core.learner.GivenAnswer
 import de.dtonal.sprachgarten.core.learner.GivenUnitAnswer
@@ -24,7 +30,10 @@ import de.dtonal.sprachgarten.core.learner.UnitAnswerGrader
 import de.dtonal.sprachgarten.core.learner.UnitAnswerRecorder
 import de.dtonal.sprachgarten.core.learner.UnitLadderPolicy
 import de.dtonal.sprachgarten.core.learner.trainingEntry
+import de.dtonal.sprachgarten.core.model.AiSentenceRef
 import de.dtonal.sprachgarten.core.model.AnswerResult
+import de.dtonal.sprachgarten.core.model.EntryProgress
+import de.dtonal.sprachgarten.core.model.ExampleSentence
 import de.dtonal.sprachgarten.core.model.ExerciseKind
 import de.dtonal.sprachgarten.core.model.ExerciseOccasion
 import de.dtonal.sprachgarten.core.model.GrammarUnit
@@ -34,6 +43,7 @@ import de.dtonal.sprachgarten.core.model.ListeningMode
 import de.dtonal.sprachgarten.core.model.SessionEndReason
 import de.dtonal.sprachgarten.core.model.UnitCard
 import de.dtonal.sprachgarten.core.model.UnitLadder
+import de.dtonal.sprachgarten.core.model.UnitProgress
 import de.dtonal.sprachgarten.core.session.ActiveTimeTracker
 import de.dtonal.sprachgarten.core.session.Exercise
 import de.dtonal.sprachgarten.core.session.ExerciseBuilder
@@ -143,6 +153,7 @@ sealed interface TrainingUiState {
 data class Feedback(
     val input: String,
     val grade: Grade,
+    val ai: Boolean = false,
 )
 
 /**
@@ -170,6 +181,7 @@ class TrainingViewModel
         private val clock: Clock,
         languageModules: LanguageModules,
         private val aiContent: AiContentTrigger,
+        private val sentences: TrainingSentences? = null,
     ) : ViewModel() {
         private val language: LanguageModule = languageModules[LearningLanguage.TAG]
 
@@ -191,6 +203,17 @@ class TrainingViewModel
             val answerLexicon: AnswerLexicon,
             val grammarUnits: List<GrammarUnit>,
         ) {
+            var index: FormIndex? = null
+            var selected: PooledGapSentence? = null
+            var pending: Pending? = null
+            val lastAi = mutableMapOf<String, String>()
+
+            fun accept() {
+                pending?.accept?.invoke()
+                pending = null
+                selected = null
+            }
+
             var materials: UnitExercises? = null
             var checkItems = emptyList<UnitExercise>()
             val checkAnswers = mutableListOf<GivenUnitAnswer>()
@@ -276,6 +299,53 @@ class TrainingViewModel
 
         fun readExample(text: String) = speak(text)
 
+        private class Pending(
+            val sentence: PooledGapSentence,
+            val answerId: Long,
+            val entry: EntryProgress? = null,
+            val unit: UnitProgress? = null,
+            val accept: () -> Unit,
+        )
+
+        private fun PooledGapSentence.ref() = AiSentenceRef(id, requestId)
+
+        private suspend fun extras(
+            current: Run,
+            target: AiTarget,
+            existing: List<String>,
+        ): List<PooledGapSentence> =
+            sentences
+                ?.visible(target, existing, current.grammarUnits) {
+                    current.index?.let { return@visible it }
+                    val forms = lexicon.formTables(current.entries.keys)
+                    FormIndex(
+                        current.entries.values + current.personalEntries.values,
+                        forms + current.session.personal.mapValues { it.value.forms },
+                        language,
+                    ).also { current.index = it }
+                }.orEmpty()
+
+        fun report(reason: AiReportReason?) {
+            val current = run ?: return
+            val pending = current.pending ?: return
+            if (current.busy) return
+            current.busy = true
+            current.recording =
+                viewModelScope.launch {
+                    checkNotNull(sentences).report(
+                        pending.sentence,
+                        pending.answerId,
+                        reason,
+                        pending.entry,
+                        pending.unit,
+                    )
+                    current.pending = null
+                    current.session.discardReported()
+                    speech.stop()
+                    showNext(current, current.availability)
+                }
+        }
+
         private suspend fun showUnit(
             current: Run,
             exercise: Exercise,
@@ -298,6 +368,15 @@ class TrainingViewModel
                     language = language,
                 ).also { current.materials = it }
             val stage = unlocked[unit.id]?.stage ?: 1
+            val own = lexicon.unitSentences(unit.id)
+            val extra =
+                if (!exercise.isIntro && unit.ladder != UnitLadder.SYNTAX &&
+                    (unit.ladder == UnitLadder.CONTRAST || stage == 3)
+                ) {
+                    extras(current, AiTarget(AiTargetKind.UNIT, unit.id), own.map { it.text })
+                } else {
+                    emptyList()
+                }
             val items =
                 if (exercise.isIntro && !current.session.canCheck) {
                     emptyList()
@@ -305,14 +384,18 @@ class TrainingViewModel
                     materials.select(
                         unit,
                         unlocked.keys,
-                        lexicon.unitSentences(unit.id),
+                        own,
                         answerLog.forUnit(unit.id),
                         if (exercise.isIntro) 1..unitPolicy.checkLength(unit.ladder) else stage..stage,
                         exercise.isIntro,
+                        extra.associate { item ->
+                            item.ref() to CheckedGapSentence(item.sentence, item.entryId, item.cell)
+                        },
                     )
                 }
             if (!exercise.isIntro && items.isEmpty()) return false
             if (run !== current) return true
+            current.selected = extra.firstOrNull { it.ref() == items.singleOrNull()?.aiSentence }
             current.checkAnswers.clear()
             current.checkItems = if (exercise.isIntro) items else emptyList()
             display(
@@ -403,6 +486,7 @@ class TrainingViewModel
                                 },
                             entryId = item.form.entry?.id,
                             sentenceSource = item.source,
+                            aiSentence = item.aiSentence,
                             sentenceIndex = item.index,
                             expectedCell = item.form.expectedCell,
                             input = input,
@@ -421,11 +505,20 @@ class TrainingViewModel
                             current.session.onIntroduction(current.checkAnswers.map { it.grade.result })
                         }
                     } else {
-                        unitRecorder.record(answer, starter::isLaterLearningDay)
-                        current.session.onAnswer(grade.result)
+                        val selected = current.selected
+                        val before = selected?.let { unitProgress.progress(state.unit.id) }
+                        val (record, _) = unitRecorder.record(answer, starter::isLaterLearningDay)
+                        if (selected == null) {
+                            current.session.onAnswer(grade.result)
+                        } else {
+                            current.pending =
+                                Pending(selected, record.id, unit = checkNotNull(before)) {
+                                    current.session.onAnswer(grade.result)
+                                }
+                        }
                     }
                     if (run !== current) return@launch
-                    display(current, state.copy(feedback = Feedback(input, grade)))
+                    display(current, state.copy(feedback = Feedback(input, grade, current.pending != null)))
                     item.sentence?.let { speakAutomatically(it.plainText) }
                 }
         }
@@ -573,7 +666,8 @@ class TrainingViewModel
                     // On the current state: the sound may have been switched or the voice checked
                     // while the answer was stored (SG-51).
                     mutableState.update { state ->
-                        (state as? TrainingUiState.Question ?: question).copy(feedback = Feedback(input, grade))
+                        val feedback = Feedback(input, grade, current.pending != null)
+                        (state as? TrainingUiState.Question ?: question).copy(feedback = feedback)
                     }
                     current.busy = false
                     // The sentence gave the solution away before; now it is read aloud (R8.1).
@@ -588,14 +682,16 @@ class TrainingViewModel
             grade: Grade,
         ) {
             val now = clock.instant()
-            val statusBefore = progress.progress(task.entry.id)?.status ?: LearningStatus.UNKNOWN
-            val (_, after) =
+            val before = progress.progress(task.entry.id)
+            val selected = current.selected
+            val (record, after) =
                 recorder.record(
                     GivenAnswer(
                         entryId = task.entry.id,
                         finalStage = task.finalStage,
                         exerciseStage = task.stage,
-                        sentenceIndex = (task as? ExerciseTask.Gap)?.sentenceIndex,
+                        sentenceIndex = (task as? ExerciseTask.Gap)?.sentenceIndex?.takeIf { selected == null },
+                        aiSentence = selected?.ref(),
                         input = input,
                         grade = grade,
                         responseTimeMillis = Duration.between(current.shownAt, now).toMillis().coerceAtLeast(0),
@@ -606,17 +702,30 @@ class TrainingViewModel
                         listeningMode = (task as? ExerciseTask.Choice)?.listening,
                     ),
                 )
-            current.summary.add(
-                word = SummaryWord(task.entry.id, task.word, task.entry.mainMeaning),
-                result = grade.result,
-                newWordContact = task.exercise.newWordContact,
-                statusBefore = statusBefore,
-                statusAfter = after.status,
-            )
-            // The answer is stored either way (S6); a session ended meanwhile takes no more answers.
-            if (current.session.isEnded) return
-            if (task is ExerciseTask.Gap) current.lastSentence[task.entry.id] = task.sentenceIndex
-            current.session.onAnswer(grade.result)
+
+            fun accept() {
+                current.summary.add(
+                    word = SummaryWord(task.entry.id, task.word, task.entry.mainMeaning),
+                    result = grade.result,
+                    newWordContact = task.exercise.newWordContact,
+                    statusBefore = before?.status ?: LearningStatus.UNKNOWN,
+                    statusAfter = after.status,
+                )
+                // The answer is stored either way (S6); a session ended meanwhile takes no more answers.
+                if (current.session.isEnded) return
+                current.session.onAnswer(grade.result)
+            }
+            if (selected == null) {
+                if (task is ExerciseTask.Gap) {
+                    current.lastAi.remove(task.entry.id)
+                    current.lastSentence[task.entry.id] = task.sentenceIndex
+                }
+                accept()
+            } else {
+                current.lastSentence.remove(task.entry.id)
+                current.lastAi[task.entry.id] = selected.id
+                current.pending = Pending(selected, record.id, entry = checkNotNull(before), accept = ::accept)
+            }
         }
 
         private suspend fun showNext(
@@ -624,6 +733,7 @@ class TrainingViewModel
             availability: SpeechAvailability?,
         ) {
             if (run !== current) return
+            current.accept()
             current.availability = availability
             var exercise = current.session.next(current.tracker.activeMillis(clock.instant()))
             while (exercise != null && exercise.unit != null) {
@@ -641,17 +751,30 @@ class TrainingViewModel
                 checkNotNull(current.entries[exercise.entryId] ?: current.personalEntries[exercise.entryId]) {
                     "Entry ${exercise.entryId} is not active."
                 }
+            val prior = progress.progress(entry.id)
+            val extra =
+                if (prior?.stage == 4) {
+                    extras(current, AiTarget(AiTargetKind.ENTRY, entry.id), entry.examples.map { it.text })
+                } else {
+                    emptyList()
+                }
+            val lastExtra = extra.indexOfFirst { it.id == current.lastAi[entry.id] }
             val task =
                 builder.build(
                     exercise = exercise,
                     entry = entry,
-                    progress = progress.progress(entry.id),
+                    progress = prior,
                     language = language,
                     candidates = current.entries.values,
                     // After an error while speaking, nothing is only heard until the next check (SG-38).
                     speechAvailable = availability?.canSpeak == true && current.speechError == null,
                     soundOff = soundSetting.soundOff.value,
-                    lastSentenceIndex = current.lastSentence[entry.id],
+                    lastSentenceIndex =
+                        if (lastExtra < 0) current.lastSentence[entry.id] else entry.examples.size + lastExtra,
+                    extraSentences =
+                        extra.map {
+                            it.sentence.run { ExampleSentence(text, translation, otherForms, units) }
+                        },
                     // Read for every exercise: units may be unlocked during the session (doc-11 G13.4).
                     visibility =
                         SentenceVisibility(
@@ -661,6 +784,10 @@ class TrainingViewModel
                     wordCells = lexicon.formTables(listOf(entry.id))[entry.id].orEmpty(),
                 )
             if (run !== current) return
+            current.selected =
+                (task as? ExerciseTask.Gap)?.let {
+                    extra.getOrNull(it.sentenceIndex - entry.examples.size)
+                }
             current.shownAt = clock.instant()
             current.busy = false
             mutableState.value =
@@ -681,6 +808,7 @@ class TrainingViewModel
             reason: SessionEndReason,
         ) {
             if (run !== current) return
+            current.accept()
             run = null
             speech.stop()
             starter.finish(current.session, reason, current.tracker.activeMillis(clock.instant()))

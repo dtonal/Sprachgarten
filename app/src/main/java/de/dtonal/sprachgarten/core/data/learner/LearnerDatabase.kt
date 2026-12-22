@@ -58,14 +58,22 @@ internal abstract class LearnerDatabase : RoomDatabase() {
     abstract fun readingLogDao(): ReadingLogDao
 
     companion object {
-        const val VERSION = 7
+        const val VERSION = 8
 
         /** File name in the app's database folder; the backup rules refer to it. */
         const val FILE_NAME = "learner.db"
 
         /** All migrations, one from each older version to the next. Never remove one. */
         val MIGRATIONS: List<Migration> =
-            listOf(Migration1To2, Migration2To3, Migration3To4, Migration4To5, Migration5To6, Migration6To7)
+            listOf(
+                Migration1To2,
+                Migration2To3,
+                Migration3To4,
+                Migration4To5,
+                Migration5To6,
+                Migration6To7,
+                Migration7To8,
+            )
 
         /** Opens the learner database file. No destructive fallback (doc-3 E7). */
         fun open(context: Context): LearnerDatabase =
@@ -184,3 +192,10 @@ private val MIGRATION_6_TO_7_SQL =
             "`reason` TEXT, `answer_id` INTEGER)",
         "CREATE INDEX IF NOT EXISTS `index_ai_report_reported_at` ON `ai_report` (`reported_at`)",
     )
+
+internal object Migration7To8 : Migration(7, 8) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE answer_log ADD COLUMN ai_content_id TEXT")
+        db.execSQL("ALTER TABLE answer_log ADD COLUMN ai_request_id INTEGER")
+    }
+}

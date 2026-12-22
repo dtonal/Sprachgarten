@@ -243,4 +243,7 @@
         <item>Partikel</item>
         <item>Wendung</item>
     </string-array>
+    <string name="training_ai_sentence">Satz von der KI</string>
+    <string name="training_report">Satz melden</string>
+    <string name="training_report_text">Der Satz wird entfernt und die Bewertung zurückgenommen. Du kannst einen Grund angeben.</string>
 </resources>

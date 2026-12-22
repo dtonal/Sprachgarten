@@ -7,7 +7,7 @@ package de.dtonal.sprachgarten.core.session
  * every session (doc-8 S8).
  */
 data class SessionRules(
-    val sessionRulesVersion: Int = 2,
+    val sessionRulesVersion: Int = 3,
     val maxUnitChecksPerSession: Int = 3,
     val unitMinKnownWords: Int = 3,
     val unitKnownWordMinStage: Int = 2,

@@ -1,8 +1,10 @@
 package de.dtonal.sprachgarten.core.session
 
+import de.dtonal.sprachgarten.core.learner.CheckedGapSentence
 import de.dtonal.sprachgarten.core.learner.FormTask
 import de.dtonal.sprachgarten.core.learner.SentenceVisibility
 import de.dtonal.sprachgarten.core.learner.gapHint
+import de.dtonal.sprachgarten.core.model.AiSentenceRef
 import de.dtonal.sprachgarten.core.model.AnswerRecord
 import de.dtonal.sprachgarten.core.model.AnswerResult
 import de.dtonal.sprachgarten.core.model.FormCell
@@ -24,6 +26,7 @@ data class UnitExercise(
     val index: Int? = null,
     val phrase: String? = null,
     val puzzle: SentencePuzzle? = null,
+    val aiSentence: AiSentenceRef? = null,
     val hintEntries: List<LexiconEntry> = listOfNotNull(form.entry),
 ) {
     fun lemmaHint(language: LanguageModule): String? {
@@ -36,7 +39,7 @@ data class UnitExercise(
     internal val key get() = sentence?.plainText ?: "${form.entry?.id}:${form.expectedCell ?: form.expectedForm}"
 
     internal fun matches(record: AnswerRecord) =
-        record.sentenceSource == source && record.sentenceIndex == index &&
+        record.aiSentence == aiSentence && record.sentenceSource == source && record.sentenceIndex == index &&
             (
                 source == SentenceSource.UNIT_SENTENCE ||
                     (record.entryId == form.entry?.id && record.expectedCell == form.expectedCell)
@@ -71,6 +74,7 @@ class UnitExercises(
         history: List<AnswerRecord>,
         stages: IntRange,
         check: Boolean,
+        extraSentences: Map<AiSentenceRef, CheckedGapSentence> = emptyMap(),
     ): List<UnitExercise> {
         val visibility = SentenceVisibility(catalog, unlocked)
         val agreement = unit.ladder == UnitLadder.AGREEMENT
@@ -136,28 +140,54 @@ class UnitExercises(
                 }
             }
         val familiar = forms.filter { it.entry?.id in known }
+        val extra =
+            if (!check && !syntax &&
+                (contrast || stages.first == 3)
+            ) {
+                extraSentences.entries.toList()
+            } else {
+                emptyList()
+            }
+        val additional =
+            extra.map {
+                it.value.sentence.run { UnitSentence(text, translation, units, otherForms, contrastForm) }
+            }
         val own =
-            sentences.mapIndexedNotNull { i, sentence ->
+            (sentences + additional).mapIndexedNotNull { i, sentence ->
                 val target = sentence.form ?: return@mapIndexedNotNull null
                 if (!visible(sentence.units, true)) return@mapIndexedNotNull null
+                val candidate = extra.getOrNull(i - sentences.size)
+                val checked = candidate?.value
                 val form =
-                    if (contrast) {
+                    if (checked != null && !contrast) {
+                        // Only the recheck knows which readings still meet the learner's word stage.
+                        FormTask(
+                            target,
+                            expectedCell = checked.cell,
+                            entry = entries[checked.entryId],
+                            wordCells = tables[checked.entryId].orEmpty(),
+                            agreement = agreement,
+                        )
+                    } else if (contrast) {
                         val pair =
-                            tables.entries.firstOrNull { (_, cells) ->
-                                cells.any { it.form.equals(target, true) } &&
+                            tables.entries.firstOrNull { (id, cells) ->
+                                (checked == null || checked.entryId == id) &&
+                                    cells.any { it.form.equals(target, true) } &&
                                     cells.any { it.form.equals(sentence.contrastForm, true) }
                             }
                         FormTask(target, entry = entries[pair?.key], wordCells = pair?.value.orEmpty())
                     } else {
                         forms.firstOrNull { it.expectedForm.equals(target, true) } ?: return@mapIndexedNotNull null
                     }
+                val ref = candidate?.key
                 val expected = if (agreement || contrast) target.lowercase() else target
                 UnitExercise(
                     0,
                     form.copy(expectedForm = expected, otherForms = sentence.otherForms),
                     sentence = sentence,
-                    source = SentenceSource.UNIT_SENTENCE,
-                    index = i,
+                    source = if (ref == null) SentenceSource.UNIT_SENTENCE else SentenceSource.AI_SENTENCE,
+                    aiSentence = ref,
+                    index = i.takeIf { ref == null },
                     hintEntries =
                         form.entry?.let { listOf(it) } ?: sentence.contrastForm
                             ?.let { other ->

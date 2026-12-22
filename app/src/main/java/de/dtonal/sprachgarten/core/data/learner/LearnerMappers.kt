@@ -1,5 +1,6 @@
 package de.dtonal.sprachgarten.core.data.learner
 
+import de.dtonal.sprachgarten.core.model.AiSentenceRef
 import de.dtonal.sprachgarten.core.model.AnswerRecord
 import de.dtonal.sprachgarten.core.model.EntryProgress
 import de.dtonal.sprachgarten.core.model.NewWordDosage
@@ -95,6 +96,7 @@ internal fun AnswerLogEntity.toModel() =
         unitId = unitId,
         exerciseKind = exerciseKind,
         sentenceSource = sentenceSource,
+        aiSentence = aiContentId?.let { AiSentenceRef(it, checkNotNull(aiRequestId)) },
         expectedCell = expectedCell,
         givenCell = givenCell,
     )
@@ -122,6 +124,8 @@ internal fun AnswerRecord.toEntity() =
         unitId = unitId,
         exerciseKind = exerciseKind,
         sentenceSource = sentenceSource,
+        aiContentId = aiSentence?.contentId,
+        aiRequestId = aiSentence?.requestId,
         expectedCell = expectedCell,
         givenCell = givenCell,
     )

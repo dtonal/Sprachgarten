@@ -251,6 +251,12 @@ internal interface ReadingLogDao {
     @Query("SELECT * FROM story_answer WHERE reading_id = :readingId ORDER BY id")
     suspend fun answers(readingId: Long): List<StoryAnswerEntity>
 
+    @Query("SELECT content FROM ai_report WHERE target_kind = :kind AND target_id = :target")
+    suspend fun reportedSentences(
+        kind: String,
+        target: String,
+    ): List<String>
+
     @Query("SELECT * FROM ai_report ORDER BY id")
     suspend fun reports(): List<AiReportEntity>
 }

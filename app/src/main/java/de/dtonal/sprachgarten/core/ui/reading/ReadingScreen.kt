@@ -449,19 +449,20 @@ private fun WordCard(
 
 /** Report with an optional reason (doc-12 I8.3, the reasons of I8.1). */
 @Composable
-private fun ReportDialog(
+internal fun ReportDialog(
     locale: Locale,
     onReport: (AiReportReason?) -> Unit,
     onCancel: () -> Unit,
+    sentence: Boolean = false,
 ) {
     var reason by rememberSaveable { mutableStateOf<AiReportReason?>(null) }
     val language = remember(locale) { locale.getDisplayLanguage(Locale.GERMAN) }
     AlertDialog(
         onDismissRequest = onCancel,
-        title = { Text(stringResource(R.string.reading_report_title)) },
+        title = { Text(stringResource(if (sentence) R.string.training_report else R.string.reading_report_title)) },
         text = {
             Column(modifier = Modifier.selectableGroup()) {
-                Text(stringResource(R.string.reading_report_text))
+                Text(stringResource(if (sentence) R.string.training_report_text else R.string.reading_report_text))
                 AiReportReason.entries.forEach { option ->
                     Row(
                         modifier =
