@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-21T19:17:37Z'
-updated_date: '2026-12-22T08:47:08Z'
+updated_date: '2026-12-22T08:48:38Z'
 labels:
   - ki
   - lernlogik
@@ -176,6 +176,44 @@ Belege:
 REVIEW-ERGEBNIS: BESTANDEN
 
 Nach Review 2 (BESTANDEN), Entscheidung des Entwicklers vom 22.12.2026: Bei Form- und Kongruenz-Einheiten zählen in otherForms nur Zellen desselben Worts, die zur Ziel-Einheit gehören (fittingOtherForms). Kontrast und Wortleiter bleiben bei jeder Form desselben Eintrags. Tests: 'for a unit only cells of that unit count as further fitting forms', angepasst 'further fitting forms are kept only if they are forms of the same entry' (jetzt Wortleiter) und AiRecheckTest (hablamos statt hablo). doc-12 I7.7 ergänzt. Prüfungen erneut grün; erneutes Review nötig, weil sich Code geändert hat.
+
+### Review SG-77 (Projektmanager, 2026-12-22)
+
+Geprüft: Branch sg-77-ki-pruefung-formabgleich (PR #79), Stand 0747a5e
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | Hinweis |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | Hinweis |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K12: Die PR-Beschreibung von #79 ist nach 0747a5e veraltet. Unter „Hinweise für das Review“ steht noch „Offen: Sollen `otherForms` bei Einheiten-Zielen auf Zellen der Ziel-Einheit beschränkt werden? Derzeit doc-konform jede Form desselben Eintrags.“, unter „Prüfung“ stehen 46 statt jetzt 47 neue Tests, und der Satz zum lokalen Review nennt nur den zweiten Durchlauf. Außerdem ist 0747a5e noch nicht gepusht (`git status`: ahead 1, PR-Head 26245e4). Nach dem Push die Beschreibung anpassen. Kein Label `low-risk`, das ist wegen `app/build.gradle.kts`, `gradle/libs.versions.toml` und der neuen Abhängigkeit richtig (K12-Regel). Kein Entscheidungsbedarf.
+- K13: Die KDoc von `CheckedGapSentence.sentence` sagt weiter „[GapSentenceDraft.otherForms] only with forms of the same entry“ (AiContent.kt Z. 42-43). Bei Form- und Kongruenz-Einheiten gilt jetzt die engere Regel aus `fittingOtherForms` (nur Zellen der Ziel-Einheit). Ein Halbsatz dort würde Kommentar und Code angleichen. Nur Lesbarkeit, kein Entscheidungsbedarf.
+- K7: Nur zur Information, wie in Review 2: Kontrast ser/estar bleibt im Branch beim Wortlaut von I7.4, die Lockerung steht als AC in SG-78. Die neue Festlegung zu `otherForms` steht in doc-12 I7.7 (Z. 278) und verengt I7.4 (Z. 258, „nur übernommen, wenn …“) ohne Widerspruch. Kein Entscheidungsbedarf mehr; der offene Punkt aus Review 2 ist durch die Entscheidung des Entwicklers erledigt.
+
+Belege:
+- K13 (Änderung seit Review 2, `fittingOtherForms`, AiContentChecker.kt Z. 257-279): Für `unit != null` und Leiter ungleich CONTRAST sammelt der Code die Zellen der Formtabellen von `targetEntries`, deren `units` die Ziel-Einheit enthalten; sonst wie bisher `index.formsOf`. SYNTAX erreicht die Funktion nicht, weil `unitReadings` dort vorher mit TARGET_FORM abbricht (Z. 325). Wortleiter (`unit == null`) und Kontrast bleiben unverändert, die Gegenform und die markierte Form sind weiter ausgeschlossen (Z. 275). Die Normalisierung ist einheitlich: Zellen und `otherForms` laufen beide über `index.normalize` (ohne Wortart), damit ist der Vergleich im neuen Zweig sogar konsistenter als über die Schlüssel von `formsOf`. `index.formTables` enthält nur aktive Einträge (FormMatching.kt Z. 38), ein fehlender Eintrag ergibt über `.orEmpty()` eine leere Menge statt eines Absturzes. Szenarien nachvollzogen: Ziel Präsens -ar, `[[hablo]]`, `otherForms` `hablé, habla, hablar, rojo, Habla` ergibt `[habla]` (Indefinido, Infinitiv und fremdes Wort gestrichen, Dublette nach Normalisierung entfernt). Ziel Indefinido, gespeicherter Satz mit `hablamos` (Zelle in Präsens und Indefinido) bleibt in der erneuten Prüfung erhalten; fehlt die Zelle im Lexikon, wird sie gestrichen und der Satz angezeigt. Keine Nebenläufigkeit, kein Zustand, keine Ressourcen.
+- K5: neuer Test `for a unit only cells of that unit count as further fitting forms`; der bisherige Test prüft jetzt die Wortleiter (`rojo`, `Rojo`, `roja`, `pequeña`, `rosa`), AiRecheckTest nutzt `hablamos` statt `hablo` (AiGapSentenceCheckTest.kt Z. 224-249, AiRecheckTest.kt Z. 31, 51, 56). Kein bestehender Test gelöscht; die alte Erwartung `hablé` bei Präsens ist durch die Entscheidung bewusst umgekehrt.
+- K4: eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` im Worktree auf 0747a5e (Arbeitsbaum sauber): BUILD SUCCESSFUL, Exit-Code 0. `testDebugUnitTest` und `spotlessCheck` waren UP-TO-DATE, also mit identischen Eingaben bereits grün gelaufen; `lintDebug` lief neu.
+- K8: 0747a5e ändert nur AiContentChecker.kt, zwei Testdateien, doc-12 I7.7 und die Task-Datei. `git log --oneline main..HEAD` zeigt nur die vier SG-77-Commits.
+- K9: Notizen („Nach Review 2“) und Final Summary nennen die Entscheidung und die angepassten Tests; Status Done, Plan vorhanden.
+- K11: 0747a5e enthält keine privaten Angaben oder Secrets; Autor mit GitHub-noreply-Adresse.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
