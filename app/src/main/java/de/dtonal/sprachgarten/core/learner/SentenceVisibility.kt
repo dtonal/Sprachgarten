@@ -49,6 +49,12 @@ class SentenceVisibility(
         return isVisible(sentenceUnits, allowed)
     }
 
+    /**
+     * Whether every unit in [units] is unlocked, e.g. the units of a form table cell (doc-11 G9.3,
+     * doc-12 I7.3). Unlike [isVisible] an empty set is allowed: a form without units needs none.
+     */
+    fun areUnlocked(units: Set<String>): Boolean = !hasCatalog || unlocked.containsAll(units)
+
     private fun isVisible(
         sentenceUnits: Set<String>,
         allowed: Set<String>,

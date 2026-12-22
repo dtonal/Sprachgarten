@@ -12,6 +12,14 @@ class SpanishLanguageModuleTest {
     private val module = SpanishLanguageModule
 
     @Test
+    fun `splits a sentence into lowercase words without punctuation`() {
+        // doc-12 I7.2
+        assertEquals(listOf("qué", "tal", "ana"), SpanishLanguageModule.words("¿Qué tal, Ana?"))
+        assertEquals(listOf("hoy", "25", "casas"), SpanishLanguageModule.words(" Hoy 25 casas … "))
+        assertEquals(emptyList<String>(), SpanishLanguageModule.words("¡ ! 12"))
+    }
+
+    @Test
     fun `language tag and locale are European Spanish`() {
         assertEquals("es-ES", module.languageTag)
         assertEquals(Locale.forLanguageTag("es-ES"), module.locale)

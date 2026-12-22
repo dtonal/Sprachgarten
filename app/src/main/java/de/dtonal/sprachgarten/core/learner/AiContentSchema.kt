@@ -1,0 +1,183 @@
+package de.dtonal.sprachgarten.core.learner
+
+import de.dtonal.sprachgarten.core.model.Marking
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.intOrNull
+
+/**
+ * The schema check of doc-12 I7.1: reads the JSON of an answer (I6) and checks what can be checked
+ * without the lexicon. What the lexicon and the learner decide is up to [AiContentChecker].
+ */
+internal class AiContentSchema(
+    private val rules: AiContentRules,
+) {
+    /** Answer with gap sentences: the sentences to check further and those rejected already. */
+    data class GapAnswer(
+        val drafts: List<GapSentenceDraft>,
+        val rejections: List<AiRejection>,
+    )
+
+    /** A story whose fields fit the schema; units, words and target words are checked later. */
+    data class StoryDraft(
+        val title: String,
+        val sentences: List<StorySentence>,
+        val units: Set<String>,
+        val names: List<String>,
+        val glossary: List<GlossaryEntry>,
+        val questions: List<StoryQuestion>,
+    )
+
+    /** Reads gap sentences; null if the answer as a whole does not fit (I7.1). */
+    fun gapSentences(json: String): GapAnswer? {
+        val root = answer(json) ?: return null
+        val items = (root["items"] as? JsonArray)?.takeIf { it.isNotEmpty() } ?: return null
+        val drafts = mutableListOf<GapSentenceDraft>()
+        val rejections = mutableListOf<AiRejection>()
+        items.forEach { element ->
+            val item = element as? JsonObject
+            val target = item?.get("target")?.let(::target)
+            val sentences = (item?.get("sentences") as? JsonArray)?.takeIf { it.isNotEmpty() }
+            if (target == null || sentences == null) {
+                val count = sentences?.size ?: 1
+                repeat(count) { rejections += AiRejection(AiRejectReason.SCHEMA, target) }
+                return@forEach
+            }
+            sentences.forEach { sentence ->
+                val draft = (sentence as? JsonObject)?.let { gapSentence(target, it) }
+                if (draft == null) {
+                    val text = ((sentence as? JsonObject)?.get("text") as? JsonPrimitive)?.contentOrNullIfNotString()
+                    rejections += AiRejection(AiRejectReason.SCHEMA, target, text)
+                } else {
+                    drafts += draft
+                }
+            }
+        }
+        return GapAnswer(drafts, rejections)
+    }
+
+    /** Reads a story for a learner with [knownWords] known entries; null if it does not fit (I7.1). */
+    fun story(
+        json: String,
+        knownWords: Int,
+    ): StoryDraft? {
+        val root = answer(json) ?: return null
+        val title = root.text("title") ?: return null
+        val sentences =
+            root.objects("sentences")?.map { sentence ->
+                StorySentence(
+                    sentence.text("text") ?: return null,
+                    sentence.text("translation") ?: return null,
+                )
+            } ?: return null
+        if (sentences.size !in rules.storySentences(knownWords)) return null
+        val units = root.texts("units") ?: return null
+        val names = root.optionalTexts("names") ?: return null
+        val glossary =
+            root.optionalObjects("glossary")?.map { entry ->
+                GlossaryEntry(
+                    entry.text("form") ?: return null,
+                    entry.text("lemma") ?: return null,
+                    entry.text("meaning") ?: return null,
+                )
+            } ?: return null
+        val questions = root.objects("questions")?.map { question(it) ?: return null } ?: return null
+        if (questions.size !in rules.storyMinQuestions..rules.storyMaxQuestions) return null
+        return StoryDraft(title, sentences, units.toSet(), names, glossary, questions)
+    }
+
+    private fun answer(json: String): JsonObject? {
+        val root =
+            try {
+                Json.parseToJsonElement(json) as? JsonObject
+            } catch (_: SerializationException) {
+                null
+            } ?: return null
+        val version = (root["formatVersion"] as? JsonPrimitive)?.takeUnless { it.isString }?.intOrNull
+        return root.takeIf { version == rules.aiFormatVersion }
+    }
+
+    private fun target(element: JsonElement): AiTarget? {
+        val target = element as? JsonObject ?: return null
+        val kind = AiTargetKind.entries.find { it.json == target.text("kind") } ?: return null
+        return AiTarget(kind, target.text("id") ?: return null)
+    }
+
+    private fun gapSentence(
+        target: AiTarget,
+        sentence: JsonObject,
+    ): GapSentenceDraft? {
+        val text = sentence.text("text") ?: return null
+        if (!hasOneMarking(text)) return null
+        val contrast = sentence["contrastForm"]
+        return GapSentenceDraft(
+            target = target,
+            text = text,
+            translation = sentence.text("translation") ?: return null,
+            otherForms = sentence.optionalTexts("otherForms") ?: return null,
+            contrastForm =
+                when (contrast) {
+                    null, JsonNull -> null
+                    else -> (contrast as? JsonPrimitive)?.contentOrNullIfNotString()?.trim()?.ifEmpty { null }
+                },
+            units = sentence.texts("units")?.toSet() ?: return null,
+            names = sentence.optionalTexts("names") ?: return null,
+        )
+    }
+
+    /** Exactly one marking, not empty and shorter than the sentence (doc-7 F6). */
+    private fun hasOneMarking(text: String): Boolean {
+        val marking =
+            try {
+                Marking.find(text)
+            } catch (_: IllegalArgumentException) {
+                null
+            } ?: return false
+        return marking.form.isNotBlank() && marking.withGap("").any { it.isLetter() }
+    }
+
+    private fun question(question: JsonObject): StoryQuestion? {
+        val text = question.text("question") ?: return null
+        val options = question.texts("options") ?: return null
+        if (options.size != rules.storyQuestionOptions) return null
+        if (options.map { it.trim().lowercase() }.toSet().size != options.size) return null
+        val correct = (question["correct"] as? JsonPrimitive)?.takeUnless { it.isString }?.intOrNull ?: return null
+        if (correct !in options.indices) return null
+        return StoryQuestion(text, options, correct)
+    }
+
+    private fun JsonPrimitive.contentOrNullIfNotString(): String? = content.takeIf { isString }
+
+    /** A required text field, trimmed and not empty. */
+    private fun JsonObject.text(name: String): String? =
+        (this[name] as? JsonPrimitive)?.contentOrNullIfNotString()?.trim()?.ifEmpty { null }
+
+    /** A required list of texts, every one not empty; the list may be empty. */
+    private fun JsonObject.texts(name: String): List<String>? {
+        val array = this[name] as? JsonArray ?: return null
+        return array.map { (it as? JsonPrimitive)?.contentOrNullIfNotString()?.trim()?.ifEmpty { null } ?: return null }
+    }
+
+    /** Like [texts], but a missing field or `null` is an empty list. */
+    private fun JsonObject.optionalTexts(name: String): List<String>? =
+        if (this[name] == null || this[name] == JsonNull) emptyList() else texts(name)
+
+    /** A required, non-empty list of objects. */
+    private fun JsonObject.objects(name: String): List<JsonObject>? {
+        val array = (this[name] as? JsonArray)?.takeIf { it.isNotEmpty() } ?: return null
+        return array.map { it as? JsonObject ?: return null }
+    }
+
+    /** A list of objects that may be missing or empty. */
+    private fun JsonObject.optionalObjects(name: String): List<JsonObject>? =
+        when (val value = this[name]) {
+            null, JsonNull -> emptyList()
+            is JsonArray -> value.map { it as? JsonObject ?: return null }
+            else -> null
+        }
+}

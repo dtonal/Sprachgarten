@@ -213,6 +213,8 @@ Das LLM antwortet mit JSON nach einem festen Schema. Die Anfrage verlangt strukt
 
 Die Beispiele zeigen das Format, keine echten IDs. Das genaue Schema legt die Umsetzung fest und testet es mit dem Fake aus SG-74.
 
+Festgelegt mit SG-77: Ein Lückensatz darf wie die Geschichte eine Liste `names` mit Eigennamen tragen (optional, sonst leer), damit *Ana* im Satz nicht als unbekanntes Wort zählt (I7.2). `otherForms`, `names` und `glossary` dürfen fehlen; `units` ist Pflicht.
+
 ## I7 – Automatische Prüfung
 
 Jeder Inhalt wird geprüft, bevor er gespeichert wird. Fällt ein Teil durch, wird nur dieser Teil verworfen: ein einzelner Satz bzw. die ganze Geschichte. Der Grund kommt ins Anfrageprotokoll (I11.3). Die Prüfung ist Fachlogik ohne Android-Abhängigkeit und wird mit JVM-Unit-Tests abgedeckt.
@@ -264,6 +266,18 @@ Mindestens `storyMinTargetWordsUsed` der Zielwörter kommen in einer bekannten F
 ### I7.6 Erneute Prüfung vor jeder Anzeige
 
 Vor jeder Anzeige prüft die App einen KI-Satz erneut nach I7.3 und I7.4 mit dem dann aktuellen Lexikon und Lernstand. Der Abgleich ist schnell genug für die Übung. Fällt der Satz durch, weil das Lexikon sich geändert hat (Eintrag oder Einheit fehlt, Form oder Zelle anders), wird er gelöscht. Ist nur ein Wort nicht mehr bekannt, bleibt er im Vorrat und wird nur jetzt übersprungen. Geschichten im Archiv werden nicht erneut geprüft (I3.5).
+
+### I7.7 Umsetzung (SG-77)
+
+Die Prüfung liegt in `core.learner` (`AiContentChecker`, `FormIndex`, `FormMatcher`, Werte in `AiContentRules`, Gründe in `AiRejectReason`). Was der Text oben offenlässt, ist so umgesetzt:
+
+- **Wendungen:** Nur bekannte Wendungen zählen in Schritt 1 als ein Wort. Die Wörter einer unbekannten Wendung werden einzeln abgeglichen.
+- **Eindeutig erkannte Zelle:** Ergänzt werden die Einheiten, die alle passenden Lesarten eines Worts gemeinsam haben. Bei *hablamos* mit Präsens und Indefinido freigeschaltet kommt also keine Einheit dazu.
+- **Gesperrt oder unbekannt:** Ein Wort gilt als gesperrt, wenn alle seine Lesarten Zellen mit gesperrten Einheiten sind. Hat es auch eine Lesart ohne gesperrte Einheiten, die nur zu einem unbekannten Eintrag gehört, gilt es als unbekannt und kann im Glossar einer Geschichte stehen.
+- **Kontrast:** Kontrast-Einheiten haben keine eigenen Zellen (doc-11 G9.1). Die markierte Form ist dort eine freigeschaltete Zelle eines Worts ab Stufe 2, die Gegenform eine andere freigeschaltete Zelle desselben Worts. Die Ziel-Einheit kommt immer in die gespeicherte Einheitenliste.
+- **Zielwörter:** Werden weniger als `storyMinTargetWordsUsed` Zielwörter angefragt, müssen alle vorkommen.
+- **Ablehnungsgründe:** `SCHEMA`, `UNKNOWN_TARGET`, `UNKNOWN_UNIT`, `LOCKED_UNIT`, `UNKNOWN_WORD`, `TOO_MANY_UNKNOWN_WORDS`, `GLOSSARY_MISSING`, `TARGET_FORM`, `CONTRAST_FORM`, `DUPLICATE`, `TARGET_WORDS_MISSING`. Ein Lückensatz bekommt einen Grund (den ersten, der zutrifft), eine Geschichte alle zutreffenden.
+- **Löschen oder überspringen (I7.6):** Gelöscht wird, wenn das Lexikon entscheidet: Zielgegenstand oder Einheit fehlt, ein Wort fehlt im Lexikon, die markierte Form oder die Gegenform passt nicht mehr, ein Wort steht nur noch in gesperrten Zellen (freigeschaltete Einheiten bleiben freigeschaltet, also hat sich die Zelle geändert) oder der Satz steht jetzt als Dublette im Lexikon. Übersprungen wird, wenn der Lernstand entscheidet: ein Wort gehört zu einem Eintrag, der nicht mehr bekannt ist, das Wort einer Einheit liegt unter Stufe 2 oder eine Einheit der Liste ist nicht freigeschaltet.
 
 ## I8 – Melden und Zurücknehmen
 
