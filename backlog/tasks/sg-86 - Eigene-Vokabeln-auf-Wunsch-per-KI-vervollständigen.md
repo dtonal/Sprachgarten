@@ -1,9 +1,11 @@
 ---
 id: SG-86
 title: Eigene Vokabeln auf Wunsch per KI vervollständigen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-22T07:34:28Z'
+updated_date: '2026-12-22T16:19:43Z'
 labels: []
 dependencies:
   - SG-84
@@ -36,3 +38,13 @@ Vorschläge im Eingabeformular über core.ai anbieten. Manuelle Eingabe bleibt u
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. core.ai: Anfrageart WORD_SUGGESTION, Arbeitsanweisung und Schema als Asset in ai/v1 (bestehende Texte unverändert, wie bei story.md), Eingabe nur Grundform, optional Wortart und deutsche Bedeutung; Fake liefert passende Vorschläge.
+2. core.learner: reine Prüfung der Antwort (Schema, Sprache der Felder, Formzellen je Wortart, Pflichtangaben bei Nomen, Satzprüfung nach doc-4 R2 gegen das ausgelieferte Lexikon: Zielstelle = Grundform, übrige Wörter im Lexikon, Einheiten im Katalog). Unit-Tests.
+3. Service in core.data: Anfrage über AiService nur nach Freigabe, Protokoll ohne Wortinhalte, keine automatische Wiederholung; Fehler als Ergebnis.
+4. UI: Formularzustand ins SearchViewModel heben (WordDraft), Knopf KI-Vorschlag mit Datenvorschau (Anbieter, Felder abwählbar, Hinweis auf Kosten und private Angaben), Warten mit Abbrechen, Vorschläge einzeln übernehmen, Speichern wie bisher. Fehler lassen das Formular unverändert.
+5. Tests mit Fake (Übernahme, Abbruch, ohne Key, Netzfehler), Emulator-Prüfung, CHANGELOG, doc-3 E20 Umsetzungsnotiz.
+<!-- SECTION:PLAN:END -->
