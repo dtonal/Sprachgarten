@@ -48,6 +48,7 @@
     <string name="ai_key_replace_heading">Neuen Key eingeben</string>
     <string name="ai_key_input_label">API-Key eingeben oder einfügen</string>
     <string name="ai_key_save">Speichern</string>
+    <string name="ai_key_save_failed">Der Key ließ sich nicht speichern. Bitte nochmal versuchen.</string>
     <string name="ai_key_remove">Key entfernen</string>
     <string name="ai_key_remove_title">Key entfernen?</string>
     <string name="ai_key_remove_text">Ohne Key gibt es keine KI-Inhalte, bis ein neuer Key eingegeben ist. Den alten Key zeigt die App nicht mehr an.</string>

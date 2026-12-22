@@ -1,5 +1,6 @@
 package de.dtonal.sprachgarten.core.ai
 
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.time.Clock
@@ -19,6 +20,7 @@ internal class InMemoryApiKeyStore(
     override suspend fun read(): String? = key
 
     override suspend fun save(key: String) {
+        if (failSave) throw ApiKeyStore.KeyStorageException(IllegalStateException("Keystore broken"))
         this.key = ApiKeyStore.normalize(key)
         mutableState.value = ApiKeyState.SET
     }
@@ -28,8 +30,11 @@ internal class InMemoryApiKeyStore(
         mutableState.value = ApiKeyState.MISSING
     }
 
-    override suspend fun markRejected() {
-        if (key != null) mutableState.value = ApiKeyState.REJECTED
+    /** Makes [save] fail like a broken Keystore. */
+    var failSave = false
+
+    override suspend fun markRejected(key: String) {
+        if (this.key == ApiKeyStore.normalize(key)) mutableState.value = ApiKeyState.REJECTED
     }
 }
 
@@ -65,6 +70,12 @@ internal fun quota(
     clock: Clock = MutableClock(MORNING),
     limit: Int = 20,
 ) = AiRequestQuota(store, clock, DAY_START_HOUR, AiLimits(dailyRequestLimit = limit))
+
+internal fun service(
+    client: AiClient,
+    keys: ApiKeyStore,
+    quota: AiRequestQuota = quota(),
+) = AiService(client, keys, quota, Dispatchers.Unconfined)
 
 internal fun request(kind: AiRequestKind = AiRequestKind.STORY) =
     AiRequest(kind = kind, instructions = "Schreibe.", input = "Wörter: casa")

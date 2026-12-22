@@ -103,13 +103,14 @@ fun AiSettingsScreen(
                 if (status.keyState != ApiKeyState.MISSING) {
                     ConnectionSection(
                         test = state.test,
-                        enabled = !state.saving,
+                        enabled = !state.keyLocked,
                         onTest = actions.onTestConnection,
                     )
                 }
                 KeyInput(
                     keySet = status.keyState != ApiKeyState.MISSING,
-                    saving = state.saving,
+                    locked = state.keyLocked,
+                    saveFailed = state.saveFailed,
                     onSave = actions.onSaveKey,
                     onRemove = actions.onRemoveKey,
                 )
@@ -208,7 +209,8 @@ private fun ConnectionSection(
 @Composable
 private fun KeyInput(
     keySet: Boolean,
-    saving: Boolean,
+    locked: Boolean,
+    saveFailed: Boolean,
     onSave: (String) -> Unit,
     onRemove: () -> Unit,
     modifier: Modifier = Modifier,
@@ -231,7 +233,7 @@ private fun KeyInput(
             modifier = Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.ai_key_input_label)) },
             singleLine = true,
-            enabled = !saving,
+            enabled = !locked,
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions =
                 KeyboardOptions(
@@ -239,14 +241,21 @@ private fun KeyInput(
                     keyboardType = KeyboardType.Password,
                     imeAction = ImeAction.Done,
                 ),
-            keyboardActions = KeyboardActions(onDone = { if (!saving && input.isNotBlank()) save() }),
+            keyboardActions = KeyboardActions(onDone = { if (!locked && input.isNotBlank()) save() }),
         )
+        if (saveFailed) {
+            Text(
+                text = stringResource(R.string.ai_key_save_failed),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Button(onClick = save, enabled = !saving && input.isNotBlank()) {
+            Button(onClick = save, enabled = !locked && input.isNotBlank()) {
                 Text(stringResource(R.string.ai_key_save))
             }
             if (keySet) {
-                TextButton(onClick = { confirmRemove = true }, enabled = !saving) {
+                TextButton(onClick = { confirmRemove = true }, enabled = !locked) {
                     Text(stringResource(R.string.ai_key_remove))
                 }
             }

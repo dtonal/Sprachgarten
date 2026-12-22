@@ -2,11 +2,10 @@ package de.dtonal.sprachgarten.core.ui.ai
 
 import de.dtonal.sprachgarten.core.ai.AiError
 import de.dtonal.sprachgarten.core.ai.AiRequestKind
-import de.dtonal.sprachgarten.core.ai.AiService
 import de.dtonal.sprachgarten.core.ai.ApiKeyState
 import de.dtonal.sprachgarten.core.ai.FakeAiClient
 import de.dtonal.sprachgarten.core.ai.InMemoryApiKeyStore
-import de.dtonal.sprachgarten.core.ai.quota
+import de.dtonal.sprachgarten.core.ai.service
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -15,6 +14,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -32,7 +32,9 @@ internal class AiSettingsViewModelTest {
     @Test
     fun `shows the state of the key and the requests of today`() =
         runTest {
-            val state = viewModel(InMemoryApiKeyStore()).state.value
+            val viewModel = viewModel(InMemoryApiKeyStore())
+            viewModel.refresh()
+            val state = viewModel.state.value
 
             assertEquals(ApiKeyState.MISSING, state.status?.keyState)
             assertEquals(0, state.status?.usedToday)
@@ -44,6 +46,7 @@ internal class AiSettingsViewModelTest {
         runTest {
             val keys = InMemoryApiKeyStore()
             val viewModel = viewModel(keys)
+            viewModel.refresh()
 
             viewModel.saveKey("  \n")
             assertEquals(
@@ -113,5 +116,32 @@ internal class AiSettingsViewModelTest {
         assertTrue(request.jsonSchema == null && request.input.length < 50)
     }
 
-    private fun viewModel(keys: InMemoryApiKeyStore) = AiSettingsViewModel(AiService(client, keys, quota()))
+    @Test
+    fun `a key that cannot be stored shows an error`() =
+        runTest {
+            val keys = InMemoryApiKeyStore().apply { failSave = true }
+            val viewModel = viewModel(keys)
+
+            viewModel.saveKey("sk-ant-abc")
+
+            assertTrue(viewModel.state.value.saveFailed)
+            assertEquals(false, viewModel.state.value.saving)
+            assertNull(keys.key)
+        }
+
+    @Test
+    fun `while the test runs the key cannot change`() =
+        runTest {
+            val keys = InMemoryApiKeyStore("sk-ant-abc")
+            val viewModel = AiSettingsViewModel(service(FakeAiClient(delayMillis = 1_000), keys))
+
+            viewModel.testConnection()
+            assertTrue(viewModel.state.value.keyLocked)
+            viewModel.saveKey("sk-ant-new")
+            viewModel.removeKey()
+
+            assertEquals("sk-ant-abc", keys.key)
+        }
+
+    private fun viewModel(keys: InMemoryApiKeyStore) = AiSettingsViewModel(service(client, keys))
 }

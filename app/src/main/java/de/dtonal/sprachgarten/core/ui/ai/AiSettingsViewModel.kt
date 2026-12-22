@@ -36,12 +36,17 @@ sealed interface ConnectionTest {
  *
  * @property status null until read
  * @property saving the key is being stored or removed
+ * @property saveFailed the last key could not be stored
  */
 data class AiSettingsUiState(
     val status: AiStatus? = null,
     val saving: Boolean = false,
+    val saveFailed: Boolean = false,
     val test: ConnectionTest = ConnectionTest.Idle,
-)
+) {
+    /** While the key changes or a test runs, the key cannot be changed again. */
+    val keyLocked: Boolean get() = saving || test == ConnectionTest.Running
+}
 
 /**
  * AI settings (SG-74): enter or paste the API key of this device, remove it and test the
@@ -65,20 +70,25 @@ class AiSettingsViewModel
 
         /** The settings open; a new learning day may have begun since. */
         fun refresh() {
-            service.refreshStatus()
-            mutableState.update { it.copy(test = ConnectionTest.Idle) }
+            if (mutableState.value.test != ConnectionTest.Running) {
+                mutableState.update { it.copy(test = ConnectionTest.Idle, saveFailed = false) }
+            }
+            viewModelScope.launch { service.refreshStatus() }
         }
 
         /** Stores [key] in place of the previous one; blank input is ignored. */
         fun saveKey(key: String) {
-            if (ApiKeyStore.normalize(key).isEmpty()) return
+            if (ApiKeyStore.normalize(key).isEmpty() || mutableState.value.keyLocked) return
             changeKey { service.saveKey(key) }
         }
 
-        fun removeKey() = changeKey { service.removeKey() }
+        fun removeKey() {
+            if (mutableState.value.keyLocked) return
+            changeKey { service.removeKey() }
+        }
 
         fun testConnection() {
-            if (mutableState.value.test == ConnectionTest.Running) return
+            if (mutableState.value.keyLocked) return
             mutableState.update { it.copy(test = ConnectionTest.Running) }
             viewModelScope.launch {
                 val test =
@@ -91,13 +101,16 @@ class AiSettingsViewModel
         }
 
         private fun changeKey(change: suspend () -> Unit) {
-            mutableState.update { it.copy(saving = true, test = ConnectionTest.Idle) }
+            mutableState.update { it.copy(saving = true, saveFailed = false, test = ConnectionTest.Idle) }
             viewModelScope.launch {
-                try {
-                    change()
-                } finally {
-                    mutableState.update { it.copy(saving = false) }
-                }
+                val failed =
+                    try {
+                        change()
+                        false
+                    } catch (e: ApiKeyStore.KeyStorageException) {
+                        true
+                    }
+                mutableState.update { it.copy(saving = false, saveFailed = failed) }
             }
         }
 

@@ -11,7 +11,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
+import java.io.IOException
 import java.security.GeneralSecurityException
+import java.security.ProviderException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -31,48 +33,64 @@ class EncryptedApiKeyStore
     ) : ApiKeyStore {
         private val preferences = context.getSharedPreferences(FILE_NAME, Context.MODE_PRIVATE)
 
-        private val mutableState = MutableStateFlow(storedState())
-        override val state: StateFlow<ApiKeyState> = mutableState.asStateFlow()
+        // Read on first use, not in the constructor, so injecting the store reads nothing on the main thread.
+        private val mutableState by lazy { MutableStateFlow(storedState()) }
+        override val state: StateFlow<ApiKeyState> get() = mutableState.asStateFlow()
 
-        override suspend fun read(): String? =
-            withContext(Dispatchers.IO) {
-                val stored = preferences.getString(KEY_ENCRYPTED, null) ?: return@withContext null
-                try {
-                    cipher.decrypt(Base64.decode(stored, Base64.NO_WRAP)).toString(Charsets.UTF_8)
-                } catch (e: GeneralSecurityException) {
-                    // The Keystore key is gone, e.g. after the app data was restored elsewhere.
-                    forget()
-                    null
-                } catch (e: IllegalArgumentException) {
-                    forget()
-                    null
-                }
-            }
+        override suspend fun read(): String? = withContext(Dispatchers.IO) { decryptStored() }
 
         override suspend fun save(key: String) {
             val normalized = ApiKeyStore.normalize(key)
             require(normalized.isNotEmpty()) { "The key must not be blank." }
             withContext(Dispatchers.IO) {
-                val encrypted = cipher.encrypt(normalized.toByteArray(Charsets.UTF_8))
-                preferences.edit(commit = true) {
-                    putString(KEY_ENCRYPTED, Base64.encodeToString(encrypted, Base64.NO_WRAP))
-                    putBoolean(KEY_REJECTED, false)
-                }
+                val encrypted =
+                    try {
+                        cipher.encrypt(normalized.toByteArray(Charsets.UTF_8))
+                    } catch (e: GeneralSecurityException) {
+                        throw ApiKeyStore.KeyStorageException(e)
+                    } catch (e: ProviderException) {
+                        throw ApiKeyStore.KeyStorageException(e)
+                    }
+                val written =
+                    preferences.edit().run {
+                        putString(KEY_ENCRYPTED, Base64.encodeToString(encrypted, Base64.NO_WRAP))
+                        putBoolean(KEY_REJECTED, false)
+                        commit()
+                    }
+                if (!written) throw ApiKeyStore.KeyStorageException(IOException("Preferences not written"))
+                mutableState.value = ApiKeyState.SET
             }
-            mutableState.value = ApiKeyState.SET
         }
 
         override suspend fun clear() {
             withContext(Dispatchers.IO) { forget() }
         }
 
-        override suspend fun markRejected() {
+        override suspend fun markRejected(key: String) {
             withContext(Dispatchers.IO) {
-                if (preferences.contains(KEY_ENCRYPTED)) {
+                if (decryptStored() == ApiKeyStore.normalize(key)) {
                     preferences.edit(commit = true) { putBoolean(KEY_REJECTED, true) }
+                    mutableState.value = ApiKeyState.REJECTED
                 }
             }
-            mutableState.value = storedState()
+        }
+
+        private fun decryptStored(): String? {
+            val stored = preferences.getString(KEY_ENCRYPTED, null) ?: return null
+            return try {
+                cipher.decrypt(Base64.decode(stored, Base64.NO_WRAP)).toString(Charsets.UTF_8)
+            } catch (e: GeneralSecurityException) {
+                // Wrong tag, or the Keystore key is gone (e.g. app data restored elsewhere): this
+                // text will never decrypt again, so the key counts as missing.
+                forget()
+                null
+            } catch (e: IllegalArgumentException) {
+                forget()
+                null
+            } catch (e: ProviderException) {
+                // A failure inside the Keystore may pass; keep the key and try again next time.
+                null
+            }
         }
 
         private fun forget() {

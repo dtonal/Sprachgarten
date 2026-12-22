@@ -1,7 +1,11 @@
 package de.dtonal.sprachgarten.core.ai
 
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -12,7 +16,7 @@ internal class AiServiceTest {
     fun `sends the request with the stored key and counts it`() =
         runTest {
             val keys = InMemoryApiKeyStore("sk-test")
-            val service = AiService(client, keys, quota())
+            val service = service(client, keys, quota())
 
             val result = service.send(request())
 
@@ -24,21 +28,21 @@ internal class AiServiceTest {
     @Test
     fun `without a key nothing is sent and nothing counted`() =
         runTest {
-            val service = AiService(client, InMemoryApiKeyStore(), quota())
+            val service = service(client, InMemoryApiKeyStore(), quota())
 
             assertEquals(AiResult.Failure(AiError.NO_KEY), service.send(request()))
             assertTrue(client.requests.isEmpty())
-            assertEquals(0, service.status.value.usedToday)
+            assertEquals(0, service.status.value!!.usedToday)
         }
 
     @Test
     fun `a rejected key is marked and not sent again`() =
         runTest {
             val keys = InMemoryApiKeyStore("fake-401")
-            val service = AiService(client, keys, quota())
+            val service = service(client, keys, quota())
 
             assertEquals(AiResult.Failure(AiError.KEY_REJECTED), service.send(request()))
-            assertEquals(ApiKeyState.REJECTED, service.status.value.keyState)
+            assertEquals(ApiKeyState.REJECTED, service.status.value!!.keyState)
 
             assertEquals(AiResult.Failure(AiError.KEY_REJECTED), service.send(request()))
             assertEquals(1, client.requests.size)
@@ -48,12 +52,12 @@ internal class AiServiceTest {
     fun `a new key replaces the rejected one`() =
         runTest {
             val keys = InMemoryApiKeyStore("fake-401")
-            val service = AiService(client, keys, quota())
+            val service = service(client, keys, quota())
             service.send(request())
 
             service.saveKey(" sk-new\n")
 
-            assertEquals(ApiKeyState.SET, service.status.value.keyState)
+            assertEquals(ApiKeyState.SET, service.status.value!!.keyState)
             assertTrue(service.send(request()) is AiResult.Success)
             assertEquals("sk-new", keys.key)
         }
@@ -61,34 +65,70 @@ internal class AiServiceTest {
     @Test
     fun `with the daily limit reached nothing is sent`() =
         runTest {
-            val service = AiService(client, InMemoryApiKeyStore("sk-test"), quota(limit = 2))
+            val service = service(client, InMemoryApiKeyStore("sk-test"), quota(limit = 2))
             repeat(2) { service.send(request()) }
 
             assertEquals(AiResult.Failure(AiError.DAILY_LIMIT_REACHED), service.send(request()))
             assertEquals(2, client.requests.size)
-            assertTrue(service.status.value.limitReached)
+            assertTrue(service.status.value!!.limitReached)
         }
 
     @Test
     fun `failed requests count against the daily limit`() =
         runTest {
-            val service = AiService(client, InMemoryApiKeyStore("fake-offline"), quota(limit = 2))
+            val service = service(client, InMemoryApiKeyStore("fake-offline"), quota(limit = 2))
 
             assertEquals(AiResult.Failure(AiError.NO_NETWORK), service.send(request()))
             assertEquals(AiResult.Failure(AiError.NO_NETWORK), service.send(request()))
 
             assertEquals(AiResult.Failure(AiError.DAILY_LIMIT_REACHED), service.send(request()))
-            assertEquals(ApiKeyState.SET, service.status.value.keyState)
+            assertEquals(ApiKeyState.SET, service.status.value!!.keyState)
+        }
+
+    @Test
+    fun `the status is counted on refresh`() =
+        runTest {
+            val quota = quota()
+            quota.tryAcquire()
+            val service = service(client, InMemoryApiKeyStore(), quota)
+            assertNull(service.status.value)
+
+            service.refreshStatus()
+
+            assertEquals(AiStatus(ApiKeyState.MISSING, usedToday = 1, dailyLimit = 20), service.status.value)
+        }
+
+    @Test
+    fun `a key saved while a request runs is not marked by its 401`() =
+        runTest {
+            val answer = CompletableDeferred<AiResult>()
+            val slowClient =
+                object : AiClient {
+                    override suspend fun send(
+                        request: AiRequest,
+                        apiKey: String,
+                    ) = answer.await()
+                }
+            val keys = InMemoryApiKeyStore("sk-ant-old")
+            val service = service(slowClient, keys)
+
+            val running = async { service.send(request()) }
+            runCurrent()
+            service.saveKey("sk-ant-new")
+            answer.complete(AiResult.Failure(AiError.KEY_REJECTED))
+
+            assertEquals(AiResult.Failure(AiError.KEY_REJECTED), running.await())
+            assertEquals(ApiKeyState.SET, service.status.value!!.keyState)
         }
 
     @Test
     fun `removing the key stops all requests`() =
         runTest {
-            val service = AiService(client, InMemoryApiKeyStore("sk-test"), quota())
+            val service = service(client, InMemoryApiKeyStore("sk-test"), quota())
 
             service.removeKey()
 
-            assertEquals(ApiKeyState.MISSING, service.status.value.keyState)
+            assertEquals(ApiKeyState.MISSING, service.status.value!!.keyState)
             assertEquals(AiResult.Failure(AiError.NO_KEY), service.send(request()))
         }
 }

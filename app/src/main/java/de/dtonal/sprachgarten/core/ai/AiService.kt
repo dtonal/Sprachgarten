@@ -1,11 +1,10 @@
 package de.dtonal.sprachgarten.core.ai
 
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
-import javax.inject.Inject
-import javax.inject.Singleton
+import kotlinx.coroutines.withContext
 
 /** What the settings show of the AI connection (doc-3 E16). */
 data class AiStatus(
@@ -23,51 +22,69 @@ data class AiStatus(
  *
  * AI content adds to the training and never replaces it (doc-12): callers fall back to the lexicon
  * on every [AiResult.Failure], and the training never waits for this service.
+ *
+ * Key store and daily count are read and written on [ioDispatcher], never on the caller's thread.
  */
-@Singleton
-class AiService
-    @Inject
-    constructor(
-        private val client: AiClient,
-        private val keyStore: ApiKeyStore,
-        private val quota: AiRequestQuota,
-    ) {
-        private val mutableStatus = MutableStateFlow(currentStatus())
+class AiService(
+    private val client: AiClient,
+    private val keyStore: ApiKeyStore,
+    private val quota: AiRequestQuota,
+    private val ioDispatcher: CoroutineDispatcher,
+) {
+    private val mutableStatus = MutableStateFlow<AiStatus?>(null)
 
-        val status: StateFlow<AiStatus> = mutableStatus.asStateFlow()
+    /** Null until counted the first time through [refreshStatus] or a request. */
+    val status: StateFlow<AiStatus?> = mutableStatus.asStateFlow()
 
-        suspend fun send(request: AiRequest): AiResult {
-            val failure =
+    suspend fun send(request: AiRequest): AiResult {
+        val (key, failure) =
+            withContext(ioDispatcher) {
                 when (keyStore.state.value) {
-                    ApiKeyState.MISSING -> AiError.NO_KEY
-                    ApiKeyState.REJECTED -> AiError.KEY_REJECTED
-                    ApiKeyState.SET -> null
+                    ApiKeyState.MISSING -> {
+                        null to AiError.NO_KEY
+                    }
+
+                    ApiKeyState.REJECTED -> {
+                        null to AiError.KEY_REJECTED
+                    }
+
+                    ApiKeyState.SET -> {
+                        val key = keyStore.read()
+                        when {
+                            key == null -> null to AiError.NO_KEY
+                            !quota.tryAcquire() -> null to AiError.DAILY_LIMIT_REACHED
+                            else -> key to null
+                        }
+                    }
                 }
-            if (failure != null) return AiResult.Failure(failure)
-            val key = keyStore.read() ?: return AiResult.Failure(AiError.NO_KEY).also { refreshStatus() }
-            if (!quota.tryAcquire()) return AiResult.Failure(AiError.DAILY_LIMIT_REACHED).also { refreshStatus() }
-            val result = client.send(request, key)
-            if ((result as? AiResult.Failure)?.error == AiError.KEY_REJECTED) keyStore.markRejected()
+            }
+        if (key == null) {
             refreshStatus()
-            return result
+            return AiResult.Failure(failure ?: AiError.NO_KEY)
         }
-
-        /** Stores a new key; it counts as set until the service rejects it. */
-        suspend fun saveKey(key: String) {
-            keyStore.save(key)
-            refreshStatus()
-        }
-
-        suspend fun removeKey() {
-            keyStore.clear()
-            refreshStatus()
-        }
-
-        /** Counts again, e.g. when the settings open on a new learning day. */
-        fun refreshStatus() {
-            mutableStatus.update { currentStatus() }
-        }
-
-        private fun currentStatus() =
-            AiStatus(keyState = keyStore.state.value, usedToday = quota.usedToday(), dailyLimit = quota.dailyLimit)
+        val result = client.send(request, key)
+        // Only the key that was sent is marked: a new key saved meanwhile stays as it is.
+        if ((result as? AiResult.Failure)?.error == AiError.KEY_REJECTED) keyStore.markRejected(key)
+        refreshStatus()
+        return result
     }
+
+    /** Stores a new key; it counts as set until the service rejects it. */
+    suspend fun saveKey(key: String) {
+        keyStore.save(key)
+        refreshStatus()
+    }
+
+    suspend fun removeKey() {
+        keyStore.clear()
+        refreshStatus()
+    }
+
+    /** Counts again, e.g. when the settings open on a new learning day. */
+    suspend fun refreshStatus() {
+        mutableStatus.value =
+            withContext(ioDispatcher) {
+                AiStatus(keyState = keyStore.state.value, usedToday = quota.usedToday(), dailyLimit = quota.dailyLimit)
+            }
+    }
+}

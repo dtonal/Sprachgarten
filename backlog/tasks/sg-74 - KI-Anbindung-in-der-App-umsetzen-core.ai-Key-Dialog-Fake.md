@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-21T18:20:54Z'
-updated_date: '2026-12-22T07:11:49Z'
+updated_date: '2026-12-22T07:22:44Z'
 labels:
   - ki
 milestone: m-2
@@ -89,6 +89,51 @@ Beobachtung ohne Bezug zu SG-74: Das echte Lexikon in der privaten Ablage (app-a
 AC #5 bleibt offen: Workspace mit Limits anlegen, je Gerät einen Key eingeben und die erste echte Anfrage („Verbindung testen“) macht der Entwickler nach der Auslieferung der nächsten Release-APK (doc-10). Claude Code hat dafür keinen Zugriff und soll keinen haben (doc-3 E16).
 
 DoD #6: Diff ohne private Informationen oder Secrets; es kommen nur Test-Keys wie sk-ant-test und fake-401 vor.
+
+### Review SG-74 (Projektmanager, 2026-12-22)
+
+Geprüft: Branch sg-74-ki-anbindung, Stand 6b673c0
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | Hinweis |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | blockiert |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | blockiert |
+
+Blockierend:
+- K10: AC #5 (Workspace mit Limits, Key je Gerät, erste echte Anfrage) ist auf die Zeit nach der nächsten Auslieferung verschoben, es gibt aber keinen Folge-Task. `git show origin/main:backlog/tasks` listet keinen Task dafür, `backlog search Auslieferung` ebenso nicht; der neue Schritt in doc-10 ist eine Anleitung, kein Task. Abhilfe: Folge-Task auf `main` anlegen (wie SG-17 für die Prüfung auf dem Gerät) und in den Notizen darauf verweisen.
+- K13 (Main-Thread): Jede KI-Anfrage schreibt synchron auf die Platte im Main-Thread. Ablauf: „Verbindung testen“ -> `AiSettingsViewModel.testConnection` startet in `viewModelScope` (Dispatchers.Main.immediate) -> `AiService.send` (core/ai/AiService.kt:48) -> `AiRequestQuota.tryAcquire` -> `PreferencesAiQuotaStore.save` mit `edit(commit = true)` (core/data/ai/PreferencesAiQuotaStore.kt:29). Ein Dispatcher-Wechsel fehlt auf dem ganzen Weg; nur die Key-Ablage wechselt auf IO. Dasselbe gilt für alle späteren Aufrufer aus SG-78 bis SG-80. Lesend kommen `usedToday()` in `refreshStatus()` und `currentStatus()` im Konstruktor von `AiService` sowie `storedState()` im Konstruktor von `EncryptedApiKeyStore` hinzu (erstes Laden der Preferences beim Injizieren). Abhilfe z. B. `withContext(Dispatchers.IO)` um Quota-Zugriffe in `AiService` oder eine suspendierende `AiQuotaStore`-Schnittstelle.
+- K13 (Race): Ein neu gespeicherter Key kann als abgelehnt markiert werden, ohne je gesendet worden zu sein. Ablauf: Key A ist gesetzt, „Verbindung testen“ läuft (Fake 1 s, echte API bis 30 s); das Eingabefeld bleibt dabei aktiv (AiSettingsScreen.kt:234 und 245 prüfen nur `saving`); Key B wird gespeichert (`EncryptedApiKeyStore.save` setzt `rejected=false`); danach antwortet die Anfrage mit Key A mit 401 -> `AiService.send` ruft `keyStore.markRejected()` (AiService.kt:50), das nur prüft, ob irgendein Key liegt (EncryptedApiKeyStore.kt:71) -> Key B steht auf REJECTED, `send` verweigert jede Anfrage, bis B erneut eingegeben wird. Abhilfe z. B. nur markieren, wenn der gesendete Key noch der gespeicherte ist, oder Eingabe während des Tests sperren.
+
+Hinweise:
+- K2: AC #5 und damit DoD #5 sind nicht abgehakt; die Notizen begründen das (Einrichtung durch den Entwickler nach der Auslieferung, Claude Code ohne Zugriff nach doc-3 E16). Der Entwickler entscheidet, ob der Task so als Done gemergt wird; der fehlende Folge-Task steht oben unter K10.
+- K13: Fehler der Keystore-Ablage an der Systemgrenze sind nur teilweise abgefangen. `EncryptedApiKeyStore.save` fängt nichts; eine Exception aus `AndroidKeystoreCipher.encrypt` (z. B. `KeyStoreException` oder `ProviderException`) läuft durch `changeKey` (AiSettingsViewModel.kt:96, nur try/finally) in `viewModelScope` und beendet die App. `read()` fängt `GeneralSecurityException` und `IllegalArgumentException`, aber keine `ProviderException` (RuntimeException), und löscht bei jedem Entschlüsselungsfehler den Key, auch bei einem vorübergehenden Keystore-Fehler. Ohne belegtes Szenario auf den Zielgeräten nur Hinweis.
+- K13: Der Test `ClaudeAiClientTest.sentKey` nimmt den Key aus `x-api-key` oder aus `Authorization: Bearer`; laut Notizen sendet das SDK mit `apiKey()` die Bearer-Form. Ob die echte API einen Workspace-Key in dieser Form annimmt, zeigt erst die erste echte Anfrage (AC #5). Der Folge-Task sollte das ausdrücklich prüfen.
+- K13: `ClaudeAiClient.clientFor` schließt beim Keywechsel den alten SDK-Client, während eine Anfrage mit dem alten Key noch laufen kann (ClaudeAiClient.kt:111). Folge wäre ein Ein-/Ausgabefehler dieser einen Anfrage (NO_NETWORK), der zum Tageslimit zählt; geringe Auswirkung.
+
+Ausgeführt: `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` -> BUILD SUCCESSFUL (Exit 0). Hook- und Lexikon-Tests entfallen (keine Änderung unter `.claude/hooks/`, `.codex/hooks/`, `tools/lexicon/`). Kein PR vorhanden (`gh pr list --head sg-74-ki-anbindung` leer). Emulator-Nachweise liegen unter captures/sg-74/ (11 Screenshots). Die APK-Vergrößerung durch das SDK ist eine dokumentierte Entscheidung des Entwicklers (Notizen, doc-3 E16) und kein Befund. Der Abhängigkeitszuwachs erscheint über das AboutLibraries-Plugin automatisch in den Lizenzangaben.
+
+REVIEW-ERGEBNIS: BLOCKIERT
+
+Behebung der Review-Befunde (22.12.2026):
+
+- K10: Folge-Task SG-82 auf main angelegt (Workspace mit Limits, Key je Gerät, erste echte Anfrage, Prüfung der Bearer-Form des Keys). AC #5 dieses Tasks wird dort erledigt.
+- K13 Main-Thread: AiService liest und schreibt Key-Ablage und Tageszählung nur noch auf einem IO-Dispatcher (im Konstruktor übergeben, in di Dispatchers.IO). Der Status ist null, bis refreshStatus() oder eine Anfrage ihn zählt; die Einstellungen rufen refresh() beim Öffnen. EncryptedApiKeyStore liest seinen Zustand erst beim ersten Zugriff, nicht im Konstruktor.
+- K13 Race: markRejected(key) markiert nur, wenn der gespeicherte Key noch der gesendete ist. Zusätzlich sind Eingabe, Speichern und Entfernen gesperrt, solange der Test läuft. Tests: AiServiceTest (Key während einer Anfrage gewechselt), EncryptedApiKeyStoreTest (anderer Key), AiSettingsViewModelTest (Sperre).
+- Hinweis Keystore-Fehler: save() meldet Fehler als KeyStorageException, die Einstellungen zeigen „Der Key ließ sich nicht speichern“. read() verwirft den Key nur bei dauerhaften Fehlern (GeneralSecurityException, ungültiges Base64); eine ProviderException lässt ihn liegen. Tests dazu.
+- Hinweis Keywechsel in ClaudeAiClient (alter Client wird geschlossen, während eine Anfrage laufen könnte): nicht geändert, weil die Folge höchstens ein NO_NETWORK ist und ein Wechsel nur über die Einstellungen kommt, die während des Tests gesperrt sind.
+
+Danach: 546 Unit-Tests grün, assembleDebug, spotlessCheck und lint ohne Fehler; Einstellungen im Emulator erneut geprüft (Debug-Build mit Testlexikon, nur Fake).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
