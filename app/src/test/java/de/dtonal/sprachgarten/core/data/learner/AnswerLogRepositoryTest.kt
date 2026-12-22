@@ -6,15 +6,23 @@ import de.dtonal.sprachgarten.core.data.content.RoomSentencePoolRepository
 import de.dtonal.sprachgarten.core.learner.AiTarget
 import de.dtonal.sprachgarten.core.learner.AiTargetKind
 import de.dtonal.sprachgarten.core.learner.CheckedGapSentence
+import de.dtonal.sprachgarten.core.learner.FormIndex
 import de.dtonal.sprachgarten.core.learner.GapSentenceDraft
 import de.dtonal.sprachgarten.core.model.AiSentenceRef
 import de.dtonal.sprachgarten.core.model.AnswerRecord
+import de.dtonal.sprachgarten.core.model.EntryKind
 import de.dtonal.sprachgarten.core.model.ExerciseOccasion
+import de.dtonal.sprachgarten.core.model.FormCell
+import de.dtonal.sprachgarten.core.model.GrammarUnit
 import de.dtonal.sprachgarten.core.model.LearningStatus
+import de.dtonal.sprachgarten.core.model.LexiconEntry
 import de.dtonal.sprachgarten.core.model.ListeningMode
 import de.dtonal.sprachgarten.core.model.SentenceSource
+import de.dtonal.sprachgarten.core.model.UnitLadder
 import de.dtonal.sprachgarten.core.model.UnitProgress
+import de.dtonal.sprachgarten.core.model.UnitType
 import de.dtonal.sprachgarten.core.session.SessionRules
+import de.dtonal.sprachgarten.lang.es.SpanishLanguageModule
 import kotlinx.coroutines.test.runTest
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -186,6 +194,58 @@ internal class AnswerLogRepositoryTest : LearnerDatabaseTest() {
                     assertTrue(it.moveToFirst())
                     assertEquals(stored.id, it.getLong(0))
                 }
+            } finally {
+                cache.close()
+            }
+        }
+
+    @Test
+    fun validAmbiguousSentenceSurvivesChangeInKnownWords() =
+        runTest {
+            val cache = ContentDatabase.inMemory(ApplicationProvider.getApplicationContext())
+            try {
+                val pool = RoomSentencePoolRepository(cache)
+                val units = RoomUnitProgressRepository(database)
+                val reports = RoomReadingLogRepository(database)
+                val training =
+                    TrainingSentences(
+                        pool,
+                        database,
+                        reports,
+                        progressRepository,
+                        units,
+                        SessionRules.DEFAULT,
+                        Clock.systemUTC(),
+                    )
+                val unit = GrammarUnit("u", "es", "Form", UnitType.AGREEMENT, UnitLadder.AGREEMENT, "A1", 1)
+                val words =
+                    listOf("a", "b").map {
+                        LexiconEntry(it, EntryKind.WORD, "rojo", null, 1, meanings = listOf("red"))
+                    }
+                val tables = words.associate { it.id to listOf(FormCell("f", "roja", setOf(unit.id))) }
+                val index = FormIndex(words, tables, SpanishLanguageModule)
+                val target = AiTarget(AiTargetKind.UNIT, unit.id)
+                val draft =
+                    GapSentenceDraft(
+                        target,
+                        "Ana, [[roja]].",
+                        "Ana, rot.",
+                        units = setOf("u"),
+                        names = listOf("Ana"),
+                    )
+                val checked = CheckedGapSentence(draft, null, "f")
+                val original = pool.add("es", listOf(checked), 14, T0).single()
+                units.unlock(UnitProgress("u", 3, LearningStatus.IN_TRAINING, progress("a").card, T0))
+                record(answer("a"))
+                record(answer("b"))
+
+                suspend fun visible() = training.visible(target, emptyList(), listOf(unit)) { index }.single()
+                assertEquals(null, visible().entryId)
+                progressRepository.recordAnswer(progress("a", stage = 1), answer("a"))
+                val shown = visible()
+                assertEquals(original.id, shown.id)
+                assertEquals("b", shown.entryId)
+                assertEquals(original, pool.sentences(listOf(target)).getValue(target).single())
             } finally {
                 cache.close()
             }

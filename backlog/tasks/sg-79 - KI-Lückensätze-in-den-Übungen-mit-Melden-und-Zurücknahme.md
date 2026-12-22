@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@codex'
 created_date: '2026-12-21T19:18:11Z'
-updated_date: '2026-12-22T16:44:10Z'
+updated_date: '2026-12-22T16:52:37Z'
 labels:
   - ki
   - lernlogik
@@ -67,6 +67,37 @@ UI-Änderung: im Emulator mit dem Fake prüfen.
 Satzvorrat vor Anzeige per AiContentChecker nachprüfen. Die Antwort wird sofort gespeichert, Wiederholung und Zusammenfassung erst beim Weitergehen oder Beenden übernommen. Bei Meldung stellt eine Room-Transaktion den vorherigen Lernstand wieder her und verknüpft die Meldung mit der Antwort. Die Abfragen schließen gemeldete Antworten aus. Migration 7 auf 8, rulesVersion 4 und sessionRulesVersion 3 (doc-8 führte noch 1, Implementierung bereits 2). Emulator mit FakeAiClient und SentenceReportTest bestanden, Screenshot captures/sg-79/61-satzmeldung.png. Kodierungsfehler im ersten Durchlauf korrigiert.
 
 Prüfung mit gradlew.bat assembleDebug testDebugUnitTest spotlessCheck lint erfolgreich. 720 JVM-Tests inklusive Migration, Wort- und Einheitenrücknahme, Sitzungsplanung und Auswahl. Android Lint 0 Fehler, 16 Warnungen, 1 Hinweis. Instrumentierter Compose-Test mit Fake-Satz auf dem Emulator grün. Python unittest discover mit tools/lexicon (201, requirements.txt lokal im ignorierten Build-Ordner), .claude/hooks (7) und .codex/hooks (5) grün. Diff geprüft. Kein low-risk wegen Room-Schema und CHANGELOG.md.
+
+### Review SG-79 (Projektmanager, 2026-12-22)
+
+Geprüft: sg-79-ki-luecken, Stand 879048f
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | blockiert |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | blockiert |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | entfällt |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | blockiert |
+
+Blockierend:
+- K2, K7, K13: `TrainingSentences.kt:55–60` löscht einen Satz auch nach erfolgreicher erneuter Prüfung, sobald sich die ermittelte Eintrags-ID oder Zelle geändert hat. Bei einer mehrdeutigen Form einer Einheit sind zunächst zwei passende Wörter auf Stufe 2, daher ist die gespeicherte `entryId` null. Fällt eines auf Stufe 1, liefert `AiContentChecker.unitReadings` nur noch das andere Wort und damit eine eindeutige `entryId`. Obwohl das Lexikon unverändert und der Satz weiterhin gültig ist, wird der Satz dauerhaft gelöscht. Das widerspricht doc-12 I7.6/I7.7 und kann zur Ersatzübung trotz gültigem Vorrat führen. Die Entscheidung über Löschen und Überspringen dem `RecheckOutcome` überlassen und bei `SHOW` die neu geprüften Daten verwenden. Den Fall mit einem Regressionstest absichern.
+
+Hinweise:
+- K4: Der vorgelegte Gradle-Lauf in `build/checks.log` ist erfolgreich. 720 JVM-Tests, 201 Lexikon-Tests, 7 Claude- und 5 Codex-Hooktests sowie der Emulator-Test mit Fake sind belegt. Der Screenshot `captures/sg-79/61-satzmeldung.png` zeigt den Meldedialog mit ausgewähltem Grund.
+- K12: Noch kein PR vorhanden. Wegen `app/schemas/` und `CHANGELOG.md` ist `low-risk` ausgeschlossen.
+
+REVIEW-ERGEBNIS: BLOCKIERT
+
+Nachbesserung zum Review 879048f. Nur RecheckOutcome.DELETE entfernt einen Satz. Die Auswahl der Einheit verwendet die aktuell geprüfte Zuordnung von Wort und Zelle. validAmbiguousSentenceSurvivesChangeInKnownWords prüft den Wechsel von zwei möglichen Wörtern zu einem bei unveränderter Inhalts-ID und erhaltenem Vorrat. Erneut gradlew.bat assembleDebug testDebugUnitTest spotlessCheck lint erfolgreich, 721 JVM-Tests ohne Fehler oder Auslassungen. Keine Änderung am Meldedialog.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

@@ -55,10 +55,6 @@ class TrainingSentences
                     val result = checker.recheck(item.sentence, seen)
                     if (result.outcome == RecheckOutcome.DELETE) pool.delete(item.id)
                     val checked = result.sentence ?: return@mapNotNull null
-                    if (item.cell != checked.cell || item.entryId != checked.entryId) {
-                        pool.delete(item.id)
-                        return@mapNotNull null
-                    }
                     seen += checked.sentence.text
                     item.copy(sentence = checked.sentence, entryId = checked.entryId, cell = checked.cell)
                 }

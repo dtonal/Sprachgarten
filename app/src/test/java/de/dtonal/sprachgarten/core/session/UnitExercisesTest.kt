@@ -1,5 +1,9 @@
 package de.dtonal.sprachgarten.core.session
 
+import de.dtonal.sprachgarten.core.learner.AiTarget
+import de.dtonal.sprachgarten.core.learner.AiTargetKind
+import de.dtonal.sprachgarten.core.learner.CheckedGapSentence
+import de.dtonal.sprachgarten.core.learner.GapSentenceDraft
 import de.dtonal.sprachgarten.core.model.AiSentenceRef
 import de.dtonal.sprachgarten.core.model.EntryKind
 import de.dtonal.sprachgarten.core.model.ExampleSentence
@@ -174,7 +178,9 @@ class UnitExercisesTest {
     @Test
     fun pooledAgreementGapIsUsedOnlyOnce() {
         val ref = AiSentenceRef("content", 42)
-        val extra = mapOf(ref to sentence("Es [[rojo]]."))
+        val target = AiTarget(AiTargetKind.UNIT, unit.id)
+        val draft = GapSentenceDraft(target, "Es [[rojo]].", "Es ist rot.", units = setOf(unit.id))
+        val extra = mapOf(ref to CheckedGapSentence(draft, "w", "c0"))
 
         fun select() = exercises.select(unit, setOf("u"), emptyList(), emptyList(), 3..3, false, extra).single()
         val item = select()

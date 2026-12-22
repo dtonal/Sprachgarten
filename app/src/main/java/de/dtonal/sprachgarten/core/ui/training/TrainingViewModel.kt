@@ -20,6 +20,7 @@ import de.dtonal.sprachgarten.core.learner.AiTarget
 import de.dtonal.sprachgarten.core.learner.AiTargetKind
 import de.dtonal.sprachgarten.core.learner.AnswerLexicon
 import de.dtonal.sprachgarten.core.learner.AnswerRecorder
+import de.dtonal.sprachgarten.core.learner.CheckedGapSentence
 import de.dtonal.sprachgarten.core.learner.FormIndex
 import de.dtonal.sprachgarten.core.learner.GivenAnswer
 import de.dtonal.sprachgarten.core.learner.GivenUnitAnswer
@@ -43,7 +44,6 @@ import de.dtonal.sprachgarten.core.model.SessionEndReason
 import de.dtonal.sprachgarten.core.model.UnitCard
 import de.dtonal.sprachgarten.core.model.UnitLadder
 import de.dtonal.sprachgarten.core.model.UnitProgress
-import de.dtonal.sprachgarten.core.model.UnitSentence
 import de.dtonal.sprachgarten.core.session.ActiveTimeTracker
 import de.dtonal.sprachgarten.core.session.Exercise
 import de.dtonal.sprachgarten.core.session.ExerciseBuilder
@@ -389,10 +389,7 @@ class TrainingViewModel
                         if (exercise.isIntro) 1..unitPolicy.checkLength(unit.ladder) else stage..stage,
                         exercise.isIntro,
                         extra.associate { item ->
-                            item.ref() to
-                                item.sentence.run {
-                                    UnitSentence(text, translation, units, otherForms, contrastForm)
-                                }
+                            item.ref() to CheckedGapSentence(item.sentence, item.entryId, item.cell)
                         },
                     )
                 }
