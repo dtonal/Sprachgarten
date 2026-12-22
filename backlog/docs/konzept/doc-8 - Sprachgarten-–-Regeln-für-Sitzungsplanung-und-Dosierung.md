@@ -48,7 +48,7 @@ Grundprinzip aus doc-1: Der Lernende wählt nur die Dauer, die App entscheidet, 
 
 1. **Fällige Wiederholungen** von Einträgen und Grammatik-Einheiten zusammen, sortiert nach Abrufwahrscheinlichkeit aufsteigend (größtes Vergessensrisiko zuerst). Wie viele, regelt S3.
 2. **Eine neue Grammatik-Einheit**, wenn die Bedingungen aus doc-11 G13.3 erfüllt sind, in der Anlaufphase bis zu zwei. Ihre Einführungskarte steht nach den ersten Übungen (doc-11 G13.4).
-3. **Neue Wörter** in der Reihenfolge des Häufigkeitsrangs (doc-2 #8), häufigste zuerst. Wie viele, regelt S4.
+3. **Neue Wörter** nach S4.3, ohne Vormerkungen wie bisher nach Häufigkeitsrang (doc-2 #8). Wie viele, regelt S4.
 
 Einträge mit Status „ignoriert“ (doc-4 R5) und im Lexikon als veraltet markierte Einträge werden nie als neue Wörter eingeplant; ignorierte auch nie als Wiederholung. Jeder Eintrag erscheint mit der Übung seiner aktuellen Leiterstufe.
 
@@ -109,9 +109,13 @@ Die Zahl neuer Wörter einer Sitzung ist das Minimum aus:
 
 Als neues Wort des Tages zählt jeder Eintrag, der seinen Erstkontakt hatte, außer er wurde mit „kenne ich schon“ beantwortet.
 
+**Vormerkungen für Spanisch nach dem MVP (SG-85, doc-3 E20):** Bei der nächsten Planung zuerst vorgemerkte neue Wörter beider Quellen in Reihenfolge der Vormerkung auswählen, dann weitere neue Lexikonwörter nach Häufigkeit. Eigene Wörter ohne Vormerkung und ohne Lernstand bleiben außerhalb der automatischen Auswahl. Fällige Übungen, Mischung, Überlastregel, Zeitbudget, Regler und Tageslimit bleiben unverändert. Sind etwa noch zwei Plätze für neue Wörter frei, warten von drei Vormerkungen die jüngste und alle weiteren neuen Wörter.
+
+Bloßes Planen verbraucht keinen Platz. Mit der ersten gespeicherten Antwort die Vormerkung in derselben Lerner-Transaktion entfernen. Bei Abbruch behalten unbeantwortete Wörter ihren Platz in der Warteliste. Eine Vormerkung lässt sich bis dahin zurücknehmen. Nicht verfügbare und gesperrte Einträge überspringen, pro ID nur einmal auswählen. Danach gelten die normalen Wiederholungsregeln einschließlich S5.
+
 ### S4.4 „kenne ich schon“
 
-- Ein mit „kenne ich schon“ beantwortetes neues Wort **zählt nicht** gegen die Zahl neuer Wörter der Sitzung und nicht gegen das Tageslimit. Sein Platz wird sofort mit dem nächsten unbekannten Eintrag nach Häufigkeitsrang gefüllt.
+- Ein mit „kenne ich schon“ beantwortetes neues Wort **zählt nicht** gegen die Zahl neuer Wörter der Sitzung und nicht gegen das Tageslimit. Sein Platz wird sofort mit dem nächsten unbekannten Eintrag nach S4.3 gefüllt.
 - Das geht höchstens **15-mal pro Sitzung** (`maxKnownAlreadyPerSession`). Danach wird ein Platz nicht mehr nachgefüllt.
 - Wie bisher kommt ein solcher Eintrag nicht noch einmal in derselben Sitzung (doc-4 R4).
 

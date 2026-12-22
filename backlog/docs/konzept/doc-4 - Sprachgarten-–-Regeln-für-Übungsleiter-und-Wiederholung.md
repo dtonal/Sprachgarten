@@ -45,6 +45,10 @@ Nach jeder Antwort zeigt die App das Ergebnis. Bei „fast richtig“, „falsch
 | anderes passendes Wort | unverändert |
 | kenne ich schon | direkt auf Stufe 3 |
 
+**Eigene spanische Wörter (SG-85, doc-3 E20):** Ab dem ersten Kontakt gelten dieselben Übungen, Bewertungen und FSRS-Regeln. Für Stufen 1 bis 3 genügen die Pflichtfelder. Ablenkantworten kommen aus dem aktiven Lexikon, gleichbedeutende Treffer sind ausgeschlossen. Fehlende Formen werden weder geraten noch als Alternativen gewertet. Eigene Formen dienen der Suche und begründen keine Grammatikfreigabe.
+
+Für Stufe 4 zählen nur bestätigte Sätze mit Übersetzung, eindeutiger Zielmarkierung und gültigen Einheiten nach doc-7 F6 und R8.1. Die lokale Prüfung nach doc-12 I7 (SG-77) darf an der Zielstelle zusätzlich die bestätigte eigene Grundform zulassen. Alle übrigen Formen müssen im ausgelieferten Lexikon prüfbar sein. Unprüfbare Sätze bleiben aus den Übungen ausgeschlossen. Bis die Prüfung verfügbar ist, endet die Leiter bei Stufe 3. Nach Änderungen erneut prüfen und die Endstufe ohne Zurücksetzen des Lernstands neu bestimmen.
+
 **Endstufe:** Ein Eintrag hat die Endstufe 4, wenn er mindestens einen brauchbaren Beispielsatz für den Lückensatz hat (R8.1). Sonst ist seine Endstufe 3. Das betrifft vor allem feste Wendungen, die selbst schon ein ganzer Satz sind (R10).
 
 **Verben (ab `rulesVersion` 3, doc-11 G11.4):** Die Wortleiter eines Verbs endet bei Stufe 3. Endstufe 4 hat ein Verb nur, wenn es einen brauchbaren Satz hat, dessen markierte Form der Infinitiv ist. Den Lückensatz mit konjugierter Form übt die Grammatik-Einheit der Form. Ein Verb mit gespeicherter Stufe 4 rechnet mit der wirksamen Stufe 3 (doc-11 G16.3).

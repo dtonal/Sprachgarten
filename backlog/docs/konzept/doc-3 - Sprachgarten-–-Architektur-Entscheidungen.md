@@ -360,3 +360,33 @@ Sprachgarten/        Repository-Wurzel
 - Offline-Verhalten der Sprachausgabe nach dem Umstieg auf Cloud-TTS (E18)
 - ~~Regeln für Übungsleiter und Wiederholung (SG-11)~~ → entschieden in doc-4
 - ~~Lizenz für den eigenen Code (E19)~~ → entschieden in E19, Bedingung 6 (Apache-2.0)
+
+## E20 – Eigene spanische Vokabeln nach dem MVP (SG-76)
+
+Wer im Arbeitsbuch ein Wort entdeckt, kann es gezielt lernen. Ohne Vormerkungen bleibt die automatische Auswahl nach doc-2 Punkt 8 unverändert. Die folgenden Regeln sind Zielbild für SG-83 bis SG-86. SG-81 behandelt den Import getrennt.
+
+### Suchen und auswählen (SG-84)
+
+Die Suche läuft offline über aktive Lexikoneinträge und eigene Wörter. Sie vergleicht die Eingabe mit Grundformen (auch mit hinterlegtem Artikel), Alternativen, gespeicherten gebeugten Formen, Wendungen und deutschen Bedeutungen. Sie errät keine fehlenden Formen. Für den Vergleich Unicode-NFC verwenden, Rand- und Mehrfachleerzeichen bereinigen und Großschreibung ignorieren. Ganze Treffer vor Wortanfängen zeigen, innerhalb jeder Gruppe zuerst die genaue Schreibweise, danach Treffer ohne Akut. ñ bleibt von n verschieden. So findet „si“ auch „sí“, ohne beide gleichzusetzen. Die Bewertung nach doc-4 R6 bleibt unberührt.
+
+Pro ID erscheint ein Ergebnis mit Grundform, passender Form, Wortart, Bedeutung, Quelle und Lernstatus. Bei mehreren Lesarten wählt der Nutzer selbst. „Zum Training vormerken“ setzt einen neuen Treffer einmal auf die Warteliste (doc-8 S4). Bei laufendem oder abgeschlossenem Lernen zeigt die App den Stand und lässt Fälligkeit und Fortschritt bestehen. Ignorierte, pausierte oder gesperrte Wörter werden nicht still reaktiviert.
+
+### Von Hand ergänzen (SG-84)
+
+Fehlt die gewünschte Bedeutung, darf der Nutzer auch neben vorhandenen Treffern einen Eintrag anlegen. Er bestätigt die spanische Grundform oder feste Wendung, Wortart bzw. Wendung und eine deutsche Hauptbedeutung. Bei Nomen gehören Genus und passender spanischer Artikel sowie der deutsche Artikel zur Eingabe, soweit anwendbar. Bei gleicher deutscher Aufgabe ist ein unterscheidender Hinweis Pflicht. Weitere Bedeutungen, Schreibvarianten, benannte Formen und Beispielsätze sind optional. Kein künstlicher Häufigkeitsrang.
+
+Vor dem Speichern Leerwerte, unzulässige Kombinationen von Wortart und Feldern sowie doppelte Formen prüfen. Bei gleicher Grundform, Wortart und Hauptbedeutung nach genauem normalisiertem Vergleich den bestehenden Eintrag anbieten und keine Kopie erzeugen. Ähnliche Schreibweisen nur anzeigen. Speichern merkt das Wort standardmäßig vor, die Auswahl lässt sich abwählen. Die fachliche Bestätigung liegt beim Nutzer. Das Lexikon-Werkzeug erhält keine persönlichen Daten.
+
+### Dauerhafte Daten und Sicherung (SG-83)
+
+E7 bleibt für die ausgelieferte Datei und die Lerner-DB bestehen. Eine eigene Room-Datenbank `personal.db` hält die privaten Inhalte. Das Asset wird ersetzt, der KI-Cache darf verfallen, persönliche Wörter müssen beides überstehen. Das Repository löst `personal:es:<UUIDv4>` ausschließlich dort auf. Die ID wird lokal einmal vergeben und bleibt bei Korrekturen und Wiederherstellung erhalten. Ein Bedeutungswechsel zu einem anderen Wort verlangt einen neuen Eintrag. Keine IDs aus Text ableiten oder wiederverwenden.
+
+Die Lerner-DB enthält für Vormerkungen nur ID und dauerhafte Reihenfolge mit eindeutiger ID. Erst den Inhalt speichern, dann vormerken. Nach einem Abbruch bleibt ein gespeichertes Wort über die Suche erreichbar. Bei einem Lexikon-Update bleiben beide IDs samt Lernstand erhalten, auch wenn ein neues Lexikonwort einem eigenen entspricht. Die Suche kennzeichnet die Überschneidung. Kein automatisches Zusammenführen oder doppeltes Einplanen identischer Wörter, bei der automatischen Auswahl hat ein schon gelerntes oder vorgemerktes eigenes Wort Vorrang vor einem neuen gleichlautenden Eintrag gleicher Wortart und Bedeutung.
+
+E9 wird für Cloud-Backup und Geräteübertragung um `personal.db` und `personal.db-wal` erweitert. Die Sicherung kann damit selbst eingegebene Texte enthalten. Darauf weist die App vor dem ersten Speichern hin. Für beide dauerhaften Datenbanken gelten versionierte, getestete Migrationen ohne destruktiven Rückfall. Asset, Cache und Schlüssel bleiben ausgeschlossen. Nach einer Teilsicherung fehlende IDs überspringen, melden und erhalten. Wieder verfügbare IDs erneut auflösen. Inhalte ohne Lernstand bleiben auffindbar. Auto Backup garantiert keinen aktuellen, gemeinsamen Stand.
+
+### Optionale KI-Hilfe (SG-86)
+
+Als eng begrenzte Ergänzung zu E16 zeigt die App vor jeder Anfrage den Anbieter und die zu sendende Grundform, optional Wortart und eine deutsche Bedeutung. Nur nach ausdrücklicher Bestätigung gehen diese Felder mit der Arbeitsanweisung über `core.ai` (SG-74) an den Anbieter. Auf mögliche Kosten und private Angaben hinweisen. Keine Notizen, IDs, Lernstände oder anderen Einträge senden. Private Wörter bleiben aus automatischen Anfragen nach doc-12 I5 ausgeschlossen.
+
+Die Antwort darf Übersetzung, Artikel, Genus, Wortart, Formen und übersetzte Beispielsätze mit markierter Zielstelle und Einheiten vorschlagen. Schema, Sprache der Felder, Formzuordnung und Pflichtangaben lokal prüfen. Nur einzeln bestätigte Vorschläge ins Formular übernehmen, erst auf Speichern dauerhaft ablegen. Ein unbekanntes Lemma darf als Entwurf erscheinen. Für Sätze gilt die strengere Prüfung aus doc-4 R2. Ohne Schlüssel, bei Abbruch, ungültiger Antwort oder Netzfehler bleibt das Formular unverändert und offline nutzbar. Keine automatische Wiederholung.
