@@ -259,6 +259,7 @@ class UnitExercises(
                         .shuffled(random)
                         .sortedByDescending {
                             val wrong = history.lastOrNull(it::matches)?.result == AnswerResult.WRONG
+                            if (syntax) return@sortedByDescending if (wrong) 1 else 0
                             (if (wrong) 4 else 0) + (if (it.form.entry != previous?.entry) 1 else 0) +
                                 (if (it.form.expectedCell != previous?.expectedCell) 1 else 0)
                         }.firstNotNullOfOrNull pick@{ candidate ->

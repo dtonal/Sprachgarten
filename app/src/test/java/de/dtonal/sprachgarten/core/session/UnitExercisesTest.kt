@@ -1,9 +1,11 @@
 package de.dtonal.sprachgarten.core.session
 
 import de.dtonal.sprachgarten.core.model.EntryKind
+import de.dtonal.sprachgarten.core.model.ExampleSentence
 import de.dtonal.sprachgarten.core.model.FormCell
 import de.dtonal.sprachgarten.core.model.GrammarUnit
 import de.dtonal.sprachgarten.core.model.LexiconEntry
+import de.dtonal.sprachgarten.core.model.SentenceSource
 import de.dtonal.sprachgarten.core.model.UnitLadder
 import de.dtonal.sprachgarten.core.model.UnitSentence
 import de.dtonal.sprachgarten.core.model.UnitType
@@ -46,6 +48,28 @@ class UnitExercisesTest {
             assertEquals(2, puzzle.tiles.count { tile -> tile == "no" })
             assertEquals(listOf("no", "trabajo", "aquí.", "hoy"), puzzle.orders.last())
         }
+    }
+
+    @Test
+    fun `syntax mixes unit sentences and entry examples without a preferred source`() {
+        val syntax = unit.copy(type = UnitType.SYNTAX, ladder = UnitLadder.SYNTAX)
+        val example = ExampleSentence("El coche es [[rojo]].", "Example", units = setOf(unit.id))
+        val word = entry.copy(examples = listOf(example))
+        val pool = listOf(sentence("Hoy trabajo en casa."))
+        val sources =
+            (1..32).map { seed ->
+                val picker =
+                    UnitExercises(
+                        listOf(syntax),
+                        mapOf("w" to word),
+                        emptyMap(),
+                        emptySet(),
+                        Random(seed),
+                        SpanishLanguageModule,
+                    )
+                picker.select(syntax, setOf(unit.id), pool, emptyList(), 2..2, false).single().source
+            }
+        assertEquals(setOf(SentenceSource.UNIT_SENTENCE, SentenceSource.ENTRY_EXAMPLE), sources.toSet())
     }
 
     private fun sentence(text: String) = UnitSentence(text, "Example", setOf("u"))
