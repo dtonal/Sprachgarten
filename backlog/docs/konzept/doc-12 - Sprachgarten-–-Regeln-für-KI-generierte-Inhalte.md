@@ -159,7 +159,9 @@ In eine Anfrage geht nur, was für die Erzeugung nötig ist (doc-3 E16, „Welch
 | vorhandene Sätze des Zielgegenstands, damit keine Dubletten entstehen | ja | – |
 | Titel der letzten 5 Geschichten | – | ja |
 
-Nicht gesendet werden Lernstufen einzelner Einträge, FSRS-Daten, Antworten, Namen oder Geräte- und Nutzerkennungen. Gesendet wird nur Spanisch und Deutsch aus Lexikon und Katalog.
+Nicht gesendet werden Lernstufen einzelner Einträge, FSRS-Daten, Antworten, Namen oder Geräte- und Nutzerkennungen. Für Lückensätze gelten die Tabellenfelder auch für eigene spanische Wörter im Training oder mit Status „sitzt“ (SG-88, doc-3 E20). Die App sendet sie bei eingerichtetem Key automatisch. Als Ziel kommen Eintrags-ID, Grundform, Wortart, Genus, deutsche Hauptbedeutung und sichtbare Beispielsätze infrage. Für Einheiten kommen passende Formen infrage. Hinweise und weitere Bedeutungen bleiben lokal. Im Wortschatz folgen eigene Wörter ohne Häufigkeitsrang nach den rangierten Einträgen, Zielwörter haben weiter Vorrang. Geschichten erhalten keine eigenen Wörter aus der privaten Datenbank.
+
+Die Endstufe eigener Wörter richtet sich weiter nach doc-4 R2. Erst beim Prüfen der erzeugten Lückensätze nach I7.3 zählen auch eigene Wörter mit ihren Alternativen und freigeschalteten Formen.
 
 Die Arbeitsanweisungen liegen versioniert in der App (Asset), nicht im Code verstreut. Ihre Version (`aiPromptVersion`) wird mit jeder Anfrage protokolliert (I11.3). Sprachspezifisches (Beispiele, Hinweise zur Sprache) kommt aus dem Sprachmodul oder dem Asset der Sprache, damit der Kern sprachunabhängig bleibt (doc-2 Abschnitt 7).
 
