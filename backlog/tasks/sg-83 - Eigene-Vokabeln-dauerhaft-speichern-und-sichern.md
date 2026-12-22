@@ -1,9 +1,11 @@
 ---
 id: SG-83
 title: Eigene Vokabeln dauerhaft speichern und sichern
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@codex'
 created_date: '2026-12-22T07:34:08Z'
+updated_date: '2026-12-22T07:55:42Z'
 labels: []
 dependencies: []
 priority: medium
@@ -33,3 +35,9 @@ Privates Room-Repository neben dem ausgelieferten Lexikon einführen. E7 und E9 
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Eigenes spanisches Eingabemodell ohne Rang, Normalisierung und Validierung nach E20 testen. 2. personal.db mit UUIDv4 und Repository für beide Quellen, Korrekturen und fehlende IDs ergänzen. 3. Vormerkungen per Migration in learner.db speichern. Backup-Regeln, E7, E9 und Architektur aktualisieren. 4. Wiederherstellung, Dubletten und Migrationen mit Room testen, Projektprüfungen und Review durchführen.
+<!-- SECTION:PLAN:END -->
