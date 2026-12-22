@@ -1,10 +1,11 @@
 ---
 id: SG-78
 title: Inhalts-DB und Hintergrund-Erzeugung der KI-Lückensätze
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-21T19:18:07Z'
-updated_date: '2026-12-22T10:02:31Z'
+updated_date: '2026-12-22T10:06:51Z'
 labels:
   - ki
 milestone: m-2
@@ -58,6 +59,19 @@ Tests nur mit dem Fake bzw. nachgebautem Server aus SG-74, nie gegen die echte A
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Prüfer (AK 7): AiContentChecker.isContrastForm lockern, Gegenform auch dieselbe Zelle eines anderen bekannten Worts ab Stufe 2 mit anderem Text; doc-12 I7.4/I7.7 nachtragen; KDoc von CheckedGapSentence (otherForms) angleichen. Tests.
+2. Arbeitsanweisung und Schema (AK 3, 8): Arbeitsanweisung als versioniertes Asset (aiPromptVersion 1), sprachspezifischer Teil über lang.api/lang.es; JSON-Schema der Lückensätze mit optionaler Liste names. Eingabedaten nach I5 (Zielgegenstände, bekannter Wortschatz bis 400 Lemmata nach Häufigkeitsrang, freigeschaltete Einheiten mit Kurzregel bei Klasse Hinweis, vorhandene Sätze) als reiner Builder mit Unit-Tests.
+3. Kandidaten nach I4.2 in core.session (fällig in 2 Lerntagen, Lückenstufe, zuletzt freigeschaltete Einheit, dünner Vorrat, Reihenfolge) mit Konfiguration nach I13 und Unit-Tests.
+4. Inhalts-DB (AK 1): dritte Room-DB content.db in core.data.content, Satzvorrat mit stabilen IDs, destruktiv neu anlegbar; in backup_rules.xml und data_extraction_rules.xml ausgeschlossen; Test der Backup-Regeln.
+5. Anfrageprotokoll (AK 4): neue Tabelle in der Lerner-DB nach I11.3 inkl. Ablehnungsgründe, echte Migration mit exportiertem Schema und Migrationstest.
+6. Hintergrund-Erzeugung (AK 2, 5): Generator in core.data (Grenzen aus I4.1: je Anlass eine Anfrage, höchstens 3 pro Lerntag, App-Start nur ohne gelungene Erzeugung am Lerntag; Anfrage über AiService, Prüfung, Speichern, Protokoll; Rückfall nach I9 ohne Meldung). Ausführung per WorkManager mit Netz-Bedingung (neue Abhängigkeit, Hilt-Worker), Auslöser App-Start und Sitzungsende. Fehlerfälle mit FakeAiClient testen.
+7. Doku (AK 6): CLAUDE.md (drei Datenbanken), doc-3 E5, E6, E7, E9; CHANGELOG falls auf dem Gerät spürbar.
+8. Prüfen: Build, Unit-Tests, spotless, lint, Emulator (Debug mit Fake: Erzeugung nach App-Start und Sitzungsende, Training ohne Key unverändert).
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
