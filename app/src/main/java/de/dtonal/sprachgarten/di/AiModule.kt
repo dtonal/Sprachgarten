@@ -5,14 +5,17 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import de.dtonal.sprachgarten.core.ai.AiAssets
 import de.dtonal.sprachgarten.core.ai.AiClient
 import de.dtonal.sprachgarten.core.ai.AiLimits
+import de.dtonal.sprachgarten.core.ai.AiPrompts
 import de.dtonal.sprachgarten.core.ai.AiQuotaStore
 import de.dtonal.sprachgarten.core.ai.AiRequestQuota
 import de.dtonal.sprachgarten.core.ai.AiService
 import de.dtonal.sprachgarten.core.ai.ApiKeyStore
 import de.dtonal.sprachgarten.core.ai.ClaudeSettings
 import de.dtonal.sprachgarten.core.data.ai.AndroidKeystoreCipher
+import de.dtonal.sprachgarten.core.data.ai.AssetAiAssets
 import de.dtonal.sprachgarten.core.data.ai.EncryptedApiKeyStore
 import de.dtonal.sprachgarten.core.data.ai.KeyCipher
 import de.dtonal.sprachgarten.core.data.ai.PreferencesAiQuotaStore
@@ -38,12 +41,18 @@ internal abstract class AiModule {
     @Binds
     abstract fun quotaStore(impl: PreferencesAiQuotaStore): AiQuotaStore
 
+    @Binds
+    abstract fun aiAssets(impl: AssetAiAssets): AiAssets
+
     companion object {
         @Provides
         fun aiLimits(): AiLimits = AiLimits()
 
         @Provides
         fun claudeSettings(): ClaudeSettings = ClaudeSettings()
+
+        @Provides
+        fun aiPrompts(assets: AiAssets): AiPrompts = AiPrompts(assets)
 
         @Provides
         @Singleton

@@ -102,6 +102,17 @@ class SentenceVisibilityTest {
         assertFalse(visibility.isVisibleInUnit(setOf(BASE, INDEF), NEG, ownSentence = true, inCheck = true))
     }
 
+    @Test
+    fun `the units of a form are unlocked if all are, and a form without units needs none`() {
+        val visibility = visibility(BASE, AR)
+
+        assertTrue(visibility.areUnlocked(setOf(AR)))
+        assertTrue(visibility.areUnlocked(emptySet()))
+        assertFalse(visibility.areUnlocked(setOf(AR, INDEF)))
+        assertFalse(visibility.areUnlocked(setOf("es.unbekannt")))
+        assertTrue(SentenceVisibility.EVERYTHING.areUnlocked(setOf("es.unbekannt")))
+    }
+
     private companion object {
         const val BASE = "es.satz.aussage"
         const val SER = "es.verb.ser"

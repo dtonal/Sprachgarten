@@ -33,6 +33,31 @@ object SpanishLanguageModule : LanguageModule {
 
     override val languageTag = "es-ES"
 
+    /** Mirrors `STRICT_UNITS` and `STRICT_PREFIXES` of `tools/lexicon/lexicon_tools/es_unitcheck.py`. */
+    private val strictUnits =
+        setOf(
+            "es.satz.aussage",
+            "es.verb.ser",
+            "es.verb.estar",
+            "es.verb.ir",
+            "es.verb.hay",
+            "es.neg.no",
+            "es.neg.doppelt",
+            "es.nomen.genus-artikel",
+            "es.nomen.plural",
+            "es.futur.ir-a",
+            "es.verb.tener-que",
+            "es.pron.usted",
+            "es.impf",
+            "es.imperativ.tu",
+            "es.imperativ.usted",
+            "es.verb.estar-gerundio",
+        )
+    private val strictPrefixes = listOf("es.praes.", "es.perf.", "es.indef.", "es.frage.", "es.det.")
+
+    override fun isStrictUnit(unitId: String): Boolean =
+        unitId in strictUnits || strictPrefixes.any { unitId.startsWith(it) }
+
     override val recognizedArticles = setOf("el", "la", "los", "las", "un", "una", "unos", "unas")
 
     override val specialCharacters = listOf("ñ", "á", "é", "í", "ó", "ú", "ü")
