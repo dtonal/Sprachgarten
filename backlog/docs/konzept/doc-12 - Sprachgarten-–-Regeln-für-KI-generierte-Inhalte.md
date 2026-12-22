@@ -113,6 +113,19 @@ Am Anfang kennt der Lernende zu wenig Wörter und Grammatik für eine Geschichte
 
 **Begründung zum Bereich „Lesen“ (I3.1–I3.5):** Eine Geschichte auf Wunsch kostet nur Geld, wenn sie gelesen wird, und passt beim Öffnen genau zum aktuellen Lernstand. Die Wartezeit ist in einem freiwilligen Lesebereich vertretbar. Außerhalb der Sitzung bleibt doc-8 unverändert, und das Zeitbudget gehört weiter ganz dem Training (Entscheidungen des Entwicklers).
 
+### I3.7 Umsetzung (SG-80)
+
+Die Planung liegt in `core.session` (`ReadingUnlock`, `StoryTargetWords`, Werte in `StoryRules`), das Antippen in `core.learner` (`StoryWords`), Anfrage, Prüfung, Archiv und Meldung in `core.data.content` (`StoryService`, `StoryArchiveRepository`), die Lesedaten in der Lerner-DB (`ReadingLogRepository`, Version 7) und die Oberfläche in `core.ui.reading`. Was der Text oben offenlässt, ist so umgesetzt:
+
+- **Arbeitsanweisung:** `story.md`, `story.es.md` und `story.schema.json` liegen neben den Dateien der Lückensätze in `ai/v1/`. Die Texte der Lückensätze sind unverändert, deshalb bleibt `aiPromptVersion` 1; Art der Anfrage und Version zusammen bezeichnen die Arbeitsanweisung im Anfrageprotokoll eindeutig.
+- **Freischaltung (I3.6):** Von den Einheiten des Sprachmoduls (`LanguageModule.readingUnlockUnits`) zählen nur die, die das Lexikon hat. Bekannt sind nur Einträge des Lexikons; eigene Wörter zählen hier noch nicht (wie bei den Lückensätzen, SG-88).
+- **Zielwörter (I3.2):** Gibt es weniger als `storyTargetWords` passende Einträge, gehen weniger mit; verlangt werden dann `storyMinTargetWordsUsed` oder alle. Die angefragten Zielwörter stehen mit der Geschichte im Archiv, daraus kommen die Zielwörter der letzten 3 Geschichten.
+- **Neuversuch und Fehler (I3.1, I9):** Fällt die Prüfung durch oder passt die Antwort nicht ins Schema (auch eine abgeschnittene Antwort), folgt ein Neuversuch mit dem Anlass „automatischer Neuversuch“. Kein Netz, Zeitüberschreitung, 429 und Serverfehler beenden die Anfrage ohne Neuversuch mit „Nochmal versuchen“. Ob Netz da ist, fragt „Lesen“ beim Öffnen und bei Rückkehr in die App das System. „Abbrechen“ beendet nur das Warten: Die Anfrage ist bezahlt und zählt zum Tageslimit, deshalb läuft sie zu Ende, steht im Anfrageprotokoll und landet bei bestandener Prüfung im Archiv, ohne sich zu öffnen. Wer währenddessen erneut „Neue Geschichte“ wählt, wartet wieder auf dieselbe Anfrage.
+- **Archiv (I3.5):** Reihenfolge nach dem letzten Lesen; erneutes Öffnen holt eine Geschichte nach oben. Gespeichert ist die geprüfte Geschichte im Format von I6 samt den Einheiten, die die Prüfung ergänzt hat.
+- **Antippen (I3.3):** Die Wörter entstehen mit dem Formabgleich aus I7.3 und dem aktuellen Lexikon, eine Form aus mehreren Wörtern (*he hablado*) ist ein Wort. Unter mehreren Lesarten zeigt die App zuerst bekannte, dann Zielwörter, dann den häufigsten Eintrag, mit allen passenden Zellen. Eigennamen und Zahlen sind nicht antippbar.
+- **Lesedaten (I11.2):** Eine Öffnung wird beim Anzeigen angelegt und bei jeder Änderung, beim Schließen und beim Wechsel in den Hintergrund nachgetragen. Aktive Lesezeit ist Zeit im Vordergrund. „Bis zum Ende gescrollt“ gilt auch, wenn die Geschichte ganz auf den Bildschirm passt. Die Antwortzeit einer Frage läuft ab dem Anzeigen der Geschichte bzw. ab der vorigen Antwort.
+- **Meldungen (I8.3, I11.1):** Tabelle `ai_report` mit Art, IDs von Inhalt und Anfrage, Inhalt als JSON und optionalem Grund; SG-79 nutzt sie für Lückensätze mit Zielgegenstand und Antwort-ID mit.
+
 ## I4 – Zeitpunkt der Erzeugung und Haltbarkeit
 
 ### I4.1 Lückensätze: vorab im Hintergrund, nie warten

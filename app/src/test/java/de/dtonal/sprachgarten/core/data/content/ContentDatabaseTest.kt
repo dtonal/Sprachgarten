@@ -91,14 +91,19 @@ internal class ContentDatabaseTest {
         }
 
     @Test
-    fun `a file of another version is dropped and created again`() =
+    fun `a file of a newer version is dropped and created again`() = assertRebuiltFrom(ContentDatabase.VERSION + 1)
+
+    @Test
+    fun `a file of an older version is dropped and created again`() = assertRebuiltFrom(ContentDatabase.VERSION - 1)
+
+    private fun assertRebuiltFrom(version: Int) =
         runBlocking {
             val file = context.getDatabasePath(ContentDatabase.FILE_NAME)
             file.parentFile?.mkdirs()
             SQLiteDatabase.openOrCreateDatabase(file, null).use { db ->
                 db.execSQL("CREATE TABLE gap_sentence (id TEXT PRIMARY KEY, old_column TEXT)")
                 db.execSQL("INSERT INTO gap_sentence VALUES ('x', 'old')")
-                db.version = ContentDatabase.VERSION + 1
+                db.version = version
             }
 
             val pool = RoomSentencePoolRepository(open())

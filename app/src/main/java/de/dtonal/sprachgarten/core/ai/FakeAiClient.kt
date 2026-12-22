@@ -16,8 +16,8 @@ import kotlinx.serialization.json.put
  * calls a service, so no real key is needed or used.
  *
  * Without further setup it answers each kind with valid sample content in the format of doc-12 I6.
- * Gap sentences come from the request (see [echoGapSentences]), so the debug build fills the
- * sentence pool in the emulator. The error cases come from the key, so they can be tried in the emulator through the
+ * Gap sentences and stories come from the request (see [echoGapSentences], [echoStory]), so the
+ * debug build fills the sentence pool and shows stories in the emulator. The error cases come from the key, so they can be tried in the emulator through the
  * settings: a key from [FAILURE_KEYS] (e.g. `fake-401`) fails with that error, any other key
  * succeeds. [ERROR_INVALID_JSON] answers with text that is not JSON.
  *
@@ -79,7 +79,7 @@ class FakeAiClient(
         fun sampleContent(request: AiRequest): String =
             when (request.kind) {
                 AiRequestKind.GAP_SENTENCES -> echoGapSentences(request.input) ?: SAMPLE_GAP_SENTENCES
-                AiRequestKind.STORY -> SAMPLE_STORY
+                AiRequestKind.STORY -> echoStory(request.input) ?: SAMPLE_STORY
                 AiRequestKind.CONNECTION_TEST -> SAMPLE_CONNECTION_TEST
             }
 
@@ -138,6 +138,80 @@ class FakeAiClient(
                 put("items", JsonArray(items))
             }.toString()
         }
+
+        /**
+         * A story built from the request input of `AiPrompts.story`: the fewest sentences allowed, each
+         * of three words, from the target words first and then the known words, all as lemmas, e.g.
+         * *Casa ser pequeño.* Not good Spanish, but every word is known, so the checks of doc-12 I7
+         * can accept it in the emulator. Null if the input is not such a request.
+         */
+        fun echoStory(input: String): String? {
+            val root = runCatching { Json.parseToJsonElement(input).jsonObject }.getOrNull() ?: return null
+            val sentences = (root["minSentences"] as? JsonPrimitive)?.content?.toIntOrNull() ?: return null
+            val questions = (root["minQuestions"] as? JsonPrimitive)?.content?.toIntOrNull() ?: return null
+            val targets =
+                (root["targetWords"] as? JsonArray)
+                    ?.mapNotNull { ((it as? JsonObject)?.get("lemma") as? JsonPrimitive)?.content }
+                    .orEmpty()
+            val known = (root["knownWords"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content }.orEmpty()
+            val units =
+                (root["unlockedUnits"] as? JsonArray)
+                    ?.mapNotNull { ((it as? JsonObject)?.get("id") as? JsonPrimitive)?.content }
+                    .orEmpty()
+            val words = (targets + known).filter { ' ' !in it }.distinct()
+            if (words.isEmpty() || units.isEmpty()) return null
+            return buildJsonObject {
+                put("formatVersion", 1)
+                put("title", "Geschichte des Fakes ${words.first()}")
+                put(
+                    "sentences",
+                    buildJsonArray {
+                        repeat(sentences) { i ->
+                            val text =
+                                List(WORDS_PER_FAKE_SENTENCE) { words[(i * WORDS_PER_FAKE_SENTENCE + it) % words.size] }
+                                    .joinToString(" ")
+                                    .replaceFirstChar { it.uppercase() }
+                            add(
+                                buildJsonObject {
+                                    put("text", "$text.")
+                                    put("translation", "Satz ${i + 1} des Fakes")
+                                },
+                            )
+                        }
+                    },
+                )
+                put("units", buildJsonArray { units.forEach { add(JsonPrimitive(it)) } })
+                put("names", JsonArray(emptyList()))
+                put("glossary", JsonArray(emptyList()))
+                put(
+                    "questions",
+                    buildJsonArray {
+                        repeat(questions) { i ->
+                            add(
+                                buildJsonObject {
+                                    put("question", "Frage ${i + 1} des Fakes?")
+                                    put(
+                                        "options",
+                                        buildJsonArray {
+                                            listOf(
+                                                "A",
+                                                "B",
+                                                "C",
+                                                "D",
+                                            ).forEach { add(JsonPrimitive(it)) }
+                                        },
+                                    )
+                                    put("correct", i % FAKE_OPTIONS)
+                                },
+                            )
+                        }
+                    },
+                )
+            }.toString()
+        }
+
+        private const val WORDS_PER_FAKE_SENTENCE = 3
+        private const val FAKE_OPTIONS = 4
 
         val SAMPLE_GAP_SENTENCES =
             """

@@ -64,17 +64,72 @@ internal interface GapSentenceDao {
 }
 
 /**
- * Content database (doc-12 I12): the sentence pool, later also the archive of stories (SG-80). A
+ * A story in the archive of "Lesen" (doc-12 I3.5). The checked story is stored as JSON in the format
+ * of doc-12 I6 with the units the check added.
+ *
+ * @property targetWords ids of the target words the request asked for, as JSON; the next stories pick
+ *   others (I3.2)
+ * @property requestId id of the request in the request log of the learner database (I11.3)
+ * @property readAt when the story was shown last; the archive keeps the latest `storyArchiveSize`
+ */
+@Entity(tableName = "story", indices = [Index("language", "read_at")])
+internal data class StoryRow(
+    @PrimaryKey val id: String,
+    val language: String,
+    val title: String,
+    val content: String,
+    @ColumnInfo(name = "target_words") val targetWords: String,
+    @ColumnInfo(name = "request_id") val requestId: Long,
+    @ColumnInfo(name = "created_at") val createdAt: Long,
+    @ColumnInfo(name = "read_at") val readAt: Long,
+)
+
+@Dao
+internal interface StoryDao {
+    @Insert
+    suspend fun insert(row: StoryRow)
+
+    @Query("SELECT * FROM story WHERE language = :language ORDER BY read_at DESC, rowid DESC")
+    suspend fun latest(language: String): List<StoryRow>
+
+    @Query("SELECT * FROM story WHERE id = :id")
+    suspend fun byId(id: String): StoryRow?
+
+    @Query("UPDATE story SET read_at = :readAt WHERE id = :id")
+    suspend fun markRead(
+        id: String,
+        readAt: Long,
+    )
+
+    @Query("DELETE FROM story WHERE id = :id")
+    suspend fun delete(id: String)
+
+    /** Deletes all but the [keep] stories of [language] read last. */
+    @Query(
+        "DELETE FROM story WHERE language = :language AND id NOT IN " +
+            "(SELECT id FROM story WHERE language = :language ORDER BY read_at DESC, rowid DESC LIMIT :keep)",
+    )
+    suspend fun trim(
+        language: String,
+        keep: Int,
+    )
+}
+
+/**
+ * Content database (doc-12 I12): the sentence pool and the archive of stories (SG-80). A
  * cache, unlike lexicon, learner and personal database: not backed up (doc-3 E9) and rebuilt empty
  * when its schema changes, so it needs no migrations. Its content is generated again (doc-12 I4.3).
  * Raise the version with every schema change.
  */
-@Database(entities = [GapSentenceRow::class], version = ContentDatabase.VERSION, exportSchema = false)
+@Database(entities = [GapSentenceRow::class, StoryRow::class], version = ContentDatabase.VERSION, exportSchema = false)
 internal abstract class ContentDatabase : RoomDatabase() {
     abstract fun gapSentences(): GapSentenceDao
 
+    abstract fun stories(): StoryDao
+
     companion object {
-        const val VERSION = 1
+        /** 2 (SG-80): archive of stories. */
+        const val VERSION = 2
 
         /** File name in the app's database folder; the backup rules leave it out. */
         const val FILE_NAME = "content.db"
@@ -83,8 +138,9 @@ internal abstract class ContentDatabase : RoomDatabase() {
         fun open(context: Context): ContentDatabase =
             Room
                 .databaseBuilder(context, ContentDatabase::class.java, FILE_NAME)
+                // Covers upgrades and downgrades. Adding fallbackToDestructiveMigrationOnDowngrade would
+                // require migrations for upgrades again (SG-80).
                 .fallbackToDestructiveMigration(dropAllTables = true)
-                .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
                 .build()
 
         /** Opens a throwaway database in memory, for tests. */

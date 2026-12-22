@@ -1,0 +1,51 @@
+{
+  "type": "object",
+  "properties": {
+    "formatVersion": { "type": "integer", "enum": [1] },
+    "title": { "type": "string" },
+    "sentences": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "text": { "type": "string" },
+          "translation": { "type": "string" }
+        },
+        "required": ["text", "translation"],
+        "additionalProperties": false
+      }
+    },
+    "units": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "names": { "type": "array", "items": { "type": "string" } },
+    "glossary": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "form": { "type": "string" },
+          "lemma": { "type": "string" },
+          "meaning": { "type": "string" }
+        },
+        "required": ["form", "lemma", "meaning"],
+        "additionalProperties": false
+      }
+    },
+    "questions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "question": { "type": "string" },
+          "options": { "type": "array", "items": { "type": "string" } },
+          "correct": { "type": "integer" }
+        },
+        "required": ["question", "options", "correct"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["formatVersion", "title", "sentences", "units", "names", "glossary", "questions"],
+  "additionalProperties": false
+}

@@ -78,6 +78,29 @@ data class GapSentenceInput(
 )
 
 /**
+ * Everything one story request sends (doc-12 I3.2, I5).
+ *
+ * @property languageTag BCP 47 tag of the language learned, e.g. `es-ES`
+ * @property sentences allowed number of sentences, shorter below `storyFullMinKnownWords` (I3.2)
+ * @property questions allowed number of comprehension questions (I3.4)
+ * @property minTargetWords how many of the target words must occur (I7.5)
+ * @property targetWords the target words (I3.2), with the data of a word target (I5)
+ * @property knownWords lemmas of known entries, at most `aiMaxVocabularyWords`, the targets included
+ * @property recentTitles titles of the latest stories, so the topic changes (I3.2)
+ */
+data class StoryInput(
+    val languageTag: String,
+    val sentences: IntRange,
+    val questions: IntRange,
+    val minTargetWords: Int,
+    val maxUnknownWords: Int,
+    val targetWords: List<GapTargetInput.Entry>,
+    val knownWords: List<String>,
+    val unlockedUnits: List<UnlockedUnitInput>,
+    val recentTitles: List<String>,
+)
+
+/**
  * The working instructions and the answer schema for AI content (doc-12 I5, I6), versioned as assets
  * under `ai/v<aiPromptVersion>/`. The instructions are language independent; the notes of a language
  * come from `gap-sentences.<language>.md` next to them, so the core knows no language (doc-2
@@ -101,6 +124,20 @@ class AiPrompts(
         )
     }
 
+    /** Builds the request for a mini story (doc-12 I3); fails if an asset of this version is missing. */
+    fun story(input: StoryInput): AiRequest {
+        val language = input.languageTag.substringBefore('-')
+        val instructions =
+            listOfNotNull(require("story.md"), assets.read(path("story.$language.md")))
+                .joinToString("\n\n") { it.trim() }
+        return AiRequest(
+            kind = AiRequestKind.STORY,
+            instructions = instructions,
+            input = storyJson(input).toString(),
+            jsonSchema = require("story.schema.json"),
+        )
+    }
+
     private fun require(name: String): String =
         checkNotNull(assets.read(path(name))) { "Missing asset ${path(name)} of prompt version $PROMPT_VERSION." }
 
@@ -112,19 +149,47 @@ class AiPrompts(
             put("sentencesPerTarget", input.sentencesPerTarget)
             put("targets", JsonArray(input.targets.map(::targetJson)))
             put("knownWords", strings(input.knownWords))
+            put("unlockedUnits", unitsJson(input.unlockedUnits))
+        }
+
+    private fun storyJson(input: StoryInput): JsonObject =
+        buildJsonObject {
+            put("language", input.languageTag)
+            put("minSentences", input.sentences.first)
+            put("maxSentences", input.sentences.last)
+            put("minQuestions", input.questions.first)
+            put("maxQuestions", input.questions.last)
+            put("minTargetWords", input.minTargetWords)
+            put("maxUnknownWords", input.maxUnknownWords)
             put(
-                "unlockedUnits",
+                "targetWords",
                 JsonArray(
-                    input.unlockedUnits.map { unit ->
+                    input.targetWords.map { target ->
                         buildJsonObject {
-                            put("id", unit.id)
-                            put("name", unit.name)
-                            unit.rule?.let { put("rule", it) }
+                            put("id", target.id)
+                            put("lemma", target.lemma)
+                            target.partOfSpeech?.let { put("partOfSpeech", it) }
+                            if (target.genders.isNotEmpty()) put("genders", strings(target.genders))
+                            put("meaning", target.meaning)
                         }
                     },
                 ),
             )
+            put("knownWords", strings(input.knownWords))
+            put("unlockedUnits", unitsJson(input.unlockedUnits))
+            put("recentTitles", strings(input.recentTitles))
         }
+
+    private fun unitsJson(units: List<UnlockedUnitInput>): JsonArray =
+        JsonArray(
+            units.map { unit ->
+                buildJsonObject {
+                    put("id", unit.id)
+                    put("name", unit.name)
+                    unit.rule?.let { put("rule", it) }
+                }
+            },
+        )
 
     private fun targetJson(target: GapTargetInput): JsonObject =
         buildJsonObject {

@@ -318,11 +318,7 @@ class GapSentenceGenerator
                     sentencesPerTarget = rules.aiSentencesPerItemPerRequest,
                     targets = inputs,
                     knownWords = GapSentenceCandidates.vocabulary(targetLemmas, knownByRank.map { it.lemma }, rules),
-                    unlockedUnits =
-                        catalog.filter { it.id in learner.unlockedUnits }.map { unit ->
-                            val hint = unit.ladder == UnitLadder.CONTRAST || !module.isStrictUnit(unit.id)
-                            UnlockedUnitInput(unit.id, unit.name, if (hint) lexicon.unitCard(unit.id)?.rule else null)
-                        },
+                    unlockedUnits = unlockedUnitInputs(catalog, learner, module, lexicon),
                 )
             return Plan(language, input, targets, existing, AiContentChecker(index, catalog, learner, contentRules))
         }
@@ -394,4 +390,19 @@ class GapSentenceGenerator
             /** Enough words to choose from, few enough to keep the request small. */
             const val MAX_WORDS_PER_UNIT = 12
         }
+    }
+
+/**
+ * The unlocked units for a request (doc-12 I5): id and name, for units of the class "Hinweis" also
+ * the short rule of their card (doc-11 G12.2). Contrast units always count as "Hinweis".
+ */
+internal suspend fun unlockedUnitInputs(
+    catalog: List<GrammarUnit>,
+    learner: AiLearnerState,
+    module: LanguageModule,
+    lexicon: LexiconRepository,
+): List<UnlockedUnitInput> =
+    catalog.filter { it.id in learner.unlockedUnits }.map { unit ->
+        val hint = unit.ladder == UnitLadder.CONTRAST || !module.isStrictUnit(unit.id)
+        UnlockedUnitInput(unit.id, unit.name, if (hint) lexicon.unitCard(unit.id)?.rule else null)
     }
