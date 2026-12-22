@@ -1,0 +1,248 @@
+package de.dtonal.sprachgarten.core.data.learner
+
+import androidx.room.ColumnInfo
+import androidx.room.Dao
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.Insert
+import androidx.room.PrimaryKey
+import androidx.room.Query
+import androidx.room.Transaction
+import de.dtonal.sprachgarten.core.ai.AiError
+import de.dtonal.sprachgarten.core.ai.AiRequestKind
+import de.dtonal.sprachgarten.core.learner.AiRejectReason
+import de.dtonal.sprachgarten.core.learner.AiTarget
+import de.dtonal.sprachgarten.core.learner.AiTargetKind
+import java.time.Instant
+import javax.inject.Inject
+
+/** Why a request was sent (doc-12 I11.3). */
+enum class AiRequestOccasion {
+    SESSION_END,
+    APP_START,
+    ON_DEMAND,
+    AUTO_RETRY,
+}
+
+/** Result of a request that was sent (doc-12 I11.3, I9). */
+enum class AiRequestOutcome {
+    SUCCESS,
+    NO_NETWORK,
+    TIMEOUT,
+    KEY_REJECTED,
+    RATE_LIMITED,
+    SERVICE_ERROR,
+
+    /** Cut off, unreadable or not in the schema as a whole. */
+    INVALID_FORMAT,
+    ;
+
+    companion object {
+        /** The outcome of a failed request; null for errors that stop a request before it is sent. */
+        fun of(error: AiError): AiRequestOutcome? =
+            when (error) {
+                AiError.NO_KEY, AiError.DAILY_LIMIT_REACHED -> null
+                AiError.KEY_REJECTED -> KEY_REJECTED
+                AiError.NO_NETWORK -> NO_NETWORK
+                AiError.TIMEOUT -> TIMEOUT
+                AiError.RATE_LIMITED -> RATE_LIMITED
+                AiError.SERVICE_ERROR -> SERVICE_ERROR
+                AiError.INVALID_RESPONSE -> INVALID_FORMAT
+            }
+    }
+}
+
+/**
+ * One rejected piece of content of a request (doc-12 I7, I11.3).
+ *
+ * @property target the target of a rejected gap sentence, if the answer named one
+ * @property text the rejected sentence, to tune the working instructions; not shown anywhere
+ */
+data class AiRejectionRecord(
+    val reason: AiRejectReason,
+    val target: AiTarget? = null,
+    val text: String? = null,
+)
+
+/**
+ * One entry of the request log (doc-12 I11.3). Requests stopped before sending (no key, daily limit)
+ * are not logged: they reached no service.
+ *
+ * @property language language of the content, e.g. `es`
+ * @property model model and [effort] as the service reported them; null without an answer
+ * @property delivered pieces of content the answer had: gap sentences, or 1 for a story
+ * @property accepted pieces of content that passed the checks
+ */
+data class AiRequestRecord(
+    val id: Long = 0,
+    val requestedAt: Instant,
+    val kind: AiRequestKind,
+    val occasion: AiRequestOccasion,
+    val language: String,
+    val model: String?,
+    val effort: String?,
+    val promptVersion: Int,
+    val formatVersion: Int,
+    val inputTokens: Long?,
+    val outputTokens: Long?,
+    val durationMillis: Long?,
+    val outcome: AiRequestOutcome,
+    val delivered: Int,
+    val accepted: Int,
+    val rejections: List<AiRejectionRecord> = emptyList(),
+)
+
+/** The request log in the learner database: append only, backed up like the answer log. */
+interface AiRequestLogRepository {
+    /** Stores a request with its rejections; returns it with its new id. */
+    suspend fun record(request: AiRequestRecord): AiRequestRecord
+
+    /** Requests since [from], oldest first, e.g. those of the current learning day. */
+    suspend fun since(from: Instant): List<AiRequestRecord>
+}
+
+@Entity(tableName = "ai_request", indices = [Index("requested_at")])
+internal data class AiRequestEntity(
+    @PrimaryKey(autoGenerate = true) @ColumnInfo(name = "id") val id: Long,
+    @ColumnInfo(name = "requested_at") val requestedAt: Instant,
+    @ColumnInfo(name = "kind") val kind: AiRequestKind,
+    @ColumnInfo(name = "occasion") val occasion: AiRequestOccasion,
+    @ColumnInfo(name = "language") val language: String,
+    @ColumnInfo(name = "model") val model: String?,
+    @ColumnInfo(name = "effort") val effort: String?,
+    @ColumnInfo(name = "prompt_version") val promptVersion: Int,
+    @ColumnInfo(name = "format_version") val formatVersion: Int,
+    @ColumnInfo(name = "input_tokens") val inputTokens: Long?,
+    @ColumnInfo(name = "output_tokens") val outputTokens: Long?,
+    @ColumnInfo(name = "duration_millis") val durationMillis: Long?,
+    @ColumnInfo(name = "outcome") val outcome: AiRequestOutcome,
+    @ColumnInfo(name = "delivered") val delivered: Int,
+    @ColumnInfo(name = "accepted") val accepted: Int,
+)
+
+@Entity(
+    tableName = "ai_rejection",
+    foreignKeys = [
+        ForeignKey(
+            entity = AiRequestEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["request_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("request_id")],
+)
+internal data class AiRejectionEntity(
+    @PrimaryKey(autoGenerate = true) @ColumnInfo(name = "id") val id: Long,
+    @ColumnInfo(name = "request_id") val requestId: Long,
+    @ColumnInfo(name = "reason") val reason: AiRejectReason,
+    @ColumnInfo(name = "target_kind") val targetKind: String?,
+    @ColumnInfo(name = "target_id") val targetId: String?,
+    @ColumnInfo(name = "text") val text: String?,
+)
+
+@Dao
+internal interface AiRequestLogDao {
+    @Insert
+    suspend fun insert(request: AiRequestEntity): Long
+
+    @Insert
+    suspend fun insert(rejections: List<AiRejectionEntity>)
+
+    @Transaction
+    suspend fun insert(
+        request: AiRequestEntity,
+        rejections: (Long) -> List<AiRejectionEntity>,
+    ): Long {
+        val id = insert(request)
+        insert(rejections(id))
+        return id
+    }
+
+    @Query("SELECT * FROM ai_request WHERE requested_at >= :from ORDER BY id")
+    suspend fun since(from: Instant): List<AiRequestEntity>
+
+    @Query("SELECT * FROM ai_rejection WHERE request_id IN (:requestIds) ORDER BY id")
+    suspend fun rejections(requestIds: List<Long>): List<AiRejectionEntity>
+}
+
+internal class RoomAiRequestLogRepository
+    @Inject
+    constructor(
+        database: LearnerDatabase,
+    ) : AiRequestLogRepository {
+        private val dao = database.aiRequestLogDao()
+
+        override suspend fun record(request: AiRequestRecord): AiRequestRecord {
+            val id =
+                dao.insert(request.toEntity()) { id ->
+                    request.rejections.map {
+                        AiRejectionEntity(0, id, it.reason, it.target?.kind?.json, it.target?.id, it.text)
+                    }
+                }
+            return request.copy(id = id)
+        }
+
+        override suspend fun since(from: Instant): List<AiRequestRecord> {
+            val requests = dao.since(from)
+            val rejections =
+                requests
+                    .map { it.id }
+                    .chunked(MAX_IDS_PER_QUERY)
+                    .flatMap { dao.rejections(it) }
+                    .groupBy { it.requestId }
+            return requests.map { it.toModel(rejections[it.id].orEmpty()) }
+        }
+
+        private fun AiRequestRecord.toEntity() =
+            AiRequestEntity(
+                id = 0,
+                requestedAt = requestedAt,
+                kind = kind,
+                occasion = occasion,
+                language = language,
+                model = model,
+                effort = effort,
+                promptVersion = promptVersion,
+                formatVersion = formatVersion,
+                inputTokens = inputTokens,
+                outputTokens = outputTokens,
+                durationMillis = durationMillis,
+                outcome = outcome,
+                delivered = delivered,
+                accepted = accepted,
+            )
+
+        private fun AiRequestEntity.toModel(rejections: List<AiRejectionEntity>) =
+            AiRequestRecord(
+                id = id,
+                requestedAt = requestedAt,
+                kind = kind,
+                occasion = occasion,
+                language = language,
+                model = model,
+                effort = effort,
+                promptVersion = promptVersion,
+                formatVersion = formatVersion,
+                inputTokens = inputTokens,
+                outputTokens = outputTokens,
+                durationMillis = durationMillis,
+                outcome = outcome,
+                delivered = delivered,
+                accepted = accepted,
+                rejections =
+                    rejections.map { row ->
+                        val kind = AiTargetKind.entries.find { it.json == row.targetKind }
+                        AiRejectionRecord(
+                            reason = row.reason,
+                            target = if (kind != null && row.targetId != null) AiTarget(kind, row.targetId) else null,
+                            text = row.text,
+                        )
+                    },
+            )
+
+        private companion object {
+            const val MAX_IDS_PER_QUERY = 500
+        }
+    }
