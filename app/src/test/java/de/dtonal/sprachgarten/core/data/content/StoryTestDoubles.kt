@@ -15,6 +15,7 @@ import de.dtonal.sprachgarten.core.data.learner.ReadingLogRepository
 import de.dtonal.sprachgarten.core.data.learner.StoryQuestionAnswer
 import de.dtonal.sprachgarten.core.data.learner.StoryReading
 import de.dtonal.sprachgarten.core.data.learner.StoryWordTap
+import de.dtonal.sprachgarten.core.data.personal.TrainingWords
 import de.dtonal.sprachgarten.core.learner.AiEs
 import de.dtonal.sprachgarten.core.learner.CheckedStory
 import de.dtonal.sprachgarten.core.model.EntryProgress
@@ -161,6 +162,7 @@ internal class StoryFixture(
             network = { online },
             prompts = AiPrompts { path -> File("src/main/assets/$path").takeIf { it.isFile }?.readText() },
             lexicon = FakeLexicon(entries = AiEs.entries, units = AiEs.catalog, forms = AiEs.tables),
+            vocabulary = { TrainingWords() },
             entryProgress = progress,
             unitProgress = units,
             archive = archive,

@@ -20,7 +20,20 @@ sealed interface WordInfo {
         val target: Boolean,
     ) : WordInfo
 
-    /** Not in the lexicon: the explanation from the glossary of the story ("Erklärung von der KI"). */
+    /**
+     * An own word of the learner (personal.db, doc-3 E20) in training or mastered, with its own data;
+     * the lexicon has priority over it, it has priority over the glossary.
+     *
+     * @property cells as for [Lexicon], from the own forms of the word
+     */
+    data class Personal(
+        val entryId: String,
+        val baseForm: String,
+        val meaning: String,
+        val cells: List<String>,
+    ) : WordInfo
+
+    /** Neither in the lexicon nor an own word: the explanation from the glossary of the story ("Erklärung von der KI"). */
     data class Glossary(
         val lemma: String,
         val meaning: String,
@@ -57,16 +70,18 @@ data class StorySentenceWords(
 /**
  * Splits the sentences of a story into tappable words with the data of doc-12 I3.3: base form,
  * German main meaning and for an inflected form its cell, from the lexicon if the word is there,
- * otherwise from the glossary of the story. Stories in the archive are not checked again (I3.5), so
+ * else from the own words of the learner, otherwise from the glossary of the story. Stories in the archive are not checked again (I3.5), so
  * a word can show other data after a lexicon update than when it was first read.
  *
- * @param index lexicon of the language, built once per lexicon
+ * @param index lexicon of the language with the known own words and their forms, built once per lexicon
  * @param catalog the grammar units of the language in the lexicon
+ * @param personalEntries ids of the own words in [index]
  */
 class StoryWords(
     private val index: FormIndex,
     catalog: Collection<GrammarUnit>,
     learner: AiLearnerState,
+    private val personalEntries: Set<String> = emptySet(),
 ) {
     private val matcher = FormMatcher(index, learner.knownEntries, SentenceVisibility(catalog, learner.unlockedUnits))
 
@@ -100,32 +115,31 @@ class StoryWords(
         glossary: Map<String, GlossaryEntry>,
         targetWords: Set<String>,
     ): WordInfo? {
-        // Known readings first, then target words, then the most frequent entry.
+        // Known readings first, then the lexicon before own words, then target words, then the most
+        // frequent entry.
         val readings = word.knownReadings.ifEmpty { word.readings }
         val entry =
             readings
                 .mapNotNull { index.entries[it.entryId] }
                 .distinct()
-                .sortedWith(compareBy({ it.id !in targetWords }, { it.rank }, { it.id }))
-                .firstOrNull()
+                .sortedWith(
+                    compareBy({ it.id in personalEntries }, { it.id !in targetWords }, { it.rank }, { it.id }),
+                ).firstOrNull()
         if (entry == null) {
             val explained = glossary[word.form] ?: return null
             return WordInfo.Glossary(explained.lemma, explained.meaning)
         }
         val language = index.language
-        return WordInfo.Lexicon(
-            entryId = entry.id,
-            baseForm = language.displayForm(entry.lemma, entry.partOfSpeech, entry.genders, entry.articles),
-            meaning = entry.mainMeaning,
-            cells =
-                readings
-                    .filter { it.entryId == entry.id }
-                    .mapNotNull { it.cell }
-                    .distinct()
-                    .sorted()
-                    .map(language::cellLabel),
-            target = entry.id in targetWords,
-        )
+        val baseForm = language.displayForm(entry.lemma, entry.partOfSpeech, entry.genders, entry.articles)
+        val cells =
+            readings
+                .filter { it.entryId == entry.id }
+                .mapNotNull { it.cell }
+                .distinct()
+                .sorted()
+                .map(language::cellLabel)
+        if (entry.id in personalEntries) return WordInfo.Personal(entry.id, baseForm, entry.mainMeaning, cells)
+        return WordInfo.Lexicon(entry.id, baseForm, entry.mainMeaning, cells, target = entry.id in targetWords)
     }
 
     private companion object {

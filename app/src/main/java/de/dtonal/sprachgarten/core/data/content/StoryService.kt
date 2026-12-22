@@ -21,6 +21,7 @@ import de.dtonal.sprachgarten.core.data.learner.LearningProgressRepository
 import de.dtonal.sprachgarten.core.data.learner.ReadingLogRepository
 import de.dtonal.sprachgarten.core.data.learner.UnitProgressRepository
 import de.dtonal.sprachgarten.core.data.lexicon.LexiconRepository
+import de.dtonal.sprachgarten.core.data.personal.TrainingVocabulary
 import de.dtonal.sprachgarten.core.learner.AiContentChecker
 import de.dtonal.sprachgarten.core.learner.AiContentRules
 import de.dtonal.sprachgarten.core.learner.AiLearnerState
@@ -28,7 +29,9 @@ import de.dtonal.sprachgarten.core.learner.AiRejectReason
 import de.dtonal.sprachgarten.core.learner.FormIndex
 import de.dtonal.sprachgarten.core.learner.StorySentenceWords
 import de.dtonal.sprachgarten.core.learner.StoryWords
+import de.dtonal.sprachgarten.core.learner.trainingEntry
 import de.dtonal.sprachgarten.core.model.EntryProgress
+import de.dtonal.sprachgarten.core.model.FormCell
 import de.dtonal.sprachgarten.core.model.GrammarUnit
 import de.dtonal.sprachgarten.core.model.LexiconEntry
 import de.dtonal.sprachgarten.core.session.AiGenerationRules
@@ -89,7 +92,8 @@ sealed interface StoryResult {
  * The mini stories of "Lesen" (doc-12 I3): whether stories are unlocked (I3.6), a new story on demand
  * with the data of I5, checked after I7 with one automatic retry (I3.1), the archive (I3.5) and
  * reports (I8.3). Every request is logged with its rejections (I11.3). Stories change no learning
- * progress.
+ * progress. Own words in training or mastered count as known (SG-89): for the unlocking, in the
+ * vocabulary of the request, in the checks and when tapped; they are never target words.
  */
 class StoryService
     @Inject
@@ -98,6 +102,7 @@ class StoryService
         private val network: NetworkStatus,
         private val prompts: AiPrompts,
         private val lexicon: LexiconRepository,
+        private val vocabulary: TrainingVocabulary,
         private val entryProgress: LearningProgressRepository,
         private val unitProgress: UnitProgressRepository,
         private val archive: StoryArchiveRepository,
@@ -134,12 +139,13 @@ class StoryService
             val latest = archive.latest(snapshot.language).sortedByDescending { it.createdAt }
             val targets =
                 StoryTargetWords(scheduler, rules).select(
-                    snapshot.progress,
+                    snapshot.lexiconProgress,
                     latest.take(rules.storyRecentTargetStories).flatMapTo(mutableSetOf()) { it.targetWords },
                     clock.instant(),
                 )
             val targetEntries = targets.mapNotNull { snapshot.byId[it] }
-            val knownByRank = snapshot.entries.filter { it.id in snapshot.learner.knownEntries }
+            // Own words have no frequency rank; they follow the ranked entries (I5).
+            val knownByRank = (snapshot.entries + snapshot.personal).filter { it.id in snapshot.learner.knownEntries }
             val input =
                 StoryInput(
                     languageTag = languageTag,
@@ -248,7 +254,13 @@ class StoryService
             story: ArchivedStory,
         ): List<StorySentenceWords> {
             val snapshot = snapshot(languageTag)
-            val words = StoryWords(snapshot.index(lexicon), snapshot.catalog, snapshot.learner)
+            val words =
+                StoryWords(
+                    snapshot.index(lexicon),
+                    snapshot.catalog,
+                    snapshot.learner,
+                    snapshot.personal.mapTo(mutableSetOf()) { it.id },
+                )
             return story.story.sentences.map {
                 words.split(it.text, story.story.names, story.story.glossary, story.targetWords)
             }
@@ -300,17 +312,27 @@ class StoryService
             return unlock
         }
 
-        /** Lexicon and learner state of one language, loaded once per call. */
+        /**
+         * Lexicon, known own words and learner state of one language, loaded once per call.
+         *
+         * @property entries the lexicon entries by rank
+         * @property personal the own words in training or mastered, as entries without examples
+         * @property personalForms the own forms of [personal]
+         * @property lexiconProgress progress of the lexicon entries; only they can be target words
+         */
         private class Snapshot(
             val language: String,
             val module: LanguageModule,
             val entries: List<LexiconEntry>,
             val byId: Map<String, LexiconEntry>,
+            val personal: List<LexiconEntry>,
+            val personalForms: Map<String, List<FormCell>>,
             val catalog: List<GrammarUnit>,
-            val progress: List<EntryProgress>,
+            val lexiconProgress: List<EntryProgress>,
             val learner: AiLearnerState,
         ) {
-            suspend fun index(lexicon: LexiconRepository) = FormIndex(entries, lexicon.formTables(byId.keys), module)
+            suspend fun index(lexicon: LexiconRepository) =
+                FormIndex(entries + personal, lexicon.formTables(byId.keys) + personalForms, module)
         }
 
         private suspend fun snapshot(languageTag: String): Snapshot {
@@ -319,10 +341,30 @@ class StoryService
             val byId = entries.associateBy { it.id }
             val catalog = lexicon.grammarUnits(language)
             val unitIds = catalog.mapTo(mutableSetOf()) { it.id }
-            // Only entries of the lexicon count; own words are not part of stories yet (doc-3 E20, SG-89).
-            val progress = entryProgress.allProgress().filter { it.entryId in byId }
+            // Own words exist only for Spanish (doc-3 E20).
+            val words = if (language == "es") vocabulary.load().personal else emptyMap()
+            val progress = entryProgress.allProgress()
+            val lexiconProgress = progress.filter { it.entryId in byId }
             val units = unitProgress.allProgress().filter { it.unitId in unitIds }
-            val learner = AiLearnerState.of(progress, units, sessionRules.unitKnownWordMinStage)
-            return Snapshot(language, languages[languageTag], entries, byId, catalog, progress, learner)
+            val learner =
+                AiLearnerState.of(
+                    lexiconProgress + progress.filter { it.entryId in words },
+                    units,
+                    sessionRules.unitKnownWordMinStage,
+                )
+            val known = words.filterKeys { it in learner.knownEntries }
+            // Stories use no examples of own words, so they need no check after doc-4 R2.
+            val personal = known.map { (id, word) -> word.trainingEntry(id, null, catalog, learner.knownEntries) }
+            return Snapshot(
+                language = language,
+                module = languages[languageTag],
+                entries = entries,
+                byId = byId,
+                personal = personal,
+                personalForms = known.mapValues { it.value.forms },
+                catalog = catalog,
+                lexiconProgress = lexiconProgress,
+                learner = learner,
+            )
         }
     }

@@ -1,6 +1,12 @@
 package de.dtonal.sprachgarten.core.learner
 
+import de.dtonal.sprachgarten.core.learner.AiEs.ADJ
 import de.dtonal.sprachgarten.core.learner.AiEs.PERF
+import de.dtonal.sprachgarten.core.model.FormCell
+import de.dtonal.sprachgarten.core.model.Gender
+import de.dtonal.sprachgarten.core.model.PartOfSpeech
+import de.dtonal.sprachgarten.core.model.PersonalWord
+import de.dtonal.sprachgarten.lang.es.SpanishLanguageModule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -90,5 +96,75 @@ class StoryWordsTest {
         val info = split("Hablamos.").words.single().info as WordInfo.Lexicon
 
         assertEquals(listOf("nosotros · Indefinido", "nosotros · Präsens"), info.cells)
+    }
+
+    /** Own words known to the learner (SG-89): an adjective with a form, and three that meet other sources. */
+    private val own =
+        mapOf(
+            "personal:es:bonito" to
+                PersonalWord(
+                    "bonito",
+                    PartOfSpeech.ADJECTIVE,
+                    listOf("hübsch"),
+                    forms = listOf(FormCell("f.sg", "bonita", setOf(ADJ))),
+                ),
+            "personal:es:casa" to PersonalWord("casa", PartOfSpeech.NOUN, listOf("das Zuhause"), Gender.FEMININE, "la"),
+            "personal:es:cafe" to PersonalWord("café", PartOfSpeech.NOUN, listOf("der Kaffee"), Gender.MASCULINE, "el"),
+            "personal:es:perro" to PersonalWord("perro", PartOfSpeech.NOUN, listOf("der Hund (eigen)")),
+        )
+
+    private val withOwn: StoryWords =
+        run {
+            val state = AiEs.learner.copy(knownEntries = AiEs.learner.knownEntries + own.keys)
+            val entries = own.map { (id, word) -> word.trainingEntry(id, null, AiEs.catalog, state.knownEntries) }
+            StoryWords(
+                FormIndex(
+                    AiEs.entries + entries,
+                    AiEs.tables + own.mapValues { it.value.forms },
+                    SpanishLanguageModule,
+                ),
+                AiEs.catalog,
+                state,
+                own.keys,
+            )
+        }
+
+    private fun splitOwn(sentence: String) = withOwn.split(sentence, listOf("Ana"), glossary, emptySet())
+
+    @Test
+    fun `an own word and its form show the own data`() {
+        val words = splitOwn("Mi casa es bonita y bonito.").words
+
+        assertEquals(
+            WordInfo.Personal(
+                "personal:es:bonito",
+                "bonito",
+                "hübsch",
+                listOf(SpanishLanguageModule.cellLabel("f.sg")),
+            ),
+            words[3].info,
+        )
+        assertEquals(WordInfo.Personal("personal:es:bonito", "bonito", "hübsch", emptyList()), words[5].info)
+    }
+
+    @Test
+    fun `the lexicon comes before a known own word of the same form`() {
+        val info = splitOwn("Mi casa.").words.last().info
+
+        assertEquals(WordInfo.Lexicon(AiEs.casa.id, "la casa", "das Haus", emptyList(), false), info)
+    }
+
+    @Test
+    fun `a known own word comes before a lexicon entry the learner does not know`() {
+        val info = splitOwn("Un café.").words.last().info
+
+        assertEquals(WordInfo.Personal("personal:es:cafe", "el café", "der Kaffee", emptyList()), info)
+    }
+
+    @Test
+    fun `an own word comes before the glossary`() {
+        val info = splitOwn("El perro.").words.last().info
+
+        assertEquals(WordInfo.Personal("personal:es:perro", "perro", "der Hund (eigen)", emptyList()), info)
     }
 }

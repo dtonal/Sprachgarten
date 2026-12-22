@@ -416,6 +416,17 @@ private fun WordCard(
                         info.cells.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
                     }
 
+                    is WordInfo.Personal -> {
+                        Text(info.baseForm, style = MaterialTheme.typography.titleLarge)
+                        Text(info.meaning, style = MaterialTheme.typography.bodyLarge)
+                        info.cells.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                        Text(
+                            stringResource(R.string.reading_word_personal),
+                            style = MaterialTheme.typography.bodySmall,
+                            fontStyle = FontStyle.Italic,
+                        )
+                    }
+
                     is WordInfo.Glossary -> {
                         Text(info.lemma, style = MaterialTheme.typography.titleLarge)
                         Text(info.meaning, style = MaterialTheme.typography.bodyLarge)
