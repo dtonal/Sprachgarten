@@ -1,6 +1,7 @@
 package de.dtonal.sprachgarten.core.data.content
 
 import android.content.Context
+import android.util.Log
 import androidx.hilt.work.HiltWorker
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
@@ -71,6 +72,10 @@ class GapSentenceWorker
         @Assisted params: WorkerParameters,
         private val generator: GapSentenceGenerator,
     ) : CoroutineWorker(context, params) {
+        private companion object {
+            const val TAG = "GapSentences"
+        }
+
         override suspend fun doWork(): Result {
             val language = inputData.getString(GapSentenceScheduler.KEY_LANGUAGE) ?: return Result.success()
             val occasion =
@@ -78,7 +83,9 @@ class GapSentenceWorker
                     .getString(GapSentenceScheduler.KEY_OCCASION)
                     ?.let { name -> AiRequestOccasion.entries.find { it.name == name } }
                     ?: return Result.success()
-            generator.generate(language, occasion)
+            val result = generator.generate(language, occasion)
+            // Only the outcome, never content or a key (doc-3 E16).
+            Log.i(TAG, "Gap sentences on $occasion: $result")
             return Result.success()
         }
     }
