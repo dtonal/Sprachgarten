@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@codex'
 created_date: '2026-12-22T07:34:08Z'
-updated_date: '2026-12-22T08:14:32Z'
+updated_date: '2026-12-22T08:15:28Z'
 labels: []
 dependencies: []
 priority: medium
@@ -115,6 +115,34 @@ Hinweise:
 REVIEW-ERGEBNIS: BLOCKIERT
 
 E7 und E9 mit Zustimmung des Entwicklers direkt in doc-3 aktualisiert. Eigene Inhalte müssen Lexikonwechsel überstehen und zusammen mit dem Lernstand gesichert werden. Die getrennten Dateien können aus unterschiedlichen Sicherungsständen stammen. Seit dem geprüften Code in 39bc21b nur Dokumentation geändert.
+
+### Review SG-83 (Projektmanager, 2026-12-22)
+
+Geprüft: sg-83-private-vokabeln, Stand 0d7f051
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok – alle vier Commits seit 740735e gehören zu SG-83 |
+| K2 Akzeptanzkriterien erfüllt | ok – alle drei Kriterien abgehakt und durch Tests sowie Dokumentation belegt |
+| K3 Definition of Done | ok – Emulatorprüfung entfällt begründet ohne UI-Änderung |
+| K4 Build, Tests, Stil | ok – assembleDebug, testDebugUnitTest (557), spotlessCheck, lint sowie 201 Lexikon- und 12 Hook-Tests erfolgreich laut Prüfnachweisen |
+| K5 Tests für Fachlogik | ok – einschließlich Regressionstests für Wortidentität und Formzellen |
+| K6 Architekturregeln | ok – getrennte Datenbanken, versionierte Schemata und additive Migration |
+| K7 Konsistenz mit Konzept-Dokumenten | ok – E7 und E9 aktualisiert und mit E20 vereinbar |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok – Done, Assignee, Plan, Notizen und Abschluss vollständig |
+| K10 Folge-Tasks | ok – SG-84 und SG-85 genannt |
+| K11 Datenschutz, Secrets, Sicherheit | ok – keine vertraulichen Inhalte im Diff, Sicherung auf beide dauerhaften Datenbanken samt WAL beschränkt |
+| K12 PR-Beschreibung und Label | entfällt – noch kein PR, low-risk wegen CLAUDE.md und app/schemas ausgeschlossen |
+| K13 Code-Qualität und Korrektheit (nur lokal) | ok – bisherige Befunde behoben, seit dem geprüften Code in 39bc21b ausschließlich Dokumentation geändert |
+
+Blockierend:
+- keine
+
+Hinweise:
+- keine
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
