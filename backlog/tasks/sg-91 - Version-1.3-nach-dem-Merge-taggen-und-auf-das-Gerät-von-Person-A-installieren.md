@@ -1,9 +1,11 @@
 ---
 id: SG-91
 title: Version 1.3 nach dem Merge taggen und auf das Gerät von Person A installieren
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-22T17:36:41Z'
+updated_date: '2026-12-22T18:05:06Z'
 labels:
   - release
 milestone: m-2
@@ -37,3 +39,13 @@ Abschluss der Auslieferung 1.3 nach doc-10 A5 Schritte 8 und 9, erst nach dem Me
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Release-APK auf main (fcaa7e8) mit echtem Lexikon bauen, apksigner verify, aapt badging
+2. Tag v1.3 auf fcaa7e8 setzen und pushen
+3. APK als sprachgarten-1.3.apk in Sprachgarten-releases ablegen
+4. Gerät von Person A per adb install -r aktualisieren, Über die App und Lernstand prüfen
+5. Notizen, AC, Done als Backlog-Pflege auf main
+<!-- SECTION:PLAN:END -->
