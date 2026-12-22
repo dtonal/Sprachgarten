@@ -13,6 +13,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import dagger.hilt.android.AndroidEntryPoint
+import de.dtonal.sprachgarten.core.ui.ai.AiSettingsActions
+import de.dtonal.sprachgarten.core.ui.ai.AiSettingsScreen
+import de.dtonal.sprachgarten.core.ui.ai.AiSettingsViewModel
 import de.dtonal.sprachgarten.core.ui.licenses.LicensesScreen
 import de.dtonal.sprachgarten.core.ui.licenses.LicensesViewModel
 import de.dtonal.sprachgarten.core.ui.start.StartActions
@@ -32,15 +35,17 @@ class MainActivity : ComponentActivity() {
     private val licensesViewModel: LicensesViewModel by viewModels()
     private val trainingViewModel: TrainingViewModel by viewModels()
     private val wordsViewModel: WordsViewModel by viewModels()
+    private val aiSettingsViewModel: AiSettingsViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             SprachgartenTheme {
-                // Four screens, so the training state and two flags are enough for the navigation.
+                // Five screens, so the training state and three flags are enough for the navigation.
                 var showLicenses by rememberSaveable { mutableStateOf(false) }
                 var showWords by rememberSaveable { mutableStateOf(false) }
+                var showAiSettings by rememberSaveable { mutableStateOf(false) }
                 val training by trainingViewModel.state.collectAsState()
                 when {
                     training != TrainingUiState.Idle -> {
@@ -87,6 +92,22 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
+                    showAiSettings -> {
+                        BackHandler { showAiSettings = false }
+                        LaunchedEffect(Unit) { aiSettingsViewModel.refresh() }
+                        val state by aiSettingsViewModel.state.collectAsState()
+                        AiSettingsScreen(
+                            state = state,
+                            actions =
+                                AiSettingsActions(
+                                    onSaveKey = aiSettingsViewModel::saveKey,
+                                    onRemoveKey = aiSettingsViewModel::removeKey,
+                                    onTestConnection = aiSettingsViewModel::testConnection,
+                                    onBack = { showAiSettings = false },
+                                ),
+                        )
+                    }
+
                     showWords -> {
                         BackHandler { showWords = false }
                         // Loaded each time the overview is shown, so it includes the sessions since,
@@ -112,6 +133,7 @@ class MainActivity : ComponentActivity() {
                                     onShowWords = { showWords = true },
                                     onRules = trainingViewModel::showRules,
                                     onShowLicenses = { showLicenses = true },
+                                    onShowAiSettings = { showAiSettings = true },
                                 ),
                         )
                     }
