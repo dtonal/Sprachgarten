@@ -4,6 +4,7 @@ title: Inhalts-DB und Hintergrund-Erzeugung der KI-Lückensätze
 status: To Do
 assignee: []
 created_date: '2026-12-21T19:18:07Z'
+updated_date: '2026-12-22T08:35:31Z'
 labels:
   - ki
 milestone: m-2
@@ -44,6 +45,8 @@ Tests nur mit dem Fake bzw. nachgebautem Server aus SG-74, nie gegen die echte A
 - [ ] #4 Geprüfte Sätze landen im Satzvorrat, abgelehnte mit Grund im Anfrageprotokoll der Lerner-DB (echte Migration)
 - [ ] #5 Fehlerfälle aus I9 sind mit dem Fake getestet; das Training läuft ohne Netz und ohne Key unverändert
 - [ ] #6 CLAUDE.md und doc-3 beschreiben die dritte Datenbank
+- [ ] #7 Die Gegenform eines Kontrast-Lückensatzes darf auch dieselbe Zelle eines anderen bekannten Worts sein (ser/estar: es/está), umgesetzt im Prüfer aus SG-77 (AiContentChecker.isContrastForm) und in doc-12 I7.4/I7.7 nachgetragen
+- [ ] #8 Arbeitsanweisung und JSON-Schema der Lückensätze enthalten die optionale Liste names (doc-12 I6, festgelegt mit SG-77)
 <!-- AC:END -->
 
 ## Definition of Done
@@ -55,3 +58,9 @@ Tests nur mit dem Fake bzw. nachgebautem Server aus SG-74, nie gegen die echte A
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Entscheidung des Entwicklers vom 22.12.2026 (aus SG-77): Die Kontrast-Regel aus doc-12 I7.4 (Gegenform nur desselben Worts) wird für Kontraste zwischen zwei Wörtern gelockert, damit es.verb.ser-estar-adj KI-Sätze bekommen kann. Vorschlag für die Regel: Gegenform ist eine andere freigeschaltete Zelle desselben Worts oder dieselbe Zelle eines anderen bekannten Worts (ab Stufe 2) mit anderem Text; die genaue Fassung legt SG-78 fest.
+<!-- SECTION:NOTES:END -->
