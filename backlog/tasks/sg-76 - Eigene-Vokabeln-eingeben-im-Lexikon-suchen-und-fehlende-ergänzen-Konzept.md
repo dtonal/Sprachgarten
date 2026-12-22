@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@codex'
 created_date: '2026-12-21T18:37:41Z'
-updated_date: '2026-12-22T07:40:20Z'
+updated_date: '2026-12-22T07:42:16Z'
 labels: []
 dependencies: []
 priority: medium
@@ -61,6 +61,34 @@ Bestehende Regeln und Datenmodell prüfen, Suche, Ablage, Übungen und Dosierung
 
 <!-- SECTION:NOTES:BEGIN -->
 Mit dem Entwickler abgestimmt einschließlich optionaler KI und vier Folgeaufgaben. SG-83 bis SG-86 auf main angelegt (07b5655). E20 ergänzt E7/E9/E16 nach dem MVP. Der aktuelle Stand sichert nur Lernerdaten. R2 erlaubt bereits Endstufe 3 ohne Satz. Gradle assembleDebug, testDebugUnitTest, spotlessCheck und lint mit Testlexikon erfolgreich. Hook-Tests grün. Lexikon-Tests nach isolierter Installation des fehlenden jsonschema 4.26.0 grün. DoD 4 entfällt bei reinem Konzept ohne UI. Diff auf private Angaben geprüft.
+
+### Review SG-76 (Projektmanager, 2026-12-22)
+
+Geprüft: sg-76-eigene-vokabeln, Stand 9214c6d
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok – Branch und einziger Commit seit e600a0f gehören zu SG-76 |
+| K2 Akzeptanzkriterien erfüllt | ok – AC 1–5 durch doc-3 E20, doc-4 R2, doc-8 S4 und SG-83 bis SG-86 belegt |
+| K3 Definition of Done | ok – DoD 1–3 und 5–6 abgehakt, 4 ohne UI begründet entfallen |
+| K4 Build, Tests, Stil | entfällt – reine Dokumentation. Zusätzlich belegte erfolgreiche Gradle-Prüfungen, 201 Lexikon- und 12 Hook-Tests |
+| K5 Tests für Fachlogik | entfällt – keine Änderung an Fachlogik |
+| K6 Architekturregeln | ok – getrennte dauerhafte Daten, stabile IDs, echte Migrationen und optionale KI über core.ai nach dem MVP |
+| K7 Konsistenz mit Konzept-Dokumenten | ok – doc-2 Punkt 8 und E20 begründen die Ergänzung, R2 und S4 regeln Übungen und Dosierung |
+| K8 Kein Scope Creep | ok – vier Konzeptdokumente und Task-Datei |
+| K9 Task-Dokumentation | ok – Done, @codex, Plan, Notizen und Abschluss vollständig |
+| K10 Folge-Tasks | ok – SG-83 bis SG-86 auf main nachgewiesen |
+| K11 Datenschutz, Secrets, Sicherheit | ok – vollständiger Diff und Commit-Nachricht ohne private Angaben, Secrets oder Fremddaten |
+| K12 PR-Beschreibung und Label | entfällt – vor PR-Erstellung. Nur zulässige Backlog-Pfade, keine Hinweise mit Entscheidungsbedarf. Nach Ablage des Reviews für low-risk geeignet |
+| K13 Code-Qualität und Korrektheit (nur lokal) | entfällt – kein Programmcode |
+
+Blockierend:
+keine
+
+Hinweise:
+keine
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
