@@ -28,17 +28,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import de.dtonal.sprachgarten.R
 import de.dtonal.sprachgarten.core.model.LearningStatus
-import de.dtonal.sprachgarten.core.model.PersonalWord
 import de.dtonal.sprachgarten.core.model.SearchHit
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SearchScreen(
     state: SearchState,
+    assist: AssistState,
     onSearch: (String) -> Unit,
     onEdit: (Boolean) -> Unit,
     onToggle: (String) -> Unit,
-    onSave: (PersonalWord, Boolean) -> Unit,
+    editorActions: WordEditorActions,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -58,7 +58,7 @@ internal fun SearchScreen(
         ) {
             if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             if (state.editing) {
-                WordEditor(state, onSave)
+                WordEditor(state, assist, editorActions)
             } else {
                 OutlinedTextField(
                     value = state.query,

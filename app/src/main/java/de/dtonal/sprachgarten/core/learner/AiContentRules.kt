@@ -94,4 +94,13 @@ enum class AiRejectReason {
      * `aiSentencesMaxPerItem`, SG-78).
      */
     NO_ROOM,
+
+    /**
+     * Input aid for own words (SG-86): the field does not fit the part of speech, the request or the
+     * required fields, e.g. a cell a verb does not have or an article that does not fit the gender.
+     */
+    FIELD_MISMATCH,
+
+    /** Input aid for own words (SG-86): a Spanish field is not Spanish or a German one not German. */
+    WRONG_LANGUAGE,
 }

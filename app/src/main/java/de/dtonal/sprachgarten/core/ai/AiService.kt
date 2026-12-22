@@ -36,6 +36,9 @@ class AiService(
     /** Null until counted the first time through [refreshStatus] or a request. */
     val status: StateFlow<AiStatus?> = mutableStatus.asStateFlow()
 
+    /** Who answers, to name it before a request on demand (doc-3 E20). */
+    val provider: AiProvider get() = client.provider
+
     /** Whether a key is set, so background work can skip early without sending (doc-12 I9). */
     val keyState: ApiKeyState get() = keyStore.state.value
 

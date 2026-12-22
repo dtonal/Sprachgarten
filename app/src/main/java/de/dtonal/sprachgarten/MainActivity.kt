@@ -10,6 +10,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import dagger.hilt.android.AndroidEntryPoint
@@ -30,6 +31,7 @@ import de.dtonal.sprachgarten.core.ui.training.TrainingUiState
 import de.dtonal.sprachgarten.core.ui.training.TrainingViewModel
 import de.dtonal.sprachgarten.core.ui.words.SearchScreen
 import de.dtonal.sprachgarten.core.ui.words.SearchViewModel
+import de.dtonal.sprachgarten.core.ui.words.WordEditorActions
 import de.dtonal.sprachgarten.core.ui.words.WordsScreen
 import de.dtonal.sprachgarten.core.ui.words.WordsViewModel
 import de.dtonal.sprachgarten.ui.theme.SprachgartenTheme
@@ -154,7 +156,23 @@ class MainActivity : ComponentActivity() {
                         LaunchedEffect(model) { model.refresh() }
                         val back: () -> Unit = { if (state.editing) model.edit(false) else showSearch = false }
                         BackHandler(onBack = back)
-                        SearchScreen(state, model::search, model::edit, model::toggle, model::save, back)
+                        val assistState by model.assist.state.collectAsState()
+                        val assist = model.assist
+                        val editorActions =
+                            remember(model) {
+                                WordEditorActions(
+                                    onDraft = assist::update,
+                                    onSave = model::save,
+                                    onAsk = assist::ask,
+                                    onChoose = assist::choose,
+                                    onDismiss = assist::dismiss,
+                                    onSend = assist::send,
+                                    onCancel = assist::cancel,
+                                    onAccept = assist::accept,
+                                    onClose = assist::close,
+                                )
+                            }
+                        SearchScreen(state, assistState, model::search, model::edit, model::toggle, editorActions, back)
                     }
 
                     showWords -> {

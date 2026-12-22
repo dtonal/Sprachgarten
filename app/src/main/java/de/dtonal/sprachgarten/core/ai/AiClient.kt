@@ -12,6 +12,9 @@ enum class AiRequestKind {
 
     /** Short request from the settings that checks key and connection (SG-74). */
     CONNECTION_TEST,
+
+    /** Suggestions for an own word in the input form, only after confirmation (doc-3 E20, SG-86). */
+    WORD_SUGGESTION,
 }
 
 /**
@@ -56,6 +59,15 @@ data class AiResponse(
     val outputTokens: Long,
     val durationMillis: Long,
 )
+
+/** Who answers the requests, so the app can name the provider before sending (doc-3 E20). */
+enum class AiProvider {
+    /** The Claude API of Anthropic. */
+    ANTHROPIC,
+
+    /** The fake of the debug build and the tests; nothing leaves the device. */
+    FAKE,
+}
 
 /** Why a request brought no answer (doc-12 I9). */
 enum class AiError {
@@ -104,6 +116,8 @@ sealed interface AiResult {
  * A client only returns [AiError.KEY_REJECTED] and the errors from [AiError.NO_NETWORK] on.
  */
 interface AiClient {
+    val provider: AiProvider
+
     suspend fun send(
         request: AiRequest,
         apiKey: String,

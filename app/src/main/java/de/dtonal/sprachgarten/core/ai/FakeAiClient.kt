@@ -28,6 +28,8 @@ class FakeAiClient(
     private val content: (AiRequest) -> String = ::sampleContent,
     private val delayMillis: Long = 0,
 ) : AiClient {
+    override val provider = AiProvider.FAKE
+
     /** Requests received, oldest first. */
     val requests: List<AiRequest> get() = mutableRequests.toList()
 
@@ -81,9 +83,84 @@ class FakeAiClient(
                 AiRequestKind.GAP_SENTENCES -> echoGapSentences(request.input) ?: SAMPLE_GAP_SENTENCES
                 AiRequestKind.STORY -> echoStory(request.input) ?: SAMPLE_STORY
                 AiRequestKind.CONNECTION_TEST -> SAMPLE_CONNECTION_TEST
+                AiRequestKind.WORD_SUGGESTION -> echoWordSuggestion(request.input) ?: SAMPLE_WORD_SUGGESTION
             }
 
         const val SAMPLE_CONNECTION_TEST = "listo"
+
+        /**
+         * Suggestions for an own word built from the request input of `AiPrompts.wordSuggestion`:
+         * the part of speech of the request (else noun), gender and article from the last letter, two
+         * meanings (one if the request has a meaning), one form and two sentences. The first sentence, *Hablo en [[casa]].*, uses only
+         * words of the test lexicon; the second has an unknown word, so the check drops it. Not good
+         * Spanish, but it shows every kind of field in the emulator. Null if the input is no such
+         * request.
+         */
+        fun echoWordSuggestion(input: String): String? {
+            val root = runCatching { Json.parseToJsonElement(input).jsonObject }.getOrNull() ?: return null
+            val lemma = (root["lemma"] as? JsonPrimitive)?.content ?: return null
+            val meaning = (root["meaning"] as? JsonPrimitive)?.content
+            val kind = (root["partOfSpeech"] as? JsonPrimitive)?.content ?: "noun"
+            val noun = kind == "noun"
+            val feminine = lemma.endsWith("a")
+            val forms =
+                when (kind) {
+                    "noun" -> listOf("pl" to "${lemma}s")
+                    "verb" -> listOf("pres.1sg" to "${lemma.dropLast(2)}o")
+                    "adjective" -> listOf("m.pl" to "${lemma}s")
+                    else -> emptyList()
+                }
+            return buildJsonObject {
+                put("formatVersion", 1)
+                put("partOfSpeech", kind)
+                if (noun) put("gender", if (feminine) "feminine" else "masculine") else put("gender", JsonNull)
+                if (noun) put("article", if (feminine) "la" else "el") else put("article", JsonNull)
+                put(
+                    "meanings",
+                    buildJsonArray {
+                        // The meaning of the request is the user's; it is not repeated.
+                        if (meaning == null) add(JsonPrimitive(if (noun) "das Beispiel" else "Beispiel"))
+                        add(JsonPrimitive(if (noun) "die Probe" else "Probe"))
+                    },
+                )
+                put(
+                    "forms",
+                    buildJsonArray {
+                        forms.forEach { (cell, form) ->
+                            add(
+                                buildJsonObject {
+                                    put("cell", cell)
+                                    put("form", form)
+                                },
+                            )
+                        }
+                    },
+                )
+                put(
+                    "examples",
+                    buildJsonArray {
+                        add(
+                            buildJsonObject {
+                                put("text", "Hablo en [[$lemma]].")
+                                put("translation", "Ich spreche darüber.")
+                            },
+                        )
+                        add(
+                            buildJsonObject {
+                                put("text", "Mi [[$lemma]] es nuevo.")
+                                put("translation", "Das ist neu.")
+                            },
+                        )
+                    },
+                )
+            }.toString()
+        }
+
+        /** Answer for a word suggestion request without readable input. */
+        const val SAMPLE_WORD_SUGGESTION =
+            """{"formatVersion":1,"partOfSpeech":"noun","gender":"feminine","article":"la",""" +
+                """"meanings":["das Haus"],"forms":[{"cell":"pl","form":"casas"}],""" +
+                """"examples":[{"text":"Hablo en [[casa]].","translation":"Ich spreche darüber."}]}"""
 
         /**
          * Gap sentences built from the request input of `AiPrompts`: for every entry target with an

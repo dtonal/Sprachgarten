@@ -104,6 +104,8 @@ internal class AiServiceTest {
             val answer = CompletableDeferred<AiResult>()
             val slowClient =
                 object : AiClient {
+                    override val provider = AiProvider.FAKE
+
                     override suspend fun send(
                         request: AiRequest,
                         apiKey: String,
