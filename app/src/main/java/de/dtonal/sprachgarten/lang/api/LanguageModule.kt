@@ -16,6 +16,17 @@ import java.util.Locale
  * NFC, trimmed, lowercase in [locale], punctuation removed). Lexicon texts are in NFC (doc-7).
  */
 interface LanguageModule {
+    /** Keep punctuation attached and remove sentence-initial capitalization (G9.1). */
+    fun sentenceTiles(sentence: String): List<String> {
+        val text = sentence.trim().replace(Regex("\\s+([.,!?;:…])"), "$1")
+        val first = text.indexOfFirst { it.isLetter() }
+        if (first < 0) return emptyList()
+        return text.replaceRange(first, first + 1, text[first].toString().lowercase(locale)).split(Regex("\\s+"))
+    }
+
+    /** Match a moved word even when the sentence boundary has shifted. */
+    fun tileWord(tile: String): String = tile.trim { !it.isLetterOrDigit() }.lowercase(locale)
+
     /** Learner-facing name of a form table cell (G18.1). */
     fun cellLabel(cell: String): String = cell
 

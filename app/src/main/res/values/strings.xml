@@ -110,4 +110,9 @@
     <string name="grammar_step">Check · %1$d/%2$d</string>
     <string name="grammar_choose">Wähle die passende Form.</string>
     <string name="grammar_type">Schreibe die passende Form.</string>
+    <string name="grammar_sentence_choice">Wähle den richtigen Satz.</string>
+    <string name="grammar_puzzle">Tippe die Wörter in der richtigen Reihenfolge an.</string>
+    <string name="grammar_puzzle_extra">Bilde den Satz. Einige Kacheln bleiben übrig.</string>
+    <string name="grammar_placed">Dein Satz (%1$d/%2$d) · Zum Entfernen antippen</string>
+    <string name="grammar_bank">Wortkacheln</string>
 </resources>

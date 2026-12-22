@@ -6,6 +6,8 @@ Jeder Task, der auf dem Gerät etwas spürbar ändert, trägt das unter „Noch 
 
 ## Noch nicht ausgeliefert
 
+- Du kannst jetzt den spanischen Satzbau üben. Wähle den richtigen Satz oder setze ihn aus Wortkacheln zusammen. Auf der letzten Stufe bleiben Kacheln übrig.
+
 - Im Training kannst du Grammatikregeln mit Beispielen kennenlernen, dein Vorwissen prüfen und passende Formen auswählen oder tippen. Freigeschaltete Regeln findest du unter „Grammatik“ wieder (SG-64).
 
 - Für den nächsten Wortschatz liegen alle 50 spanischen Grammatik-Einheiten bereit, jede mit einer kurzen Einführung (Regel, Tabelle, Beispiele) und 15 bis 20 Übungssätzen. Auf dem Gerät kommen sie mit dem nächsten Wortschatz an, den die Auslieferung neu baut (SG-60).

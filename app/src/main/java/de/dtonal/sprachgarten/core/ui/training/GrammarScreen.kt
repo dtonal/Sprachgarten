@@ -3,6 +3,7 @@ package de.dtonal.sprachgarten.core.ui.training
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -26,6 +27,8 @@ import androidx.compose.ui.window.Dialog
 import de.dtonal.sprachgarten.R
 import de.dtonal.sprachgarten.core.model.AnswerResult
 import de.dtonal.sprachgarten.core.model.UnitCard
+import de.dtonal.sprachgarten.core.model.UnitLadder
+import de.dtonal.sprachgarten.core.session.SentencePuzzle
 
 @Composable
 internal fun GrammarSummary(
@@ -134,21 +137,36 @@ internal fun GrammarScreen(
             if (state.checking) Text(stringResource(R.string.grammar_step, item.stage, state.checkSize))
             PromptCard {
                 Text(state.unit.name, style = MaterialTheme.typography.labelLarge)
-                Text(stringResource(if (choice) R.string.grammar_choose else R.string.grammar_type))
-                PromptTitle(item.gap ?: item.phrase ?: item.form.entry!!.lemma)
-                item.sentence?.let { Text(it.translation) }
-                if (item.sentence == null) state.cell?.let { Text(it) }
-                if (!choice && (item.sentence != null || item.phrase != null)) {
-                    val hint = state.lemmaHint
-                    if (hint != null) {
-                        Text(stringResource(R.string.grammar_lemma, hint))
-                    } else if (item.phrase != null) {
-                        item.form.entry?.let { Text(it.mainMeaning) }
+                if (state.unit.ladder == UnitLadder.SYNTAX) {
+                    Text(
+                        stringResource(
+                            when {
+                                choice -> R.string.grammar_sentence_choice
+                                item.puzzle?.tiles?.size == item.puzzle?.size -> R.string.grammar_puzzle
+                                else -> R.string.grammar_puzzle_extra
+                            },
+                        ),
+                    )
+                    PromptTitle(checkNotNull(item.sentence).translation)
+                } else {
+                    Text(stringResource(if (choice) R.string.grammar_choose else R.string.grammar_type))
+                    PromptTitle(item.gap ?: item.phrase ?: item.form.entry!!.lemma)
+                    item.sentence?.let { Text(it.translation) }
+                    if (item.sentence == null) state.cell?.let { Text(it) }
+                    if (!choice && (item.sentence != null || item.phrase != null)) {
+                        val hint = state.lemmaHint
+                        if (hint != null) {
+                            Text(stringResource(R.string.grammar_lemma, hint))
+                        } else if (item.phrase != null) {
+                            item.form.entry?.let { Text(it.mainMeaning) }
+                        }
                     }
                 }
             }
             if (feedback == null) {
-                if (choice) {
+                if (item.puzzle != null) {
+                    Puzzle(item.puzzle, actions.onSubmit)
+                } else if (choice) {
                     item.options.forEach { option ->
                         OutlinedButton(
                             onClick = { actions.onChoose(option) },
@@ -203,5 +221,36 @@ internal fun GrammarScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun Puzzle(
+    puzzle: SentencePuzzle,
+    submit: (String) -> Unit,
+) {
+    // Indices distinguish identical tiles, e.g. two occurrences of "no".
+    var placed by rememberSaveable(puzzle) { mutableStateOf(listOf<Int>()) }
+    val complete = placed.size == puzzle.size
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(R.string.grammar_placed, placed.size, puzzle.size))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            placed.forEach { index ->
+                Button(onClick = { placed = placed - index }) { Text(puzzle.tiles[index]) }
+            }
+        }
+        Text(stringResource(R.string.grammar_bank))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            puzzle.tiles.forEachIndexed { index, tile ->
+                OutlinedButton(onClick = { placed = placed + index }, enabled = !complete && index !in placed) {
+                    Text(tile)
+                }
+            }
+        }
+        Button(
+            onClick = { submit(placed.joinToString(" ") { puzzle.tiles[it] }) },
+            enabled = complete,
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text(stringResource(R.string.training_check)) }
     }
 }
