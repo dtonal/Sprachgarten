@@ -14,7 +14,9 @@ import de.dtonal.sprachgarten.core.ai.AiRequestQuota
 import de.dtonal.sprachgarten.core.ai.AiService
 import de.dtonal.sprachgarten.core.ai.ApiKeyStore
 import de.dtonal.sprachgarten.core.ai.ClaudeSettings
+import de.dtonal.sprachgarten.core.ai.NetworkStatus
 import de.dtonal.sprachgarten.core.data.ai.AndroidKeystoreCipher
+import de.dtonal.sprachgarten.core.data.ai.AndroidNetworkStatus
 import de.dtonal.sprachgarten.core.data.ai.AssetAiAssets
 import de.dtonal.sprachgarten.core.data.ai.EncryptedApiKeyStore
 import de.dtonal.sprachgarten.core.data.ai.KeyCipher
@@ -43,6 +45,9 @@ internal abstract class AiModule {
 
     @Binds
     abstract fun aiAssets(impl: AssetAiAssets): AiAssets
+
+    @Binds
+    abstract fun networkStatus(impl: AndroidNetworkStatus): NetworkStatus
 
     companion object {
         @Provides

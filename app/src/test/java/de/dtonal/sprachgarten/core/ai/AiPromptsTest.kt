@@ -123,6 +123,105 @@ class AiPromptsTest {
         }
     }
 
+    private val storyInput =
+        StoryInput(
+            languageTag = "es-ES",
+            sentences = 4..6,
+            questions = 2..3,
+            minTargetWords = 3,
+            maxUnknownWords = 3,
+            targetWords =
+                listOf(
+                    GapTargetInput.Entry("es-000110", "casa", "noun", listOf("f"), "das Haus", listOf("ignoriert")),
+                ),
+            knownWords = listOf("casa", "ser"),
+            unlockedUnits = listOf(UnlockedUnitInput("es.verb.ser", "ser")),
+            recentTitles = listOf("Im Café"),
+        )
+
+    @Test
+    fun `the story request has its instructions with the notes of the language and its schema`() {
+        val request = prompts.story(storyInput)
+
+        assertEquals(AiRequestKind.STORY, request.kind)
+        assertTrue(request.instructions.startsWith("You write a short story"))
+        assertTrue(request.instructions.contains("Language notes for Spanish"))
+        assertEquals(File("src/main/assets/ai/v1/story.schema.json").readText(), request.jsonSchema)
+    }
+
+    @Test
+    fun `the story input has only the data of doc-12 I5`() {
+        val json = Json.parseToJsonElement(prompts.story(storyInput).input).jsonObject
+
+        assertEquals(
+            setOf(
+                "language",
+                "minSentences",
+                "maxSentences",
+                "minQuestions",
+                "maxQuestions",
+                "minTargetWords",
+                "maxUnknownWords",
+                "targetWords",
+                "knownWords",
+                "unlockedUnits",
+                "recentTitles",
+            ),
+            json.keys,
+        )
+        assertEquals(
+            4,
+            json
+                .getValue("minSentences")
+                .jsonPrimitive.content
+                .toInt(),
+        )
+        assertEquals(
+            6,
+            json
+                .getValue("maxSentences")
+                .jsonPrimitive.content
+                .toInt(),
+        )
+        val target =
+            json
+                .getValue("targetWords")
+                .jsonArray
+                .single()
+                .jsonObject
+        // Sentences of the target are for gap sentences only.
+        assertEquals(setOf("id", "lemma", "partOfSpeech", "genders", "meaning"), target.keys)
+        assertEquals(
+            "Im Café",
+            json
+                .getValue("recentTitles")
+                .jsonArray
+                .single()
+                .jsonPrimitive.content,
+        )
+    }
+
+    @Test
+    fun `the story schema follows the rules of structured outputs`() {
+        val schema = Json.parseToJsonElement(prompts.story(storyInput).jsonSchema!!).jsonObject
+        val required =
+            schema
+                .getValue("required")
+                .jsonArray
+                .map { it.jsonPrimitive.content }
+                .toSet()
+
+        assertEquals(schema.getValue("properties").jsonObject.keys, required)
+        assertNoOpenObjects(schema)
+    }
+
+    @Test
+    fun `the story instructions name every field of the schema`() {
+        val instructions = prompts.story(storyInput).instructions
+        listOf("title", "sentences", "translation", "units", "names", "glossary", "questions", "options", "correct")
+            .forEach { assertTrue(it, instructions.contains("\"$it\"")) }
+    }
+
     private fun JsonObject.path(vararg keys: String): JsonObject =
         keys.fold(this) { node, key -> node.getValue(key).jsonObject }
 

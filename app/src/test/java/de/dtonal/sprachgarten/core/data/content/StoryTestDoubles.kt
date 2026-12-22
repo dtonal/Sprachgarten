@@ -1,0 +1,175 @@
+package de.dtonal.sprachgarten.core.data.content
+
+import de.dtonal.sprachgarten.core.ai.AiLimits
+import de.dtonal.sprachgarten.core.ai.AiPrompts
+import de.dtonal.sprachgarten.core.ai.AiRequestQuota
+import de.dtonal.sprachgarten.core.ai.AiService
+import de.dtonal.sprachgarten.core.ai.FakeAiClient
+import de.dtonal.sprachgarten.core.ai.InMemoryApiKeyStore
+import de.dtonal.sprachgarten.core.ai.InMemoryQuotaStore
+import de.dtonal.sprachgarten.core.ai.MutableClock
+import de.dtonal.sprachgarten.core.data.learner.AiReport
+import de.dtonal.sprachgarten.core.data.learner.AiRequestLogRepository
+import de.dtonal.sprachgarten.core.data.learner.AiRequestRecord
+import de.dtonal.sprachgarten.core.data.learner.ReadingLogRepository
+import de.dtonal.sprachgarten.core.data.learner.StoryQuestionAnswer
+import de.dtonal.sprachgarten.core.data.learner.StoryReading
+import de.dtonal.sprachgarten.core.data.learner.StoryWordTap
+import de.dtonal.sprachgarten.core.learner.AiEs
+import de.dtonal.sprachgarten.core.learner.CheckedStory
+import de.dtonal.sprachgarten.core.model.EntryProgress
+import de.dtonal.sprachgarten.core.model.LearningStatus
+import de.dtonal.sprachgarten.core.model.UnitProgress
+import de.dtonal.sprachgarten.core.session.FakeLexicon
+import de.dtonal.sprachgarten.core.session.FakeProgress
+import de.dtonal.sprachgarten.core.session.FakeUnitProgress
+import de.dtonal.sprachgarten.core.session.SessionRules
+import de.dtonal.sprachgarten.core.session.StoryRules
+import de.dtonal.sprachgarten.core.srs.FsrsCard
+import de.dtonal.sprachgarten.core.srs.FsrsScheduler
+import de.dtonal.sprachgarten.lang.api.LanguageModules
+import de.dtonal.sprachgarten.lang.es.SpanishLanguageModule
+import kotlinx.coroutines.Dispatchers
+import java.io.File
+import java.time.Instant
+
+/** Story archive in memory, read last first. */
+internal class InMemoryStoryArchive(
+    private val size: Int = 20,
+) : StoryArchiveRepository {
+    val stored = mutableListOf<ArchivedStory>()
+
+    override suspend fun latest(language: String) =
+        stored.filter { it.language == language }.sortedByDescending { it.readAt }
+
+    override suspend fun story(id: String) = stored.find { it.id == id }
+
+    override suspend fun add(
+        language: String,
+        story: CheckedStory,
+        targetWords: Set<String>,
+        requestId: Long,
+        now: Instant,
+    ): ArchivedStory {
+        val archived = ArchivedStory("story-${stored.size + 1}", language, story, targetWords, requestId, now, now)
+        stored += archived
+        latest(language).drop(size).forEach { old -> stored.removeAll { it.id == old.id } }
+        return archived
+    }
+
+    override suspend fun markRead(
+        id: String,
+        now: Instant,
+    ) {
+        val index = stored.indexOfFirst { it.id == id }
+        if (index >= 0) stored[index] = stored[index].copy(readAt = now)
+    }
+
+    override suspend fun delete(id: String) {
+        stored.removeAll { it.id == id }
+    }
+}
+
+/** Reading data, unlocking and reports in memory. */
+internal class InMemoryReadingLog : ReadingLogRepository {
+    val unlocked = mutableMapOf<String, Instant>()
+    val stored = mutableListOf<StoryReading>()
+    val tapList = mutableListOf<StoryWordTap>()
+    val answerList = mutableListOf<StoryQuestionAnswer>()
+    val reportList = mutableListOf<AiReport>()
+
+    override suspend fun unlockedAt(language: String) = unlocked[language]
+
+    override suspend fun unlock(
+        language: String,
+        at: Instant,
+    ) {
+        unlocked.putIfAbsent(language, at)
+    }
+
+    override suspend fun openReading(reading: StoryReading) = reading.copy(id = stored.size + 1L).also { stored += it }
+
+    override suspend fun updateReading(reading: StoryReading) {
+        stored[stored.indexOfFirst { it.id == reading.id }] = reading
+    }
+
+    override suspend fun recordTap(tap: StoryWordTap) {
+        tapList += tap
+    }
+
+    override suspend fun recordAnswer(answer: StoryQuestionAnswer) {
+        answerList += answer
+    }
+
+    override suspend fun report(report: AiReport) = report.copy(id = reportList.size + 1L).also { reportList += it }
+
+    override suspend fun readings() = stored.toList()
+
+    override suspend fun taps(readingId: Long) = tapList.filter { it.readingId == readingId }
+
+    override suspend fun answers(readingId: Long) = answerList.filter { it.readingId == readingId }
+
+    override suspend fun reports() = reportList.toList()
+}
+
+/** Request log in memory. */
+internal class InMemoryAiRequestLog : AiRequestLogRepository {
+    val records = mutableListOf<AiRequestRecord>()
+
+    override suspend fun record(request: AiRequestRecord) = request.copy(id = records.size + 1L).also { records += it }
+
+    override suspend fun since(from: Instant) = records.filter { !it.requestedAt.isBefore(from) }
+}
+
+/**
+ * A [StoryService] on the small lexicon of [AiEs] with fakes behind it: 22 known entries, five of
+ * them on stage 2, the units for simple sentences unlocked and reading unlocked from 20 words.
+ */
+internal class StoryFixture(
+    now: Instant = Instant.parse("2026-12-22T09:00:00Z"),
+) {
+    val clock = MutableClock(now)
+    val archive = InMemoryStoryArchive()
+    val requestLog = InMemoryAiRequestLog()
+    val readingLog = InMemoryReadingLog()
+    val keyStore = InMemoryApiKeyStore("sk-test")
+    var online = true
+    var client = FakeAiClient()
+    private val progress = FakeProgress()
+    private val units = FakeUnitProgress()
+
+    init {
+        val stage2 = setOf(AiEs.hablar.id, AiEs.casa.id, AiEs.rojo.id, AiEs.sol.id, AiEs.pequeno.id)
+        AiEs.known.forEach {
+            progress.stored[it] =
+                EntryProgress(it, if (it in stage2) 2 else 1, LearningStatus.IN_TRAINING, FsrsCard.new(now))
+        }
+        AiEs.unlocked.forEach {
+            units.stored[it] = UnitProgress(it, 1, LearningStatus.IN_TRAINING, FsrsCard.new(now), now)
+        }
+    }
+
+    fun service(rules: StoryRules = StoryRules(storyMinKnownWords = 20)) =
+        StoryService(
+            ai =
+                AiService(
+                    client,
+                    keyStore,
+                    AiRequestQuota(InMemoryQuotaStore(), clock, SessionRules.DEFAULT.dayStartHour, AiLimits()),
+                    Dispatchers.Unconfined,
+                ),
+            network = { online },
+            prompts = AiPrompts { path -> File("src/main/assets/$path").takeIf { it.isFile }?.readText() },
+            lexicon = FakeLexicon(entries = AiEs.entries, units = AiEs.catalog, forms = AiEs.tables),
+            entryProgress = progress,
+            unitProgress = units,
+            archive = archive,
+            requestLog = requestLog,
+            readingLog = readingLog,
+            languages = LanguageModules(setOf(SpanishLanguageModule)),
+            sessionRules = SessionRules.DEFAULT,
+            scheduler = FsrsScheduler(),
+            rules = rules,
+            clock = clock,
+        )
+}

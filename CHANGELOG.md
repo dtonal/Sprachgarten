@@ -6,6 +6,8 @@ Jeder Task, der auf dem Gerät etwas spürbar ändert, trägt das unter „Noch 
 
 ## Noch nicht ausgeliefert
 
+- Neuer Bereich „Lesen“ auf dem Startbildschirm: Auf Wunsch schreibt die KI eine kurze Geschichte aus deinem Wortschatz. Tippe auf ein Wort, um Grundform und Bedeutung zu sehen; jeder Satz lässt sich übersetzen und vorlesen, am Ende gibt es freiwillige Verständnisfragen. Die letzten 20 Geschichten bleiben auch ohne Netz lesbar, unpassende lassen sich melden. Geschichten gibt es ab 150 bekannten Wörtern und der Grammatik für einfache Sätze im Präsens, bis dahin zeigt „Lesen“ den Fortschritt. Neue Geschichten brauchen Key und Netz und zählen zu den KI-Anfragen des Tages. Lesen ändert nichts am Lernstand (SG-80).
+
 - Mit eingerichtetem KI-Key sendet die App für Lückensätze jetzt auch eigene Wörter aus dem Training automatisch an Anthropic. Dazu können Formen, die deutsche Hauptbedeutung und Beispielsätze gehören.
 
 - Du kannst spanische Vokabeln offline suchen, selbst ergänzen und zum Training vormerken. Vorgemerkte Wörter kommen beim Lernen vor anderen neuen Wörtern dran. Brichst du ab, bleiben unbeantwortete Vormerkungen erhalten.

@@ -40,6 +40,14 @@ interface LanguageModule {
      */
     fun isStrictUnit(unitId: String): Boolean = false
 
+    /**
+     * Grammar units for simple sentences in the present that must be unlocked before "Lesen" offers
+     * stories (doc-12 I3.6, condition 2). The core only checks whether they are unlocked; units the
+     * lexicon does not have are left out there. Empty for a language without units.
+     */
+    val readingUnlockUnits: Set<String>
+        get() = emptySet()
+
     /** Learner-facing name of a form table cell (G18.1). */
     fun cellLabel(cell: String): String = cell
 

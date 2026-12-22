@@ -188,6 +188,46 @@
     <string name="v_match">Treffer für „%1$s“</string>
     <string name="v_detail">%1$s · %2$s · %3$s</string>
     <string name="v_marked">Vorgemerkt</string>
+    <!-- Lesen (SG-80, doc-12 I3) -->
+    <string name="reading_title">Lesen</string>
+    <string name="reading_intro">Kurze Geschichten aus deinem Wortschatz. Lesen ändert nichts an deinem Lernstand.</string>
+    <string name="reading_locked_words">Geschichten gibt es ab %1$d bekannten Wörtern – du kennst %2$d.</string>
+    <string name="reading_locked_units">Dafür fehlt noch diese Grammatik: %1$s</string>
+    <string name="reading_new_story">Neue Geschichte</string>
+    <string name="reading_block_no_key">Für neue Geschichten braucht das Gerät einen API-Key (KI-Funktionen).</string>
+    <string name="reading_block_key_rejected">Der API-Key wurde abgelehnt. Neue Geschichten gibt es erst mit einem neuen Key.</string>
+    <string name="reading_block_no_network">Ohne Internetverbindung gibt es keine neuen Geschichten. Die gelesenen bleiben lesbar.</string>
+    <string name="reading_block_daily_limit">Das Tageslimit der KI-Anfragen ist erreicht. Morgen geht es weiter.</string>
+    <string name="reading_waiting">Die Geschichte wird geschrieben …</string>
+    <string name="reading_cancel">Abbrechen</string>
+    <string name="reading_no_fitting_story">Gerade keine passende Geschichte.</string>
+    <string name="reading_failed">Der Dienst hat gerade nicht geantwortet.</string>
+    <string name="reading_failed_no_network">Keine Verbindung zum Dienst.</string>
+    <string name="reading_retry">Nochmal versuchen</string>
+    <string name="reading_archive_heading">Zuletzt gelesen</string>
+    <string name="reading_archive_empty">Noch keine Geschichte gelesen.</string>
+    <string name="reading_reported">Die Geschichte ist gemeldet und aus der Liste entfernt.</string>
+    <string name="reading_read_all">Ganze Geschichte vorlesen</string>
+    <string name="reading_read_sentence">Satz vorlesen</string>
+    <string name="reading_show_translation">Übersetzung</string>
+    <string name="reading_hide_translation">Übersetzung ausblenden</string>
+    <string name="reading_tap_hint">Tippe auf ein Wort, um es nachzuschlagen.</string>
+    <string name="reading_word_ai">Erklärung von der KI</string>
+    <string name="reading_word_unknown">Zu diesem Wort gibt es keine Angaben.</string>
+    <string name="reading_word_close">Schließen</string>
+    <string name="reading_questions_heading">Fragen zur Geschichte</string>
+    <string name="reading_questions_optional">Freiwillig – sie ändern nichts am Lernstand.</string>
+    <string name="reading_answer_correct">Richtig.</string>
+    <string name="reading_answer_wrong">Leider falsch. Richtig ist: %1$s</string>
+    <string name="reading_report">Geschichte melden</string>
+    <string name="reading_report_title">Geschichte melden?</string>
+    <string name="reading_report_text">Die Geschichte verschwindet dann aus der Liste. Ein Grund ist freiwillig.</string>
+    <string name="reading_report_confirm">Melden</string>
+    <string name="report_reason_language">%1$s falsch</string>
+    <string name="report_reason_translation">Übersetzung falsch</string>
+    <string name="report_reason_solution">Lösung falsch</string>
+    <string name="report_reason_grammar">unbekannte Grammatik</string>
+    <string name="report_reason_other">Sonstiges</string>
     <string-array name="v_parts">
         <item>Nomen</item>
         <item>Verb</item>

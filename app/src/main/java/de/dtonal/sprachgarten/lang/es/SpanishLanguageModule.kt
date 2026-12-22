@@ -58,6 +58,9 @@ object SpanishLanguageModule : LanguageModule {
     override fun isStrictUnit(unitId: String): Boolean =
         unitId in strictUnits || strictPrefixes.any { unitId.startsWith(it) }
 
+    /** Present-tense statements with articles, -ar verbs and *ser* (doc-12 I3.6). */
+    override val readingUnlockUnits = setOf("es.satz.aussage", "es.nomen.genus-artikel", "es.praes.ar", "es.verb.ser")
+
     override val recognizedArticles = setOf("el", "la", "los", "las", "un", "una", "unos", "unas")
 
     override val specialCharacters = listOf("ñ", "á", "é", "í", "ó", "ú", "ü")

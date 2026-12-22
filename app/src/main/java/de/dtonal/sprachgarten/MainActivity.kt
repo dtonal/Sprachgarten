@@ -18,6 +18,9 @@ import de.dtonal.sprachgarten.core.ui.ai.AiSettingsScreen
 import de.dtonal.sprachgarten.core.ui.ai.AiSettingsViewModel
 import de.dtonal.sprachgarten.core.ui.licenses.LicensesScreen
 import de.dtonal.sprachgarten.core.ui.licenses.LicensesViewModel
+import de.dtonal.sprachgarten.core.ui.reading.ReadingActions
+import de.dtonal.sprachgarten.core.ui.reading.ReadingScreen
+import de.dtonal.sprachgarten.core.ui.reading.ReadingViewModel
 import de.dtonal.sprachgarten.core.ui.start.StartActions
 import de.dtonal.sprachgarten.core.ui.start.StartScreen
 import de.dtonal.sprachgarten.core.ui.start.StartViewModel
@@ -39,6 +42,7 @@ class MainActivity : ComponentActivity() {
     private val searchViewModel: SearchViewModel by viewModels()
     private val wordsViewModel: WordsViewModel by viewModels()
     private val aiSettingsViewModel: AiSettingsViewModel by viewModels()
+    private val readingViewModel: ReadingViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,6 +53,7 @@ class MainActivity : ComponentActivity() {
                 var showLicenses by rememberSaveable { mutableStateOf(false) }
                 var showWords by rememberSaveable { mutableStateOf(false) }
                 var showAiSettings by rememberSaveable { mutableStateOf(false) }
+                var showReading by rememberSaveable { mutableStateOf(false) }
                 val training by trainingViewModel.state.collectAsState()
                 when {
                     training != TrainingUiState.Idle -> {
@@ -111,6 +116,38 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
+                    showReading -> {
+                        val model = readingViewModel
+                        val state by model.state.collectAsState()
+                        // Loaded each time the area is shown: progress, key, network and archive may have changed.
+                        LaunchedEffect(Unit) { model.refresh() }
+                        val back = {
+                            model.cancelRequest()
+                            showReading = false
+                        }
+                        BackHandler { if (state.open != null) model.close() else back() }
+                        ReadingScreen(
+                            state = state,
+                            actions =
+                                ReadingActions(
+                                    onNewStory = model::newStory,
+                                    onCancelRequest = model::cancelRequest,
+                                    onOpen = model::open,
+                                    onClose = model::close,
+                                    onBack = back,
+                                    onTapWord = model::tapWord,
+                                    onDismissWord = model::dismissWord,
+                                    onToggleTranslation = model::toggleTranslation,
+                                    onReadAloud = model::readAloud,
+                                    onScrolledToEnd = model::scrolledToEnd,
+                                    onAnswer = model::answer,
+                                    onStartReport = model::startReport,
+                                    onCancelReport = model::cancelReport,
+                                    onReport = model::report,
+                                ),
+                        )
+                    }
+
                     showSearch -> {
                         val model = searchViewModel
                         val state by model.state.collectAsState()
@@ -147,6 +184,7 @@ class MainActivity : ComponentActivity() {
                                     onRules = trainingViewModel::showRules,
                                     onShowLicenses = { showLicenses = true },
                                     onShowAiSettings = { showAiSettings = true },
+                                    onShowReading = { showReading = true },
                                 ),
                         )
                     }
@@ -161,10 +199,12 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         startViewModel.onForeground()
         trainingViewModel.onForeground()
+        readingViewModel.onForeground()
     }
 
     override fun onStop() {
         trainingViewModel.onBackground()
+        readingViewModel.onBackground()
         super.onStop()
     }
 }

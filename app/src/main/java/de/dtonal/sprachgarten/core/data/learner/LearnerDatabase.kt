@@ -9,8 +9,9 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 /**
- * Learner database (doc-3 E7): learning progress, answer log, session data and the request log of
- * the AI functions (doc-12 I11.3).
+ * Learner database (doc-3 E7): learning progress, answer log, session data, the request log of the
+ * AI functions (doc-12 I11.3), reading data and reports of AI content (I11.1, I11.2) and when
+ * "Lesen" was unlocked (I3.6).
  *
  * It is only ever changed with real migrations, never destructively: losing it would lose all
  * learning progress. To change the schema, raise [VERSION], add a migration from the previous
@@ -29,6 +30,11 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         NewWordDosageEntity::class,
         AiRequestEntity::class,
         AiRejectionEntity::class,
+        ReadingUnlockEntity::class,
+        StoryReadingEntity::class,
+        StoryWordTapEntity::class,
+        StoryAnswerEntity::class,
+        AiReportEntity::class,
     ],
     version = LearnerDatabase.VERSION,
     exportSchema = true,
@@ -49,15 +55,17 @@ internal abstract class LearnerDatabase : RoomDatabase() {
 
     abstract fun aiRequestLogDao(): AiRequestLogDao
 
+    abstract fun readingLogDao(): ReadingLogDao
+
     companion object {
-        const val VERSION = 6
+        const val VERSION = 7
 
         /** File name in the app's database folder; the backup rules refer to it. */
         const val FILE_NAME = "learner.db"
 
         /** All migrations, one from each older version to the next. Never remove one. */
         val MIGRATIONS: List<Migration> =
-            listOf(Migration1To2, Migration2To3, Migration3To4, Migration4To5, Migration5To6)
+            listOf(Migration1To2, Migration2To3, Migration3To4, Migration4To5, Migration5To6, Migration6To7)
 
         /** Opens the learner database file. No destructive fallback (doc-3 E7). */
         fun open(context: Context): LearnerDatabase =
@@ -140,3 +148,39 @@ internal object Migration5To6 : Migration(5, 6) {
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_ai_rejection_request_id` ON `ai_rejection` (`request_id`)")
     }
 }
+
+/**
+ * Version 7 (SG-80, doc-12 I3.6, I11.1, I11.2): when "Lesen" was unlocked, reading data of stories
+ * and reports of AI content. Only adds tables.
+ */
+internal object Migration6To7 : Migration(6, 7) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        MIGRATION_6_TO_7_SQL.forEach(db::execSQL)
+    }
+}
+
+private val MIGRATION_6_TO_7_SQL =
+    listOf(
+        "CREATE TABLE IF NOT EXISTS `reading_unlock` (`language` TEXT NOT NULL, `unlocked_at` INTEGER NOT NULL, " +
+            "PRIMARY KEY(`language`))",
+        "CREATE TABLE IF NOT EXISTS `story_reading` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+            "`story_id` TEXT NOT NULL, `request_id` INTEGER NOT NULL, `opened_at` INTEGER NOT NULL, " +
+            "`active_millis` INTEGER NOT NULL, `scrolled_to_end` INTEGER NOT NULL, " +
+            "`translations_shown` INTEGER NOT NULL, `read_alouds` INTEGER NOT NULL)",
+        "CREATE INDEX IF NOT EXISTS `index_story_reading_story_id` ON `story_reading` (`story_id`)",
+        "CREATE TABLE IF NOT EXISTS `story_word_tap` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+            "`reading_id` INTEGER NOT NULL, `tapped_at` INTEGER NOT NULL, `form` TEXT NOT NULL, `entry_id` TEXT, " +
+            "`target_word` INTEGER NOT NULL, `glossary_word` INTEGER NOT NULL, FOREIGN KEY(`reading_id`) " +
+            "REFERENCES `story_reading`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "CREATE INDEX IF NOT EXISTS `index_story_word_tap_reading_id` ON `story_word_tap` (`reading_id`)",
+        "CREATE TABLE IF NOT EXISTS `story_answer` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+            "`reading_id` INTEGER NOT NULL, `answered_at` INTEGER NOT NULL, `question_index` INTEGER NOT NULL, " +
+            "`chosen_option` INTEGER NOT NULL, `correct` INTEGER NOT NULL, `response_millis` INTEGER NOT NULL, " +
+            "FOREIGN KEY(`reading_id`) REFERENCES `story_reading`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "CREATE INDEX IF NOT EXISTS `index_story_answer_reading_id` ON `story_answer` (`reading_id`)",
+        "CREATE TABLE IF NOT EXISTS `ai_report` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+            "`reported_at` INTEGER NOT NULL, `kind` TEXT NOT NULL, `content_id` TEXT NOT NULL, " +
+            "`request_id` INTEGER NOT NULL, `content` TEXT NOT NULL, `target_kind` TEXT, `target_id` TEXT, " +
+            "`reason` TEXT, `answer_id` INTEGER)",
+        "CREATE INDEX IF NOT EXISTS `index_ai_report_reported_at` ON `ai_report` (`reported_at`)",
+    )

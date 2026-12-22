@@ -136,6 +136,15 @@ data class MatchedWord(
     val recognizedUnits: Set<String> get() = commonUnits(knownReadings)
 }
 
+/**
+ * A matched word with the tokens of the text it covers, counted from 0 in the text split at white
+ * space; a form of several words such as *he hablado* covers several tokens.
+ */
+data class TokenMatch(
+    val tokens: IntRange,
+    val word: MatchedWord,
+)
+
 /** Units every one of [readings] needs (doc-12 I7.3 point 5); empty for no readings. */
 internal fun commonUnits(readings: Collection<Reading>): Set<String> =
     readings.map { it.units }.reduceOrNull { a, b -> a intersect b }.orEmpty()
@@ -161,10 +170,30 @@ class FormMatcher(
     fun match(
         text: String,
         names: Collection<String> = emptyList(),
-    ): List<MatchedWord> {
-        val words = index.words(text)
+    ): List<MatchedWord> = matchTokens(text.split(WHITESPACE), names).map { it.word }
+
+    /**
+     * Like [match], for a text already split at white space into [tokens], e.g. to show the words of
+     * a story with their punctuation (doc-12 I3.3). Every matched word knows the tokens it covers.
+     */
+    fun matchTokens(
+        tokens: List<String>,
+        names: Collection<String> = emptyList(),
+    ): List<TokenMatch> {
+        // The words as the language module splits them (I7.2), each with the token it comes from.
+        val words = mutableListOf<String>()
+        val tokenOf = mutableListOf<Int>()
+        tokens.forEachIndexed { token, text ->
+            val word = index.language.tileWord(text)
+            if (word.isNotEmpty()) {
+                index.normalize(word).split(' ').filter { it.isNotEmpty() }.forEach {
+                    words += it
+                    tokenOf += token
+                }
+            }
+        }
         val nameWords = names.flatMapTo(mutableSetOf()) { index.words(it) }
-        val matched = mutableListOf<MatchedWord>()
+        val matched = mutableListOf<TokenMatch>()
         var i = 0
         while (i < words.size) {
             val word = words[i]
@@ -175,10 +204,14 @@ class FormMatcher(
             val phrase = knownPhrase(words, i)
             val form = phrase ?: longestForm(words, i)
             if (form != null) {
-                matched += form.second
+                matched += TokenMatch(tokenOf[i]..tokenOf[i + form.first - 1], form.second)
                 i += form.first
             } else {
-                if (word !in nameWords) matched += MatchedWord(word, WordStatus.UNKNOWN)
+                if (word !in
+                    nameWords
+                ) {
+                    matched += TokenMatch(tokenOf[i]..tokenOf[i], MatchedWord(word, WordStatus.UNKNOWN))
+                }
                 i++
             }
         }
@@ -230,5 +263,6 @@ class FormMatcher(
 
     private companion object {
         val NUMBER = Regex("""\p{Nd}+""")
+        val WHITESPACE = Regex("""\s+""")
     }
 }
