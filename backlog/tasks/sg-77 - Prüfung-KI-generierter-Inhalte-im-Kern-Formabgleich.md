@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-21T19:17:37Z'
-updated_date: '2026-12-22T08:40:39Z'
+updated_date: '2026-12-22T08:41:43Z'
 labels:
   - ki
   - lernlogik
@@ -134,10 +134,50 @@ Nach Review 1 (BLOCKIERT):
 - Kontrast ser/estar: entschieden durch den Entwickler am 22.12.2026, die Regel wird gelockert. Umsetzung mit SG-78 (Akzeptanzkriterium dort ergänzt, auf main gepusht); SG-77 bleibt beim Wortlaut von I7.4.
 - Offen für den Entwickler: otherForms bei Einheiten-Zielen folgt I7.4 (jede Form desselben Eintrags). Ob sie auf Zellen der Ziel-Einheit beschränkt werden, ist nicht entschieden; bis dahin doc-konform.
 - Prüfungen erneut: assembleDebug, testDebugUnitTest, spotlessCheck, lint grün.
+
+### Review SG-77 (Projektmanager, 2026-12-22)
+
+Geprüft: Branch sg-77-ki-pruefung-formabgleich, Stand 8457157
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | Hinweis |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | Hinweis |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | ok |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K7: Weiter offen mit Entscheidungsbedarf: I7.4 lässt in `otherForms` jede Form desselben Eintrags zu, auch Zellen anderer Einheiten. Bei Einheiten-Zielen zählt damit eine Form aus einer anderen Zeit als richtig (z. B. `hablo` bei Ziel `es.indef.ar`). Doc-konform, schwächt aber die Einheitenübung. Die Notizen nennen den Punkt ausdrücklich als offen für den Entwickler (Abschnitt „Nach Review 1“). Wegen dieses Hinweises kommt `low-risk` nach K12 nicht in Frage.
+- K7: Kontrast ser/estar bleibt im Branch beim Wortlaut von I7.4 (KI-Sätze für `es.verb.ser-estar-adj` fallen mit `CONTRAST_FORM` durch). Der Entwickler hat die Lockerung entschieden, sie ist als AC #7 in SG-78 auf `main` festgehalten (Commit 5980397). Kein Entscheidungsbedarf mehr, nur zur Information.
+- K9: Die Final Summary nennt „Offen: Kontrast ser/estar … fällt nach I7.4 immer durch“ ohne Verweis auf SG-78, wo die Lockerung jetzt steht. Ein Verweis würde den Stand klarer machen. Kein Entscheidungsbedarf.
+
+Belege:
+- K2/K13 (Befund aus Review 1 behoben): `fittingOtherForms` schließt jetzt neben der markierten Form auch die normalisierte Gegenform aus (`excluded = setOfNotNull(formKey, contrastForm?.let(index::normalize))`, AiContentChecker.kt Z. 255-266). Normalisierung von Gegenform, `otherForms` und `formKey` erfolgt einheitlich über `index.normalize`. Das Szenario aus Review 1 ist mit dem neuen Test `the contrast form never counts as a further fitting form` abgedeckt, inklusive Groß-/Kleinschreibung (`He desayunado`) und einer weiterhin erlaubten Form (`desayuno`), AiGapSentenceCheckTest.kt Z. 255-267.
+- K13: `FormIndex.formsOf` liest für Wendungen jetzt aus `formsByEntry`, das im `init` für jede Wendungsform mit demselben Schlüssel befüllt wird wie `phrases` (FormMatching.kt Z. 56-60). Das Ergebnis ist identisch zur früheren Suche über `phrases.filterValues`, Wörter und Wendungen kollidieren nicht, weil Wendungen `add` nicht aufrufen. `phrasesFor`, `readingsFor` und `formsOf` geben Kopien zurück (Z. 98-107). Die übrigen Funktionen sind seit Review 1 unverändert; dort keine weiteren Befunde zu Logik, Fehlerfällen oder Lebenszyklus (reine, zustandslose Fachlogik ohne Nebenläufigkeit).
+- K4: eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` im Worktree auf 8457157 (Arbeitsbaum sauber): BUILD SUCCESSFUL. Die Aufgaben waren UP-TO-DATE aus dem vorigen Lauf auf demselben Stand, `lintDebug` lief neu.
+- K5: 46 neue Tests (45 aus Review 1 plus der Gegenform-Test).
+- K8: Der Fix-Commit ändert nur AiContentChecker.kt, FormMatching.kt, AiGapSentenceCheckTest.kt und die Task-Datei. `main` ist seit dem Abzweig (47ce39c) weitergelaufen, der Branch enthält aber nur die beiden SG-77-Commits (`git log --oneline main..HEAD`).
+- K10: Die Entscheidung zu ser/estar und die Liste `names` für Lückensätze stehen als AC #7 und #8 in SG-78 auf `main` (Commit 5980397). Damit ist der Hinweis aus Review 1 erledigt.
+- K11: Der Fix-Commit enthält keine privaten Angaben oder Secrets.
+- K12: noch kein PR zum Branch.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-Die Prüfung KI-generierter Inhalte nach doc-12 I7 liegt als reine Fachlogik in core.learner. Schemaprüfung der Antworten für Lückensätze und Geschichten (JSON mit kotlinx-serialization), Zerlegung in Wörter über das Sprachmodul ohne Zahlen und Eigennamen, Formabgleich mit festen Wendungen, längster Form, mehreren Lesarten, bekannten Einträgen und freigeschalteten Einheiten, Ergänzung der Einheitenliste um eindeutig erkannte Zellen. Lückensätze werden streng geprüft, mit Zielform für Wortleiter und Einheiten, gefilterten weiteren Formen, Gegenform bei Kontrast und Dubletten. Geschichten brauchen 95 % bekannte Wörter, höchstens 3 unbekannte mit Glossar und genug Zielwörter. Die erneute Prüfung vor der Anzeige unterscheidet löschen (Lexikon geändert) und überspringen (Lernstand). Prüfwerte aus I13 in AiContentRules, Ablehnungsgründe in AiRejectReason; Umsetzungsdetails in doc-12 I7.7. Offen: Kontrast ser/estar mit zwei Wörtern fällt nach I7.4 immer durch.
+Die Prüfung KI-generierter Inhalte nach doc-12 I7 liegt als reine Fachlogik in core.learner. Schemaprüfung der Antworten für Lückensätze und Geschichten (JSON mit kotlinx-serialization), Zerlegung in Wörter über das Sprachmodul ohne Zahlen und Eigennamen, Formabgleich mit festen Wendungen, längster Form, mehreren Lesarten, bekannten Einträgen und freigeschalteten Einheiten, Ergänzung der Einheitenliste um eindeutig erkannte Zellen. Lückensätze werden streng geprüft, mit Zielform für Wortleiter und Einheiten, gefilterten weiteren Formen, Gegenform bei Kontrast und Dubletten. Geschichten brauchen 95 % bekannte Wörter, höchstens 3 unbekannte mit Glossar und genug Zielwörter. Die erneute Prüfung vor der Anzeige unterscheidet löschen (Lexikon geändert) und überspringen (Lernstand). Prüfwerte aus I13 in AiContentRules, Ablehnungsgründe in AiRejectReason; Umsetzungsdetails in doc-12 I7.7. Kontrast ser/estar mit zwei Wörtern fällt nach I7.4 noch durch; die Lockerung hat der Entwickler entschieden, sie folgt mit SG-78. Offen für den Entwickler: Einschränkung von otherForms bei Einheiten-Zielen.
 <!-- SECTION:FINAL_SUMMARY:END -->
