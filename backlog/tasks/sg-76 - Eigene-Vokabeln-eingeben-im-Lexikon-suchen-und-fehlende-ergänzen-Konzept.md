@@ -1,9 +1,11 @@
 ---
 id: SG-76
 title: 'Eigene Vokabeln eingeben: im Lexikon suchen und fehlende ergänzen (Konzept)'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@codex'
 created_date: '2026-12-21T18:37:41Z'
+updated_date: '2026-12-22T07:17:55Z'
 labels: []
 dependencies: []
 priority: medium
@@ -48,3 +50,9 @@ Nur Spanisch.
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Bestehende Regeln und Datenmodell prüfen, Suche, Ablage, Übungen und Dosierung abstimmen, Entscheidungen dokumentieren und freigegebene Folgeaufgaben anlegen.
+<!-- SECTION:PLAN:END -->
