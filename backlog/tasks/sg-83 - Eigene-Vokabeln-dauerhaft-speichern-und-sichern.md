@@ -1,11 +1,11 @@
 ---
 id: SG-83
 title: Eigene Vokabeln dauerhaft speichern und sichern
-status: In Progress
+status: Done
 assignee:
   - '@codex'
 created_date: '2026-12-22T07:34:08Z'
-updated_date: '2026-12-22T08:12:03Z'
+updated_date: '2026-12-22T08:14:32Z'
 labels: []
 dependencies: []
 priority: medium
@@ -23,7 +23,7 @@ Privates Room-Repository neben dem ausgelieferten Lexikon einführen. E7 und E9 
 <!-- AC:BEGIN -->
 - [x] #1 Stabile UUIDs, beide Quellen und fehlende Verweise sind bei Update und Wiederherstellung getestet
 - [x] #2 Backup enthält private DB samt WAL und Lernerdaten, keine Caches oder Keys
-- [ ] #3 Migrationen, Dubletten und Validierung nach E20 sind getestet, Architekturregeln sind nachgezogen
+- [x] #3 Migrationen, Dubletten und Validierung nach E20 sind getestet, Architekturregeln sind nachgezogen
 <!-- AC:END -->
 
 ## Definition of Done
@@ -32,7 +32,7 @@ Privates Room-Repository neben dem ausgelieferten Lexikon einführen. E7 und E9 
 - [x] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
 - [x] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
 - [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
-- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [x] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [x] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
 
@@ -113,4 +113,12 @@ Hinweise:
 - keine
 
 REVIEW-ERGEBNIS: BLOCKIERT
+
+E7 und E9 mit Zustimmung des Entwicklers direkt in doc-3 aktualisiert. Eigene Inhalte müssen Lexikonwechsel überstehen und zusammen mit dem Lernstand gesichert werden. Die getrennten Dateien können aus unterschiedlichen Sicherungsständen stammen. Seit dem geprüften Code in 39bc21b nur Dokumentation geändert.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Eigene spanische Vokabeln und Vormerkungen sind getrennt und dauerhaft gespeichert. Die Migration erhält den Lernstand. Tests prüfen beide Quellen, fehlende IDs, Dubletten, Wortidentität, Formen und die Sicherungsregeln. 557 JVM-Tests, 201 Lexikon-Tests, 12 Hook-Tests, Build, Spotless und Lint erfolgreich. Formular und Trainingsintegration folgen in SG-84 und SG-85.
+<!-- SECTION:FINAL_SUMMARY:END -->
