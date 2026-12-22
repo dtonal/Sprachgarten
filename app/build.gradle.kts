@@ -127,6 +127,7 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     implementation(libs.aboutlibraries.core)
     implementation(libs.anthropic.java)
+    implementation(libs.kotlinx.serialization.json)
     ksp(libs.androidx.room.compiler)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

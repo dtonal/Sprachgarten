@@ -27,6 +27,12 @@ interface LanguageModule {
     /** Match a moved word even when the sentence boundary has shifted. */
     fun tileWord(tile: String): String = tile.trim { !it.isLetterOrDigit() }.lowercase(locale)
 
+    /**
+     * The words of a sentence for the checks of AI content (doc-12 I7.2): the tiles of the sentence
+     * puzzle without punctuation and in lowercase. Numbers stay; the core decides what counts.
+     */
+    fun words(sentence: String): List<String> = sentenceTiles(sentence).map(::tileWord).filter { it.isNotEmpty() }
+
     /** Learner-facing name of a form table cell (G18.1). */
     fun cellLabel(cell: String): String = cell
 
