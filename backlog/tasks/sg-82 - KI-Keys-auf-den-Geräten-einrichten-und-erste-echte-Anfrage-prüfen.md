@@ -4,12 +4,13 @@ title: KI-Keys auf den Geräten einrichten und erste echte Anfrage prüfen
 status: To Do
 assignee: []
 created_date: '2026-12-22T07:15:54Z'
-updated_date: '2026-12-22T07:16:07Z'
+updated_date: '2026-12-22T17:36:47Z'
 labels:
   - ki
 milestone: m-2
 dependencies:
   - SG-74
+  - SG-91
 priority: high
 ordinal: 71000
 ---
