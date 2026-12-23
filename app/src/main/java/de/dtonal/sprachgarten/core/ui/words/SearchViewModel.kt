@@ -4,9 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.dtonal.sprachgarten.R
+import de.dtonal.sprachgarten.core.ai.AiLimits
 import de.dtonal.sprachgarten.core.data.personal.SaveResult
 import de.dtonal.sprachgarten.core.data.personal.VocabularyIndex
 import de.dtonal.sprachgarten.core.data.personal.VocabularyRepository
+import de.dtonal.sprachgarten.core.data.personal.WordAssistPreferences
 import de.dtonal.sprachgarten.core.data.personal.WordSuggestionService
 import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.model.PersonalWord
@@ -41,17 +43,49 @@ internal class SearchViewModel
         private val vocabulary: VocabularyRepository,
         private val index: VocabularyIndex,
         suggestions: WordSuggestionService,
+        private val preferences: WordAssistPreferences,
+        limits: AiLimits,
     ) : ViewModel() {
         private val mutable = MutableStateFlow(SearchState())
         val state = mutable.asStateFlow()
 
         /** The input form and its optional AI aid (SG-86). */
-        val assist = WordAssist(viewModelScope, suggestions)
+        val dailyLimit = limits.dailyRequestLimit
+        val assist: WordAssist =
+            WordAssist(viewModelScope, suggestions, { preferences.quick }, ::saveQuick)
+
+        fun setQuick(enabled: Boolean) {
+            preferences.quick = enabled
+            assist.setQuick(enabled)
+        }
+
+        private fun saveQuick(draft: WordDraft) =
+            change {
+                val word = draft.toWord()
+                when (val result = vocabulary.create(word, draft.reserve, requireNewLemma = true)) {
+                    is SaveResult.Saved -> {
+                        assist.saved(result.id, draft)
+                        mutable.value = mutable.value.copy(query = word.lemma)
+                        load()
+                    }
+
+                    is SaveResult.Existing -> {
+                        assist.existingLemma()
+                    }
+
+                    SaveResult.NeedsHint -> {
+                        mutable.value = mutable.value.copy(message = R.string.v_hint_needed)
+                    }
+                }
+            }
+
         private var bundled: List<SearchWord>? = null
         private var words = emptyList<SearchWord>()
         private var searchJob: Job? = null
 
-        fun refresh() = change { load() }
+        fun refresh() {
+            if (!mutable.value.editing) change { load() }
+        }
 
         private suspend fun load() {
             // The bundled asset cannot change during this activity's lifetime.
@@ -140,7 +174,9 @@ internal class SearchViewModel
             word: PersonalWord,
             reserve: Boolean,
         ) = change {
-            when (val result = vocabulary.create(word, reserve)) {
+            val id = assist.state.value.correctionId
+            val result = if (id == null) vocabulary.create(word, reserve) else vocabulary.correct(id, word)
+            when (result) {
                 SaveResult.NeedsHint -> {
                     mutable.value = mutable.value.copy(message = R.string.v_hint_needed)
                 }

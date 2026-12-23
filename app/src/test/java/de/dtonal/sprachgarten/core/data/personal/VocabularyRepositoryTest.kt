@@ -48,6 +48,19 @@ internal class VocabularyRepositoryTest {
             meanings = listOf("das Haus"),
         )
 
+    @Test
+    fun quickModeRejectsOtherSensesAndKeepsTheOriginalReservation() =
+        runBlocking {
+            val repo = VocabularyRepository(db, learner, FakeLexicon(listOf(entry)))
+            val other = word.copy(lemma = " CASA ", meanings = listOf("die Wohnung"))
+            assertEquals(SaveResult.Existing(entry.id), repo.create(other, requireNewLemma = true))
+            val id = (repo.create(other) as SaveResult.Saved).id
+            val privateOnly = VocabularyRepository(db, learner, FakeLexicon(emptyList()))
+            assertEquals(SaveResult.Existing(id), privateOnly.create(word, requireNewLemma = true))
+            assertEquals(listOf(id), repo.reservedIds())
+            assertEquals(mapOf(id to other.validated()), repo.personalWords())
+        }
+
     @After
     fun close() {
         db.close()
