@@ -1,9 +1,11 @@
 ---
 id: SG-92
 title: Fotos als Bild an die KI senden, verkleinert und ohne Metadaten
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-23T09:11:41Z'
+updated_date: '2026-12-23T09:49:05Z'
 labels:
   - ki
 milestone: m-2
@@ -41,3 +43,14 @@ Für die Foto-Lektion (doc-13, SG-53) muss die App ein Foto an die Claude-API sc
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. core.ai: AiImage (Bytes und Medientyp) als optionales Feld in AiRequest, neue Anfrageart PHOTO_LESSON.
+2. ClaudeSettings: eigene Zeitgrenze photoRequestTimeout (45 s, doc-13 P12); ClaudeAiClient wählt die Zeitgrenze je Anfrage (RequestOptions) und sendet das Bild als Base64-Bild-Block vor dem Text der Nachricht. Tests mit MockWebServer.
+3. FakeAiClient: feste, gültige Beispiel-Lektion nach doc-13 P2.3; Fehler-Keys gelten unverändert. Tests.
+4. core.data.photo: PhotoPreparer dekodiert per ImageDecoder (dreht nach EXIF-Ausrichtung, verkleinert auf photoMaxImageEdgePx, sRGB) und kodiert neu als JPEG (photoJpegQuality); danach entfernt ein reiner JPEG-Filter alle APPn-Segmente außer JFIF sowie Kommentare. Werte in PhotoImageSettings.
+5. Tests: JVM-Tests für Zielgröße und JPEG-Filter, Robolectric- oder Instrumented-Test, dass ein Foto mit EXIF, XMP und Ausrichtung gedreht, verkleinert und ohne Metadaten herauskommt.
+6. doc-3 E16 um die Bild-Anfrage in der Umsetzung ergänzen. Arbeitsanweisung und Schema bleiben bei SG-95.
+<!-- SECTION:PLAN:END -->
