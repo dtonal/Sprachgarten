@@ -41,8 +41,13 @@ class UnitExercisesTest {
         )
 
     @Test
-    fun `tiles preserve punctuation accents and repeated words`() {
-        assertEquals(listOf("¿cómo", "está", "Ana?"), SpanishLanguageModule.sentenceTiles("¿Cómo está Ana ?"))
+    fun `tiles hide sentence boundaries and preserve accents and repeated words`() {
+        assertEquals(
+            listOf("ana", "pregunta", "Vienes", "a", "casa"),
+            SpanishLanguageModule.sentenceTiles("Ana pregunta: «¿Vienes a casa?»"),
+        )
+        assertEquals(listOf("cómo", "está", "Ana"), SpanishLanguageModule.sentenceTiles("¿Cómo está Ana ?"))
+        assertEquals(listOf("qué", "bien"), SpanishLanguageModule.sentenceTiles("¡ Qué bien…!"))
         val example =
             sentence("Hoy no trabajo aquí.").copy(
                 wrongVariants = listOf("Hoy no no trabajo aquí."),
@@ -51,7 +56,7 @@ class UnitExercisesTest {
         repeat(50) {
             val puzzle = checkNotNull(example.puzzle(SpanishLanguageModule, true, Random(it)))
             assertEquals(2, puzzle.tiles.count { tile -> tile == "no" })
-            assertEquals(listOf("no", "trabajo", "aquí.", "hoy"), puzzle.orders.last())
+            assertEquals(listOf("no", "trabajo", "aquí", "hoy"), puzzle.orders.last())
         }
     }
 

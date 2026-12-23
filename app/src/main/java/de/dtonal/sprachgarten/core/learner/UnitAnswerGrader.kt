@@ -107,6 +107,7 @@ class UnitAnswerGrader
             val sentenceTiles = orders.first().groupingBy { it }.eachCount()
             val givenTiles = given.groupingBy { it }.eachCount()
             val usesDistractor = givenTiles.any { (tile, count) -> count > (sentenceTiles[tile] ?: 0) }
+            if (!usesDistractor && given.size < orders.first().size) return Grade.WRONG
             val category = if (usesDistractor) AnswerCategory.DISTRACTOR_TILE else AnswerCategory.WORD_ORDER
             return Grade(AnswerResult.WRONG, setOf(category))
         }
