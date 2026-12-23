@@ -1,10 +1,12 @@
 package de.dtonal.sprachgarten.core.ui.words
 
+import de.dtonal.sprachgarten.core.learner.LexiconWish
 import de.dtonal.sprachgarten.core.learner.WordKind
 import de.dtonal.sprachgarten.core.learner.WordSuggestionItem
 import de.dtonal.sprachgarten.core.model.ExampleSentence
 import de.dtonal.sprachgarten.core.model.FormCell
 import de.dtonal.sprachgarten.core.model.Gender
+import de.dtonal.sprachgarten.core.model.Marking
 import de.dtonal.sprachgarten.core.model.PartOfSpeech
 import de.dtonal.sprachgarten.core.model.PersonalWord
 
@@ -101,6 +103,31 @@ internal data class WordDraft(
     companion object {
         /** Index of "Wendung" after the parts of speech. */
         val PHRASE = PartOfSpeech.entries.size
+
+        /**
+         * The form prefilled from a lexicon wish (doc-13 P4.3): lemma, part of speech, gender with the
+         * usual article and meaning, for Person A to confirm. The example only when its target is
+         * marked, as every example of an own word needs (E20); text from a photo is not.
+         */
+        fun fromWish(wish: LexiconWish): WordDraft {
+            val noun = wish.partOfSpeech == PartOfSpeech.NOUN
+            val gender = wish.gender.takeIf { noun }
+            val example = wish.example?.takeIf { runCatching { Marking.find(it.text) }.getOrNull() != null }
+            return WordDraft(
+                lemma = wish.lemma,
+                kind = wish.partOfSpeech.ordinal,
+                gender = gender,
+                article =
+                    when (gender) {
+                        Gender.MASCULINE -> "el"
+                        Gender.FEMININE -> "la"
+                        else -> ""
+                    },
+                meaning = wish.meaning,
+                examples = example?.let { "${it.text} = ${it.translation}" }.orEmpty(),
+                more = example != null,
+            )
+        }
     }
 }
 

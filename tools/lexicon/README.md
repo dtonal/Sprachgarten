@@ -4,7 +4,7 @@ Werkzeuge für die Lexikon-Aufbereitung außerhalb der App (SG-10). Das Austausc
 
 | Pfad | Inhalt |
 |---|---|
-| `schema/`, `examples/` | Austauschformat (aktuell Version 2) mit handgeschriebenen Beispielen, Schemata für Katalog, Grammatik-Datei und Formtabellen (SG-10.2, SG-57) |
+| `schema/`, `examples/` | Austauschformat (aktuell Version 2) mit handgeschriebenen Beispielen, Schemata für Katalog, Grammatik-Datei und Formtabellen (SG-10.2, SG-57) sowie für den Export der Lexikon-Wünsche aus der App (SG-94, doc-13 P5.3) |
 | `grammar/` | Katalog der Grammatik-Einheiten je Sprache, `es.catalog.json` nach doc-11 G3 (SG-57) |
 | `upgrade_format.py` | hebt eine Lexikon-Datei einmalig von Version 1 auf Version 2 (SG-57) |
 | `fetch_sources.py` | lädt die Quelldateien in die private Ablage |

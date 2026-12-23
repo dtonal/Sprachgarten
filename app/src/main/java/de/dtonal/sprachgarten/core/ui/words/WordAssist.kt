@@ -64,10 +64,12 @@ internal class WordAssist(
     private var job: Job? = null
 
     /** Opens an empty form with [lemma] typed in, e.g. the search query. */
-    fun start(lemma: String) {
+    fun start(lemma: String) = start(WordDraft(lemma = lemma.trim()))
+
+    /** Opens the form filled with [draft], e.g. from a lexicon wish (doc-13 P4.3). */
+    fun start(draft: WordDraft) {
         stop()
-        mutable.value =
-            AssistState(draft = WordDraft(lemma = lemma.trim()), quick = quickEnabled(), provider = source.provider)
+        mutable.value = AssistState(draft = draft, quick = quickEnabled(), provider = source.provider)
     }
 
     fun update(draft: WordDraft) {
