@@ -115,3 +115,5 @@ Danach, Reihenfolge noch offen:
 - Die Architektur bleibt mehrsprachig (Abschnitt 7). SG-33 (Schwedisch) bleibt im Backlog, mit niedriger Priorität.
 
 **Ergänzung am 17.12.2026 (Entscheidung des Entwicklers in SG-48):** Vor den KI-Inhalten kommt als erster Teil von m-2 die Grammatik als eigene Wissenseinheiten. KI-Inhalte aus dem eigenen Wortschatz brauchen auch das Wissen, welche Grammatik der Lernende schon kann; sonst verlangen sie Formen, die nie eingeführt wurden (Rückmeldung aus SG-28). Die KI-Inhalte bleiben das Key-Feature des Ausbaus. Katalog und Progression: doc-11.
+
+**Ergänzung am 23.12.2026 (SG-53):** Übungen aus Fotos stehen in doc-13. Person A fotografiert eine spanische Alltagssituation, die App stellt per KI eine kurze Lektion außerhalb der Sitzung zusammen. Gefundene neue Wörter kommen über die Vormerkungen ins Training, fehlende werden für die nächste Lexikon-Erweiterung gesammelt.
