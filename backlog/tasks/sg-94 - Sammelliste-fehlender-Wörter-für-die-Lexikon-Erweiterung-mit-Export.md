@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-23T09:12:12Z'
-updated_date: '2026-12-23T12:22:40Z'
+updated_date: '2026-12-23T12:23:46Z'
 labels:
   - ki
   - lexikon
@@ -115,6 +115,38 @@ Nach dem Review (Hinweise K13) umgesetzt:
 - SearchViewModel: wishId bei den übrigen Feldern deklariert, when über SaveResult statt Cast.
 - Nicht geändert: Löschen alter Exportdateien (geringes Risiko, ein Export ersetzt den vorigen bewusst) und fehlende Transaktion in wishes() (mit SG-95 prüfen, wenn add parallel laufen kann).
 - Erneut geprüft: assembleDebug, testDebugUnitTest, spotlessCheck, lint grün; Liste im Emulator unverändert (captures/sg-94/09-nach-review.png).
+
+### Review SG-94 (Projektmanager, 2026-12-23)
+
+Geprüft: sg-94-lexikon-wuensche, Stand 726fda2
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | Hinweis |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | Hinweis |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K2/K7: Unverändert seit dem Review zu 501120f: Das vorbefüllte Formular übernimmt das Beispiel der Lektion nur, wenn die Zielstelle mit [[…]] markiert ist (WordDraft.fromWish). Die Abweichung von AC #3 und doc-13 P4.3 ist in doc-13 P5.5 mit E20 begründet; der Entwickler entscheidet, ob SG-95 markierte Sätze liefern soll.
+- K4: Eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` -> BUILD SUCCESSFUL (Tasks bis auf lint aus dem Cache, Stand 726fda2). `python -m unittest discover -s tools/lexicon` scheitert beim Reviewer weiter an fehlendem jsonschema im System-Python (ModuleNotFoundError, unabhängig vom Diff); die Notizen melden die Tests in einer venv grün. CI vor dem Merge abwarten, insbesondere tools/lexicon/tests/test_wishes_schema.py. Hook-Tests entfallen (kein Diff unter .claude/hooks oder .codex/hooks).
+- K12: Noch kein PR (gh pr list --head sg-94-lexikon-wuensche ohne Ausgabe). Der Diff berührt die Sperrliste (PersonalDatabase.kt, app/schemas/…PersonalDatabase/2.json, AndroidManifest.xml, CLAUDE.md): kein Label low-risk, Merge durch den Entwickler, wie in den Notizen vermerkt.
+- K13: Die Nacharbeit aus 726fda2 ist korrekt: LexiconWishesScreen.kt:88 zeigt bei fehlgeschlagenem ersten Laden Erklärung und Fehlermeldung, der Leertext erscheint nur mit geladener Liste (Zeile 109); SearchViewModel.kt:205-211 nutzt ein erschöpfendes when statt Cast, der Zweig NeedsHint ist dort unerreichbar und liefert harmlos null. Lesbarkeit: Der Ausdruck `state.wishes ?: emptyList<LexiconWish>().takeIf { state.message != null } ?: return@Scaffold` ist schwer zu lesen; ein if mit frühem Rücksprung wäre klarer. Beim erneuten Laden nach einem Fehler setzt change() message auf null, der Bildschirm ist dann bis zum Ergebnis kurz leer (kein Fehler).
+- K13: Offen und in den Notizen begründet: WishExportFiles.write löscht vor jedem Export alle Dateien in cache/exports (kurz hintereinander geteilte Datei kann verschwinden, geringes Risiko); LexiconWishRepository.wishes liest und löscht ohne Transaktion, mit SG-95 prüfen, wenn add parallel laufen kann.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
