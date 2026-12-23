@@ -3,6 +3,7 @@ package de.dtonal.sprachgarten.core.ui.licenses
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.dtonal.sprachgarten.core.data.app.AppRelease
 import de.dtonal.sprachgarten.core.data.app.AppVersion
 import de.dtonal.sprachgarten.core.data.app.AppVersionRepository
 import de.dtonal.sprachgarten.core.data.lexicon.LexiconRepository
@@ -32,6 +33,7 @@ data class LexiconSourceGroup(
  * @property expandedLibraryId library whose license text is shown, null for none
  */
 data class LicensesUiState(
+    val releases: List<AppRelease> = emptyList(),
     val loading: Boolean = true,
     val appVersion: AppVersion? = null,
     val lexiconVersion: Int? = null,
@@ -59,6 +61,7 @@ class LicensesViewModel
         init {
             viewModelScope.launch {
                 val appVersion = appVersions.appVersion()
+                val releases = appVersions.releases()
                 val lexiconVersion = lexicon.version()
                 val sources =
                     lexicon
@@ -68,6 +71,7 @@ class LicensesViewModel
                 val libraries = libraryLicenses.libraries()
                 mutableState.update {
                     it.copy(
+                        releases = releases,
                         loading = false,
                         appVersion = appVersion,
                         lexiconVersion = lexiconVersion,

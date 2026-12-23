@@ -86,6 +86,12 @@
     <string name="ai_error_service">Fehler beim Dienst.</string>
     <string name="ai_error_invalid_response">die Antwort war unbrauchbar.</string>
     <string name="licenses_title">Über die App</string>
+    <string name="releases_open">Was ist neu?</string>
+    <string name="releases_close">Übersicht schließen</string>
+    <string name="release_title">Version %1$s · %2$s</string>
+    <string name="release_change">• %1$s</string>
+    <string name="release_hide">Zuklappen</string>
+    <string name="release_show">Aufklappen</string>
     <string name="licenses_version_heading">Version</string>
     <string name="licenses_version_intro">Daran ist zu erkennen, welcher Stand der App und des Wortschatzes installiert ist.</string>
     <string name="licenses_app_version">App: Version %1$s (Build %2$d)</string>

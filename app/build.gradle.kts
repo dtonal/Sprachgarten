@@ -89,8 +89,28 @@ android {
     }
 }
 
+abstract class GenerateReleaseAssets : DefaultTask() {
+    @get:InputFile
+    abstract val changelog: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val output: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        changelog.get().asFile.copyTo(output.file("CHANGELOG.md").get().asFile, overwrite = true)
+    }
+}
+
 androidComponents {
     onVariants { variant ->
+        val releases =
+            tasks.register<GenerateReleaseAssets>(
+                "generate" + variant.name.replaceFirstChar { it.uppercase() } + "ReleaseAssets",
+            ) {
+                changelog.set(rootProject.layout.projectDirectory.file("CHANGELOG.md"))
+            }
+        variant.sources.assets?.addGeneratedSourceDirectory(releases, GenerateReleaseAssets::output)
         variant.sources.assets?.addStaticSourceDirectory(lexiconAssets.path)
     }
 }
