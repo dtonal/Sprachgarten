@@ -5,6 +5,7 @@ import de.dtonal.sprachgarten.core.model.AnswerResult
 import de.dtonal.sprachgarten.core.model.ExampleSentence
 import de.dtonal.sprachgarten.core.model.FormCell
 import de.dtonal.sprachgarten.core.model.LexiconEntry
+import de.dtonal.sprachgarten.core.model.comparisonKey
 import de.dtonal.sprachgarten.lang.api.LanguageModule
 import javax.inject.Inject
 
@@ -88,7 +89,9 @@ class AnswerGrader
             if (word in accepted && articleCategory == null) return Grade.CORRECT
             // R6.2 step 2 (stage 3 only)
             val matchedIds = matchedOtherEntries(listOf(given, word), accepted, entry, lexicon)
-            if (matchedIds.any { it in entry.synonyms }) return Grade.OTHER_MATCHING_WORD
+            if (matchedIds.any { it in entry.synonyms || fitsTask(entry, lexicon.entry(it)) }) {
+                return Grade.OTHER_MATCHING_WORD
+            }
             // R6.2 step 3
             if (matchedIds.isNotEmpty()) return Grade.WRONG
             // R6.2 steps 4 and 5
@@ -149,6 +152,24 @@ class AnswerGrader
             }
             val formCategories = tolerance.closest(given, accepted, language)
             return if (formCategories == null) Grade.WRONG else Grade(AnswerResult.NEAR_MISS, formCategories)
+        }
+
+        /**
+         * Whether [other] fits the stage-3 task of [entry] without being its synonym (doc-4 R7.3):
+         * it has the asked main meaning among its meanings, and the hints do not tell the two apart.
+         * Hints tell them apart only if both entries have one and they differ, e.g. *tener* "Besitz"
+         * and *haber* "Hilfsverb"; such a hint stays binding.
+         */
+        private fun fitsTask(
+            entry: LexiconEntry,
+            other: LexiconEntry?,
+        ): Boolean {
+            if (other == null) return false
+            val asked = entry.mainMeaning.comparisonKey()
+            if (other.meanings.none { it.comparisonKey() == asked }) return false
+            val hint = entry.hint?.comparisonKey()
+            val otherHint = other.hint?.comparisonKey()
+            return hint == null || otherHint == null || hint == otherHint
         }
 
         /** Article deviation of a noun answer, null if the article is fine or not checked (R7.2). */

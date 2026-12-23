@@ -6,6 +6,8 @@ Jeder Task, der auf dem Gerät etwas spürbar ändert, trägt das unter „Noch 
 
 ## Noch nicht ausgeliefert
 
+- Beim Abrufen eines Worts zählt ein anderes Wort mit derselben deutschen Bedeutung nicht mehr als falsch, wenn der Hinweis unter der Aufgabe die beiden Wörter nicht unterscheidet. Tippst du z. B. bei „haben“ ohne passenden Hinweis „haber“ statt „tener“, heißt es „Auch richtig“, der Lernstand bleibt gleich, und die App erklärt das gesuchte Wort mit Bedeutung und Hinweis. Steht ein unterscheidender Hinweis da, etwa „Besitz“ oder „Hilfsverb“, gilt er weiter (SG-23.1).
+
 ## 1.3 (Build 4) – 22.12.2026
 
 - Beim Ergänzen eines eigenen Worts kannst du dir Vorschläge von der KI holen: Wortart, Artikel, weitere Bedeutungen, Formen und Beispielsätze. Vorher zeigt die App, was an Anthropic geht (nur die Grundform und, wenn du willst, Wortart und Bedeutung), und sendet erst nach deiner Bestätigung. Die App prüft die Vorschläge, du übernimmst sie einzeln, gespeichert wird erst mit „Wort speichern“. Ohne Key, ohne Netz oder beim Abbrechen bleibt das Formular, wie es ist. Jede Anfrage zählt zu den KI-Anfragen des Tages (SG-86).
