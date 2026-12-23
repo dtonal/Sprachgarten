@@ -147,7 +147,14 @@ private fun StatusCard(
             Text(stringResource(title), style = MaterialTheme.typography.titleLarge)
             Text(stringResource(description), style = MaterialTheme.typography.bodyMedium)
             Text(
-                text = stringResource(R.string.ai_requests_today, status.usedToday, status.dailyLimit),
+                text =
+                    stringResource(
+                        R.string.ai_requests_today,
+                        status.usedToday,
+                        status.dailyLimit,
+                        status.wordsUsedToday,
+                        status.wordLimit,
+                    ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -299,7 +306,14 @@ private fun AiSettingsScreenPreview() {
         AiSettingsScreen(
             state =
                 AiSettingsUiState(
-                    status = AiStatus(keyState = ApiKeyState.SET, usedToday = 3, dailyLimit = 20),
+                    status =
+                        AiStatus(
+                            keyState = ApiKeyState.SET,
+                            usedToday = 3,
+                            dailyLimit = 20,
+                            wordsUsedToday = 0,
+                            wordLimit = 100,
+                        ),
                     test = ConnectionTest.Succeeded,
                 ),
             actions = AiSettingsActions(onSaveKey = {}, onRemoveKey = {}, onTestConnection = {}, onBack = {}),

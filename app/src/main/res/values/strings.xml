@@ -75,10 +75,10 @@
     <string name="ai_key_state_missing_description">Ohne Key gibt es keine KI-Inhalte. Alles andere funktioniert wie gewohnt.</string>
     <string name="ai_key_state_rejected">API-Key abgelehnt</string>
     <string name="ai_key_state_rejected_description">Der Dienst hat den Key nicht angenommen. Bis ein neuer Key eingegeben ist, gibt es keine KI-Inhalte.</string>
-    <string name="ai_requests_today">Heute %1$d von %2$d KI-Anfragen genutzt</string>
-    <string name="ai_limit_reached">Das Tageslimit ist erreicht. Morgen geht es weiter.</string>
+    <string name="ai_requests_today">Heute genutzt\nLerninhalte und Tests: %1$d von %2$d\nEigene Wortvorschläge: %3$d von %4$d</string>
+    <string name="ai_limit_reached">Das Tageslimit für Lerninhalte und Tests ist erreicht. Morgen geht es weiter.</string>
     <string name="ai_test_connection">Verbindung testen</string>
-    <string name="ai_test_description">Der Test schickt eine kurze Anfrage und zählt zum Tageslimit.</string>
+    <string name="ai_test_description">Der Test schickt eine kurze Anfrage und zählt zum Tageslimit für Lerninhalte.</string>
     <string name="ai_test_succeeded">Die Verbindung klappt.</string>
     <string name="ai_test_failed">Test fehlgeschlagen: %1$s</string>
     <string name="ai_key_enter_heading">Key eingeben</string>
@@ -93,7 +93,7 @@
     <string name="ai_settings_privacy">Der Key liegt nur verschlüsselt auf diesem Gerät. Die App zeigt ihn nie wieder an und sichert ihn nicht mit. Nach einer Neuinstallation wird er neu eingegeben.</string>
     <string name="ai_error_no_key">kein Key gesetzt.</string>
     <string name="ai_error_key_rejected">der Key wurde abgelehnt.</string>
-    <string name="ai_error_daily_limit">das Tageslimit ist erreicht.</string>
+    <string name="ai_error_daily_limit">das Tageslimit für Lerninhalte und Tests ist erreicht.</string>
     <string name="ai_error_no_network">keine Verbindung zum Dienst.</string>
     <string name="ai_error_timeout">keine Antwort in der Zeit.</string>
     <string name="ai_error_rate_limited">zu viele Anfragen, bitte später nochmal.</string>
@@ -237,7 +237,7 @@
     <string name="v_quick">KI-Schnellmodus</string>
     <string name="v_enable">Aktivieren</string>
     <string name="v_submit">Grundform senden und speichern</string>
-    <string name="v_quick_info">Beim Abschicken erhält %1$s nur die spanische Grundform. Sende keine privaten Angaben. Jede Anfrage kann Kosten verursachen und zählt zum gemeinsamen Limit von %2$d KI-Anfragen je Lerntag. Die App speichert eindeutige, geprüfte Vorschläge automatisch und merkt sie wie unten ausgewählt zum Training vor. Die KI kann sich irren. Du kannst den Schnellmodus hier jederzeit ausschalten.</string>
+    <string name="v_quick_info">Beim Abschicken erhält %1$s nur die spanische Grundform. Sende keine privaten Angaben. Jede Anfrage kann Kosten verursachen und zählt zum Limit von %2$d Anfragen für eigene Wortvorschläge je Lerntag. Die App speichert eindeutige, geprüfte Vorschläge automatisch und merkt sie wie unten ausgewählt zum Training vor. Die KI kann sich irren. Du kannst den Schnellmodus hier jederzeit ausschalten.</string>
     <string name="v_quick_manual">Kein eindeutiger vollständiger Vorschlag. Ergänze das Wort von Hand.</string>
     <string name="v_quick_existing">Diese Grundform gibt es schon. Prüfe die Treffer oder ergänze eine andere Bedeutung von Hand.</string>
     <string name="v_quick_saved">Gespeichert. Du kannst die Details jetzt korrigieren. Grundform, Wortart und Hauptbedeutung bleiben fest.</string>
@@ -247,7 +247,7 @@
     <string name="v_ai_lemma_needed">Gib zuerst die spanische Grundform ein.</string>
     <string name="v_ai_no_key">Für Vorschläge fehlt ein Key unter „KI-Funktionen“. Du kannst das Wort von Hand ergänzen.</string>
     <string name="v_ai_key_rejected">Der Key wurde abgelehnt. Prüfe ihn unter „KI-Funktionen“. Du kannst das Wort von Hand ergänzen.</string>
-    <string name="v_ai_limit">Das Tageslimit für KI-Anfragen ist erreicht. Deine Eingaben bleiben erhalten.</string>
+    <string name="v_ai_limit">Das Tageslimit für eigene Wortvorschläge ist erreicht. Deine Eingaben bleiben erhalten.</string>
     <string name="v_ai_offline">Keine Verbindung. Deine Eingaben bleiben erhalten.</string>
     <string name="v_ai_failed">Die KI hat nicht geantwortet. Deine Eingaben bleiben erhalten.</string>
     <string name="v_ai_nothing">Die KI hat keinen brauchbaren Vorschlag geliefert. Deine Eingaben bleiben erhalten.</string>
@@ -267,7 +267,7 @@
     <string name="v_ai_field_lemma">Grundform: %1$s</string>
     <string name="v_ai_field_kind">Wortart: %1$s</string>
     <string name="v_ai_field_meaning">Bedeutung: %1$s</string>
-    <string name="v_ai_preview_hint">Hinweise, weitere Angaben, andere Wörter und dein Lernstand bleiben auf dem Gerät. Die Anfrage kann Kosten verursachen und zählt zum Tageslimit. Sende keine privaten Angaben.</string>
+    <string name="v_ai_preview_hint">Hinweise, weitere Angaben, andere Wörter und dein Lernstand bleiben auf dem Gerät. Die Anfrage kann Kosten verursachen und zählt zum Tageslimit für eigene Wortvorschläge. Sende keine privaten Angaben.</string>
     <string name="v_ai_send">Senden</string>
     <string name="v_ai_dont_send">Nicht senden</string>
     <string name="v_ai_item_kind">Wortart: %1$s</string>
@@ -285,7 +285,7 @@
     <string name="reading_block_no_key">Für neue Geschichten braucht das Gerät einen API-Key (KI-Funktionen).</string>
     <string name="reading_block_key_rejected">Der API-Key wurde abgelehnt. Neue Geschichten gibt es erst mit einem neuen Key.</string>
     <string name="reading_block_no_network">Ohne Internetverbindung gibt es keine neuen Geschichten. Die gelesenen bleiben lesbar.</string>
-    <string name="reading_block_daily_limit">Das Tageslimit der KI-Anfragen ist erreicht. Morgen geht es weiter.</string>
+    <string name="reading_block_daily_limit">Das Tageslimit für Lerninhalte ist erreicht. Morgen geht es weiter.</string>
     <string name="reading_waiting">Die Geschichte wird geschrieben …</string>
     <string name="reading_cancel">Abbrechen</string>
     <string name="reading_no_fitting_story">Gerade keine passende Geschichte.</string>

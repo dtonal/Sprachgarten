@@ -21,7 +21,11 @@ class PreferencesAiQuotaStore
 
         override fun load(): AiQuotaRecord? {
             val day = preferences.getString(KEY_DAY, null)?.let(LocalDate::parse) ?: return null
-            return AiQuotaRecord(day = day, count = preferences.getInt(KEY_COUNT, 0))
+            return AiQuotaRecord(
+                day = day,
+                count = preferences.getInt(KEY_COUNT, 0),
+                wordCount = preferences.getInt(KEY_WORD_COUNT, 0),
+            )
         }
 
         override fun save(record: AiQuotaRecord) {
@@ -29,12 +33,14 @@ class PreferencesAiQuotaStore
             preferences.edit(commit = true) {
                 putString(KEY_DAY, record.day.toString())
                 putInt(KEY_COUNT, record.count)
+                putInt(KEY_WORD_COUNT, record.wordCount)
             }
         }
 
         companion object {
             const val FILE_NAME = "ai_quota"
             private const val KEY_DAY = "day"
+            private const val KEY_WORD_COUNT = "word_count"
             private const val KEY_COUNT = "count"
         }
     }

@@ -8,6 +8,7 @@ import java.time.LocalDate
 data class AiQuotaRecord(
     val day: LocalDate,
     val count: Int,
+    val wordCount: Int = 0,
 )
 
 /** Keeps the count of the daily limit on the device. Not backed up, like the key. */
@@ -17,30 +18,36 @@ interface AiQuotaStore {
     fun save(record: AiQuotaRecord)
 }
 
-/**
- * Daily limit for AI requests per device (doc-3 E16, Kostenbremse 2): at most
- * [AiLimits.dailyRequestLimit] requests per learning day, so an error in a loop cannot use up the
- * monthly limit of the workspace. Every request counts, also a failed one (doc-12 I9). The count
- * starts again with each learning day (doc-8, Begriffe).
- */
+/** Independent daily limits for word suggestions and learning content (doc-3 E16). */
 class AiRequestQuota(
     private val store: AiQuotaStore,
     private val clock: Clock,
     private val dayStartHour: Int,
     private val limits: AiLimits,
 ) {
-    val dailyLimit: Int get() = limits.dailyRequestLimit
-
-    /** Requests counted on the current learning day. */
     @Synchronized
-    fun usedToday(): Int = store.load()?.takeIf { it.day == today() }?.count ?: 0
+    fun usage(): AiQuotaRecord {
+        val day = today()
+        return store.load()?.takeIf { it.day == day } ?: AiQuotaRecord(day, 0)
+    }
 
-    /** Counts one request if the limit allows it; false if the limit is reached. */
+    fun status(keyState: ApiKeyState): AiStatus {
+        val usage = usage()
+        return AiStatus(keyState, usage.count, limits.dailyRequestLimit, usage.wordCount, limits.wordRequestLimit)
+    }
+
     @Synchronized
-    fun tryAcquire(): Boolean {
-        val used = usedToday()
-        if (used >= dailyLimit) return false
-        store.save(AiQuotaRecord(day = today(), count = used + 1))
+    fun tryAcquire(kind: AiRequestKind): Boolean {
+        val usage = usage()
+        val next =
+            if (kind == AiRequestKind.WORD_SUGGESTION) {
+                if (usage.wordCount >= limits.wordRequestLimit) return false
+                usage.copy(wordCount = usage.wordCount + 1)
+            } else {
+                if (usage.count >= limits.dailyRequestLimit) return false
+                usage.copy(count = usage.count + 1)
+            }
+        store.save(next)
         return true
     }
 
