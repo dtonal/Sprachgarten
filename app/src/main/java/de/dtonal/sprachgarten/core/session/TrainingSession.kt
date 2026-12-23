@@ -132,6 +132,23 @@ class TrainingSession(
         current = null
     }
 
+    /**
+     * The learner paused or blocked word [entryId] (S2.3): it gets no further exercise in this
+     * session. If it is the current exercise, that one is dropped unanswered; pending repetitions and
+     * pull-forward of the word are dropped as well. A new word dropped on its first contact has not
+     * taken a place yet, so the next unknown entry takes it, as after "kenne ich schon" (S4.4).
+     */
+    fun hold(entryId: String) {
+        val key = false to entryId
+        val exercise = current?.takeIf { it.key == key }
+        if (exercise != null) current = null
+        answered += key
+        queue.removeAll { it.key == key }
+        if (exercise?.newWordContact == 1) {
+            reserve.removeFirstOrNull()?.let { queue.add(0, Exercise(it, ExerciseOccasion.NEW_WORD, 1)) }
+        }
+    }
+
     /** Applies the [result] of the current exercise to the rest of the session (S4.4, S5). */
     fun onAnswer(result: AnswerResult) {
         val exercise = checkNotNull(current) { "No exercise to answer." }

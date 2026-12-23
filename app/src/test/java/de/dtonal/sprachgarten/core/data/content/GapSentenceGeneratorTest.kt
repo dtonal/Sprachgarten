@@ -30,15 +30,18 @@ import de.dtonal.sprachgarten.core.learner.LadderRules
 import de.dtonal.sprachgarten.core.learner.gapAnswer
 import de.dtonal.sprachgarten.core.learner.gapItem
 import de.dtonal.sprachgarten.core.learner.gapSentence
+import de.dtonal.sprachgarten.core.model.EntryHold
 import de.dtonal.sprachgarten.core.model.EntryProgress
 import de.dtonal.sprachgarten.core.model.ExampleSentence
 import de.dtonal.sprachgarten.core.model.FormCell
+import de.dtonal.sprachgarten.core.model.HoldKind
 import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.model.PartOfSpeech
 import de.dtonal.sprachgarten.core.model.PersonalWord
 import de.dtonal.sprachgarten.core.model.UnitCard
 import de.dtonal.sprachgarten.core.model.UnitProgress
 import de.dtonal.sprachgarten.core.model.UnitSentence
+import de.dtonal.sprachgarten.core.session.FakeHolds
 import de.dtonal.sprachgarten.core.session.FakeLexicon
 import de.dtonal.sprachgarten.core.session.FakeProgress
 import de.dtonal.sprachgarten.core.session.FakeUnitProgress
@@ -98,6 +101,7 @@ class GapSentenceGeneratorTest {
     private val log = InMemoryRequestLog()
     private val keyStore = InMemoryApiKeyStore("sk-test")
     private val quotaStore = InMemoryQuotaStore()
+    private val holds = FakeHolds()
 
     private var answer: String = gapAnswer(gapItem(casa, gapSentence("Mi [[casa]] es pequeña.")))
     private val client = FakeAiClient(content = { answer })
@@ -136,6 +140,7 @@ class GapSentenceGeneratorTest {
             languages = LanguageModules(setOf(SpanishLanguageModule)),
             sessionRules = SessionRules.DEFAULT,
             clock = clock,
+            holds = holds,
         )
 
     private suspend fun generate(occasion: AiRequestOccasion = AiRequestOccasion.SESSION_END) =
@@ -401,6 +406,16 @@ class GapSentenceGeneratorTest {
     fun `nothing is sent when no target needs sentences`() =
         runTest {
             progress.stored[casaEntry.id] = progress.stored.getValue(casaEntry.id).copy(stage = 2)
+
+            assertEquals(GapGenerationResult.NOTHING_TO_DO, generate())
+
+            assertEquals(emptyList<Any>(), client.requests)
+        }
+
+    @Test
+    fun `a paused or blocked word gets no sentences, the training does not show it`() =
+        runTest {
+            holds.hold(EntryHold(casaEntry.id, HoldKind.PAUSED, now, now.plus(Duration.ofDays(7))))
 
             assertEquals(GapGenerationResult.NOTHING_TO_DO, generate())
 

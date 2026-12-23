@@ -2,9 +2,12 @@ package de.dtonal.sprachgarten.core.ui.words
 
 import de.dtonal.sprachgarten.core.model.EntryProgress
 import de.dtonal.sprachgarten.core.model.LearningStatus
+import de.dtonal.sprachgarten.core.session.FakeHolds
 import de.dtonal.sprachgarten.core.session.FakeLexicon
 import de.dtonal.sprachgarten.core.session.FakeProgress
 import de.dtonal.sprachgarten.core.session.NOW
+import de.dtonal.sprachgarten.core.session.SessionRules
+import de.dtonal.sprachgarten.core.session.WordHolds
 import de.dtonal.sprachgarten.core.session.WordOverview
 import de.dtonal.sprachgarten.core.session.esId
 import de.dtonal.sprachgarten.core.session.lexiconEntry
@@ -22,6 +25,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
+import java.time.Clock
+import java.time.ZoneId
 
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class WordsViewModelTest {
@@ -70,7 +75,13 @@ internal class WordsViewModelTest {
             val state = viewModel.state.value
             assertEquals(listOf(esId(1), esId(2), esId(3)), state.shownWords.map { it.entryId })
             assertEquals(
-                mapOf(WordFilter.ALL to 3, WordFilter.IN_TRAINING to 2, WordFilter.MASTERED to 1),
+                mapOf(
+                    WordFilter.ALL to 3,
+                    WordFilter.IN_TRAINING to 2,
+                    WordFilter.MASTERED to 1,
+                    WordFilter.PAUSED to 0,
+                    WordFilter.BLOCKED to 0,
+                ),
                 state.counts,
             )
         }
@@ -149,10 +160,53 @@ internal class WordsViewModelTest {
             assertEquals(emptyList<Any>(), progress.log)
         }
 
-    private fun viewModel() =
+    @Test
+    fun `held words count only as paused or blocked and can be brought back`() =
+        runTest {
+            store(esId(1), LearningStatus.IN_TRAINING)
+            store(esId(2), LearningStatus.MASTERED)
+            store(esId(3), LearningStatus.IN_TRAINING)
+            val wordHolds = WordHolds(holds, SessionRules.DEFAULT, clock)
+            wordHolds.pause(esId(1), days = 7)
+            wordHolds.block(esId(4))
+            val viewModel = viewModel(wordHolds)
+            viewModel.refresh()
+
+            assertEquals(
+                listOf(4, 1, 1, 1, 1),
+                WordFilter.entries.map {
+                    viewModel.state.value.counts
+                        .getValue(it)
+                },
+            )
+            viewModel.selectFilter(WordFilter.BLOCKED)
+            assertEquals(
+                listOf(esId(4)),
+                viewModel.state.value.shownWords
+                    .map { it.entryId },
+            )
+
+            viewModel.release(esId(4))
+            viewModel.release(esId(1))
+
+            assertEquals(emptyList<Any>(), viewModel.state.value.shownWords)
+            assertEquals(
+                2,
+                viewModel.state.value.counts
+                    .getValue(WordFilter.IN_TRAINING),
+            )
+            // Bringing a word back changes no learning progress (doc-4 R5.1).
+            assertEquals(emptyList<Any>(), progress.log)
+        }
+
+    private val holds = FakeHolds()
+    private val clock = Clock.fixed(NOW, ZoneId.of("Europe/Berlin"))
+
+    private fun viewModel(wordHolds: WordHolds? = null) =
         WordsViewModel(
-            overview = WordOverview(progress, lexicon),
+            overview = WordOverview(progress, lexicon, holds = holds, clock = clock),
             languageModules = LanguageModules(setOf(SpanishLanguageModule)),
+            holds = wordHolds,
         )
 
     private fun store(

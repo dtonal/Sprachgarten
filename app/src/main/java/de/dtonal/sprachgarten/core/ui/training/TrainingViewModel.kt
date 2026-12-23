@@ -55,6 +55,7 @@ import de.dtonal.sprachgarten.core.session.SummaryWord
 import de.dtonal.sprachgarten.core.session.TrainingSession
 import de.dtonal.sprachgarten.core.session.UnitExercise
 import de.dtonal.sprachgarten.core.session.UnitExercises
+import de.dtonal.sprachgarten.core.session.WordHolds
 import de.dtonal.sprachgarten.core.ui.LearningLanguage
 import de.dtonal.sprachgarten.lang.api.LanguageModule
 import de.dtonal.sprachgarten.lang.api.LanguageModules
@@ -182,6 +183,7 @@ class TrainingViewModel
         languageModules: LanguageModules,
         private val aiContent: AiContentTrigger,
         private val sentences: TrainingSentences? = null,
+        private val holds: WordHolds? = null,
     ) : ViewModel() {
         private val language: LanguageModule = languageModules[LearningLanguage.TAG]
 
@@ -554,6 +556,38 @@ class TrainingViewModel
             current.recording =
                 viewModelScope.launch {
                     record(current, task, input = "", grade = Grade.KNOWN_ALREADY)
+                    showNext(current, question.speech)
+                }
+        }
+
+        /** Pause lengths offered in the menu of a word exercise, in days (doc-8 S2.3). */
+        val pauseDurationsDays: List<Int> get() = holds?.pauseDurationsDays.orEmpty()
+
+        /** The learner pauses the word on screen for [days] (doc-4 R5.1); the next exercise follows. */
+        fun pauseWord(days: Int) = holdWord { pause(it, days) }
+
+        /** The learner blocks the word on screen (doc-4 R5.1); the next exercise follows. */
+        fun blockWord() = holdWord { block(it) }
+
+        /**
+         * Takes the word on screen out of the training, before or after its answer (doc-8 S2.3): an
+         * unanswered exercise is dropped without a rating, a given answer stays stored, and the word
+         * gets no further exercise in this session.
+         */
+        private fun holdWord(store: suspend WordHolds.(String) -> Unit) {
+            val current = run ?: return
+            val wordHolds = holds ?: return
+            val question = mutableState.value as? TrainingUiState.Question ?: return
+            if (current.busy) return
+            current.busy = true
+            val entryId = question.task.entry.id
+            current.recording =
+                viewModelScope.launch {
+                    wordHolds.store(entryId)
+                    // A reviewed AI sentence counts now, before its repetitions are dropped.
+                    current.accept()
+                    current.session.hold(entryId)
+                    speech.stop()
                     showNext(current, question.speech)
                 }
         }

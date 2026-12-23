@@ -225,4 +225,53 @@ class TrainingSessionTest {
         assertEquals(listOf(due(2)), training.pending)
         assertEquals(0, training.summary.summary().answers)
     }
+
+    @Test
+    fun `a word held before its answer is dropped with its later exercises`() {
+        val training = session(listOf(due(1), due(2), due(3)), pullForward = listOf(due(1), due(4)))
+        assertEquals(due(1), training.next(0))
+
+        training.hold(esId(1))
+
+        assertNull(training.current)
+        assertEquals(listOf(due(2), due(3), due(4)), run(training))
+        assertEquals(0, training.summary.summary().answers)
+    }
+
+    @Test
+    fun `a word held after a wrong answer gets no repetition`() {
+        val training = session(listOf(due(1)) + (2..6).map(::due))
+        training.next(0)
+        training.onAnswer(AnswerResult.WRONG)
+        assertTrue(training.pending.any { it.entryId == esId(1) })
+
+        training.hold(esId(1))
+
+        assertTrue(run(training).none { it.entryId == esId(1) })
+    }
+
+    @Test
+    fun `a new word held on its first contact leaves its place to the next unknown word`() {
+        val training = session(listOf(new(1), due(2)), reserve = listOf(esId(7), esId(8)))
+        training.next(0)
+
+        training.hold(esId(1))
+
+        assertEquals(new(7), training.pending.first())
+        assertTrue(run(training).none { it.entryId == esId(1) })
+    }
+
+    @Test
+    fun `a new word held on a later contact takes no place from the reserve`() {
+        val training = session(listOf(new(1)) + (2..5).map(::due), reserve = listOf(esId(7)))
+        training.next(0)
+        training.onAnswer(AnswerResult.CORRECT)
+        while (training.next(0) != Exercise(esId(1), ExerciseOccasion.NEW_WORD, 2)) {
+            training.onAnswer(AnswerResult.CORRECT)
+        }
+
+        training.hold(esId(1))
+
+        assertTrue(run(training).none { it.entryId == esId(1) || it.entryId == esId(7) })
+    }
 }

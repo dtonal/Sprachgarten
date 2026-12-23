@@ -9,7 +9,7 @@ tags:
 ---
 # Sprachgarten – Regeln für Sitzungsplanung und Dosierung
 
-*Ergebnis von SG-18 · Grundlage: doc-1 (9), doc-2 (#8–#10), doc-3 (E10–E12), doc-4 · Status: entschieden als Startstand (03.12.2026), wird nach den ersten Wochen Nutzung nachjustiert; ergänzt um die Grammatik-Einheiten aus doc-11 (SG-48, 18.12.2026); KI-Inhalte aus doc-12 ändern die Regeln nicht (SG-41, 21.12.2026)*
+*Ergebnis von SG-18 · Grundlage: doc-1 (9), doc-2 (#8–#10), doc-3 (E10–E12), doc-4 · Status: entschieden als Startstand (03.12.2026), wird nach den ersten Wochen Nutzung nachjustiert; ergänzt um die Grammatik-Einheiten aus doc-11 (SG-48, 18.12.2026); KI-Inhalte aus doc-12 ändern die Regeln nicht (SG-41, 21.12.2026); ergänzt um pausierte und gesperrte Wörter (SG-75, 23.12.2026)*
 
 Dieses Dokument legt fest, wie aus einem Zeitbudget eine Sitzung wird: welche Einträge in welcher Reihenfolge drankommen, wie viele neue Wörter dazukommen und was bei Fehlern, Überlast und Abbruch passiert. Umgesetzt wird es in SG-25 (`core.session`). Was nach einer einzelnen Antwort mit einem Eintrag passiert (Leiterstufe, FSRS-Bewertung, Status), regelt doc-4. Jede Antwort in einer Sitzung, auch eine Wiederholung in derselben Sitzung, wird nach doc-4 R2 und R3 verarbeitet.
 
@@ -52,12 +52,23 @@ Grundprinzip aus doc-1: Der Lernende wählt nur die Dauer, die App entscheidet, 
 
 Einträge mit Status „ignoriert“ (doc-4 R5) und im Lexikon als veraltet markierte Einträge werden nie als neue Wörter eingeplant; ignorierte auch nie als Wiederholung. Jeder Eintrag erscheint mit der Übung seiner aktuellen Leiterstufe.
 
+Pausierte und gesperrte Wörter (doc-4 R5.1) werden ebenfalls nicht eingeplant, solange die Markierung gilt: weder als fällige Wiederholung noch als neues Wort noch zum Vorziehen (S2.3).
+
 ### S2.2 Mischung
 
 - Die neuen Wörter werden **gleichmäßig in die ersten zwei Drittel** der geplanten Liste eingestreut (`newWordsSpreadShare`), die Wiederholungen füllen die Plätze dazwischen und das letzte Drittel.
 - **Derselbe Eintrag kommt nie zweimal direkt hintereinander.** Zwischen zwei Übungen desselben Eintrags liegen mindestens 3 andere Übungen (`relearnGapMin`), soweit genug andere Übungen in der Sitzung sind. Ist die Liste zu kurz dafür, kommt der Eintrag so spät wie möglich wieder.
 
 **Begründung:** Ein neues Wort braucht in der ersten Sitzung mehrere Kontakte mit Abstand (S5.2). Am Ende der Sitzung fehlt dafür die Zeit, deshalb kommen neue Wörter nicht nach allen Wiederholungen (abweichend von der Reihenfolge in doc-1 9), sondern eingestreut. Die Wiederholungen mit dem größten Vergessensrisiko stehen vorn, damit sie auch bei einem frühen Abbruch drankommen (Entscheidung des Entwicklers).
+
+### S2.3 Pausierte und gesperrte Wörter (SG-75)
+
+- **Beim Planen** gelten Wörter mit gültiger Pause oder Sperre als nicht vorhanden: Sie fehlen unter den fälligen Wiederholungen (S3), beim Vorziehen (S7) und unter den neuen Wörtern samt Vormerkungen (S4.3). Ein gesperrtes unbekanntes Wort ist eine **Lücke, die nachrückt**: An seiner Stelle kommt das nächste unbekannte Wort nach Häufigkeit bzw. die nächste Vormerkung. Die Vormerkung eines gesperrten Worts bleibt bestehen und greift nach dem Zurückholen wieder.
+- **Während einer Sitzung** wirkt die Markierung sofort: Die offene Übung des Worts entfällt ohne Bewertung, ausstehende Wiederholungen nach S5 und Vorziehen entfallen. Wird ein neues Wort bei seinem ersten Kontakt vor der Antwort pausiert oder gesperrt, hat es noch keinen Platz verbraucht; wie nach „kenne ich schon“ (S4.4) rückt das nächste unbekannte Wort aus der Reserve nach. Nach einer Antwort oder bei einem späteren Kontakt rückt nichts nach; das Wort zählt dann schon als neues Wort des Tages.
+- Die Grammatik-Planung (doc-11 G13) zählt ein pausiertes oder gesperrtes Wort weiter als bekannt.
+- Trefferquote (S4.1), Regler (S4.2) und Sitzungsdaten (S8) ändern sich nicht. Eine entfallene Übung ist keine Antwort und steht nicht im Antwortprotokoll.
+
+**Begründung:** Der Lernende nimmt ein Wort bewusst heraus; es soll ab sofort nicht mehr erscheinen. Dass ein gesperrtes neues Wort keinen Platz kostet, hält die Zahl wirklich neuer Wörter wie bei „kenne ich schon“ stabil (Entscheidung des Entwicklers).
 
 ## S3 – Mehr fällige Wiederholungen als Budget (Überlast)
 
@@ -201,7 +212,7 @@ Alle Schwellwerte liegen an **einer** Stelle als benannte Konfiguration in `core
 
 | Name | Startwert | Regel |
 |---|---|---|
-| `sessionRulesVersion` | 3 | S8, S9 (2 für Grammatik, 3 für die Rücknahme gemeldeter KI-Sätze, SG-79) |
+| `sessionRulesVersion` | 4 | S8, S9 (2 für Grammatik, 3 für die Rücknahme gemeldeter KI-Sätze, SG-79, 4 für pausierte und gesperrte Wörter, SG-75) |
 | `sessionBudgetsMinutes` | 5, 10, 20 | S1 |
 | `estimatedSecondsChoice` | 8 | S1 (Stufe 1 und 2) |
 | `estimatedSecondsTyping` | 15 | S1 (Stufe 3 und 4) |
@@ -227,6 +238,7 @@ Alle Schwellwerte liegen an **einer** Stelle als benannte Konfiguration in `core
 | `maxContactsNewWord` | 3 | S4.3, S5.2 |
 | `maxRepeatsAfterSynonym` | 1 | S5.3 |
 | `backgroundTimeoutMinutes` | 10 | S6 |
+| `pauseDurationsDays` | 7, 30, 90 | S2.3, doc-4 R5.1 (wählbare Dauer einer Pause) |
 
 Die Werte für Freischaltung und Planung der Grammatik-Einheiten stehen in doc-11 G17 und kommen in dieselbe Konfiguration; `sessionRulesVersion` steigt mit ihrer Umsetzung.
 

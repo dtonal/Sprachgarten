@@ -14,6 +14,7 @@ import de.dtonal.sprachgarten.core.data.learner.AiRequestLogRepository
 import de.dtonal.sprachgarten.core.data.learner.AiRequestOccasion
 import de.dtonal.sprachgarten.core.data.learner.AiRequestOutcome
 import de.dtonal.sprachgarten.core.data.learner.AiRequestRecord
+import de.dtonal.sprachgarten.core.data.learner.EntryHoldRepository
 import de.dtonal.sprachgarten.core.data.learner.LearningProgressRepository
 import de.dtonal.sprachgarten.core.data.learner.UnitProgressRepository
 import de.dtonal.sprachgarten.core.data.lexicon.LexiconRepository
@@ -93,6 +94,7 @@ class GapSentenceGenerator
         private val languages: LanguageModules,
         private val sessionRules: SessionRules,
         private val clock: Clock,
+        private val holds: EntryHoldRepository = EntryHoldRepository.NONE,
     ) {
         private val rules = AiGenerationRules.DEFAULT
         private val contentRules = AiContentRules.DEFAULT
@@ -268,10 +270,12 @@ class GapSentenceGenerator
                     }
                 }
 
+            // Paused and blocked words get no new sentences: the training does not show them (doc-4 R5.1).
+            val held = holds.heldIds(clock.instant())
             val candidates =
                 GapSentenceCandidates(rules, dayStartHour = sessionRules.dayStartHour).select(
                     entries =
-                        progress.filter { it.entryId in byId }.map {
+                        progress.filter { it.entryId in byId && it.entryId !in held }.map {
                             EntryCandidate(
                                 it,
                                 exerciseRules.finalStage(byId.getValue(it.entryId), module),
