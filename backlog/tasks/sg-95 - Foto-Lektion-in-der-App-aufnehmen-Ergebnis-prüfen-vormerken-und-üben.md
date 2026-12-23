@@ -4,6 +4,7 @@ title: 'Foto-Lektion in der App: aufnehmen, Ergebnis prüfen, vormerken und übe
 status: To Do
 assignee: []
 created_date: '2026-12-23T09:12:28Z'
+updated_date: '2026-12-23T12:25:07Z'
 labels:
   - ki
   - lernlogik
@@ -50,3 +51,9 @@ Person A soll im Alltag auf Spanisch Erlebtes direkt zum Lernstoff machen: ein F
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Hinweis aus SG-94 (Entscheidung des Entwicklers vom 23.12.2026): Beim Sammeln eines Worts (LexiconWishRepository.add) als Beispiel den geprüften Satz der Lektion zu diesem Wort übergeben, falls es einen gibt, nicht den Text vom Foto. Nur Sätze mit markierter Zielstelle [[…]] übernimmt das vorbefüllte Formular für eigene Wörter (WordDraft.fromWish, doc-13 P5.5); Text vom Foto soll nach P5.4 ohnehin kein Beispielsatz werden. Außerdem mit SG-95: Zurücknehmen eines Funds beim Melden (P5.2) und Transaktion in LexiconWishRepository.wishes prüfen, sobald add parallel laufen kann.
+<!-- SECTION:NOTES:END -->
