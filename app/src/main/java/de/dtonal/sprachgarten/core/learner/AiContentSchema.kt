@@ -1,6 +1,8 @@
 package de.dtonal.sprachgarten.core.learner
 
+import de.dtonal.sprachgarten.core.model.Gender
 import de.dtonal.sprachgarten.core.model.Marking
+import de.dtonal.sprachgarten.core.model.PartOfSpeech
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -8,6 +10,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.intOrNull
 
 /**
@@ -89,6 +92,114 @@ internal class AiContentSchema(
         val questions = root.objects("questions")?.map { question(it) ?: return null } ?: return null
         if (questions.size !in rules.storyMinQuestions..rules.storyMaxQuestions) return null
         return StoryDraft(title, sentences, units.toSet(), names, glossary, questions)
+    }
+
+    /** One word, text or sentence of a photo answer: the value or why it was dropped. */
+    data class Parsed<T>(
+        val value: T?,
+        val reason: AiRejectReason? = null,
+    )
+
+    /** An answer to a photo that fits as a whole; words, texts and sentences still one by one. */
+    data class PhotoAnswer(
+        val status: PhotoLessonStatus,
+        val scene: String,
+        val words: List<Parsed<PhotoWordDraft>>,
+        val texts: List<Parsed<PhotoText>>,
+        val sentences: List<Parsed<PhotoSentenceDraft>>,
+    )
+
+    /**
+     * Reads an answer to a photo (doc-13 P2.3, P3.1); null if it does not fit as a whole. For
+     * `nothing_found` and `unsuitable` only version and status count; the lists stay empty.
+     *
+     * @param partsOfSpeech the parts of speech of the language module
+     */
+    fun photoLesson(
+        json: String,
+        partsOfSpeech: Set<PartOfSpeech>,
+    ): PhotoAnswer? {
+        val root = answer(json) ?: return null
+        val status = PhotoLessonStatus.entries.find { it.json == root.text("status") } ?: return null
+        if (status != PhotoLessonStatus.OK) return PhotoAnswer(status, "", emptyList(), emptyList(), emptyList())
+        val scene = root.text("scene") ?: return null
+        val words = root["words"] as? JsonArray ?: return null
+        val texts = root["texts"] as? JsonArray ?: return null
+        val sentences = root["sentences"] as? JsonArray ?: return null
+        if (words.size > rules.photoMaxWords ||
+            texts.size > rules.photoMaxTexts ||
+            sentences.size > rules.photoMaxSentences
+        ) {
+            return null
+        }
+        return PhotoAnswer(
+            status = status,
+            scene = scene,
+            words = words.map { photoWord(it as? JsonObject, partsOfSpeech) },
+            texts =
+                texts.map { element ->
+                    val text = element as? JsonObject
+                    val value = text?.text("text")?.let { t -> text.text("translation")?.let { PhotoText(t, it) } }
+                    Parsed(value, if (value == null) AiRejectReason.SCHEMA else null)
+                },
+            sentences =
+                sentences.map { element ->
+                    val value = (element as? JsonObject)?.let(::photoSentence)
+                    Parsed(value, if (value == null) AiRejectReason.SCHEMA else null)
+                },
+        )
+    }
+
+    /** P3.1: lemma and meaning not empty, part of speech of the language, gender only for nouns. */
+    private fun photoWord(
+        word: JsonObject?,
+        partsOfSpeech: Set<PartOfSpeech>,
+    ): Parsed<PhotoWordDraft> {
+        val schema = Parsed<PhotoWordDraft>(null, AiRejectReason.SCHEMA)
+        if (word == null) return schema
+        val form = (word["form"] as? JsonPrimitive)?.contentOrNullIfNotString() ?: return schema
+        val lemma = word.text("lemma") ?: return schema
+        val pos = PartOfSpeech.entries.find { it.name.lowercase() == word.text("pos") } ?: return schema
+        if (pos !in partsOfSpeech) return schema
+        val meaning = word.text("meaning") ?: return schema
+        val alternatives = word.optionalTexts("alternatives") ?: return schema
+        val source = PhotoWordSource.entries.find { it.json == word.text("source") } ?: return schema
+        val gender =
+            when (val value = word["gender"]) {
+                null, JsonNull -> null
+                else -> GENDERS[(value as? JsonPrimitive)?.contentOrNullIfNotString()?.trim()] ?: return schema
+            }
+        if (gender != null && pos != PartOfSpeech.NOUN) return Parsed(null, AiRejectReason.FIELD_MISMATCH)
+        val draft =
+            PhotoWordDraft(
+                form = form.trim().ifEmpty { null },
+                lemma = lemma,
+                partOfSpeech = pos,
+                gender = gender,
+                meaning = meaning,
+                alternatives = alternatives,
+                source = source,
+            )
+        return Parsed(draft)
+    }
+
+    private fun photoSentence(sentence: JsonObject): PhotoSentenceDraft? {
+        val text = sentence.text("text") ?: return null
+        if (!hasOneMarking(text)) return null
+        val fromPhoto =
+            when (val value = sentence["fromPhoto"]) {
+                null, JsonNull -> false
+                else -> (value as? JsonPrimitive)?.takeUnless { it.isString }?.booleanOrNull ?: return null
+            }
+        return PhotoSentenceDraft(
+            target = sentence.text("target") ?: return null,
+            text = text,
+            translation = sentence.text("translation") ?: return null,
+            otherForms = sentence.optionalTexts("otherForms") ?: return null,
+            units = sentence.texts("units")?.toSet() ?: return null,
+            names = sentence.optionalTexts("names") ?: return null,
+            fromPhoto = fromPhoto,
+        )
     }
 
     private fun answer(json: String): JsonObject? {
@@ -180,4 +291,9 @@ internal class AiContentSchema(
             is JsonArray -> value.map { it as? JsonObject ?: return null }
             else -> null
         }
+
+    private companion object {
+        /** Gender in a photo answer (doc-13 P2.3); photo lessons are Spanish only for now. */
+        val GENDERS = mapOf("m" to Gender.MASCULINE, "f" to Gender.FEMININE)
+    }
 }

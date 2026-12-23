@@ -87,6 +87,13 @@ class FormIndex(
             .filter { it.isNotEmpty() }
             .ifEmpty { null }
 
+    /**
+     * A new index with [extra] entries besides these, e.g. the words of a photo lesson that the
+     * lexicon lacks (doc-13 P6.3). Builds the whole index again; [extra] have no form table.
+     */
+    fun plus(extra: Collection<LexiconEntry>): FormIndex =
+        if (extra.isEmpty()) this else FormIndex(entries.values + extra, formTables, language)
+
     /** Normalized form of a single text, as the keys of this index (doc-4 R6.1). */
     fun normalize(text: String): String = TextNormalizer.normalize(text, language, null)
 

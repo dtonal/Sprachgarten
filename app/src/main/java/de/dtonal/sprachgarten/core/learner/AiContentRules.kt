@@ -7,6 +7,8 @@ package de.dtonal.sprachgarten.core.learner
  *
  * @property aiFormatVersion the only `formatVersion` an answer may carry (I6)
  * @property storyQuestionOptions options per comprehension question (I3.4, I7.1)
+ * @property photoMaxWords most words of an answer to a photo (doc-13 P2.2, P12); more and the
+ *   answer as a whole does not fit, like [photoMaxTexts] and [photoMaxSentences]
  */
 data class AiContentRules(
     // I6
@@ -26,6 +28,10 @@ data class AiContentRules(
     val storyMinQuestions: Int = 2,
     val storyMaxQuestions: Int = 3,
     val storyQuestionOptions: Int = 4,
+    // doc-13 P2.2: limits of an answer to a photo
+    val photoMaxWords: Int = 12,
+    val photoMaxTexts: Int = 6,
+    val photoMaxSentences: Int = 8,
 ) {
     init {
         require(storyMinSentences in 1..storyMaxSentences) { "Story sentence bounds are invalid." }
@@ -34,6 +40,7 @@ data class AiContentRules(
         require(storyMaxUnknownWords >= 0 && storyMinTargetWordsUsed >= 0) { "Story limits must not be negative." }
         require(storyMinQuestions in 0..storyMaxQuestions) { "Question bounds are invalid." }
         require(storyQuestionOptions >= 2) { "A question needs at least two options." }
+        require(photoMaxWords > 0 && photoMaxTexts >= 0 && photoMaxSentences >= 0) { "Photo limits are invalid." }
     }
 
     /** Allowed number of story sentences for a learner with [knownWords] known entries (I3.2). */
@@ -45,7 +52,7 @@ data class AiContentRules(
         }
 
     companion object {
-        /** Start values from doc-12 I13. */
+        /** Start values from doc-12 I13 and doc-13 P12. */
         val DEFAULT = AiContentRules()
     }
 }
@@ -91,7 +98,8 @@ enum class AiRejectReason {
     /**
      * Not a check of I7: the sentence passed, but its target already got as many sentences from the
      * request as asked for, or the pool has no room (`aiSentencesPerItemPerRequest`,
-     * `aiSentencesMaxPerItem`, SG-78).
+     * `aiSentencesMaxPerItem`, SG-78). In a photo lesson: a further sentence for the same photo word
+     * (doc-13 P2.2).
      */
     NO_ROOM,
 

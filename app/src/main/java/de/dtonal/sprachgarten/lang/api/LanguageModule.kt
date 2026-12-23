@@ -52,6 +52,13 @@ interface LanguageModule {
     val readingUnlockUnits: Set<String>
         get() = emptySet()
 
+    /**
+     * Parts of speech the lexicon of the language uses; AI answers naming another one are dropped
+     * (doc-13 P3.1). All of them unless a module narrows the list.
+     */
+    val partsOfSpeech: Set<PartOfSpeech>
+        get() = PartOfSpeech.entries.toSet()
+
     /** Learner-facing name of a form table cell (G18.1). */
     fun cellLabel(cell: String): String = cell
 
