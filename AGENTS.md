@@ -40,8 +40,11 @@
   und Prüfergebnissen. Der Hauptagent hängt das vollständige Review mit
   `backlog task edit <nr> --append-notes` im Task-Worktree an. Bei Blockern
   nachbessern und neu prüfen. Ohne unabhängiges Review keinen Freigabestatus behaupten.
-- Für Änderungen an Agentenanweisungen, Hooks oder Konfiguration kein
-  `low-risk`. Kein administrativer Merge. Worktree-Ordner räumt nur der Entwickler auf.
+- Auto-Merge mit `low-risk` ist der Normalfall (SG-98, Sperrliste in doc-5 K12).
+  Kein `low-risk` für Agentenanweisungen und Hooks, `.github/`, Schema und
+  Migrationen der dauerhaften Datenbanken, Signierung und Version, Manifest,
+  Gradle-Wrapper und Lizenz.
+  Kein administrativer Merge. Worktree-Ordner räumt nur der Entwickler auf.
 
 ## Schutz und lokale Aktivierung
 

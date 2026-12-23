@@ -31,6 +31,6 @@ Task-Datei: `backlog/tasks/sg-<nr> - <Titel>.md`
 
 ## Auto-Merge
 
-<!-- "low-risk: nein" oder "low-risk: ja" mit kurzer Begründung nach doc-5 K12 (geänderte Pfade, Tests). Nur mit "ja" bekommt der PR das Label low-risk. -->
+<!-- "low-risk: ja" (Normalfall) oder "low-risk: nein" mit dem Punkt der Sperrliste aus doc-5 K12, den der PR berührt. Nur mit "ja" bekommt der PR das Label low-risk. -->
 
-low-risk: nein
+low-risk: ja
