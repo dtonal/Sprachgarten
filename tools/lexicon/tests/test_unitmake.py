@@ -375,6 +375,25 @@ class CommandLineTest(unittest.TestCase):
         self.assertEqual(review["applied"], [])
         self.assertTrue(review["rejected"])
 
+    def test_review_cannot_trade_existing_errors_for_new_ones(self):
+        self.run_cli("prepare", "--units", AR)
+        item = good_item()
+        sentence = item["sentences"][0]
+        sentence["units"] = [BASE, AR, "es.pron.usted", "es.neg.no"]
+        path = self.work / f"{AR}.output.json"
+        path.write_text(json.dumps(item), encoding="utf-8")
+        for change in ({"units": [BASE, AR, "es.verb.hay"]}, {"text": 42}):
+            def review(custom_id, params):
+                correction = {"where": "sentence 0", "reason": "x", "value": {**sentence, **change}}
+                return message(answer({"corrections": [correction]}))
+
+            client = fake_client(review)
+            self.run_cli("submit", "--kind", "review", "--redo", "--units", AR, client=client)
+            self.run_cli("collect", client=client)
+            result = json.loads((self.work / f"{AR}.review.json").read_text(encoding="utf-8"))
+            self.assertTrue(result["rejected"], change)
+            self.assertEqual(json.loads(path.read_text(encoding="utf-8")), item)
+
     def test_answers_that_cannot_be_used_leave_the_unit_open(self):
         self.run_cli("prepare", "--units", AR, "es.neg.no")
         broken = good_item()

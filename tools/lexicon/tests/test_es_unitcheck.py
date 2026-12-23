@@ -210,6 +210,25 @@ class Sg60GapsTest(unittest.TestCase):
         self.assertEqual(self.check("No tener que [[hablar]].", "es.neg.no")[0], [])
         self.assertEqual(self.check("No tener que [[hablar]].")[0], [], "possible evidence only, never an error")
 
+    def test_an_unrelated_phrase_does_not_excuse_a_missing_pattern(self):
+        unit = "es.verb.tener-que"
+        for text in ("Por favor, [[hablar]].", "Hay que."):
+            item = {"unit": unit, "card": {"status": "reviewed", "examples": []}, "sentences": [labelled(text, unit)]}
+            errors, _ = es_unitcheck.check_unit_item(item, self.lexicon, self.catalog)
+            self.assertTrue(any("tener-que is labelled" in e for e in errors), text)
+
+    def test_present_of_saber_and_hacer_outside_phrases(self):
+        entries = [
+            word("es-000011", "hacer", "verb", paradigm="er", patterns=["yo-unreg"], forms={"pres.1sg": "hago"}),
+        ]
+        lexicon = build_lexicon({"entries": entries}, tables_of(entries))
+        for forms in ("sé sabes sabe sabemos sabéis saben", "hago haces hace hacemos hacéis hacen"):
+            for index, form in enumerate(forms.split()):
+                unit = "es.praes.er-ir" if index else "es.praes.yo-unreg"
+                check = es_unitcheck.SentenceCheck(form, lexicon)
+                check.collect()
+                self.assertTrue(any(unit in evidence.units for evidence in check.evidence), form)
+
     def test_the_own_unit_inside_a_fixed_phrase_is_only_a_warning(self):
         sentence = labelled("Hay que [[hablar]].", "es.verb.tener-que")
         self.assertIn("P11: es.verb.tener-que is labelled, but not recognised", self.check(sentence["text"], "es.verb.tener-que")[0])
