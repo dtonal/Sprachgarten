@@ -49,8 +49,8 @@ android {
         applicationId = "de.dtonal.sprachgarten"
         minSdk = 35
         targetSdk = 37
-        versionCode = 4
-        versionName = "1.3"
+        versionCode = 5
+        versionName = "1.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
