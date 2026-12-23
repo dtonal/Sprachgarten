@@ -276,7 +276,7 @@ Jede Einheit beginnt mit der Einführungskarte (G10) und steigt dann über die S
 - **Auf- und Abstieg, FSRS-Bewertung und Status** wie doc-4 R2, R3 und R5: richtig und fast richtig eine Stufe hoch, falsch eine Stufe runter (mindestens 1), Good/Hard/Again. Es gibt keine Selbsteinschätzung.
 - **Kein Ton auf den Stufen der Einheit:** Die Übungen sind Lese- und Schreibübungen. Nach der Antwort liest die App den vollständigen Satz vor, wenn „Ohne Ton“ aus ist (doc-4 R2).
 - **Lückensatz einer Einheit:** Die Lücke ist die Stelle, an der das Muster der Einheit sitzt (die markierte Form, G15). Die Grundform als Hinweis folgt doc-4 R8.1. Damit wandert der Lückensatz mit konjugierter Form von der Wortleiter in die Einheit (Entscheidung des Entwicklers vom 17.12.2026).
-- **Satzpuzzle:** Die Kacheln sind die Wörter des Satzes; Satzzeichen hängen am Wort davor, der Großbuchstabe am Satzanfang entfällt. Die Kacheln erscheinen gemischt, nie in der richtigen Reihenfolge.
+- **Satzpuzzle:** Die Kacheln sind die Wörter des Satzes; Satzschlusszeichen, ¿ und ¡ sowie die Großschreibung am Satzanfang entfallen. Ab der ersten Kachel lässt sich der Satz prüfen. Die Oberfläche zeigt keine Ziellänge und erlaubt die Auswahl aller Kacheln einschließlich Zusatzkacheln. Die Auflösung zeigt den vollständigen Originalsatz mit Satzzeichen. Die Kacheln erscheinen gemischt, nie in der richtigen Reihenfolge.
 
 ### G9.2 Übungsstoff je Stufe
 
@@ -519,7 +519,7 @@ Bei Kongruenz heißt die Kategorie in Schritt 2 `AGREEMENT_CONFUSION` (*roja* st
 |---|---|---|
 | Auswahl einer Form (Form, Kontrast, Kongruenz) | gesuchte Option | andere Option; `FORM_CONFUSION` bzw. `AGREEMENT_CONFUSION` mit der gewählten Zelle |
 | Auswahl eines Satzes (Satzbau) | richtiger Satz | falsche Variante, ohne Kategorie |
-| Satzpuzzle | Reihenfolge wie im Satz oder wie eine erlaubte andere Reihenfolge (G15) | andere Reihenfolge `WORD_ORDER`; falsche Kachel verwendet `DISTRACTOR_TILE` |
+| Satzpuzzle | Reihenfolge wie im Satz oder wie eine erlaubte andere Reihenfolge (G15) | falsche Kachel verwendet `DISTRACTOR_TILE`, auch bei Teilantworten. Sonst bei fehlenden Kacheln falsch ohne Kategorie, bei vollständiger falscher Reihenfolge `WORD_ORDER` |
 
 Auswahl und Satzpuzzle kennen kein „fast richtig“.
 

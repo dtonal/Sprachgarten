@@ -232,9 +232,8 @@ private fun Puzzle(
 ) {
     // Indices distinguish identical tiles, e.g. two occurrences of "no".
     var placed by rememberSaveable(puzzle) { mutableStateOf(listOf<Int>()) }
-    val complete = placed.size == puzzle.size
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.grammar_placed, placed.size, puzzle.size))
+        Text(stringResource(R.string.grammar_placed))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             placed.forEach { index ->
                 Button(onClick = { placed = placed - index }) { Text(puzzle.tiles[index]) }
@@ -243,14 +242,14 @@ private fun Puzzle(
         Text(stringResource(R.string.grammar_bank))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             puzzle.tiles.forEachIndexed { index, tile ->
-                OutlinedButton(onClick = { placed = placed + index }, enabled = !complete && index !in placed) {
+                OutlinedButton(onClick = { placed = placed + index }, enabled = index !in placed) {
                     Text(tile)
                 }
             }
         }
         Button(
             onClick = { submit(placed.joinToString(" ") { puzzle.tiles[it] }) },
-            enabled = complete,
+            enabled = placed.isNotEmpty(),
             modifier = Modifier.fillMaxWidth(),
         ) { Text(stringResource(R.string.training_check)) }
     }

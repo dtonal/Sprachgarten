@@ -6,6 +6,8 @@ Jeder Task, der auf dem Gerät etwas spürbar ändert, trägt das unter „Noch 
 
 ## Noch nicht ausgeliefert
 
+- Beim Satzpuzzle kannst du schon ab dem ersten Wort prüfen und siehst dann die ganze Lösung. Satzschlusszeichen und Wortzähler verraten die Lösung nicht mehr. Du kannst auch alle Zusatzkacheln auswählen (SG-65.1).
+
 - Beim Abrufen eines Worts zählt ein anderes Wort mit derselben deutschen Bedeutung nicht mehr als falsch, wenn der Hinweis unter der Aufgabe die beiden Wörter nicht unterscheidet. Tippst du z. B. bei „haben“ ohne passenden Hinweis „haber“ statt „tener“, heißt es „Auch richtig“, der Lernstand bleibt gleich, und die App erklärt das gesuchte Wort mit Bedeutung und Hinweis. Steht ein unterscheidender Hinweis da, etwa „Besitz“ oder „Hilfsverb“, gilt er weiter (SG-23.1).
 - Im optionalen KI-Schnellmodus kannst du eine spanische Grundform abschicken und einen eindeutigen Vorschlag automatisch speichern lassen. Bei mehreren Bedeutungen entscheidest du selbst. Die manuelle Eingabe bleibt verfügbar (SG-86.1).
 

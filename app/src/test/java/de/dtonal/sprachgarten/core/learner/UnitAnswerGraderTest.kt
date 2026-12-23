@@ -185,6 +185,13 @@ class UnitAnswerGraderTest {
     }
 
     @Test
+    fun `missing tiles do not imply a word order error`() {
+        val tiles = listOf("hoy", "voy", "a", "casa", "de", "Ana")
+        assertEquals(Grade.WRONG, grader.gradePuzzle(listOf(tiles), tiles.take(3)))
+        assertEquals(wrong(DISTRACTOR_TILE), grader.gradePuzzle(listOf(tiles), tiles.take(2) + "no"))
+    }
+
+    @Test
     fun `a puzzle needs a correct order`() {
         assertThrows(IllegalArgumentException::class.java) { grader.gradePuzzle(emptyList(), noHablo) }
     }
