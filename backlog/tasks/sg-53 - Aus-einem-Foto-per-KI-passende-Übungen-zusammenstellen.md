@@ -1,9 +1,11 @@
 ---
 id: SG-53
 title: Aus einem Foto per KI passende Übungen zusammenstellen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-17T08:54:41Z'
+updated_date: '2026-12-23T08:57:56Z'
 labels:
   - konzept
   - ki
@@ -66,3 +68,13 @@ Abgrenzung: SG-40 entscheidet Anbindung, Anbieter und Schlüssel. SG-41 legt die
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Konzept in eigenem Dokument doc-13 (Regeln für Übungen aus Fotos) ausarbeiten, aufbauend auf doc-12 (I5-I12): Ablauf, Ausgabeformat, Zuordnung zum Lexikon, Wörter ohne Eintrag, Fotos ohne Text, ungelernte Formen, Rückfall, Datenschutz, Einbau in Sitzung und Protokolle.
+2. Offene Grundsatzfragen mit dem Entwickler klären (Abfrage in der Sitzung), Ergebnis in den Notizen festhalten.
+3. Verweise in doc-12 (I15), doc-3 (E16), doc-8 und doc-2 nachziehen.
+4. Umsetzungs-Tasks im Meilenstein m-2 auf main anlegen und im Dokument nennen.
+5. DoD prüfen (Code-Punkte entfallen, nur Dokumente), Review durch projektmanager, PR.
+<!-- SECTION:PLAN:END -->
