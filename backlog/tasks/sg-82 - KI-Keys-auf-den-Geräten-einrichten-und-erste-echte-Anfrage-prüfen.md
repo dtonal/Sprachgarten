@@ -1,11 +1,11 @@
 ---
 id: SG-82
 title: KI-Keys auf den Geräten einrichten und erste echte Anfrage prüfen
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-22T07:15:54Z'
-updated_date: '2026-12-22T18:12:11Z'
+updated_date: '2026-12-23T07:24:32Z'
 labels:
   - ki
 milestone: m-2
@@ -33,9 +33,9 @@ Zu prüfen: Das Anthropic-Java-SDK sendet den Key als „Authorization: Bearer�
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Der Workspace „Sprachgarten App“ hat ein Monatslimit von 10 USD und ein Ratenlimit
+- [x] #1 Der Workspace „Sprachgarten App“ hat ein Monatslimit von 10 USD und ein Ratenlimit
 - [ ] #2 Jedes Gerät hat einen eigenen, nach ihm benannten Key; „Verbindung testen“ ist auf beiden Geräten gelungen
-- [ ] #3 Geklärt ist, dass die API den Key in der Form annimmt, in der das SDK ihn sendet
+- [x] #3 Geklärt ist, dass die API den Key in der Form annimmt, in der das SDK ihn sendet
 <!-- AC:END -->
 
 ## Definition of Done
@@ -44,8 +44,8 @@ Zu prüfen: Das Anthropic-Java-SDK sendet den Key als „Authorization: Bearer�
 - [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
 - [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
 - [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
-- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
-- [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
+- [x] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [x] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -58,3 +58,15 @@ Zu prüfen: Das Anthropic-Java-SDK sendet den Key als „Authorization: Bearer�
 5. Gerät von Person B: erst mit Schwedisch (Entscheidung des Entwicklers), sonst offen in den Notizen
 6. Notizen, AC, Abschluss als Backlog-Pflege auf main
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Der Entwickler hat die Einrichtung am 22.12.2026 als erledigt gemeldet. Grundlage für den Abschluss ist seine Rückmeldung. AC #2 bleibt offen, da das Gerät von Person B laut Plan erst mit Schwedisch folgt. DoD #1 bis #4 entfallen bei der Geräteeinrichtung ohne Code- oder UI-Änderung.
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Am 22.12.2026 hat der Entwickler den Workspace mit den vorgesehenen Limits eingerichtet und die Verbindung mit dem eigenen Key auf dem Gerät von Person A erfolgreich getestet. Die API akzeptiert die vom SDK verwendete Authentifizierung. Die Einrichtung für Person B folgt mit Schwedisch.
+<!-- SECTION:FINAL_SUMMARY:END -->
