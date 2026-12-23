@@ -34,7 +34,7 @@ app file (P15) and must not stop the build while they are being made (SG-60).
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from lexicon_tools import es_forms
 from lexicon_tools.es_forms import nfc, strip_accents
@@ -684,9 +684,11 @@ class Catalog:
         return is_strict(unit_id, self.units.get(unit_id))
 
 
-def in_fixed_phrase(text: str, lexicon: Lexicon) -> bool:
-    """Whether the sentence contains a fixed phrase of the lexicon (doc-11 G11.3)."""
-    return any(token.excluded for token in SentenceCheck(text, lexicon).tokens)
+def in_fixed_phrase(text: str, lexicon: Lexicon, unit_id: str) -> bool:
+    """Recheck a missing unit without masking phrases, keeping the surrounding context."""
+    unmasked = SentenceCheck(text, replace(lexicon, phrases=[]))
+    unmasked.collect()
+    return any(unit_id in evidence.units for evidence in unmasked.evidence)
 
 
 def check_sentence(text: str, labels: list[str], lexicon: Lexicon, catalog: Catalog) -> tuple[list[str], list[str]]:
@@ -779,7 +781,7 @@ def check_unit_item(
             # The pattern of the unit itself may stand in a fixed phrase of the lexicon (tener que,
             # hay que): in its own sentences that is no error (decision of the developer, SG-60).
             own = f"P11: {unit_id} is labelled, but not recognised"
-            if own in sentence_errors and in_fixed_phrase(sentence["text"], lexicon):
+            if own in sentence_errors and in_fixed_phrase(sentence["text"], lexicon, unit_id):
                 sentence_errors = [e for e in sentence_errors if e != own]
                 sentence_warnings = [*sentence_warnings, f"{own} (inside a fixed phrase, doc-11 G11.3)"]
             errors.extend(f"{where}: {e} | {sentence['text']}" for e in sentence_errors)

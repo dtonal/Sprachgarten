@@ -12,7 +12,7 @@ import json
 import re
 from collections import Counter
 from dataclasses import dataclass, field
-from pathlib import Path
+from functools import cached_property
 
 from lexicon_tools import batch, grammar, label, validate
 from lexicon_tools.batch import GRAMMAR_DOC, ResponseError, grammar_sections
@@ -143,6 +143,10 @@ class Context:
     known_plain: set[str] = field(init=False)
     places: set[str] = field(init=False)
     unit_forms: dict[str, set[str]] = field(init=False)
+
+    @cached_property
+    def label_lexicon(self):
+        return grammar.LABEL_CHECKS[self.language].build_lexicon(self.document, self.tables)
 
     def __post_init__(self) -> None:
         self.units = {u["id"]: u for u in self.catalog["units"] if u["status"] == "active"}
@@ -435,9 +439,8 @@ def check_item(item: dict, context: Context, unit_id: str) -> tuple[list[str], l
     # Labels and allowed units (P11, doc-11 G10.3, G12).
     checker = grammar.LABEL_CHECKS.get(context.language)
     if checker is not None:
-        lexicon = checker.build_lexicon(context.document, context.tables)
         label_errors, label_warnings = checker.check_unit_item(
-            item, lexicon, checker.Catalog.of(context.catalog), strict=True
+            item, context.label_lexicon, checker.Catalog.of(context.catalog), strict=True
         )
         errors += label_errors
         warnings += [w for w in label_warnings if not _label_noise(w, unit_id, ladder, context)]

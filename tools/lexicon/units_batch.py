@@ -29,6 +29,7 @@ import datetime
 import json
 import os
 import sys
+from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -183,7 +184,10 @@ def _usage(message) -> dict:
 
 
 def _write_check(work: Work, unit_id: str, item: dict) -> tuple[list[str], list[str]]:
-    errors, warnings = unitmake.check_item(item, work.context(), unit_id)
+    return _write_report(work, unit_id, *unitmake.check_item(item, work.context(), unit_id))
+
+
+def _write_report(work: Work, unit_id: str, errors: list[str], warnings: list[str]) -> tuple[list[str], list[str]]:
     lines = [f"errors ({len(errors)}):", *[f"  {e}" for e in errors], f"warnings ({len(warnings)}):"]
     lines += [f"  {w}" for w in warnings]
     work.file(unit_id, "check.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -214,10 +218,10 @@ def _handle_review(work: Work, unit_id: str, text: str) -> list[str]:
     item = _load(work.file(unit_id, "output.json"))
     corrected, applied, problems = unitmake.apply_corrections(item, answer.get("corrections"))
     context = work.context()
-    before, _ = unitmake.check_item(item, context, unit_id)
-    after, _ = unitmake.check_item(corrected, context, unit_id)
-    # Corrections that leave more errors than before are not taken over; the developer looks at them.
-    rejected = after if len(after) > len(before) else []
+    before = unitmake.check_item(item, context, unit_id)
+    after = unitmake.check_item(corrected, context, unit_id)
+    # Schema errors can hide later checks. Compare individual diagnostics including duplicates.
+    rejected = list((Counter(after[0]) - Counter(before[0])).elements())
     review = {"applied": [] if rejected else applied, "problems": problems, "rejected": rejected}
     if not rejected:
         _write(work.file(unit_id, "output.json"), corrected)
@@ -227,7 +231,7 @@ def _handle_review(work: Work, unit_id: str, text: str) -> list[str]:
     lines += [f"- nicht übernommen: {p}" for p in problems + rejected]
     with work.file(unit_id, "notes.md").open("a", encoding="utf-8") as notes:
         notes.write("\n".join(lines) + "\n")
-    errors, warnings = _write_check(work, unit_id, corrected if not rejected else item)
+    errors, warnings = _write_report(work, unit_id, *(before if rejected else after))
     state = "corrections rejected" if rejected else f"{len(review['applied'])} corrections"
     print(f"  {unit_id}: reviewed, {state}, {len(errors)} errors, {len(warnings)} warnings")
     return problems
