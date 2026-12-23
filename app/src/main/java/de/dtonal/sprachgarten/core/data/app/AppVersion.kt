@@ -2,6 +2,8 @@ package de.dtonal.sprachgarten.core.data.app
 
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 /**
@@ -18,6 +20,8 @@ data class AppVersion(
 /** Reads the version of the installed app. */
 interface AppVersionRepository {
     fun appVersion(): AppVersion
+
+    suspend fun releases(): List<AppRelease>
 }
 
 internal class PackageAppVersionRepository
@@ -25,6 +29,14 @@ internal class PackageAppVersionRepository
     constructor(
         @param:ApplicationContext private val context: Context,
     ) : AppVersionRepository {
+        override suspend fun releases(): List<AppRelease> =
+            withContext(Dispatchers.IO) {
+                context.assets
+                    .open("CHANGELOG.md")
+                    .bufferedReader()
+                    .useLines(::parseReleases)
+            }
+
         override fun appVersion(): AppVersion {
             val info = context.packageManager.getPackageInfo(context.packageName, 0)
             return AppVersion(name = info.versionName.orEmpty(), code = info.longVersionCode)

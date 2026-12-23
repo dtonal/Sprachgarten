@@ -112,6 +112,8 @@ internal class LicensesViewModelTest {
     }
 
     private object FakeAppVersion : AppVersionRepository {
+        override suspend fun releases() = emptyList<Nothing>()
+
         override fun appVersion() = AppVersion(name = "1.2", code = 3)
     }
 

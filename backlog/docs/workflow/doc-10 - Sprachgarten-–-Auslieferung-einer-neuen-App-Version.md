@@ -33,7 +33,7 @@ Die App zeigt alle drei im Bildschirm „Über die App“ (vom Startbildschirm �
 
 ## A3 – Änderungsverlauf
 
-- Der Änderungsverlauf steht in `CHANGELOG.md` im Wurzelordner. Er ist das Protokoll, was auf den Geräten angekommen ist. Die App zeigt ihn nicht an; die Version in der App sagt, welcher Abschnitt gilt.
+- Der Änderungsverlauf steht in `CHANGELOG.md` im Wurzelordner. Er ist das Protokoll, was auf den Geräten angekommen ist. Der Build übernimmt die Datei als Asset. „Was ist neu?“ unter „Über die App“ zeigt offline die datierten Abschnitte ohne Task-Nummern. Überschriften wie `## 1.3 (Build 4) – 22.12.2026` und je Änderung eine Zeile mit `- ` verwenden.
 - Jeder Task, der auf dem Gerät etwas spürbar ändert, ergänzt eine Zeile unter „Noch nicht ausgeliefert“: in einfachen Worten aus Sicht der Nutzer, mit Task-Nummer.
 - Bei der Auslieferung wird „Noch nicht ausgeliefert“ zum Abschnitt `<versionName> (Build <versionCode>) – <Datum>`, darüber ein neuer, leerer Abschnitt „Noch nicht ausgeliefert“. Ein neues Lexikon wird mit seiner Version und der Zahl der Wörter erwähnt.
 
@@ -92,6 +92,8 @@ git diff v<letzte>..HEAD -- app/src/main | grep -E "^\+.*(SharedPreferences|Data
    adb install -r <zuletzt ausgelieferte APK>          # nur falls der Emulator sie nicht schon hat; eine Sitzung durchlaufen
    adb install -r app/build/outputs/apk/release/app-release.apk
    ```
+   Unter „Über die App“ → „Was ist neu?“ prüfen, dass die neue Version oben aufgeklappt ist und Datum sowie Änderungen mit dem ausgelieferten Abschnitt übereinstimmen. Ältere Versionen einzeln öffnen und schließen. Unveröffentlichte Änderungen und Task-Nummern dürfen nicht erscheinen.
+
    Danach: Der Lernstand der Sitzung ist noch da, „Über die App“ zeigt die neue Version und die erwartete Lexikon-Version, eine Sitzung läuft durch. Zusätzlich `apksigner verify` (Signatur) und `aapt dump permissions` (Internet-Berechtigung für die KI-Funktionen, doc-3 E16, dazu die normalen Berechtigungen, die WorkManager mitbringt: `WAKE_LOCK`, `ACCESS_NETWORK_STATE`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`, SG-78, und die app-eigene `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` von AndroidX; keine Berechtigung, nach der Android fragt; bis SG-74 gar keine) wie in SG-28. Nach der ersten Auslieferung mit SG-74 gibt der Entwickler auf jedem Gerät unter „KI-Funktionen“ den Key dieses Geräts ein und prüft ihn mit „Verbindung testen“; ein Key bleibt bei Updates erhalten. Build, Tests, `spotlessCheck` und `lint` wie bei jedem Task.
 7. **Task abschließen, Review, PR**, Merge durch den Entwickler.
 8. **Nach dem Merge** im Hauptordner auf dem aktuellen `main`:
