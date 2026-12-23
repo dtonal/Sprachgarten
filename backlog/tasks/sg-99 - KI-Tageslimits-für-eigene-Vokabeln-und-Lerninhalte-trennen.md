@@ -1,9 +1,11 @@
 ---
 id: SG-99
 title: KI-Tageslimits für eigene Vokabeln und Lerninhalte trennen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@codex'
 created_date: '2026-12-23T12:28:37Z'
+updated_date: '2026-12-23T12:31:02Z'
 labels:
   - ki
 dependencies: []
@@ -36,3 +38,9 @@ Wer viele eigene Wörter per KI ergänzt, verbraucht bislang das gemeinsame Tage
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Anfrageart im AiService auswerten, zwei Zähler gemeinsam speichern, Anzeigen und Konzepte anpassen, Grenzen und Tageswechsel testen, Build und Emulator prüfen.
+<!-- SECTION:PLAN:END -->
