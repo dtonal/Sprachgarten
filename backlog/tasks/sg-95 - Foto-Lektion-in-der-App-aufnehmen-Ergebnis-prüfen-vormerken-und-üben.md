@@ -1,0 +1,52 @@
+---
+id: SG-95
+title: 'Foto-Lektion in der App: aufnehmen, Ergebnis prüfen, vormerken und üben'
+status: To Do
+assignee: []
+created_date: '2026-12-23T09:12:28Z'
+labels:
+  - ki
+  - lernlogik
+milestone: m-2
+dependencies:
+  - SG-92
+  - SG-93
+  - SG-94
+documentation:
+  - backlog/docs/konzept/doc-13 - Sprachgarten-–-Regeln-für-Übungen-aus-Fotos.md
+  - >-
+    backlog/docs/konzept/doc-12 -
+    Sprachgarten-–-Regeln-für-KI-generierte-Inhalte.md
+priority: medium
+type: feature
+ordinal: 89000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Person A soll im Alltag auf Spanisch Erlebtes direkt zum Lernstoff machen: ein Foto von Plakat, Speisekarte oder Marktstand, daraus eine kurze Lektion (Idee und Entscheidungen des Entwicklers, doc-13). Die Lektion liegt außerhalb der Sitzung und ändert keinen Lernstand; gefundene neue Wörter kommen über die Warteliste (doc-3 E20, doc-8 S4.3) dauerhaft ins Training, fehlende in die Sammelliste. Baut auf der Bild-Anfrage (SG-92), der Prüfung und Planung im Kern (SG-93) und der Sammelliste (SG-94) auf.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Der Bereich „Foto“ auf dem Startbildschirm bietet Aufnahme über die Kamera-App des Systems und Auswahl über die Fotoauswahl von Android, ohne Kamera- oder Speicherberechtigung, mit einmaligem Hinweis, Vorschau und „Senden“ (doc-13 P1, P9.3)
+- [ ] #2 Ohne Key, ohne Netz oder bei erreichtem Tageslimit sind Aufnahme und Auswahl deaktiviert mit Grund; Fehler, Neuversuch und Abbrechen folgen doc-13 P8
+- [ ] #3 Das Foto wird nach doc-13 P9.2 gelöscht, auch übrig gebliebene Dateien beim App-Start; eine Kamera-Aufnahme landet nicht in der Galerie
+- [ ] #4 Die Ergebnisanzeige gruppiert die Wörter nach doc-13 P1 Schritt 6; Vormerken, Sammeln, Abwählen und „Als eigenes Wort übernehmen“ wirken nach P3.3, P4 und P5, pausierte und gesperrte Wörter werden nicht reaktiviert
+- [ ] #5 Die Foto-Lektion läuft nach doc-13 P7 mit Vorlesen und Melden; Texte vom Foto sind mit Übersetzung und Antippen lesbar (P6.2)
+- [ ] #6 Lektionen liegen in der Inhalts-DB, die letzten `photoLessonArchiveSize` lassen sich offline erneut üben und werden beim Öffnen neu zugeordnet (P3.2, P11)
+- [ ] #7 Anfrageprotokoll und Protokoll der Lektionen folgen doc-13 P10.3 und P10.4 mit echter Migration der Lerner-DB, ohne Text vom Foto; Antwortprotokoll des Trainings, `rulesVersion` und Sitzungsplanung bleiben unverändert
+- [ ] #8 Arbeitsanweisung und Schema der Foto-Lektion liegen als Asset nach CLAUDE.md; doc-13 nennt in einem Umsetzungsabschnitt, was der Text offenlässt, CLAUDE.md wird angepasst, falls nötig
+- [ ] #9 Im Emulator mit dem Fake geprüft (Aufnahme oder Auswahl, Ergebnis, Übung, Archiv, deaktivierter Zustand); CHANGELOG.md ist ergänzt
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 `./gradlew assembleDebug` baut fehlerfrei
+- [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
+- [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
+- [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
+- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
+<!-- DOD:END -->

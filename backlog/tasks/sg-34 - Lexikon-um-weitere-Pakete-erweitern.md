@@ -4,7 +4,7 @@ title: Lexikon um weitere Pakete erweitern
 status: To Do
 assignee: []
 created_date: '2026-12-04T06:31:05Z'
-updated_date: '2026-12-18T07:04:57Z'
+updated_date: '2026-12-23T09:12:52Z'
 labels:
   - lexikon
   - daten
@@ -60,4 +60,6 @@ Größe des nächsten Pakets ist beim Start festzulegen; die Paketgrößen sind 
 2026-12-17 (aus SG-53, Entscheidung des Entwicklers): Wörter aus Fotos, die im Lexikon fehlen, werden in der App gesammelt und sollen mit der nächsten Erweiterung ins Lexikon aufgenommen werden. Wo die Liste liegt und wie sie hierher gelangt, legt SG-53 fest. Beim Start dieser Task die gesammelten Wörter als Kandidaten berücksichtigen.
 
 2026-12-18 (aus SG-48): Abhängigkeit von SG-48 ersetzt durch SG-57 (Formatversion 2) und SG-59 (Startpaket auf Formatversion 2, erweiterte Arbeitsanweisung für Kennzeichnung und Formen). Neue Pakete werden direkt in Formatversion 2 angereichert; die Einschränkung aus SG-47 gilt dann nicht mehr (doc-11 G16.1).
+
+2026-12-23 (aus SG-53): Wörter von Fotos, die im Lexikon fehlen, sammelt die App als Lexikon-Wünsche (doc-13 P5, SG-94). Der Entwickler exportiert sie vom Gerät und übernimmt sie mit dem Werkzeug aus SG-96 in die Rohliste; sie haben bei der nächsten Stufe Vorrang vor weiteren Wörtern nach Häufigkeit.
 <!-- SECTION:NOTES:END -->
