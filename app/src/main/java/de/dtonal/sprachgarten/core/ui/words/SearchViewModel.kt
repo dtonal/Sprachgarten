@@ -5,11 +5,13 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.dtonal.sprachgarten.R
 import de.dtonal.sprachgarten.core.ai.AiLimits
+import de.dtonal.sprachgarten.core.data.personal.LexiconWishRepository
 import de.dtonal.sprachgarten.core.data.personal.SaveResult
 import de.dtonal.sprachgarten.core.data.personal.VocabularyIndex
 import de.dtonal.sprachgarten.core.data.personal.VocabularyRepository
 import de.dtonal.sprachgarten.core.data.personal.WordAssistPreferences
 import de.dtonal.sprachgarten.core.data.personal.WordSuggestionService
+import de.dtonal.sprachgarten.core.learner.LexiconWish
 import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.model.PersonalWord
 import de.dtonal.sprachgarten.core.model.SearchHit
@@ -45,6 +47,7 @@ internal class SearchViewModel
         suggestions: WordSuggestionService,
         private val preferences: WordAssistPreferences,
         limits: AiLimits,
+        private val wishes: LexiconWishRepository,
     ) : ViewModel() {
         private val mutable = MutableStateFlow(SearchState())
         val state = mutable.asStateFlow()
@@ -133,8 +136,24 @@ internal class SearchViewModel
                 }
         }
 
+        /** The lexicon wish the open form was filled from (doc-13 P4.3), null otherwise. */
+        private var wishId: String? = null
+
+        /**
+         * Opens the form filled from [wish] (doc-13 P4.3). Saving follows E20 as always; the wish
+         * then refers to the own word and stays in the list.
+         */
+        fun takeOver(wish: LexiconWish) {
+            if (mutable.value.busy) return
+            searchJob?.cancel()
+            assist.start(WordDraft.fromWish(wish))
+            wishId = wish.id
+            mutable.value = mutable.value.copy(query = wish.lemma, editing = true, message = null)
+        }
+
         fun edit(open: Boolean) {
             if (!mutable.value.busy) {
+                wishId = null
                 searchJob?.cancel()
                 if (open) assist.start(mutable.value.query) else assist.stop()
                 mutable.value = mutable.value.copy(editing = open, message = null)
@@ -183,6 +202,9 @@ internal class SearchViewModel
 
                 else -> {
                     val existing = result is SaveResult.Existing
+                    val savedId = if (result is SaveResult.Saved) result.id else (result as SaveResult.Existing).id
+                    wishId?.let { if (savedId.startsWith("personal:")) wishes.link(it, savedId) }
+                    wishId = null
                     assist.stop()
                     mutable.value =
                         mutable.value.copy(

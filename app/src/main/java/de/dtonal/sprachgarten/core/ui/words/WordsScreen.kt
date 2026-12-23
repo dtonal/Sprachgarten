@@ -49,6 +49,7 @@ import java.time.format.DateTimeFormatter
  * The words with learning progress (SG-50): each with the form shown in the exercises, its German
  * main meaning and its status, filterable by status. The app curates, not the learner (doc-2), so
  * the only action is to bring a paused or blocked word back into the training (SG-75, doc-4 R5.1).
+ * The top bar leads to the lexicon wishes (SG-94, doc-13 P5.2).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -58,6 +59,7 @@ fun WordsScreen(
     onRelease: (String) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onShowWishes: () -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -71,6 +73,9 @@ fun WordsScreen(
                             contentDescription = stringResource(R.string.navigate_back),
                         )
                     }
+                },
+                actions = {
+                    TextButton(onClick = onShowWishes) { Text(stringResource(R.string.words_show_wishes)) }
                 },
             )
         },

@@ -6,6 +6,20 @@
     <string name="start_progress_unknown">–</string>
     <string name="start_show_words">Meine Wörter ansehen</string>
     <string name="words_title">Meine Wörter</string>
+    <string name="words_show_wishes">Lexikon-Wünsche</string>
+    <string name="wishes_title">Lexikon-Wünsche</string>
+    <string name="wishes_explanation">Wörter von deinen Fotos, die noch nicht im Lexikon stehen. Sie kommen mit der nächsten Lexikon-Erweiterung dazu und verschwinden dann von selbst aus der Liste.</string>
+    <string name="wishes_empty">Noch keine Lexikon-Wünsche.</string>
+    <string name="wishes_finds">%1$d× gefunden, zuletzt am %2$s</string>
+    <string name="wishes_take_over">Als eigenes Wort übernehmen</string>
+    <string name="wishes_taken_over">Als eigenes Wort übernommen</string>
+    <string name="wishes_delete">Löschen</string>
+    <string name="wishes_delete_description">„%1$s“ aus den Lexikon-Wünschen löschen</string>
+    <string name="wishes_export">Lexikon-Wünsche exportieren</string>
+    <string name="wishes_never_exported">Noch nicht exportiert</string>
+    <string name="wishes_last_export">Zuletzt exportiert am %1$s</string>
+    <string name="wishes_share_title">Lexikon-Wünsche teilen</string>
+    <string name="wishes_failure">Das hat nicht geklappt. Versuch es bitte noch einmal.</string>
     <string name="words_filter_all">Alle (%1$d)</string>
     <string name="words_filter_in_training">Im Training (%1$d)</string>
     <string name="words_filter_mastered">Sitzt (%1$d)</string>
@@ -215,7 +229,7 @@
     <string name="v_examples">Beispiele · z. B. [[Hablo]]. = Ich spreche.</string>
     <string name="v_syntax">Je eine Form oder ein Satz pro Zeile. Markiere das Zielwort mit [[…]].</string>
     <string name="v_save">Wort speichern</string>
-    <string name="v_backup">Eigene Texte können in der Android-Sicherung und bei der Geräteübertragung enthalten sein. Prüfe deine Angaben vor dem Speichern.</string>
+    <string name="v_backup">Eigene Texte wie deine Wörter und Lexikon-Wünsche können in der Android-Sicherung und bei der Geräteübertragung enthalten sein. Prüfe deine Angaben vor dem Speichern.</string>
     <string name="v_invalid">Prüfe Grundform, Wortart, Bedeutung, Artikel und optionale Angaben. Vermeide leere oder doppelte Einträge.</string>
     <string name="v_match">Treffer für „%1$s“</string>
     <string name="v_detail">%1$s · %2$s · %3$s</string>

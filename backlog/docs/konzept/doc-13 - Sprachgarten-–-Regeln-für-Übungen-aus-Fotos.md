@@ -200,6 +200,17 @@ Unter „Meine Wörter“ zeigt „Lexikon-Wünsche“ die Liste mit Grundform, 
 
 **Begründung:** Ohne Backend ist das Teilen-Menü der einfachste Weg vom Gerät zum Entwickler, und die Datei bleibt unter seiner Kontrolle. Das Werkzeug erspart das Abtippen und hält die Regeln der Rohliste ein (Entscheidung des Entwicklers).
 
+### P5.5 Umsetzung (SG-94)
+
+Was der Text oben offenlässt, ist so umgesetzt:
+
+- **Normalisierung:** Für Dubletten und den Abgleich mit dem Lexikon gelten die Schritte 1 bis 3 aus doc-4 R6.1 (NFC, Leerzeichen, Groß- und Kleinschreibung, Satzzeichen). Akzente bleiben, „si“ und „sí“ sind verschieden. Sprachspezifische Regeln (R6.4) gelten nur für Antworten, nicht für Grundformen.
+- **Weiterer Fund:** Bedeutung und Genus des ersten Funds bleiben. Ein Beispiel kommt nur dazu, wenn der Wunsch noch keins hat. Erstes und letztes Auftreten richten sich nach dem frühesten und spätesten Fund.
+- **Als eigenes Wort übernehmen:** Das Formular übernimmt Grundform, Wortart, Genus mit dem üblichen Artikel (el, la) und Bedeutung. Das Beispiel kommt nur mit, wenn seine Zielstelle markiert ist (`[[…]]`), weil jedes Beispiel eines eigenen Worts eine Zielstelle braucht (E20); Text vom Foto hat keine. Nach dem Speichern, auch wenn die App einen vorhandenen gleichen eigenen Eintrag anbietet, verweist der Wunsch auf dieses eigene Wort und zeigt „Als eigenes Wort übernommen“. Er bleibt in der Liste und im Export (P4.2).
+- **Export:** Die Datei heißt `lexikon-wuensche-<JJJJMMTT-hhmm>.json` und liegt im Cache der App; ein neuer Export ersetzt den vorigen. Die Wünsche stehen nach Zahl der Funde, dann nach Grundform. Zeiten sind UTC nach ISO 8601. Der Zeitpunkt des letzten Exports wird erst gesetzt, wenn die Datei geschrieben ist; die Liste zeigt ihn als „Zuletzt exportiert am …“.
+- **Schema:** `tools/lexicon/schema/lexicon-wishes-v1.schema.json`. Die Ausgabe der App ist als Beispieldatei unter `tools/lexicon/tests/fixtures/` hinterlegt; ein Unit-Test der App vergleicht ihre Ausgabe mit dieser Datei, ein Test der Werkzeuge prüft sie gegen das Schema.
+- **Füllen der Liste:** Die Foto-Lektion (SG-95) ruft `LexiconWishRepository.add` auf, das Zurücknehmen eines Funds beim Melden (P5.2) kommt mit ihr.
+
 ## P6 – Fotos ohne Text und Formen, die Person A noch nicht gelernt hat
 
 ### P6.1 Fotos mit wenig oder ohne Text

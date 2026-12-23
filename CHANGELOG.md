@@ -12,6 +12,7 @@ Jeder Task, der auf dem Gerät etwas spürbar ändert, trägt das unter „Noch 
 - Beim Satzpuzzle kannst du schon ab dem ersten Wort prüfen und siehst dann die ganze Lösung. Satzschlusszeichen und Wortzähler verraten die Lösung nicht mehr. Du kannst auch alle Zusatzkacheln auswählen (SG-65.1).
 
 - Beim Abrufen eines Worts zählt ein anderes Wort mit derselben deutschen Bedeutung nicht mehr als falsch, wenn der Hinweis unter der Aufgabe die beiden Wörter nicht unterscheidet. Tippst du z. B. bei „haben“ ohne passenden Hinweis „haber“ statt „tener“, heißt es „Auch richtig“, der Lernstand bleibt gleich, und die App erklärt das gesuchte Wort mit Bedeutung und Hinweis. Steht ein unterscheidender Hinweis da, etwa „Besitz“ oder „Hilfsverb“, gilt er weiter (SG-23.1).
+- Unter „Meine Wörter“ gibt es oben rechts die „Lexikon-Wünsche“: Wörter von deinen Fotos, die noch nicht im Lexikon stehen. Du kannst einen Wunsch löschen, als eigenes Wort übernehmen oder die Liste mit „Lexikon-Wünsche exportieren“ über das Teilen-Menü an den Entwickler schicken. Die App lädt dabei nichts selbst hoch. Kommt ein Wort mit einem Lexikon-Update dazu, verschwindet es von selbst aus der Liste. Gefüllt wird die Liste mit der Foto-Lektion, die noch folgt (SG-94).
 - Im optionalen KI-Schnellmodus kannst du eine spanische Grundform abschicken und einen eindeutigen Vorschlag automatisch speichern lassen. Bei mehreren Bedeutungen entscheidest du selbst. Die manuelle Eingabe bleibt verfügbar (SG-86.1).
 
 ## 1.3 (Build 4) – 22.12.2026

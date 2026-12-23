@@ -1,5 +1,8 @@
 package de.dtonal.sprachgarten.core.ui.words
 
+import de.dtonal.sprachgarten.core.learner.LexiconWish
+import de.dtonal.sprachgarten.core.learner.WishExample
+import de.dtonal.sprachgarten.core.learner.WishOrigin
 import de.dtonal.sprachgarten.core.learner.WordKind
 import de.dtonal.sprachgarten.core.learner.WordSuggestionItem
 import de.dtonal.sprachgarten.core.model.ExampleSentence
@@ -10,6 +13,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Test
+import java.time.Instant
 
 /** Taking over suggestions field by field into the input form (doc-3 E20, SG-86). */
 class WordDraftTest {
@@ -96,5 +100,51 @@ class WordDraftTest {
                 ).toWord()
                 .lemma,
         )
+    }
+
+    @Test
+    fun `a wish prefills the form and keeps only a marked example`() {
+        val at = Instant.parse("2026-12-23T10:00:00Z")
+        val wish =
+            LexiconWish(
+                "id",
+                "es",
+                "churro",
+                PartOfSpeech.NOUN,
+                Gender.MASCULINE,
+                "der Churro",
+                WishExample("Un [[churro]] caliente.", "Ein heißer Churro."),
+                WishOrigin.PHOTO,
+                at,
+                at,
+                2,
+                null,
+                null,
+            )
+
+        val filled = WordDraft.fromWish(wish)
+
+        assertEquals("el", filled.article)
+        assertEquals("Un [[churro]] caliente. = Ein heißer Churro.", filled.examples)
+        assertEquals("churro", filled.toWord().lemma)
+        assertEquals(listOf("der Churro"), filled.toWord().meanings)
+        assertEquals(
+            "Ein heißer Churro.",
+            filled
+                .toWord()
+                .examples
+                .single()
+                .translation,
+        )
+
+        val fromPhoto = WordDraft.fromWish(wish.copy(example = WishExample("CHURROS 2 €", "Churros 2 €")))
+        assertEquals("", fromPhoto.examples)
+        val verb =
+            WordDraft.fromWish(
+                wish.copy(lemma = "freír", partOfSpeech = PartOfSpeech.VERB, meaning = "frittieren"),
+            )
+        assertNull(verb.gender)
+        assertEquals("", verb.article)
+        assertEquals(PartOfSpeech.VERB, verb.toWord().partOfSpeech)
     }
 }

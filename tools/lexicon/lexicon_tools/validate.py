@@ -22,6 +22,8 @@ CURRENT_FORMAT_VERSION = max(LEXICON_SCHEMAS)
 CATALOG_SCHEMA = "grammar-catalog-v1.schema.json"
 GRAMMAR_SCHEMA = "grammar-v1.schema.json"
 FORM_TABLES_SCHEMA = "form-tables-v1.schema.json"
+# Export of the lexicon wishes from the app (doc-13 P5.3, SG-94).
+WISHES_SCHEMA = "lexicon-wishes-v1.schema.json"
 
 
 def _texts(value):

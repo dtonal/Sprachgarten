@@ -139,7 +139,8 @@ internal class VocabularyRepositoryTest {
 
     @Test
     fun privateSchemaIsVersioned() {
-        assertTrue(File("schemas/${PersonalDatabase::class.java.name}/1.json").isFile)
-        assertEquals(1, db.openHelper.writableDatabase.version)
+        val version = PersonalDatabase.VERSION
+        assertTrue(File("schemas/${PersonalDatabase::class.java.name}/$version.json").isFile)
+        assertEquals(version, db.openHelper.writableDatabase.version)
     }
 }

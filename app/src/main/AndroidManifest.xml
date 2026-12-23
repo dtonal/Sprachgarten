@@ -28,6 +28,18 @@
             </intent-filter>
         </activity>
 
+        <!-- Hands the export of the lexicon wishes to the share sheet (SG-94, doc-13 P5.3); not exported,
+             access only through the read permission granted with the share intent. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
         <!-- WorkManager is configured by SprachgartenApplication with the Hilt worker factory (SG-78),
              so its default initializer stays off. -->
         <provider

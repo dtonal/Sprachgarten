@@ -31,6 +31,9 @@ import de.dtonal.sprachgarten.core.ui.training.TrainingActions
 import de.dtonal.sprachgarten.core.ui.training.TrainingScreen
 import de.dtonal.sprachgarten.core.ui.training.TrainingUiState
 import de.dtonal.sprachgarten.core.ui.training.TrainingViewModel
+import de.dtonal.sprachgarten.core.ui.words.LexiconWishesActions
+import de.dtonal.sprachgarten.core.ui.words.LexiconWishesScreen
+import de.dtonal.sprachgarten.core.ui.words.LexiconWishesViewModel
 import de.dtonal.sprachgarten.core.ui.words.SearchScreen
 import de.dtonal.sprachgarten.core.ui.words.SearchViewModel
 import de.dtonal.sprachgarten.core.ui.words.WordEditorActions
@@ -46,6 +49,7 @@ class MainActivity : ComponentActivity() {
     private val trainingViewModel: TrainingViewModel by viewModels()
     private val searchViewModel: SearchViewModel by viewModels()
     private val wordsViewModel: WordsViewModel by viewModels()
+    private val wishesViewModel: LexiconWishesViewModel by viewModels()
     private val aiSettingsViewModel: AiSettingsViewModel by viewModels()
     private val readingViewModel: ReadingViewModel by viewModels()
 
@@ -59,6 +63,7 @@ class MainActivity : ComponentActivity() {
                 var showSearch by rememberSaveable { mutableStateOf(false) }
                 var showLicenses by rememberSaveable { mutableStateOf(false) }
                 var showWords by rememberSaveable { mutableStateOf(false) }
+                var showWishes by rememberSaveable { mutableStateOf(false) }
                 var showAiSettings by rememberSaveable { mutableStateOf(false) }
                 var showReading by rememberSaveable { mutableStateOf(false) }
                 val training by trainingViewModel.state.collectAsState()
@@ -188,6 +193,27 @@ class MainActivity : ComponentActivity() {
                         SearchScreen(state, assistState, model::search, model::edit, model::toggle, editorActions, back)
                     }
 
+                    showWishes -> {
+                        BackHandler { showWishes = false }
+                        // Loaded each time the list is shown: an own word may have been taken over meanwhile.
+                        LaunchedEffect(Unit) { wishesViewModel.refresh() }
+                        val state by wishesViewModel.state.collectAsState()
+                        LexiconWishesScreen(
+                            state = state,
+                            actions =
+                                LexiconWishesActions(
+                                    onDelete = wishesViewModel::delete,
+                                    onTakeOver = { wish ->
+                                        searchViewModel.takeOver(wish)
+                                        showSearch = true
+                                    },
+                                    onExport = wishesViewModel::export,
+                                    onConsumeShare = wishesViewModel::consumeShare,
+                                    onBack = { showWishes = false },
+                                ),
+                        )
+                    }
+
                     showWords -> {
                         BackHandler { showWords = false }
                         // Loaded each time the overview is shown, so it includes the sessions since,
@@ -199,6 +225,7 @@ class MainActivity : ComponentActivity() {
                             onSelectFilter = wordsViewModel::selectFilter,
                             onRelease = wordsViewModel::release,
                             onBack = { showWords = false },
+                            onShowWishes = { showWishes = true },
                         )
                     }
 

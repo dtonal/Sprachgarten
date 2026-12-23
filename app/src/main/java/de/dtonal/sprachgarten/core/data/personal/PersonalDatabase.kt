@@ -10,6 +10,7 @@ import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Update
+import androidx.room.migration.Migration
 import de.dtonal.sprachgarten.core.data.lexicon.SummaryRow
 import de.dtonal.sprachgarten.core.model.ExampleSentence
 import de.dtonal.sprachgarten.core.model.FormCell
@@ -107,14 +108,35 @@ internal interface PersonalDao {
     suspend fun update(row: PersonalRow)
 }
 
-@Database(entities = [PersonalRow::class], version = 1, exportSchema = true)
+/**
+ * Own words (doc-3 E20) and lexicon wishes (doc-13 P5.1) of Person A. Like the learner database it
+ * is only changed with real migrations, never destructively, and it is part of the backup (E9). To
+ * change the schema, raise [VERSION], add a migration to [MIGRATIONS] and commit the exported schema
+ * under `app/schemas/`; the migration test checks every exported version.
+ */
+@Database(
+    entities = [PersonalRow::class, LexiconWishRow::class],
+    version = PersonalDatabase.VERSION,
+    exportSchema = true,
+)
 internal abstract class PersonalDatabase : RoomDatabase() {
     abstract fun words(): PersonalDao
 
+    abstract fun wishes(): LexiconWishDao
+
     companion object {
+        const val VERSION = 2
+
         const val FILE_NAME = "personal.db"
 
+        /** All migrations, one from each older version to the next. Never remove one. */
+        val MIGRATIONS: List<Migration> = listOf(PersonalMigration1To2)
+
+        /** No destructive fallback (doc-3 E20). */
         fun open(context: Context): PersonalDatabase =
-            Room.databaseBuilder(context, PersonalDatabase::class.java, FILE_NAME).build()
+            Room
+                .databaseBuilder(context, PersonalDatabase::class.java, FILE_NAME)
+                .addMigrations(*MIGRATIONS.toTypedArray())
+                .build()
     }
 }

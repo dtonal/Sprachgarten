@@ -1,0 +1,32 @@
+{
+    "formatVersion": 1,
+    "language": "es",
+    "exportedAt": "2026-12-23T12:00:00Z",
+    "wishes": [
+        {
+            "lemma": "porra",
+            "pos": "noun",
+            "gender": "feminine",
+            "meaning": "die Porra",
+            "example": null,
+            "origin": "photo",
+            "finds": 2,
+            "firstSeen": "2026-12-21T10:00:00Z",
+            "lastSeen": "2026-12-22T18:30:00Z"
+        },
+        {
+            "lemma": "churro",
+            "pos": "noun",
+            "gender": "masculine",
+            "meaning": "der Churro",
+            "example": {
+                "text": "Churros con chocolate",
+                "translation": "Churros mit Schokolade"
+            },
+            "origin": "photo",
+            "finds": 1,
+            "firstSeen": "2026-12-21T10:00:00Z",
+            "lastSeen": "2026-12-21T10:00:00Z"
+        }
+    ]
+}

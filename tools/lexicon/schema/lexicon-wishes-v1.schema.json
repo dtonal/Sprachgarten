@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sprachgarten:lexicon-wishes:1",
+  "title": "Sprachgarten lexicon wishes export, version 1",
+  "description": "Words from photos the lexicon lacks, exported by the app through the share sheet (doc-13 P5.3, SG-94; written by LexiconWishExport). The developer keeps the file in the private storage, never in the repository; the tool of SG-96 takes it over into the raw list (P5.4). No ids of learning progress, own words or device, no photos.",
+  "type": "object",
+  "required": ["formatVersion", "language", "exportedAt", "wishes"],
+  "additionalProperties": false,
+  "properties": {
+    "formatVersion": { "const": 1 },
+    "language": { "enum": ["es", "sv"] },
+    "exportedAt": { "$ref": "#/$defs/instant" },
+    "wishes": {
+      "description": "Most finds first, then by lemma.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/wish" }
+    }
+  },
+  "$defs": {
+    "text": {
+      "description": "Non-empty text without leading or trailing whitespace.",
+      "type": "string",
+      "pattern": "^\\S(.*\\S)?$"
+    },
+    "instant": {
+      "description": "UTC time in ISO 8601, as java.time.Instant writes it.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?Z$"
+    },
+    "wish": {
+      "type": "object",
+      "required": ["lemma", "pos", "gender", "meaning", "example", "origin", "finds", "firstSeen", "lastSeen"],
+      "additionalProperties": false,
+      "properties": {
+        "lemma": { "$ref": "#/$defs/text" },
+        "pos": {
+          "description": "Part of speech as in the exchange format (doc-7).",
+          "enum": [
+            "noun", "verb", "adjective", "adverb", "pronoun", "determiner",
+            "preposition", "conjunction", "interjection", "numeral", "particle"
+          ]
+        },
+        "gender": {
+          "description": "Only for nouns, as given by the AI; null if unknown or not a noun.",
+          "enum": ["masculine", "feminine", "common", "neuter", null]
+        },
+        "meaning": {
+          "description": "German meaning of the first finding.",
+          "$ref": "#/$defs/text"
+        },
+        "example": {
+          "description": "Spanish text from the photo or sentence of the lesson with translation; only a hint for the enrichment, never taken over as example sentence (P5.4).",
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "required": ["text", "translation"],
+              "additionalProperties": false,
+              "properties": {
+                "text": { "$ref": "#/$defs/text" },
+                "translation": { "$ref": "#/$defs/text" }
+              }
+            }
+          ]
+        },
+        "origin": { "enum": ["photo"] },
+        "finds": { "type": "integer", "minimum": 1 },
+        "firstSeen": { "$ref": "#/$defs/instant" },
+        "lastSeen": { "$ref": "#/$defs/instant" }
+      }
+    }
+  }
+}
