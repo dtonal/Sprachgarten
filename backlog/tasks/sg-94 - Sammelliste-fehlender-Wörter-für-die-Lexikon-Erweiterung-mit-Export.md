@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-23T09:12:12Z'
-updated_date: '2026-12-23T12:17:02Z'
+updated_date: '2026-12-23T12:22:40Z'
 labels:
   - ki
   - lexikon
@@ -76,6 +76,45 @@ Prüfung:
 - Emulator (Pixel_8_API_35): personal.db auf Version 2, Testwünsche per sqlite3 angelegt; casa (im Lexikon) verschwand beim Öffnen, Formular vorbefüllt (Nomen, feminin, la, Bedeutung, markiertes Beispiel), Speichern verknüpft den Wunsch, Export öffnet das Teilen-Menü mit lexikon-wuensche-<Zeit>.json, Liste bleibt erhalten und zeigt das Exportdatum, Löschen entfernt nur den Wunsch. Screenshots in captures/sg-94/.
 
 Sperrliste (doc-5 K12): Schema/Migration von personal.db, AndroidManifest.xml und CLAUDE.md -> kein low-risk, Merge durch den Entwickler.
+
+### Review SG-94 (Projektmanager, 2026-12-23)
+
+Geprüft: sg-94-lexikon-wuensche, Stand 501120f
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | Hinweis |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | Hinweis |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K2/K7: AC #3 und doc-13 P4.3 nennen den Satz der Lektion als Beispiel im vorbefüllten Formular; übernommen wird er nur, wenn die Zielstelle mit [[…]] markiert ist (WordDraft.fromWish). Die Abweichung ist in doc-13 P5.5 mit E20 begründet; der Entwickler entscheidet, ob das so bleiben soll oder SG-95 markierte Sätze liefern muss.
+- K4: Eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` -> BUILD SUCCESSFUL (Tasks aus dem Cache des vorigen Laufs). Die Lexikon-Tests liefen beim Reviewer nicht: Das System-Python hat kein jsonschema (ModuleNotFoundError in fast allen Tests, unabhängig von diesem Diff), der Aufruf mit dem Python der venv wird vom Bash-Wächter blockiert. Die Implementation Notes melden sie grün; die CI führt sie aus und ist vor dem Merge abzuwarten, insbesondere tools/lexicon/tests/test_wishes_schema.py.
+- K12: Noch kein PR (gh pr list --head sg-94-lexikon-wuensche ohne Ausgabe). Der Diff berührt die Sperrliste (PersonalDatabase.kt, app/schemas/…PersonalDatabase/2.json, AndroidManifest.xml, CLAUDE.md), also kein Label low-risk; Merge durch den Entwickler, wie in den Notizen vermerkt.
+- K13: LexiconWishesScreen.kt:87 verlässt den Scaffold-Inhalt, solange state.wishes null ist; die Fehlermeldung (Zeile 106) steht erst danach. Schlägt das erste Laden fehl (z. B. Fehler beim Öffnen von personal.db), bleibt der Bildschirm leer ohne „Das hat nicht geklappt“.
+- K13: WishExportFiles.write löscht vor jedem Export alle Dateien in cache/exports. Exportiert Person A zweimal kurz hintereinander, kann die vorige Datei verschwinden, während die Ziel-App des Teilen-Menüs sie noch liest. Geringes Risiko, nur ein Hinweis.
+- K13: Lesbarkeit in SearchViewModel.kt: `wishId` ist mitten in der Klasse deklariert (Zeile 140), und Zeile 205 castet `(result as SaveResult.Existing)` im else-Zweig; ein when über result wäre ohne Cast klarer. LexiconWishRepository.wishes löscht erledigte Wünsche ohne Transaktion zusammen mit dem Lesen; mit SG-95 (paralleles add) prüfen.
+
+REVIEW-ERGEBNIS: BESTANDEN
+
+Nach dem Review (Hinweise K13) umgesetzt:
+- LexiconWishesScreen zeigt bei fehlgeschlagenem ersten Laden die Fehlermeldung statt eines leeren Bildschirms; der Leertext erscheint nur nach erfolgreichem Laden.
+- SearchViewModel: wishId bei den übrigen Feldern deklariert, when über SaveResult statt Cast.
+- Nicht geändert: Löschen alter Exportdateien (geringes Risiko, ein Export ersetzt den vorigen bewusst) und fehlende Transaktion in wishes() (mit SG-95 prüfen, wenn add parallel laufen kann).
+- Erneut geprüft: assembleDebug, testDebugUnitTest, spotlessCheck, lint grün; Liste im Emulator unverändert (captures/sg-94/09-nach-review.png).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

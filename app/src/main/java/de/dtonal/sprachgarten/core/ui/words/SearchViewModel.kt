@@ -82,6 +82,9 @@ internal class SearchViewModel
                 }
             }
 
+        /** The lexicon wish the open form was filled from (doc-13 P4.3), null otherwise. */
+        private var wishId: String? = null
+
         private var bundled: List<SearchWord>? = null
         private var words = emptyList<SearchWord>()
         private var searchJob: Job? = null
@@ -135,9 +138,6 @@ internal class SearchViewModel
                     mutable.value = current.copy(hits = hits)
                 }
         }
-
-        /** The lexicon wish the open form was filled from (doc-13 P4.3), null otherwise. */
-        private var wishId: String? = null
 
         /**
          * Opens the form filled from [wish] (doc-13 P4.3). Saving follows E20 as always; the wish
@@ -202,8 +202,13 @@ internal class SearchViewModel
 
                 else -> {
                     val existing = result is SaveResult.Existing
-                    val savedId = if (result is SaveResult.Saved) result.id else (result as SaveResult.Existing).id
-                    wishId?.let { if (savedId.startsWith("personal:")) wishes.link(it, savedId) }
+                    val savedId =
+                        when (result) {
+                            is SaveResult.Saved -> result.id
+                            is SaveResult.Existing -> result.id
+                            SaveResult.NeedsHint -> null
+                        }
+                    wishId?.let { if (savedId?.startsWith("personal:") == true) wishes.link(it, savedId) }
                     wishId = null
                     assist.stop()
                     mutable.value =

@@ -84,7 +84,8 @@ internal fun LexiconWishesScreen(
             )
         },
     ) { innerPadding ->
-        val wishes = state.wishes ?: return@Scaffold
+        // Until loaded only a failure is shown, so a failed first load does not leave the screen blank.
+        val wishes = state.wishes ?: emptyList<LexiconWish>().takeIf { state.message != null } ?: return@Scaffold
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding =
@@ -105,7 +106,9 @@ internal fun LexiconWishesScreen(
             }
             state.message?.let { message -> item { Text(stringResource(message)) } }
             if (wishes.isEmpty()) {
-                item { Text(stringResource(R.string.wishes_empty), style = MaterialTheme.typography.titleMedium) }
+                if (state.wishes != null) {
+                    item { Text(stringResource(R.string.wishes_empty), style = MaterialTheme.typography.titleMedium) }
+                }
             } else {
                 item { ExportRow(wishes, busy = state.busy, onExport = actions.onExport) }
                 items(wishes, key = { it.id }) { wish ->
