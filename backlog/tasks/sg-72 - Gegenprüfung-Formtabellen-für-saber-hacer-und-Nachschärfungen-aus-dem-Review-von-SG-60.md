@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-21T15:27:37Z'
-updated_date: '2026-12-23T12:08:58Z'
+updated_date: '2026-12-23T12:10:08Z'
 labels:
   - lexikon
 dependencies:
@@ -90,6 +90,35 @@ Hinweise:
 REVIEW-ERGEBNIS: BLOCKIERT
 
 Nacharbeit: Beide Puzzles erfüllen jetzt die Längenvorgabe und haben eine zusätzliche falsche Kachel. _check_syntax ohne Fehler und Warnungen, check_units.py erneut 0 Fehler. Neues lokales Archiv unter backups/sg-72-final geprüft (3.402.613 Bytes, ZIP-Integrität und Bytevergleich von Grammatik und Bericht erfolgreich). AC 4 und damit DoD 5 und Abschluss bleiben bis zur Drive-Bestätigung offen.
+
+### Review SG-72 (Projektmanager, 2026-12-23)
+
+Geprüft: sg-72-gegenpruefung, Stand 89dbb93
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok – nur SG-72 seit 4be515e |
+| K2 Akzeptanzkriterien | Hinweis – AC 1–3 erfüllt, AC 4 begründet offen |
+| K3 Definition of Done | blockiert |
+| K4 Build, Tests, Stil | ok – Build, 844 JVM-Tests, Spotless und Lint erfolgreich, 204 Lexikon- und 12 Hook-Tests bestanden. Seit 83ece91 kein Code geändert |
+| K5 Tests für Fachlogik | entfällt – keine JVM-Fachlogik geändert |
+| K6 Architekturregeln | ok – unverändert seit Erstprüfung |
+| K7 Konsistenz mit Konzept-Dokumenten | ok – beide privaten Puzzles nachgeprüft, 4 bzw. 8 Wörter, je eine zusätzliche falsche Kachel und die geforderten Einheiten. `check_units.py` laut Nachweis ohne Fehler |
+| K8 Kein Scope Creep | ok – Nachtrag nur in SG-72 |
+| K9 Task-Dokumentation | blockiert |
+| K10 Folge-Tasks | ok – Abschluss bleibt in SG-72 |
+| K11 Datenschutz, Secrets, Sicherheit | ok – keine privaten Inhalte oder Secrets im Nachtrag |
+| K12 PR-Beschreibung und Label | entfällt – kein PR. Keine Sperrlistendateien betroffen, `low-risk` erst nach bestandenem Review |
+| K13 Code-Qualität und Korrektheit (nur lokal) | ok – vollständige Codeprüfung zu 83ece91 bleibt gültig, seither nur Task-Dokumentation geändert |
+
+Blockierend:
+- K3: DoD 5 bleibt wegen der ausstehenden Drive-Bestätigung für AC 4 offen. DoD 1–3 und 6 sind abgehakt, DoD 4 entfällt (Task-Datei SG-72).
+- K9: Die Abschlusszusammenfassung liegt vor. Der Status steht noch auf `In Progress` (Task-Datei SG-72).
+
+Hinweise:
+- K2: Das korrigierte Archiv unter `backups/sg-72-final` hat lokal 3.402.613 Bytes. Für AC 4 fehlen der Größenabgleich in Drive und die Bestätigung, dass nur der Besitzer Zugriff hat (`tools/lexicon/README.md`, Abschnitt Sicherung).
+
+REVIEW-ERGEBNIS: BLOCKIERT
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
