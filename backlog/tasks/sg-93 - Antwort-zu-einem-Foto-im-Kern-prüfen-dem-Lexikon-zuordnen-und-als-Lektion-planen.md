@@ -3,9 +3,11 @@ id: SG-93
 title: >-
   Antwort zu einem Foto im Kern prüfen, dem Lexikon zuordnen und als Lektion
   planen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-23T09:11:58Z'
+updated_date: '2026-12-23T11:15:36Z'
 labels:
   - ki
   - lernlogik
@@ -47,3 +49,13 @@ Die KI liefert zu einem Foto Wörter, Texte und Lückensätze (doc-13 P2). Die A
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Bestehende Bausteine lesen (AiContentChecker, Formabgleich, Bewertung R6, Ablenker R9, Sitzungsregeln).
+2. core.learner: Prüfung der Foto-Antwort (P3.1), Zuordnung (P3.2), Satzprüfung (P6.3), akzeptierte Antworten (P7.1).
+3. core.session: Übungsfolge mit PhotoLessonRules (P7.2), einmalige Wiederholung falscher Antworten.
+4. JVM-Unit-Tests inkl. Foto ohne Text, Homograph, gesperrte Form, nicht gefundenes Wort.
+5. Build, Tests, spotless, lint; Review; PR.
+<!-- SECTION:PLAN:END -->
