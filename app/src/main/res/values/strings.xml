@@ -188,6 +188,15 @@
     <string name="v_match">Treffer für „%1$s“</string>
     <string name="v_detail">%1$s · %2$s · %3$s</string>
     <string name="v_marked">Vorgemerkt</string>
+    <string name="v_quick">KI-Schnellmodus</string>
+    <string name="v_enable">Aktivieren</string>
+    <string name="v_submit">Grundform senden und speichern</string>
+    <string name="v_quick_info">Beim Abschicken erhält %1$s nur die spanische Grundform. Sende keine privaten Angaben. Jede Anfrage kann Kosten verursachen und zählt zum gemeinsamen Limit von %2$d KI-Anfragen je Lerntag. Die App speichert eindeutige, geprüfte Vorschläge automatisch und merkt sie wie unten ausgewählt zum Training vor. Die KI kann sich irren. Du kannst den Schnellmodus hier jederzeit ausschalten.</string>
+    <string name="v_quick_manual">Kein eindeutiger vollständiger Vorschlag. Ergänze das Wort von Hand.</string>
+    <string name="v_quick_existing">Diese Grundform gibt es schon. Prüfe die Treffer oder ergänze eine andere Bedeutung von Hand.</string>
+    <string name="v_quick_saved">Gespeichert. Du kannst die Details jetzt korrigieren. Grundform, Wortart und Hauptbedeutung bleiben fest.</string>
+    <string name="v_correct">Korrekturen speichern</string>
+    <string name="v_next">Nächstes Wort</string>
     <string name="v_ai_ask">Vorschläge von der KI holen</string>
     <string name="v_ai_lemma_needed">Gib zuerst die spanische Grundform ein.</string>
     <string name="v_ai_no_key">Für Vorschläge fehlt ein Key unter „KI-Funktionen“. Du kannst das Wort von Hand ergänzen.</string>

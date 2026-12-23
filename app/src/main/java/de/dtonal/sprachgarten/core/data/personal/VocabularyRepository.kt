@@ -67,8 +67,9 @@ internal class VocabularyRepository
         suspend fun create(
             word: PersonalWord,
             reserve: Boolean = true,
+            requireNewLemma: Boolean = false,
         ): SaveResult {
-            val result = save(word.validated(), null)
+            val result = save(word.validated(), null, requireNewLemma)
             // Commit content first. An interrupted reservation never hides a saved word.
             if (reserve && result is SaveResult.Saved) reservations.add(Reservation(result.id))
             return result
@@ -83,12 +84,24 @@ internal class VocabularyRepository
         private suspend fun save(
             word: PersonalWord,
             id: String?,
+            requireNewLemma: Boolean = false,
         ): SaveResult =
             withContext(Dispatchers.Default) {
                 val key = word.key()
-                val matches = lexicon.summaries("es").filter { it.mainMeaning.comparisonKey() == key.meaning }
+                val bundledWords = lexicon.summaries("es")
+                if (requireNewLemma) {
+                    bundledWords.firstOrNull { it.lemma.comparisonKey() == key.lemma }?.let {
+                        return@withContext SaveResult.Existing(it.id)
+                    }
+                }
+                val matches = bundledWords.filter { it.mainMeaning.comparisonKey() == key.meaning }
                 personal.withTransaction {
                     val existing = personal.words().summaries().map { it.summary() }
+                    if (requireNewLemma) {
+                        existing.firstOrNull { it.lemma.comparisonKey() == key.lemma }?.let {
+                            return@withTransaction SaveResult.Existing(it.id)
+                        }
+                    }
                     if (id != null) require(existing.single { it.id == id }.key() == key)
                     val others = existing.filter { it.id != id && it.mainMeaning.comparisonKey() == key.meaning }
                     val duplicate = others.firstOrNull { it.key() == key }

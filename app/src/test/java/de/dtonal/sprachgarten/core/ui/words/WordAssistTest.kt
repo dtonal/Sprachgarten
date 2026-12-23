@@ -37,6 +37,86 @@ class WordAssistTest {
     }
 
     private val source = FakeSource()
+    private val complete =
+        listOf(
+            WordSuggestionItem.Kind(WordKind(PartOfSpeech.NOUN)),
+            WordSuggestionItem.Article(Gender.FEMININE, "la"),
+            WordSuggestionItem.MainMeaning("der Tisch"),
+        )
+
+    @Test
+    fun quickSubmissionSendsOnlyLemmaOnceAndSavesCheckedDraft() =
+        runTest(UnconfinedTestDispatcher()) {
+            val saved = mutableListOf<WordDraft>()
+            val assist = WordAssist(backgroundScope, source, { true }) { saved.add(it) }
+            assist.start("mesa")
+            assist.setQuick(false)
+            assist.submit()
+            assist.setQuick(true)
+            assist.update(WordDraft(" mesa ", reserve = false))
+            assertTrue(source.queries.isEmpty())
+            assist.submit()
+            assist.submit()
+            source.answer.complete(WordSuggestionResult.Suggested(complete, true))
+            assertEquals(listOf(WordSuggestionQuery("mesa")), source.queries)
+            assertEquals(
+                "der Tisch",
+                saved
+                    .single()
+                    .toWord()
+                    .meanings
+                    .single(),
+            )
+            assertFalse(saved.single().reserve)
+            assist.saved("id", saved.single())
+            assist.submit()
+            assertEquals(1, source.queries.size)
+        }
+
+    @Test
+    fun quickSubmissionNeverOverwritesEditsOrSavesAfterCancellation() =
+        runTest(UnconfinedTestDispatcher()) {
+            val assist = WordAssist(backgroundScope, source, { true }) { error("Unexpected save") }
+            assist.start("mesa")
+            assist.submit()
+            assist.cancel()
+            source.answer.complete(WordSuggestionResult.Suggested(complete, true))
+            source.answer = CompletableDeferred()
+            assist.submit()
+            assist.update(typed)
+            source.answer.complete(WordSuggestionResult.Suggested(complete, true))
+            assist.submit()
+            assertEquals(typed, assist.state.value.draft)
+            assertEquals(2, source.queries.size)
+        }
+
+    @Test
+    fun quickFailuresKeepManualInputAvailable() =
+        runTest(UnconfinedTestDispatcher()) {
+            val assist = WordAssist(backgroundScope, source, { true }) { error("Unexpected save") }
+            assist.start("mesa")
+            source.keyState = ApiKeyState.MISSING
+            assist.submit()
+            assertEquals(R.string.v_ai_no_key, assist.state.value.message)
+            assertTrue(source.queries.isEmpty())
+            source.keyState = ApiKeyState.SET
+            listOf(
+                WordSuggestionResult.Suggested(complete, false) to R.string.v_quick_manual,
+                WordSuggestionResult.Suggested(complete.dropLast(1), true) to R.string.v_quick_manual,
+                WordSuggestionResult.Suggested(complete.filterNot { it is WordSuggestionItem.Article }, true) to
+                    R.string.v_quick_manual,
+                WordSuggestionResult.Failed(AiError.DAILY_LIMIT_REACHED) to R.string.v_ai_limit,
+                WordSuggestionResult.Failed(AiError.NO_NETWORK) to R.string.v_ai_offline,
+            ).forEach { (answer, message) ->
+                assist.start("mesa")
+                source.answer = CompletableDeferred(answer)
+                assist.submit()
+                assertEquals(message, assist.state.value.message)
+                assertEquals(WordDraft("mesa"), assist.state.value.draft)
+                assertFalse(assist.state.value.waiting)
+            }
+        }
+
     private val typed =
         WordDraft(
             lemma = "mesa",

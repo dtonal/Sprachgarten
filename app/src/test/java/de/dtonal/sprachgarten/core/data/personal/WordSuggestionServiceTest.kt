@@ -57,6 +57,22 @@ class WordSuggestionServiceTest {
     )
 
     @Test
+    fun quickRequestSendsOnlyLemmaAndDistinguishesReadings() =
+        runTest {
+            val client = FakeAiClient()
+            val source = service(client)
+            val single = source.suggest(WordSuggestionQuery("tetera")) as WordSuggestionResult.Suggested
+            assertEquals(
+                setOf("language", "lemma"),
+                Json.parseToJsonElement(client.requests.single().input).jsonObject.keys,
+            )
+            assertTrue(single.singleMeaning)
+            assertTrue(WordSuggestionItem.MainMeaning("die Teekanne") in single.items)
+            val multiple = source.suggest(WordSuggestionQuery("mesa")) as WordSuggestionResult.Suggested
+            assertEquals(false, multiple.singleMeaning)
+        }
+
+    @Test
     fun `sends exactly the confirmed fields and returns the checked suggestions`() =
         runTest {
             val client = FakeAiClient()

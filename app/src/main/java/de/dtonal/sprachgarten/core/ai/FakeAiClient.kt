@@ -119,8 +119,13 @@ class FakeAiClient(
                     "meanings",
                     buildJsonArray {
                         // The meaning of the request is the user's; it is not repeated.
-                        if (meaning == null) add(JsonPrimitive(if (noun) "das Beispiel" else "Beispiel"))
-                        add(JsonPrimitive(if (noun) "die Probe" else "Probe"))
+                        // Single reading for exercising quick entry in the debug build.
+                        if (lemma == "tetera" && noun && meaning == null) {
+                            add(JsonPrimitive("die Teekanne"))
+                        } else {
+                            if (meaning == null) add(JsonPrimitive(if (noun) "das Beispiel" else "Beispiel"))
+                            add(JsonPrimitive(if (noun) "die Probe" else "Probe"))
+                        }
                     },
                 )
                 put(

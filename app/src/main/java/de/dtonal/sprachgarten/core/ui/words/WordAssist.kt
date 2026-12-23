@@ -11,6 +11,7 @@ import de.dtonal.sprachgarten.core.learner.WordSuggestionQuery
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -31,6 +32,8 @@ import kotlinx.coroutines.launch
  */
 internal data class AssistState(
     val draft: WordDraft = WordDraft(),
+    val quick: Boolean = false,
+    val correctionId: String? = null,
     val preview: WordSuggestionQuery? = null,
     val provider: AiProvider? = null,
     val sendKind: Boolean = true,
@@ -40,16 +43,21 @@ internal data class AssistState(
     val accepted: Set<Int> = emptySet(),
     val invalid: Boolean = false,
     val message: Int? = null,
-)
+) {
+    val canSubmit: Boolean
+        get() =
+            quick && correctionId == null && preview == null && suggestions.isEmpty() &&
+                draft == WordDraft(lemma = draft.lemma, reserve = draft.reserve, more = draft.more)
+}
 
 /**
- * Holds the input form and runs the AI aid for it. Nothing leaves the device before [send], which
- * sends exactly the confirmed preview once. Cancelling, a missing key and every error leave the
- * form as it is; suggestions change it only through [accept].
+ * Only explicit submission sends a preview or, with quick mode enabled, the lemma alone.
  */
 internal class WordAssist(
     private val scope: CoroutineScope,
     private val source: WordSuggestionSource,
+    private val quickEnabled: () -> Boolean = { false },
+    private val onComplete: (WordDraft) -> Unit = {},
 ) {
     private val mutable = MutableStateFlow(AssistState())
     val state: StateFlow<AssistState> = mutable.asStateFlow()
@@ -58,10 +66,50 @@ internal class WordAssist(
     /** Opens an empty form with [lemma] typed in, e.g. the search query. */
     fun start(lemma: String) {
         stop()
-        mutable.value = AssistState(draft = WordDraft(lemma = lemma.trim()))
+        mutable.value =
+            AssistState(draft = WordDraft(lemma = lemma.trim()), quick = quickEnabled(), provider = source.provider)
     }
 
-    fun update(draft: WordDraft) = mutable.update { it.copy(draft = draft, invalid = false) }
+    fun update(draft: WordDraft) {
+        cancel()
+        mutable.update { it.copy(draft = draft, invalid = false) }
+    }
+
+    fun setQuick(enabled: Boolean) {
+        cancel()
+        mutable.update { it.copy(quick = enabled) }
+    }
+
+    fun saved(
+        id: String,
+        draft: WordDraft,
+    ) {
+        mutable.value = AssistState(draft = draft, correctionId = id)
+    }
+
+    fun submit() {
+        val current = mutable.value
+        if (!current.canSubmit || current.waiting) return
+        val lemma = current.draft.lemma.trim()
+        when {
+            lemma.isEmpty() -> {
+                mutable.value = current.copy(message = R.string.v_ai_lemma_needed)
+            }
+
+            source.keyState == ApiKeyState.MISSING -> {
+                mutable.value = current.copy(message = R.string.v_ai_no_key)
+            }
+
+            source.keyState == ApiKeyState.REJECTED -> {
+                mutable.value =
+                    current.copy(message = R.string.v_ai_key_rejected)
+            }
+
+            else -> {
+                request(WordSuggestionQuery(lemma), quick = true)
+            }
+        }
+    }
 
     /** Opens the preview, or says why nothing can be sent; sends nothing. */
     fun ask() {
@@ -113,7 +161,15 @@ internal class WordAssist(
                 kind = preview.kind.takeIf { current.sendKind },
                 meaning = preview.meaning.takeIf { current.sendMeaning },
             )
-        mutable.value = current.copy(preview = null, waiting = true, message = null)
+        request(query, quick = false)
+    }
+
+    private fun request(
+        query: WordSuggestionQuery,
+        quick: Boolean,
+    ) {
+        val current = mutable.value
+        mutable.value = current.copy(preview = null, waiting = true, message = null, invalid = false)
         job =
             scope.launch {
                 val result =
@@ -124,6 +180,26 @@ internal class WordAssist(
                     } catch (_: Exception) {
                         WordSuggestionResult.Failed(AiError.SERVICE_ERROR)
                     }
+                ensureActive()
+                if (quick && result is WordSuggestionResult.Suggested) {
+                    val candidate = result.items.fold(current.draft, WordDraft::accept)
+                    val valid =
+                        result.singleMeaning && result.items.none { it is WordSuggestionItem.FurtherMeaning } &&
+                            try {
+                                candidate.toWord()
+                                true
+                            } catch (_: IllegalArgumentException) {
+                                false
+                            }
+                    mutable.value =
+                        current.copy(
+                            invalid = false,
+                            suggestions = if (valid) emptyList() else result.items,
+                            message = if (valid) null else R.string.v_quick_manual,
+                        )
+                    if (valid) onComplete(candidate)
+                    return@launch
+                }
                 mutable.update { state ->
                     when (result) {
                         is WordSuggestionResult.Suggested -> {
