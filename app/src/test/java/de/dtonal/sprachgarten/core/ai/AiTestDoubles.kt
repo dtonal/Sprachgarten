@@ -79,3 +79,14 @@ internal fun service(
 
 internal fun request(kind: AiRequestKind = AiRequestKind.STORY) =
     AiRequest(kind = kind, instructions = "Schreibe.", input = "Wörter: casa")
+
+/** Bytes standing in for a prepared photo; the clients do not decode them. */
+internal val TEST_IMAGE_BYTES = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 1, 2, 3, 0xFF.toByte(), 0xD9.toByte())
+
+internal fun photoRequest() =
+    AiRequest(
+        kind = AiRequestKind.PHOTO_LESSON,
+        instructions = "Werte das Foto aus.",
+        input = "Einheiten: es.satz.aussage",
+        image = AiImage(TEST_IMAGE_BYTES),
+    )

@@ -17,7 +17,8 @@ import kotlinx.serialization.json.put
  *
  * Without further setup it answers each kind with valid sample content in the format of doc-12 I6.
  * Gap sentences and stories come from the request (see [echoGapSentences], [echoStory]), so the
- * debug build fills the sentence pool and shows stories in the emulator. The error cases come from the key, so they can be tried in the emulator through the
+ * debug build fills the sentence pool and shows stories in the emulator. A photo lesson gets the
+ * fixed [SAMPLE_PHOTO_LESSON], whatever the image shows. The error cases come from the key, so they can be tried in the emulator through the
  * settings: a key from [FAILURE_KEYS] (e.g. `fake-401`) fails with that error, any other key
  * succeeds. [ERROR_INVALID_JSON] answers with text that is not JSON.
  *
@@ -84,6 +85,7 @@ class FakeAiClient(
                 AiRequestKind.STORY -> echoStory(request.input) ?: SAMPLE_STORY
                 AiRequestKind.CONNECTION_TEST -> SAMPLE_CONNECTION_TEST
                 AiRequestKind.WORD_SUGGESTION -> echoWordSuggestion(request.input) ?: SAMPLE_WORD_SUGGESTION
+                AiRequestKind.PHOTO_LESSON -> SAMPLE_PHOTO_LESSON
             }
 
         const val SAMPLE_CONNECTION_TEST = "listo"
@@ -316,6 +318,92 @@ class FakeAiClient(
                       "units": ["es.satz.aussage", "es.nomen.genus-artikel"]
                     }
                   ]
+                }
+              ]
+            }
+            """.trimIndent()
+
+        /**
+         * A photo lesson in the format of doc-13 P2.3: a book stall in front of a café. The words come
+         * from the text (`libros`, `agua`, `grande`) and from the image (`coche`, `mesa`); all but
+         * `mesa` are in the test lexicon, so the emulator shows found and missing words. The sentences
+         * use only units of the test lexicon.
+         */
+        val SAMPLE_PHOTO_LESSON =
+            """
+            {
+              "formatVersion": 1,
+              "status": "ok",
+              "scene": "Bücherstand vor einem Café",
+              "words": [
+                {
+                  "form": "libros",
+                  "lemma": "libro",
+                  "pos": "noun",
+                  "gender": "m",
+                  "meaning": "das Buch",
+                  "alternatives": [],
+                  "source": "text"
+                },
+                {
+                  "form": "agua",
+                  "lemma": "agua",
+                  "pos": "noun",
+                  "gender": "f",
+                  "meaning": "das Wasser",
+                  "alternatives": [],
+                  "source": "text"
+                },
+                {
+                  "form": "grande",
+                  "lemma": "grande",
+                  "pos": "adjective",
+                  "gender": null,
+                  "meaning": "groß",
+                  "alternatives": [],
+                  "source": "text"
+                },
+                {
+                  "form": "",
+                  "lemma": "coche",
+                  "pos": "noun",
+                  "gender": "m",
+                  "meaning": "das Auto",
+                  "alternatives": [],
+                  "source": "image"
+                },
+                {
+                  "form": "",
+                  "lemma": "mesa",
+                  "pos": "noun",
+                  "gender": "f",
+                  "meaning": "der Tisch",
+                  "alternatives": [],
+                  "source": "image"
+                }
+              ],
+              "texts": [
+                { "text": "Libros usados", "translation": "Gebrauchte Bücher" },
+                { "text": "Café grande y agua", "translation": "Großer Kaffee und Wasser" }
+              ],
+              "sentences": [
+                {
+                  "target": "libro",
+                  "text": "El [[libro]] es grande.",
+                  "translation": "Das Buch ist groß.",
+                  "otherForms": [],
+                  "units": ["es.satz.aussage", "es.nomen.genus-artikel"],
+                  "names": [],
+                  "fromPhoto": false
+                },
+                {
+                  "target": "mesa",
+                  "text": "La [[mesa]] es grande.",
+                  "translation": "Der Tisch ist groß.",
+                  "otherForms": [],
+                  "units": ["es.satz.aussage", "es.nomen.genus-artikel"],
+                  "names": [],
+                  "fromPhoto": false
                 }
               ]
             }

@@ -9,12 +9,27 @@ import java.time.Duration
  * @property model model id of the Claude API
  * @property effort effort level of the request (`output_config.effort`)
  * @property requestTimeout time limit of one request (doc-12 I13, `aiRequestTimeoutSeconds`)
+ * @property photoRequestTimeout time limit of a photo lesson, longer because image and answer are
+ *   larger (doc-13 P8, P12, `photoRequestTimeoutSeconds`)
  */
 data class ClaudeSettings(
     val model: String = "claude-sonnet-5-5",
     val effort: String = "low",
     val requestTimeout: Duration = Duration.ofSeconds(30),
-)
+    val photoRequestTimeout: Duration = Duration.ofSeconds(45),
+) {
+    /** The time limit for a request of [kind]. */
+    fun timeoutFor(kind: AiRequestKind): Duration =
+        when (kind) {
+            AiRequestKind.PHOTO_LESSON -> photoRequestTimeout
+
+            AiRequestKind.GAP_SENTENCES,
+            AiRequestKind.STORY,
+            AiRequestKind.CONNECTION_TEST,
+            AiRequestKind.WORD_SUGGESTION,
+            -> requestTimeout
+        }
+}
 
 /**
  * Limits of the app for AI requests (doc-3 E16, Kostenbremse).
