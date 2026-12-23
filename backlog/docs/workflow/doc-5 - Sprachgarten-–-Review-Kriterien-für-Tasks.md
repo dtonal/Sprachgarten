@@ -150,12 +150,12 @@ Gilt nur, wenn ein PR existiert. Die Labels zeigt `gh pr view <nr> --json labels
 
 - H: Die Beschreibung folgt nicht `.github/pull_request_template.md`, die Akzeptanzkriterien im PR weichen von der Task-Datei ab, oder „Prüfung“ nennt nicht, was ausgeführt wurde.
 
-**Label `low-risk`** (SG-16, gelockert mit SG-98): Ein PR mit diesem Label wird nach grünen Pflicht-Checks ohne Blick des Entwicklers automatisch gemergt. Auto-Merge ist der Normalfall: Jeder PR bekommt das Label, solange er nichts von der Sperrliste berührt. Das Review ist dann die letzte Prüfung. Zusätzlich gilt:
+**Label `low-risk`** (SG-16, gelockert mit SG-98): Ein PR mit diesem Label wird nach grünen Pflicht-Checks ohne Blick des Entwicklers automatisch gemergt. Auto-Merge ist der Normalfall: Jeder PR bekommt das Label, solange er nichts von der Sperrliste berührt und die übrigen Punkte unten erfüllt. Das Review ist dann die letzte Prüfung. Zusätzlich gilt:
 
 - B: Der Diff berührt die Sperrliste. Diese Änderungen merged immer der Entwickler:
   - **Regeln und Agenten**: `CLAUDE.md`, `AGENTS.md`, `.claude/`, `.codex/`, `backlog/config.yml` (Definition of Done) und dieses Dokument (doc-5). Sonst könnte ein Agent die Regeln lockern, nach denen sein eigener PR geprüft wird; der Workflow liest doc-5 aus dem PR-Branch.
   - **GitHub**: alles unter `.github/` (Workflows mit Secrets, öffentliches Repo).
-  - **Dauerhafte Daten auf den Geräten**: Schema und Migrationen der Lerner-DB und von `personal.db`, also `LearnerDatabase.kt`, `PersonalDatabase.kt`, `di/LearnerDatabaseModule.kt`, die Schema-Ordner `app/schemas/…LearnerDatabase/` und `app/schemas/…PersonalDatabase/` sowie die Backup-Regeln (`app/src/main/res/xml/backup_rules.xml`, `data_extraction_rules.xml`). Ein Fehler hier kostet den Lernstand auf den Geräten.
+  - **Dauerhafte Daten auf den Geräten**: Schema und Migrationen der Lerner-DB und von `personal.db`, also `LearnerDatabase.kt`, `PersonalDatabase.kt`, `di/LearnerDatabaseModule.kt`, die Room-Entities der Lerner-DB unter `core/data/learner/` (z. B. `LearnerEntities.kt`, `Reservation.kt`, `ReadingLog.kt`, `AiRequestLog.kt`, `EntryHolds.kt`), die Schema-Ordner `app/schemas/…LearnerDatabase/` und `app/schemas/…PersonalDatabase/` sowie die Backup-Regeln (`app/src/main/res/xml/backup_rules.xml`, `data_extraction_rules.xml`). Ein Fehler hier kostet den Lernstand auf den Geräten.
   - **Signierung und Auslieferung**: Änderungen an `signingConfigs`, `versionCode`, `versionName` oder den `SPRACHGARTEN_*`-Namen in `app/build.gradle.kts`; damit jeder Auslieferungs-Task (doc-10).
   - **Berechtigungen und Build-Werkzeug**: `AndroidManifest.xml`, `gradle/wrapper/`, `gradlew*`.
   - **Lizenz**: `LICENSE`, `NOTICE`.
@@ -163,7 +163,7 @@ Gilt nur, wenn ein PR existiert. Die Labels zeigt `gh pr view <nr> --json labels
   Alles andere ist erlaubt, auch übrige Gradle-Dateien, Abhängigkeiten in `gradle/libs.versions.toml`, `tools/requirements*.txt`, `.gitignore`, `.editorconfig`, `README.md` und `THIRD_PARTY_NOTICES.md`. Eine neue Abhängigkeit braucht ihren Eintrag in den Lizenzhinweisen (K11).
 - B: Der Diff ändert Code unter `app/src/main/` oder `tools/` (nicht nur Ressourcen oder Dokumentation), ohne dass Tests für die geänderte Logik im Diff stehen oder schon bestehen. Grundlage ist K4 mit grünem CI und K5 bzw. für Tool-Code dieselbe Frage sinngemäß.
 - B: Der Diff löscht oder lockert bestehende Tests, insbesondere `ArchitectureTest`.
-- B: Die Implementation Notes enthalten kein lokales Review des Projektmanagers, in dem K13 bewertet ist (ok, Hinweis oder entfällt). Ebenso blockierend: Das letzte lokale Review ist `BLOCKIERT`, oder nach seinem Stand (Kurz-Hash in „Geprüft:“) ändern weitere Commits Code (`git log --oneline <hash>..HEAD -- app tools`). K13 prüft nur das lokale Review; ohne diesen Nachweis hätte bei `low-risk` niemand die Code-Qualität gesehen.
+- B: Die Implementation Notes enthalten kein lokales Review des Projektmanagers, in dem K13 bewertet ist (ok, Hinweis oder entfällt). Ebenso blockierend: Das letzte lokale Review ist `BLOCKIERT`, oder nach seinem Stand (Kurz-Hash in „Geprüft:“) ändern weitere Commits Code (`git log --oneline <hash>..HEAD -- app tools gradle '*.gradle.kts' .editorconfig`). K13 prüft nur das lokale Review; ohne diesen Nachweis hätte bei `low-risk` niemand die Code-Qualität gesehen.
 
 Hinweise blockieren auch bei `low-risk` nicht, auch nicht solche mit Entscheidungsbedarf (K2, K7, K8, vermutete Fehler unter K13). Sie bleiben im Review und in den Task-Notizen stehen; der Entwickler kann sie nach dem Merge aufgreifen. Ohne das Label gelten diese zusätzlichen Regeln nicht.
 

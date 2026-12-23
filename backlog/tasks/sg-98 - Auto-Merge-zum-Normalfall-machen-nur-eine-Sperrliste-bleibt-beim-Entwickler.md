@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-23T10:21:12Z'
-updated_date: '2026-12-23T10:23:24Z'
+updated_date: '2026-12-23T10:25:21Z'
 labels:
   - chore
 dependencies: []
@@ -63,6 +63,42 @@ DoD:
 - #4 entfällt: keine UI-Änderung.
 - Hook-Tests: python -m unittest discover -s .claude/hooks und python -B -m unittest discover -s .codex/hooks sind grün.
 - CHANGELOG entfällt: auf dem Gerät ändert sich nichts.
+
+### Review SG-98 (Projektmanager, 2026-12-23)
+
+Geprüft: sg-98-auto-merge-sperrliste, Stand 9e6380b
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | entfällt |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | Hinweis |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | entfällt |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K7: Mit der Freigabe von `gh pr merge * --auto --squash` in `.claude/settings.json` (Zeile 27) entfällt die Rückfrage, die bisher der einzige menschliche Halt vor Auto-Merge war. Ruft eine Sitzung den Befehl versehentlich für einen PR ohne Label auf (z. B. einer, der `LearnerDatabase.kt` ändert), merged GitHub ihn nach grünem CI und bestandenem Claude-Review trotzdem: Ohne Label gelten die Zusatzregeln aus K12 nicht, die Sperrliste wird also nicht geprüft. Die Regel „nur mit Label low-risk“ (CLAUDE.md Zeile 116) hängt damit allein an der Disziplin der Sitzung. Vom Entwickler mit AC #3 so gewollt; ein Schutz auf GitHub-Seite (z. B. Review blockiert Sperrlisten-PRs mit aktivem Auto-Merge) wäre ein möglicher Folge-Task.
+- K7: Die Prüfung auf Code-Commits nach dem lokalen Review in doc-5 K12 (Zeile 166) läuft nur über `-- app tools`. Seit SG-98 sind auch `gradle/libs.versions.toml`, das Wurzel-`build.gradle.kts`, `settings.gradle.kts` und `.editorconfig` low-risk-fähig; ein Commit daran nach dem lokalen Review würde nicht erkannt. Erwägen, den Pfadfilter um `gradle *.gradle.kts` zu erweitern.
+- K7: Die Sperrliste nennt für die Lerner-DB nur `LearnerDatabase.kt`, `di/LearnerDatabaseModule.kt` und die Schema-Ordner. Das Schema hängt aber auch an den Entity-Klassen in eigenen Dateien (`core/data/learner/LearnerEntities.kt`, `Reservation.kt`, `ReadingLog.kt`, `AiRequestLog.kt`, `EntryHolds.kt`). Eine Schemaänderung dort zieht praktisch immer eine neue Schema-JSON nach sich und trifft so die Liste, sicherer wäre aber eine ausdrückliche Nennung der Entity-Dateien oder des Ordners `core/data/learner/` mit Entities.
+- K7: AGENTS.md (Zeile 44) fasst die Sperrliste nur als „Agentenanweisungen, Hooks oder Konfiguration“ zusammen. „Konfiguration“ ist weiter als doc-5 K12, wo `.editorconfig`, übrige Gradle-Dateien und `libs.versions.toml` ausdrücklich erlaubt sind; Datenbank-Migrationen, Signierung, Manifest und Lizenz fehlen in der Kurzform ganz. Kein Widerspruch, weil auf doc-5 K12 verwiesen wird, aber ein Codex-Agent liest die Kurzform zuerst. CLAUDE.md (Zeile 113) und PR-Vorlage sind mit doc-5 K12 deckungsgleich.
+- K7: doc-5 Zeile 153 sagt „Jeder PR bekommt das Label, solange er nichts von der Sperrliste berührt“; die weiteren Bedingungen (Tests, lokales Review) folgen erst danach als B-Punkte. CLAUDE.md nennt sie als „Weitere Bedingungen“. Inhaltlich gleich, die Formulierung in doc-5 ist nur etwas absoluter.
+
+Weitere Prüfung: Kein weiterer Abschnitt in doc-5 setzt die alte Regel voraus (Grep nach `low-risk` und `Entscheidungsbedarf`: K12, K13-Einleitung, Ergebnis, Anleitung Schritt 5 und Ausblick sind angepasst; die Bemerkung zu Entscheidungsbedarf unter K13 ist entfernt). doc-10 A1, die PR-Vorlage und `.codex/agents/projektmanager.toml` (verweist nur auf doc-5) passen. Die Pfade der Sperrliste existieren (`app/schemas/de.dtonal.sprachgarten.core.data.learner.LearnerDatabase/`, `…personal.PersonalDatabase/`, `app/src/main/res/xml/backup_rules.xml`, `data_extraction_rules.xml`; `PersonalDatabase` wird in `di/LearnerDatabaseModule.kt` bereitgestellt). Das deny für `gh pr merge * --admin*` hat Vorrang vor dem neuen allow. Hook-Tests selbst ausgeführt: `python -m unittest discover -s .claude/hooks` 7 Tests OK, `python -B -m unittest discover -s .codex/hooks` 5 Tests OK. K4 entfällt, weil weder Code- noch Build-Dateien noch Hooks geändert sind. K12 entfällt, noch kein PR; der PR berührt die Sperrliste und ist richtig als nicht low-risk geplant. Arbeitsverzeichnis sauber, ein Commit.
+
+REVIEW-ERGEBNIS: BESTANDEN
+
+Nach dem Review: Hinweise 2 bis 5 umgesetzt (Pfadfilter in K12 um gradle, *.gradle.kts und .editorconfig erweitert, Entities der Lerner-DB ausdrücklich auf der Sperrliste, AGENTS.md-Kurzform an die Sperrliste angeglichen, Satz zum Label in K12 auf die übrigen Bedingungen bezogen). Nur Dokumente, kein Code. Hinweis 1 (Auto-Merge ohne Label nur durch Disziplin der Sitzung verhindert) bleibt bewusst offen, siehe PR.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
