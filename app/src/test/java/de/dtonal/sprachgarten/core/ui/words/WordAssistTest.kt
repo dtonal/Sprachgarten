@@ -45,6 +45,17 @@ class WordAssistTest {
         )
 
     @Test
+    fun duplicateWarningBelongsOnlyToTheSubmittedLemma() =
+        runTest {
+            val assist = WordAssist(backgroundScope, source)
+            assist.start("mesa")
+            assist.existingLemma()
+            assertEquals(R.string.v_quick_existing, assist.state.value.message)
+            assist.update(WordDraft("tetera"))
+            assertNull(assist.state.value.message)
+        }
+
+    @Test
     fun quickSubmissionSendsOnlyLemmaOnceAndSavesCheckedDraft() =
         runTest(UnconfinedTestDispatcher()) {
             val saved = mutableListOf<WordDraft>()

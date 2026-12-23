@@ -70,7 +70,7 @@ internal class SearchViewModel
                     }
 
                     is SaveResult.Existing -> {
-                        mutable.value = mutable.value.copy(message = R.string.v_quick_existing)
+                        assist.existingLemma()
                     }
 
                     SaveResult.NeedsHint -> {

@@ -72,7 +72,23 @@ internal class WordAssist(
 
     fun update(draft: WordDraft) {
         cancel()
-        mutable.update { it.copy(draft = draft, invalid = false) }
+        mutable.update {
+            if (draft.lemma != it.draft.lemma) {
+                it.copy(
+                    draft = draft,
+                    invalid = false,
+                    message = null,
+                    suggestions = emptyList(),
+                    accepted = emptySet(),
+                )
+            } else {
+                it.copy(draft = draft, invalid = false)
+            }
+        }
+    }
+
+    fun existingLemma() {
+        mutable.update { it.copy(message = R.string.v_quick_existing) }
     }
 
     fun setQuick(enabled: Boolean) {
