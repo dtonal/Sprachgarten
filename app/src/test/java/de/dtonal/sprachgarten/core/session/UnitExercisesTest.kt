@@ -42,6 +42,10 @@ class UnitExercisesTest {
 
     @Test
     fun `tiles hide sentence boundaries and preserve accents and repeated words`() {
+        assertEquals(
+            listOf("ana", "pregunta", "Vienes", "a", "casa"),
+            SpanishLanguageModule.sentenceTiles("Ana pregunta: «¿Vienes a casa?»"),
+        )
         assertEquals(listOf("cómo", "está", "Ana"), SpanishLanguageModule.sentenceTiles("¿Cómo está Ana ?"))
         assertEquals(listOf("qué", "bien"), SpanishLanguageModule.sentenceTiles("¡ Qué bien…!"))
         val example =

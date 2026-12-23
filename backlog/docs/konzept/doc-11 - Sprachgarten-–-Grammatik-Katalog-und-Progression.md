@@ -276,7 +276,7 @@ Jede Einheit beginnt mit der Einführungskarte (G10) und steigt dann über die S
 - **Auf- und Abstieg, FSRS-Bewertung und Status** wie doc-4 R2, R3 und R5: richtig und fast richtig eine Stufe hoch, falsch eine Stufe runter (mindestens 1), Good/Hard/Again. Es gibt keine Selbsteinschätzung.
 - **Kein Ton auf den Stufen der Einheit:** Die Übungen sind Lese- und Schreibübungen. Nach der Antwort liest die App den vollständigen Satz vor, wenn „Ohne Ton“ aus ist (doc-4 R2).
 - **Lückensatz einer Einheit:** Die Lücke ist die Stelle, an der das Muster der Einheit sitzt (die markierte Form, G15). Die Grundform als Hinweis folgt doc-4 R8.1. Damit wandert der Lückensatz mit konjugierter Form von der Wortleiter in die Einheit (Entscheidung des Entwicklers vom 17.12.2026).
-- **Satzpuzzle:** Die Kacheln sind die Wörter des Satzes; Satzschlusszeichen, ¿ und ¡ sowie die Großschreibung am Satzanfang entfallen. Ab der ersten Kachel lässt sich der Satz prüfen. Die Oberfläche zeigt keine Ziellänge und erlaubt die Auswahl aller Kacheln einschließlich Zusatzkacheln. Die Auflösung zeigt den vollständigen Originalsatz mit Satzzeichen. Die Kacheln erscheinen gemischt, nie in der richtigen Reihenfolge.
+- **Satzpuzzle:** Die Kacheln sind die Wörter des Satzes; Satzzeichen an den Kachelrändern (auch bei wörtlicher Rede) und die Großschreibung am Satzanfang entfallen. Ab der ersten Kachel lässt sich der Satz prüfen. Die Oberfläche zeigt keine Ziellänge und erlaubt die Auswahl aller Kacheln einschließlich Zusatzkacheln. Die Auflösung zeigt den vollständigen Originalsatz mit Satzzeichen. Die Kacheln erscheinen gemischt, nie in der richtigen Reihenfolge.
 
 ### G9.2 Übungsstoff je Stufe
 

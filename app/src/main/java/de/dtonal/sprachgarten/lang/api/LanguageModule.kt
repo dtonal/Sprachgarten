@@ -24,7 +24,7 @@ interface LanguageModule {
         return text
             .replaceRange(first, first + 1, text[first].toString().lowercase(locale))
             .split(Regex("\\s+"))
-            .map { it.trim('¿', '¡', '.', '?', '!', '…') }
+            .map { tile -> tile.trim { !it.isLetterOrDigit() } }
             .filter { it.isNotEmpty() }
     }
 
