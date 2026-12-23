@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@codex'
 created_date: '2026-12-23T12:28:37Z'
-updated_date: '2026-12-23T12:39:48Z'
+updated_date: '2026-12-23T12:41:18Z'
 labels:
   - ki
 dependencies: []
@@ -49,6 +49,8 @@ Anfrageart im AiService auswerten, zwei Zähler gemeinsam speichern, Anzeigen un
 
 <!-- SECTION:NOTES:BEGIN -->
 Bestehender Tagesverbrauch bleibt beim Update bei Lerninhalten, da bisher nur die Summe gespeichert war. Verbindungstests zählen dort weiter mit. Neuer Wortzähler startet bei null. Kein Schemawechsel. 862 JVM-Tests erfolgreich, assembleDebug, spotlessCheck und lint erfolgreich. Testlexikon und Fake im Emulator, beide Zähler unter KI-Funktionen sichtbar (captures/sg-99/01-ki-limits.png). Beim ersten Start unter Build-Last einmal ANR, nach Warten bedienbar, erneuter Kaltstart erfolgreich. Keine echten Anfragen.
+
+### Review SG-99 (Projektmanager, 2026-12-23)
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
