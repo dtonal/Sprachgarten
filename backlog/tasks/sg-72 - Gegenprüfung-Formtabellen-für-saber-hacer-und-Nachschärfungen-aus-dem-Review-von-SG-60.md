@@ -3,11 +3,11 @@ id: SG-72
 title: >-
   Gegenprüfung: Formtabellen für saber/hacer und Nachschärfungen aus dem Review
   von SG-60
-status: In Progress
+status: Done
 assignee:
   - '@codex'
 created_date: '2026-12-21T15:27:37Z'
-updated_date: '2026-12-23T12:10:08Z'
+updated_date: '2026-12-23T12:13:16Z'
 labels:
   - lexikon
 dependencies:
@@ -33,7 +33,7 @@ Aus SG-60 (Durchsicht und Review des projektmanager) offen geblieben:
 - [x] #1 Die Gegenprüfung erkennt die Präsensformen von saber und hacer; die beiden betroffenen Sätze sind gekennzeichnet und check_units.py meldet keine Fehler
 - [x] #2 Die Ausnahme für feste Wendungen greift nur, wenn das Muster der eigenen Einheit in der Wendung steht; mit Unit-Test
 - [x] #3 Korrekturen der Prüfrunde werden nur übernommen, wenn sie keine neuen Fehler einführen (auch keine Schemafehler); mit Unit-Test
-- [ ] #4 Die private Sicherung ist aktualisiert, falls die Grammatik-Datei geändert wurde
+- [x] #4 Die private Sicherung ist aktualisiert, falls die Grammatik-Datei geändert wurde
 <!-- AC:END -->
 
 ## Definition of Done
@@ -42,7 +42,7 @@ Aus SG-60 (Durchsicht und Review des projektmanager) offen geblieben:
 - [x] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
 - [x] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
 - [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
-- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [x] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [x] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
 
@@ -119,10 +119,12 @@ Hinweise:
 - K2: Das korrigierte Archiv unter `backups/sg-72-final` hat lokal 3.402.613 Bytes. Für AC 4 fehlen der Größenabgleich in Drive und die Bestätigung, dass nur der Besitzer Zugriff hat (`tools/lexicon/README.md`, Abschnitt Sicherung).
 
 REVIEW-ERGEBNIS: BLOCKIERT
+
+Der Entwickler hat die Sicherung des endgültigen Archivs aus sg-72-final nach Angabe der Größe (3.402.613 Bytes) und der Vorgabe zum privaten Zugriff bestätigt. AC 4 beruht auf dieser Rückmeldung. Kein eigener Zugriff auf Drive. DoD 4 entfällt weiterhin, da die App-Oberfläche unverändert bleibt.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-Gegenprüfung und Prüfrunde abgesichert, Index wiederverwendet und zwei private Satzpuzzles samt Kennzeichnung korrigiert. Alle lokalen Prüfungen bestanden. Ausstehend sind die Bestätigung der privaten Drive-Sicherung und die abschließende Freigabe.
+Gegenprüfung für saber und hacer getestet, zwei private Satzpuzzles korrigiert und die Ausnahme für feste Wendungen auf tatsächlich erkannte Muster begrenzt. Die Prüfrunde lehnt neue Fehler einschließlich Schemafehlern ab und nutzt den Lexikonindex erneut. check_units.py ohne Fehler, 844 JVM-, 204 Lexikon- und 12 Hook-Tests sowie Build, Spotless und Lint erfolgreich. Private Sicherung durch den Entwickler bestätigt.
 <!-- SECTION:FINAL_SUMMARY:END -->
