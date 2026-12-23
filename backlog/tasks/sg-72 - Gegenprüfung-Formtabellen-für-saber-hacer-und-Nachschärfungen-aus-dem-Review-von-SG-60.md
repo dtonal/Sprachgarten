@@ -3,9 +3,11 @@ id: SG-72
 title: >-
   Gegenprüfung: Formtabellen für saber/hacer und Nachschärfungen aus dem Review
   von SG-60
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@codex'
 created_date: '2026-12-21T15:27:37Z'
+updated_date: '2026-12-23T11:50:17Z'
 labels:
   - lexikon
 dependencies:
@@ -43,3 +45,9 @@ Aus SG-60 (Durchsicht und Review des projektmanager) offen geblieben:
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Präsensformen und gezielte Prüfung innerhalb fester Wendungen in es_unitcheck ergänzen. Prüfrunde anhand konkreter Fehler absichern, Kontext wiederverwenden. Regressionstests, private Satzmarkierungen, check_units und Sicherung, Projektprüfungen und Review.
+<!-- SECTION:PLAN:END -->
