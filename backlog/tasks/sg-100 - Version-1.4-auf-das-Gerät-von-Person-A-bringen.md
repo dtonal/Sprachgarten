@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-23T12:31:53Z'
-updated_date: '2026-12-23T13:09:21Z'
+updated_date: '2026-12-23T13:10:26Z'
 labels:
   - release
 milestone: m-2
@@ -81,6 +81,48 @@ Emulator-Test (Pixel_8_API_35, alle adb-Befehle mit `-s emulator-5554`, weil zug
 - Geprüft und verworfen: Bei `es.satz.si-praes` Satz 2 sah eine falsche Variante wie der richtige Satz aus; es ist „toméis“ statt „tomáis“, also korrekt.
 
 Nach dem Merge folgt SG-101 (Release-APK vom gemergten main, Tag v1.4, private Ablage als sprachgarten-1.4.apk, Installation auf dem Gerät von Person A).
+
+### Review SG-100 (Projektmanager, 2026-12-23)
+
+Geprüft: Branch sg-100-release-1-4, Stand ac19f62
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | entfällt |
+
+Belege:
+- K1: Branch sg-100-release-1-4, ein Commit ac19f62 „SG-100: Version 1.4 auf das Gerät von Person A bringen“ direkt auf main (6292424).
+- K2: AC 3 im Diff (`app/build.gradle.kts` Zeile 52 f.: versionCode 5, versionName „1.4“). AC 4 im Diff von `CHANGELOG.md`: Abschnitt „1.4 (Build 5) – 23.12.2026“ mit allen bisherigen Einträgen, darüber leerer Abschnitt „Noch nicht ausgeliefert“; Format nach doc-10 A3, die Zeile zu Wortschatz Version 6 ist ergänzt. AC 1, 2, 5, 6 durch die Notizen belegt (D1 bis D5 einzeln, Lexikon Version 6 mit bestandener P2-Prüfung, Emulator-Update über 1.3 mit unveränderter firstInstallTime und erhaltenem Trainingsstand, apksigner verify gültig, Berechtigungsliste wie doc-10 A5 Schritt 6).
+- K3: alle sechs DoD-Punkte abgehakt; UI-Prüfung im Emulator mit Screenshots unter captures/sg-100/ beschrieben.
+- K4: eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` im Worktree: BUILD SUCCESSFUL (Aufgaben überwiegend UP-TO-DATE aus dem vorherigen Lauf auf demselben Stand). Keine Hook- oder Tool-Dateien geändert.
+- K6: keine Codeänderung außer den Versionswerten; Lexikon nur als privates Asset, nicht im Repo.
+- K7: Ablauf folgt doc-10 (A3, A4, A5); Lerner-DB und personal.db nur mit additiven, getesteten Migrationen (D1).
+- K8: Diff nur `CHANGELOG.md`, `app/build.gradle.kts` und die Task-Datei; die Nebenkorrekturen im CHANGELOG (Task-Nummer bei SG-99, Leerzeilen) sind in den Notizen genannt.
+- K9: Status Done, Assignee @claude, Plan, Notizen und Final Summary vorhanden, Task-Datei im Commit.
+- K10: Schritte nach dem Merge stehen in SG-101 (auf main angelegt, 5ac5927).
+- K11: Diff ohne absolute Pfade, Namen oder Secrets; die private Ablage ist nur als Platzhalter genannt, Personen als Person A.
+- K12: noch kein PR. Nach K12 berührt der Diff die Sperrliste (`versionCode`/`versionName` in `app/build.gradle.kts`), der PR darf also kein Label `low-risk` bekommen und wird vom Entwickler gemergt; so steht es auch im Task.
+- K13: kein Programmcode geändert, nur zwei Versionswerte im Build-Skript.
+
+Blockierend:
+- keine
+
+Hinweise:
+- K2: Die Release-APK für SG-101 wird vom gemergten main neu gebaut; sie enthält nur dann Lexikon Version 6, wenn `sprachgarten.lexiconAssets` dabei auf denselben privaten Ordner zeigt. Vor der Installation dort „Wortschatz: Version 6“ erneut prüfen (Notizen D2, SG-101).
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
