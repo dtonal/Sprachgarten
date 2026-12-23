@@ -7,7 +7,7 @@ status: Done
 assignee:
   - '@codex'
 created_date: '2026-12-21T15:27:37Z'
-updated_date: '2026-12-23T12:13:16Z'
+updated_date: '2026-12-23T12:14:02Z'
 labels:
   - lexikon
 dependencies:
@@ -121,6 +121,34 @@ Hinweise:
 REVIEW-ERGEBNIS: BLOCKIERT
 
 Der Entwickler hat die Sicherung des endgültigen Archivs aus sg-72-final nach Angabe der Größe (3.402.613 Bytes) und der Vorgabe zum privaten Zugriff bestätigt. AC 4 beruht auf dieser Rückmeldung. Kein eigener Zugriff auf Drive. DoD 4 entfällt weiterhin, da die App-Oberfläche unverändert bleibt.
+
+### Review SG-72 (Projektmanager, 2026-12-23)
+
+Geprüft: sg-72-gegenpruefung, Stand 01cb9e6
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok – vier SG-72-Commits ab 4be515e |
+| K2 Akzeptanzkriterien | ok – alle vier erfüllt. Der Entwickler hat die private Sicherung des finalen Archivs bestätigt |
+| K3 Definition of Done | ok – alle zutreffenden Punkte abgehakt, UI-Prüfung begründet entfallen |
+| K4 Build, Tests, Stil | ok – Build, Spotless und Lint erfolgreich, 844 JVM-, 204 Lexikon- und 12 Hook-Tests bestanden |
+| K5 Tests für Fachlogik | entfällt – keine JVM-Fachlogik geändert |
+| K6 Architekturregeln | ok – nur Lexikonwerkzeuge, Tests und Dokumentation geändert |
+| K7 Konsistenz mit Konzept-Dokumenten | ok – beide Puzzles gemäß G10.3 nachgeprüft, G11.3 berücksichtigt, `check_units.py` ohne Fehler |
+| K8 Kein Scope Creep | ok – Änderungen auf SG-72 begrenzt |
+| K9 Task-Dokumentation | ok – `Done`, Zuständigkeit, Plan, Notizen und Abschluss vollständig |
+| K10 Folge-Tasks | ok – keine offenen Punkte |
+| K11 Datenschutz, Secrets, Sicherheit | ok – keine privaten Daten oder Secrets im Diff |
+| K12 PR-Beschreibung und Label | entfällt – kein PR. Keine Sperrlistendateien betroffen, Tests ergänzt und keine gelockert. `low-risk` nach Ablage dieses Reviews möglich |
+| K13 Code-Qualität und Korrektheit (nur lokal) | ok – Prüfung der Wendungen, Fehlervergleich und Indexwiederverwendung zu 83ece91 vollständig geprüft. Seither nur Task-Dokumentation geändert |
+
+Blockierend:
+keine
+
+Hinweise:
+keine
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
