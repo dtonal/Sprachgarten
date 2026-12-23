@@ -13,6 +13,41 @@ internal class AiServiceTest {
     private val client = FakeAiClient()
 
     @Test
+    fun `failed suggestions exhaust only the word limit and both counters survive until day start`() =
+        runTest {
+            val store = InMemoryQuotaStore()
+            val clock = MutableClock(MORNING)
+            val keys = InMemoryApiKeyStore("fake-offline")
+            val words = request(AiRequestKind.WORD_SUGGESTION)
+            val offline = AiResult.Failure(AiError.NO_NETWORK)
+            val blocked = AiResult.Failure(AiError.DAILY_LIMIT_REACHED)
+            val service = service(client, keys, quota(store, clock))
+            repeat(100) { assertEquals(offline, service.send(words)) }
+            assertEquals(blocked, service.send(words))
+            assertEquals(offline, service.send(photoRequest()))
+            assertEquals(offline, service.send(request(AiRequestKind.CONNECTION_TEST)))
+            assertEquals(offline, service.send(request(AiRequestKind.GAP_SENTENCES)))
+            repeat(17) { assertEquals(offline, service.send(request())) }
+            val restarted = service(client, keys, quota(store, clock))
+            assertEquals(blocked, restarted.send(request()))
+            assertEquals(blocked, restarted.send(words))
+            assertEquals(120, client.requests.size)
+            clock.now = MORNING + java.time.Duration.ofHours(18)
+            restarted.refreshStatus()
+            assertEquals(AiStatus(ApiKeyState.SET, 0, 20, 0, 100), restarted.status.value)
+            assertEquals(offline, restarted.send(words))
+            assertEquals(offline, restarted.send(request()))
+        }
+
+    @Test
+    fun `full learning quota still allows suggestions`() =
+        runTest {
+            val service = service(client, InMemoryApiKeyStore("sk-test"), quota(limit = 0))
+            assertTrue(service.send(request(AiRequestKind.WORD_SUGGESTION)) is AiResult.Success)
+            assertEquals(1, service.status.value!!.wordsUsedToday)
+        }
+
+    @Test
     fun `sends the request with the stored key and counts it`() =
         runTest {
             val keys = InMemoryApiKeyStore("sk-test")
@@ -22,7 +57,10 @@ internal class AiServiceTest {
 
             assertEquals(FakeAiClient.SAMPLE_STORY, (result as AiResult.Success).response.text)
             assertEquals(1, client.requests.size)
-            assertEquals(AiStatus(ApiKeyState.SET, usedToday = 1, dailyLimit = 20), service.status.value)
+            assertEquals(
+                AiStatus(ApiKeyState.SET, usedToday = 1, dailyLimit = 20, wordsUsedToday = 0, wordLimit = 100),
+                service.status.value,
+            )
         }
 
     @Test
@@ -89,13 +127,16 @@ internal class AiServiceTest {
     fun `the status is counted on refresh`() =
         runTest {
             val quota = quota()
-            quota.tryAcquire()
+            quota.tryAcquire(AiRequestKind.STORY)
             val service = service(client, InMemoryApiKeyStore(), quota)
             assertNull(service.status.value)
 
             service.refreshStatus()
 
-            assertEquals(AiStatus(ApiKeyState.MISSING, usedToday = 1, dailyLimit = 20), service.status.value)
+            assertEquals(
+                AiStatus(ApiKeyState.MISSING, usedToday = 1, dailyLimit = 20, wordsUsedToday = 0, wordLimit = 100),
+                service.status.value,
+            )
         }
 
     @Test

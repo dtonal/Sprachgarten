@@ -303,7 +303,7 @@ Die Lektion lässt sich jederzeit beenden. Beim nächsten Öffnen beginnt sie vo
 
 Vor dem ersten Foto, einmal je Gerät, mit „Verstanden“:
 
-> Das Foto geht zur Auswertung an Anthropic (Claude). Ort und Gerätedaten entfernt die App vorher. Fotografiere keine Menschen, Ausweise, Kennzeichen oder privaten Unterlagen. Nach der Auswertung löscht die App das Foto; die Lektion bleibt als Text. Jede Auswertung zählt zum Tageslimit.
+> Das Foto geht zur Auswertung an Anthropic (Claude). Ort und Gerätedaten entfernt die App vorher. Fotografiere keine Menschen, Ausweise, Kennzeichen oder privaten Unterlagen. Nach der Auswertung löscht die App das Foto; die Lektion bleibt als Text. Jede Auswertung zählt zum Tageslimit für Lerninhalte.
 
 Dazu die Zeile auf der Vorschau (P1, Schritt 4). Der Zustand „Hinweis bestätigt“ liegt in den Einstellungen des Geräts, nicht im Backup; nach einer Neuinstallation erscheint der Hinweis wieder.
 
@@ -321,7 +321,7 @@ Die KI beschreibt keine Personen, benennt keine Körpermerkmale und liest keine 
 
 ### P10.2 Abgleich mit doc-12
 
-- Tageslimit (20 je Lerntag) und die Grenze für den Hintergrund (3) bleiben; Foto-Anfragen zählen wie Geschichten als Anfragen auf Wunsch.
+- Foto-Lektionen teilen sich je Gerät und Lerntag 20 Anfragen mit Geschichten, Übungen und Verbindungstests. Davon dürfen höchstens 3 auf Lückensätze im Hintergrund entfallen. Die 100 Anfragen für eigene Wortvorschläge einschließlich Schnellmodus sind unabhängig davon (SG-99).
 - Formabgleich, Satzprüfung und Melden folgen doc-12 I7 und I8 mit den Abweichungen aus P6.3 und P7.4.
 - `rulesVersion` (doc-4 R11) und `sessionRulesVersion` (doc-8 S9) bleiben, weil weder Antwortprotokoll noch Sitzungsplanung sich ändern.
 

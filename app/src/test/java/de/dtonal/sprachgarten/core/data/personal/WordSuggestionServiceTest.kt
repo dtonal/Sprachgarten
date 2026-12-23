@@ -95,7 +95,7 @@ class WordSuggestionServiceTest {
                 ),
                 result.items.map { it::class },
             )
-            assertEquals(1, quota.usedToday())
+            assertEquals(1, quota.usage().wordCount)
         }
 
     @Test
@@ -125,7 +125,7 @@ class WordSuggestionServiceTest {
             assertEquals(WordSuggestionResult.Failed(AiError.NO_NETWORK), offline)
             assertEquals(emptyList<Any>(), client.requests)
             assertEquals(emptyList<Any>(), log.records)
-            assertEquals(0, quota.usedToday())
+            assertEquals(0, quota.usage().wordCount)
         }
 
     @Test

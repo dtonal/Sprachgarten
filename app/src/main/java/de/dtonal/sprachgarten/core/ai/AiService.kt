@@ -11,6 +11,8 @@ data class AiStatus(
     val keyState: ApiKeyState,
     val usedToday: Int,
     val dailyLimit: Int,
+    val wordsUsedToday: Int,
+    val wordLimit: Int,
 ) {
     val limitReached: Boolean get() = usedToday >= dailyLimit
 }
@@ -58,7 +60,7 @@ class AiService(
                         val key = keyStore.read()
                         when {
                             key == null -> null to AiError.NO_KEY
-                            !quota.tryAcquire() -> null to AiError.DAILY_LIMIT_REACHED
+                            !quota.tryAcquire(request.kind) -> null to AiError.DAILY_LIMIT_REACHED
                             else -> key to null
                         }
                     }
@@ -90,7 +92,7 @@ class AiService(
     suspend fun refreshStatus() {
         mutableStatus.value =
             withContext(ioDispatcher) {
-                AiStatus(keyState = keyStore.state.value, usedToday = quota.usedToday(), dailyLimit = quota.dailyLimit)
+                quota.status(keyStore.state.value)
             }
     }
 }

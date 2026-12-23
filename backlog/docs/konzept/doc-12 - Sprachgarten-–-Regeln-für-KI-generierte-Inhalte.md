@@ -131,7 +131,7 @@ Die Planung liegt in `core.session` (`ReadingUnlock`, `StoryTargetWords`, Werte 
 ### I4.1 Lückensätze: vorab im Hintergrund, nie warten
 
 - Lückensätze werden **vorab im Hintergrund** erzeugt (Entscheidung des Entwicklers): nach jedem Sitzungsende und beim Öffnen der App, wenn am selben Lerntag noch keine Erzeugung gelungen ist. Die Erzeugung läuft nur mit Netz und nur, wenn ein Key gesetzt ist (Android-WorkManager mit Netz-Bedingung oder Gleichwertiges).
-- Eine Anfrage erzeugt Sätze für bis zu 10 Lerngegenstände (`aiSentenceItemsPerRequest`) mit je 2 Sätzen (`aiSentencesPerItemPerRequest`). Je Anlass höchstens eine Anfrage, am Tag höchstens 3 Anfragen im Hintergrund (`aiMaxBackgroundRequestsPerDay`). Der Rest des Tageslimits aus doc-3 E16 (20) bleibt für Geschichten.
+- Eine Anfrage erzeugt Sätze für bis zu 10 Lerngegenstände (`aiSentenceItemsPerRequest`) mit je 2 Sätzen (`aiSentencesPerItemPerRequest`). Je Anlass höchstens eine Anfrage, am Tag höchstens 3 Anfragen im Hintergrund (`aiMaxBackgroundRequestsPerDay`). Die Hintergrundanfragen zählen zu den 20 Anfragen für Lerninhalte einschließlich Geschichten, Foto-Lektionen und Verbindungstests (doc-3 E16).
 - **Die Sitzung wartet nie** auf eine Anfrage. Sie nimmt nur, was schon geprüft im Satzvorrat liegt. Eine Anfrage, die während einer Sitzung fertig wird, ergänzt den Vorrat für die folgenden Übungen.
 
 ### I4.2 Welche Lerngegenstände Sätze bekommen
@@ -347,7 +347,7 @@ Meldungen liegen in der Lerner-DB mit dem vollständigen Inhalt als Text (I11.1)
 
 - **Das Training ist davon nie betroffen.** Gibt es keinen KI-Satz, wählt die App unter den Lexikon-Sätzen bzw. nimmt die Ersatzübung (doc-4 R2, doc-11 G9.2) wie heute.
 - Fehler erscheinen nicht als Meldung im Training. Nur der Zustand des Keys (gesetzt, fehlt, abgelehnt) steht in den Einstellungen (doc-3 E16).
-- Jede Anfrage zählt gegen das Tageslimit, auch eine fehlgeschlagene.
+- Jede gesendete Anfrage zählt gegen das jeweilige Tageslimit, auch eine fehlgeschlagene.
 
 ## I10 – Einbau in Sitzung, Zeitbudget und Lernstand
 
@@ -421,7 +421,7 @@ Die Werte liegen als benannte Konfiguration vor: Prüfung und Auswahl in `core.l
 | `storyAutoRetries` | 1 | I3.1 |
 | `storyArchiveSize` | 20 | I3.5 |
 
-Das Tageslimit für Anfragen (20) steht in doc-3 E16 und wird mit SG-74 umgesetzt.
+Je Gerät und Lerntag gelten 20 Anfragen für Lerninhalte und Verbindungstests sowie unabhängig davon 100 für eigene Wortvorschläge einschließlich Schnellmodus (doc-3 E16, SG-99).
 
 ## I14 – Aufteilung
 

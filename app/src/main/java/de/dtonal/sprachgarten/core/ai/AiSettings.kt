@@ -34,12 +34,14 @@ data class ClaudeSettings(
 /**
  * Limits of the app for AI requests (doc-3 E16, Kostenbremse).
  *
- * @property dailyRequestLimit requests per device and learning day, failed ones included (doc-12 I9)
+ * @property dailyRequestLimit learning content and connection tests per device and learning day, failed ones included (doc-12 I9)
  */
 data class AiLimits(
     val dailyRequestLimit: Int = 20,
+    val wordRequestLimit: Int = 100,
 ) {
     init {
+        require(wordRequestLimit >= 0)
         require(dailyRequestLimit >= 0) { "dailyRequestLimit must not be negative." }
     }
 }
