@@ -15,6 +15,36 @@ enum class AiRequestKind {
 
     /** Suggestions for an own word in the input form, only after confirmation (doc-3 E20, SG-86). */
     WORD_SUGGESTION,
+
+    /** Words, texts and sentences from a photo, on demand (doc-13 P2); the only kind with an image. */
+    PHOTO_LESSON,
+}
+
+/** Media types of an image a request can carry. Prepared photos are always JPEG (doc-13 P2.1). */
+enum class AiImageMediaType(
+    val mimeType: String,
+) {
+    JPEG("image/jpeg"),
+}
+
+/**
+ * An image sent with a request (doc-13 P2.1), as encoded bytes. The caller prepares it before: turned,
+ * scaled down and encoded again without metadata (doc-13 P9.1), so only the picture leaves the device.
+ */
+class AiImage(
+    val data: ByteArray,
+    val mediaType: AiImageMediaType = AiImageMediaType.JPEG,
+) {
+    init {
+        require(data.isNotEmpty()) { "An image needs data." }
+    }
+
+    override fun equals(other: Any?): Boolean =
+        other is AiImage && mediaType == other.mediaType && data.contentEquals(other.data)
+
+    override fun hashCode(): Int = 31 * data.contentHashCode() + mediaType.hashCode()
+
+    override fun toString(): String = "AiImage(${mediaType.mimeType}, ${data.size} bytes)"
 }
 
 /**
@@ -25,6 +55,8 @@ enum class AiRequestKind {
  * @property jsonSchema JSON schema of the answer as JSON text; the service is asked to answer
  *   exactly in it (doc-12 I6). Null for free text.
  * @property maxOutputTokens upper bound for the answer
+ * @property image an image the service looks at together with [input], e.g. the photo of a photo
+ *   lesson (doc-13 P2.1). Null for requests with text only.
  */
 data class AiRequest(
     val kind: AiRequestKind,
@@ -32,6 +64,7 @@ data class AiRequest(
     val input: String,
     val jsonSchema: String? = null,
     val maxOutputTokens: Int = DEFAULT_MAX_OUTPUT_TOKENS,
+    val image: AiImage? = null,
 ) {
     init {
         require(maxOutputTokens > 0) { "maxOutputTokens must be positive." }
@@ -83,7 +116,10 @@ enum class AiError {
     /** The service could not be reached. */
     NO_NETWORK,
 
-    /** No answer within the time limit (doc-12 I13, `aiRequestTimeoutSeconds`). */
+    /**
+     * No answer within the time limit (doc-12 I13, `aiRequestTimeoutSeconds`; for a photo lesson
+     * `photoRequestTimeoutSeconds`, doc-13 P12).
+     */
     TIMEOUT,
 
     /** Too many requests (HTTP 429), e.g. the rate limit of the workspace. */

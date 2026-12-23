@@ -124,6 +124,30 @@ internal class AiServiceTest {
         }
 
     @Test
+    fun `a photo lesson goes with its image the same way, with key and daily count`() =
+        runTest {
+            val service = service(client, InMemoryApiKeyStore("sk-test"), quota())
+
+            val result = service.send(photoRequest())
+
+            assertEquals(FakeAiClient.SAMPLE_PHOTO_LESSON, (result as AiResult.Success).response.text)
+            assertEquals(AiImage(TEST_IMAGE_BYTES), client.requests.single().image)
+            assertEquals(1, service.status.value!!.usedToday)
+        }
+
+    @Test
+    fun `a photo lesson is not sent without a key or with the daily limit reached`() =
+        runTest {
+            assertEquals(
+                AiResult.Failure(AiError.NO_KEY),
+                service(client, InMemoryApiKeyStore(), quota()).send(photoRequest()),
+            )
+            val full = service(client, InMemoryApiKeyStore("sk-test"), quota(limit = 0))
+            assertEquals(AiResult.Failure(AiError.DAILY_LIMIT_REACHED), full.send(photoRequest()))
+            assertTrue(client.requests.isEmpty())
+        }
+
+    @Test
     fun `removing the key stops all requests`() =
         runTest {
             val service = service(client, InMemoryApiKeyStore("sk-test"), quota())

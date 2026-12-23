@@ -13,6 +13,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.time.Duration
+import java.util.Base64
 import java.util.concurrent.TimeUnit
 
 /** The HTTP part against a mock server, never against the real API (doc-3 E16). */
@@ -26,7 +27,7 @@ internal class ClaudeAiClientTest {
         server.start()
         client =
             ClaudeAiClient(
-                ClaudeSettings(requestTimeout = Duration.ofSeconds(1)),
+                ClaudeSettings(requestTimeout = Duration.ofSeconds(1), photoRequestTimeout = Duration.ofSeconds(5)),
                 baseUrl = server.url("/").toString().trimEnd('/'),
             )
     }
@@ -74,6 +75,46 @@ internal class ClaudeAiClientTest {
             assertEquals("json_schema", format["type"].asText())
             assertEquals(json.readTree(schema), format["schema"])
         }
+
+    @Test
+    fun `a request with an image sends it as a base64 image block before the text`() =
+        runTest {
+            server.enqueue(message(text = "{\"formatVersion\":1}"))
+
+            val result = client.send(photoRequest(), API_KEY)
+
+            assertTrue(result is AiResult.Success)
+            val content = json.readTree(server.takeRequest().body.readUtf8())["messages"][0]["content"]
+            assertEquals(2, content.size())
+            assertEquals("image", content[0]["type"].asText())
+            assertEquals("base64", content[0]["source"]["type"].asText())
+            assertEquals("image/jpeg", content[0]["source"]["media_type"].asText())
+            assertEquals(Base64.getEncoder().encodeToString(TEST_IMAGE_BYTES), content[0]["source"]["data"].asText())
+            assertEquals("text", content[1]["type"].asText())
+            assertEquals("Einheiten: es.satz.aussage", content[1]["text"].asText())
+        }
+
+    @Test
+    fun `a photo lesson waits for its own, longer time limit`() =
+        runTest {
+            val slow = message(text = "{\"formatVersion\":1}").setHeadersDelay(2, TimeUnit.SECONDS)
+            server.enqueue(slow)
+
+            assertTrue(client.send(photoRequest(), API_KEY) is AiResult.Success)
+
+            server.enqueue(message(text = "spät").setHeadersDelay(2, TimeUnit.SECONDS))
+            assertEquals(AiResult.Failure(AiError.TIMEOUT), client.send(request(), API_KEY))
+        }
+
+    @Test
+    fun `the photo lesson has its own time limit, the other kinds the common one`() {
+        val settings = ClaudeSettings()
+
+        assertEquals(Duration.ofSeconds(45), settings.timeoutFor(AiRequestKind.PHOTO_LESSON))
+        AiRequestKind.entries.filter { it != AiRequestKind.PHOTO_LESSON }.forEach {
+            assertEquals(Duration.ofSeconds(30), settings.timeoutFor(it))
+        }
+    }
 
     @Test
     fun `HTTP 401 means the key is rejected`() = assertError(AiError.KEY_REJECTED, error(401, "authentication_error"))

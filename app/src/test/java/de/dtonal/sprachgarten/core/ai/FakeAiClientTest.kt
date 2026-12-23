@@ -49,10 +49,38 @@ internal class FakeAiClientTest {
         }
 
     @Test
+    fun `the photo lesson comes in the format of doc-13 P2_3`() =
+        runTest {
+            val answer = json.readTree((client.send(photoRequest(), "sk-test") as AiResult.Success).response.text)
+
+            assertEquals(1, answer["formatVersion"].asInt())
+            assertEquals("ok", answer["status"].asText())
+            assertTrue(answer["scene"].asText().isNotBlank())
+            val wordFields = listOf("form", "lemma", "pos", "gender", "meaning", "alternatives", "source")
+            answer["words"].forEach { word ->
+                wordFields.forEach { assertTrue("word without $it", word.has(it)) }
+                assertTrue(word["source"].asText() in setOf("text", "image"))
+                // A word from the image has no form on the photo, one from the text has.
+                assertEquals(word["source"].asText() == "image", word["form"].asText().isEmpty())
+            }
+            assertEquals(setOf("text", "image"), answer["words"].map { it["source"].asText() }.toSet())
+            answer["texts"].forEach { assertTrue(it["translation"].asText().isNotBlank()) }
+            val lemmas = answer["words"].map { it["lemma"].asText() }
+            val sentenceFields = listOf("target", "text", "translation", "otherForms", "units", "names", "fromPhoto")
+            answer["sentences"].forEach { sentence ->
+                sentenceFields.forEach { assertTrue("sentence without $it", sentence.has(it)) }
+                assertTrue(sentence["target"].asText() in lemmas)
+                assertEquals(1, Regex("""\[\[[^]]+]]""").findAll(sentence["text"].asText()).count())
+            }
+            assertEquals(lemmas.size, lemmas.toSet().size)
+        }
+
+    @Test
     fun `failure keys bring their error`() =
         runTest {
             FakeAiClient.FAILURE_KEYS.forEach { (key, error) ->
                 assertEquals(key, AiResult.Failure(error), client.send(request(), key))
+                assertEquals(key, AiResult.Failure(error), client.send(photoRequest(), key))
             }
         }
 
