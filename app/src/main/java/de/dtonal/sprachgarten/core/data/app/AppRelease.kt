@@ -18,7 +18,7 @@ internal fun parseReleases(lines: Sequence<String>): List<AppRelease> {
             changes = null
             val (name, code, date) = releaseHeading.matchEntire(line)?.destructured ?: continue
             changes = mutableListOf()
-            releases.add(AppRelease(AppVersion(name, code.toLong()), date, changes))
+            releases.add(AppRelease(AppVersion(name, code.toLongOrNull() ?: continue), date, changes))
         } else if (line.startsWith("- ") && changes != null) {
             val text =
                 line

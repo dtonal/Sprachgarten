@@ -4,6 +4,7 @@ import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.IOException
 import javax.inject.Inject
 
 /**
@@ -31,10 +32,14 @@ internal class PackageAppVersionRepository
     ) : AppVersionRepository {
         override suspend fun releases(): List<AppRelease> =
             withContext(Dispatchers.IO) {
-                context.assets
-                    .open("CHANGELOG.md")
-                    .bufferedReader()
-                    .useLines(::parseReleases)
+                try {
+                    context.assets
+                        .open("CHANGELOG.md")
+                        .bufferedReader()
+                        .useLines(::parseReleases)
+                } catch (_: IOException) {
+                    emptyList()
+                }
             }
 
         override fun appVersion(): AppVersion {

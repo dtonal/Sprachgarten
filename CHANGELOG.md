@@ -6,6 +6,7 @@ Jeder Task, der auf dem Gerät etwas spürbar ändert, trägt das unter „Noch 
 
 ## Noch nicht ausgeliefert
 
+- Nach einem Update siehst du beim ersten Start, was neu ist. Tippe auf „Verstanden“, um den Hinweis bis zum nächsten Update zu schließen (SG-52.2).
 - Unter „Über die App“ zeigt „Was ist neu?“ auch ohne Internet, was sich mit jeder Version geändert hat (SG-52.1).
 - Du kannst ein Wort im Training über das Menü ⋮ oben rechts für 1 Woche, 1 Monat oder 3 Monate pausieren oder ganz sperren, etwa wenn es zu schwer ist oder nicht passt. Es kommt dann im Vokabeltraining nicht mehr dran, eine schon gegebene Antwort bleibt gespeichert. Unter „Meine Wörter“ zeigen die Filter „Pausiert“ und „Gesperrt“ diese Wörter; mit „Zurückholen“ übst du sie wieder, ohne dass dein Lernstand verloren geht. Pausierte Wörter kommen nach der gewählten Zeit von selbst zurück. In Geschichten und Grammatikübungen können sie weiter vorkommen (SG-75).
 - Beim Satzpuzzle kannst du schon ab dem ersten Wort prüfen und siehst dann die ganze Lösung. Satzschlusszeichen und Wortzähler verraten die Lösung nicht mehr. Du kannst auch alle Zusatzkacheln auswählen (SG-65.1).

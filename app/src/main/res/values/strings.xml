@@ -88,6 +88,8 @@
     <string name="licenses_title">Über die App</string>
     <string name="releases_open">Was ist neu?</string>
     <string name="releases_close">Übersicht schließen</string>
+    <string name="update_title">Neu in Version %1$s</string>
+    <string name="update_acknowledge">Verstanden</string>
     <string name="release_title">Version %1$s · %2$s</string>
     <string name="release_change">• %1$s</string>
     <string name="release_hide">Zuklappen</string>

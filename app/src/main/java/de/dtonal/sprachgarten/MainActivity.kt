@@ -19,6 +19,8 @@ import de.dtonal.sprachgarten.core.ui.ai.AiSettingsScreen
 import de.dtonal.sprachgarten.core.ui.ai.AiSettingsViewModel
 import de.dtonal.sprachgarten.core.ui.licenses.LicensesScreen
 import de.dtonal.sprachgarten.core.ui.licenses.LicensesViewModel
+import de.dtonal.sprachgarten.core.ui.licenses.UpdateNotice
+import de.dtonal.sprachgarten.core.ui.licenses.UpdateNoticeViewModel
 import de.dtonal.sprachgarten.core.ui.reading.ReadingActions
 import de.dtonal.sprachgarten.core.ui.reading.ReadingScreen
 import de.dtonal.sprachgarten.core.ui.reading.ReadingViewModel
@@ -38,6 +40,7 @@ import de.dtonal.sprachgarten.ui.theme.SprachgartenTheme
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    private val updateNotice: UpdateNoticeViewModel by viewModels()
     private val startViewModel: StartViewModel by viewModels()
     private val licensesViewModel: LicensesViewModel by viewModels()
     private val trainingViewModel: TrainingViewModel by viewModels()
@@ -51,6 +54,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             SprachgartenTheme {
+                val release by updateNotice.state.collectAsState()
+                release?.let { UpdateNotice(it, updateNotice::acknowledge) }
                 var showSearch by rememberSaveable { mutableStateOf(false) }
                 var showLicenses by rememberSaveable { mutableStateOf(false) }
                 var showWords by rememberSaveable { mutableStateOf(false) }
