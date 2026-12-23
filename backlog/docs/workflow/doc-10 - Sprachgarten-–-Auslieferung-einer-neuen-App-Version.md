@@ -19,7 +19,7 @@ Dieses Dokument legt fest, wie eine neue APK auf die Geräte kommt: welche Versi
 
 - Jede APK, die auf ein Gerät von Person A oder Person B geht, ist eine **Auslieferung**. Builds für den Emulator sind keine.
 - Eine Auslieferung ist ein eigener Task, z. B. „Version 1.2 auf die Geräte bringen“, mit Branch `sg-<nr>-release-1-2` (Arbeitsablauf aus CLAUDE.md). Nur dieser Task erhöht die Version. Bis dahin bleibt im Repo die Version stehen, die auf den Geräten läuft.
-- Der PR einer Auslieferung ändert `app/build.gradle.kts` und ist deshalb nie `low-risk`; der Entwickler merged ihn.
+- Der PR einer Auslieferung ändert `versionCode` und `versionName` in `app/build.gradle.kts` und ist deshalb nie `low-risk` (Sperrliste in doc-5 K12); der Entwickler merged ihn.
 
 ## A2 – Versionen
 
