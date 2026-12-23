@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-21T15:27:37Z'
-updated_date: '2026-12-23T12:03:31Z'
+updated_date: '2026-12-23T12:08:58Z'
 labels:
   - lexikon
 dependencies:
@@ -38,9 +38,9 @@ Aus SG-60 (Durchsicht und Review des projektmanager) offen geblieben:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 `./gradlew assembleDebug` baut fehlerfrei
-- [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
-- [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
+- [x] #1 `./gradlew assembleDebug` baut fehlerfrei
+- [x] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
+- [x] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
 - [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [x] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
@@ -58,4 +58,42 @@ Präsensformen mit Tests absichern und zwei private Beispiele samt Varianten so 
 Befund zu AC 1: Beide Tabellen liegen im echten Lexikon vor. G11.3 blendet die Formen in festen Wendungen aus. Die Satznummern aus SG-60 sind nullbasiert.
 
 Die beiden privaten Beispiele mitsamt Übersetzungen, falschen Varianten und weiteren Reihenfolgen sind angepasst und markiert. check_units.py meldet 0 Fehler. Die Gegenprüfung prüft bei fehlender eigener Einheit erneut mit sichtbaren Wendungen. Der Kontext hält den Index, die Prüfrunde vergleicht einzelne Meldungen inklusive Häufigkeit und verwendet die Prüfergebnisse für den Bericht erneut. 204 Lexikon-Tests und 7 Claude- sowie 5 Codex-Hook-Tests bestanden. DoD 4 entfällt (keine UI). Lokales Archiv vom 23.12. erstellt und geprüft, Grammatik und Bericht bytegleich. AC 4 offen bis zur Bestätigung der privaten Drive-Sicherung. Kein Auto-Merge vorher.
+
+### Review SG-72 (Projektmanager, 2026-12-23)
+
+Geprüft: sg-72-gegenpruefung, Stand 83ece91
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok – ein SG-72-Commit ab 4be515e |
+| K2 Akzeptanzkriterien | Hinweis – AC 1–3 belegt, AC 4 begründet offen |
+| K3 Definition of Done | blockiert |
+| K4 Build, Tests, Stil | ok – assembleDebug, testDebugUnitTest (844 Tests), spotlessCheck und lint erfolgreich, 0 Lint-Fehler, 17 Warnungen. 204 Lexikon-Tests und 12 Hook-Tests bestanden |
+| K5 Tests für Fachlogik | entfällt – keine Änderungen der JVM-Fachlogik |
+| K6 Architekturregeln | ok – Änderungen auf Lexikonwerkzeuge, Tests und Dokumentation beschränkt |
+| K7 Konsistenz mit Konzept-Dokumenten | blockiert |
+| K8 Kein Scope Creep | ok – Diff und Commit betreffen SG-72 |
+| K9 Task-Dokumentation | blockiert |
+| K10 Folge-Tasks | ok – offene Arbeiten bleiben in SG-72 |
+| K11 Datenschutz, Secrets, Sicherheit | ok – keine privaten Daten oder Secrets in Diff und Commit |
+| K12 PR-Beschreibung und Label | entfällt – kein PR. Keine Sperrlistendatei betroffen, Tests ergänzt und keine gelockert. `low-risk` erst nach bestandenem Review |
+| K13 Code-Qualität und Korrektheit (nur lokal) | ok – erneute Erkennung bei fehlendem eigenem Muster, Vergleich der Fehler samt Häufigkeit, Wiederverwendung des Index und des zutreffenden Prüfberichts geprüft |
+
+Blockierend:
+- K3: Im geprüften Commit fehlen die Haken für DoD 1–3 und die Erfüllung von DoD 5. Die nachgereichten Gradle-Ergebnisse sind grün. DoD 4 entfällt laut Task-Notizen.
+- K7: Bei der privaten Änderung von `es.satz.inhalt` Index 10 enthalten beide falschen Varianten nur Umstellungen. Dadurch fehlt die falsche Kachel für Stufe 3. Das geänderte Beispiel `es.satz.si-praes` Index 9 hat neun Wörter und überschreitet die vorgesehene Puzzlelänge von vier bis acht Wörtern (Änderungsnachweis des Hauptagenten, doc-11 G10.3, `tools/lexicon/units/anweisung.md` Zeilen 105–108). Varianten und Länge korrigieren, anschließend erneut prüfen und sichern.
+- K9: Task steht auf `In Progress`, Final Summary fehlt (Task-Datei SG-72).
+
+Hinweise:
+- K2: Die vorhandenen Formtabellen genügen. Die dokumentierte Anpassung der Beispiele vermeidet die Maskierung gemäß G11.3. `check_units.py` meldete 0 Fehler. Für AC 4 fehlt die Bestätigung von Größe und privater Freigabe des aktualisierten Archivs in Drive (Task-Notizen, `tools/lexicon/README.md` Abschnitt Sicherung).
+
+REVIEW-ERGEBNIS: BLOCKIERT
+
+Nacharbeit: Beide Puzzles erfüllen jetzt die Längenvorgabe und haben eine zusätzliche falsche Kachel. _check_syntax ohne Fehler und Warnungen, check_units.py erneut 0 Fehler. Neues lokales Archiv unter backups/sg-72-final geprüft (3.402.613 Bytes, ZIP-Integrität und Bytevergleich von Grammatik und Bericht erfolgreich). AC 4 und damit DoD 5 und Abschluss bleiben bis zur Drive-Bestätigung offen.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Gegenprüfung und Prüfrunde abgesichert, Index wiederverwendet und zwei private Satzpuzzles samt Kennzeichnung korrigiert. Alle lokalen Prüfungen bestanden. Ausstehend sind die Bestätigung der privaten Drive-Sicherung und die abschließende Freigabe.
+<!-- SECTION:FINAL_SUMMARY:END -->
