@@ -6,6 +6,7 @@ Jeder Task, der auf dem Gerät etwas spürbar ändert, trägt das unter „Noch 
 
 ## Noch nicht ausgeliefert
 
+- Du kannst ein Wort im Training über das Menü ⋮ oben rechts für 1 Woche, 1 Monat oder 3 Monate pausieren oder ganz sperren, etwa wenn es zu schwer ist oder nicht passt. Es kommt dann im Vokabeltraining nicht mehr dran, eine schon gegebene Antwort bleibt gespeichert. Unter „Meine Wörter“ zeigen die Filter „Pausiert“ und „Gesperrt“ diese Wörter; mit „Zurückholen“ übst du sie wieder, ohne dass dein Lernstand verloren geht. Pausierte Wörter kommen nach der gewählten Zeit von selbst zurück. In Geschichten und Grammatikübungen können sie weiter vorkommen (SG-75).
 - Beim Abrufen eines Worts zählt ein anderes Wort mit derselben deutschen Bedeutung nicht mehr als falsch, wenn der Hinweis unter der Aufgabe die beiden Wörter nicht unterscheidet. Tippst du z. B. bei „haben“ ohne passenden Hinweis „haber“ statt „tener“, heißt es „Auch richtig“, der Lernstand bleibt gleich, und die App erklärt das gesuchte Wort mit Bedeutung und Hinweis. Steht ein unterscheidender Hinweis da, etwa „Besitz“ oder „Hilfsverb“, gilt er weiter (SG-23.1).
 - Im optionalen KI-Schnellmodus kannst du eine spanische Grundform abschicken und einen eindeutigen Vorschlag automatisch speichern lassen. Bei mehreren Bedeutungen entscheidest du selbst. Die manuelle Eingabe bleibt verfügbar (SG-86.1).
 

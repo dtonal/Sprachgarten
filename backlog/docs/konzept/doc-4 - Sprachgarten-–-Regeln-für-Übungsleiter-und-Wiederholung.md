@@ -9,7 +9,7 @@ tags:
 ---
 # Sprachgarten – Regeln für Übungsleiter und Wiederholung
 
-*Ergebnis von SG-11 · Grundlage: doc-1 (8.1), doc-2 (#4–#6), doc-3 (E10–E12) · Status: entschieden als Startstand (02.12.2026), wird nach den ersten Wochen Nutzung nachjustiert; ergänzt um die Grammatik-Einheiten aus doc-11 (SG-48, 18.12.2026) und um KI-Lückensätze aus doc-12 (SG-41, 21.12.2026)*
+*Ergebnis von SG-11 · Grundlage: doc-1 (8.1), doc-2 (#4–#6), doc-3 (E10–E12) · Status: entschieden als Startstand (02.12.2026), wird nach den ersten Wochen Nutzung nachjustiert; ergänzt um die Grammatik-Einheiten aus doc-11 (SG-48, 18.12.2026) und um KI-Lückensätze aus doc-12 (SG-41, 21.12.2026), um Pausieren und Sperren (SG-75, 23.12.2026)*
 
 Dieses Dokument legt fest, was nach einer einzelnen Antwort mit einem Lexikon-Eintrag passiert und wie die Übungen der Stufen 1–4 bewertet werden. Umgesetzt wird es in SG-23 (`core.learner`), die sprachspezifischen Teile in SG-19 (`lang.api`). Die Zusammenstellung ganzer Sitzungen (Zeitbudget, Mischung, Wiederholung innerhalb einer Sitzung, Dosierung) regelt SG-18 in doc-8 „Regeln für Sitzungsplanung und Dosierung“.
 
@@ -97,11 +97,28 @@ Die Einstellung „Ohne Ton“ wird nicht gespeichert. Nicht hören zu können i
 | **unbekannt** | Für den Eintrag gibt es noch keinen Lernstand (nie beantwortet). |
 | **im Training** | Lernstand vorhanden, Kriterium für „sitzt“ nicht erfüllt. |
 | **sitzt** | Stufe = Endstufe **und** FSRS-Stabilität ≥ 21 Tage (`masteredMinStabilityDays`). |
-| **ignoriert** | Im MVP wird kein Eintrag automatisch ignoriert und es gibt keine Bedienung dafür. Der Status bleibt für später reserviert; ignorierte Einträge werden nie eingeplant. |
+| **ignoriert** | Im MVP wird kein Eintrag automatisch ignoriert und es gibt keine Bedienung dafür. Der Status bleibt für später reserviert; ignorierte Einträge werden nie eingeplant. Pausieren und Sperren durch den Lernenden nutzen ihn nicht, sondern eine eigene Markierung (R5.1). |
 
 - Der Status wird nach jeder Antwort neu berechnet und gespeichert (für die Fortschrittsanzeige, SG-27).
 - „sitzt“ ist nicht endgültig: Nach einer falschen Antwort sinken Stufe und Stabilität, der Eintrag ist wieder „im Training“.
 - Ein Eintrag, der „sitzt“, wird weiter nach FSRS wiederholt.
+
+### R5.1 Pausieren und Sperren (SG-75)
+
+Der Lernende kann ein Wort aus dem Vokabeltraining nehmen, wenn es ihm zu schwer ist oder nicht passt:
+
+| Markierung | Wirkung | Ende |
+|---|---|---|
+| **pausiert** | Das Wort wird nicht eingeplant. | von selbst nach der gewählten Dauer: 1 Woche, 1 Monat oder 3 Monate (`pauseDurationsDays`, doc-8 S9); vorher durch Zurückholen |
+| **gesperrt** | Das Wort wird nicht eingeplant. | nur durch Zurückholen |
+
+- **Markierung, kein Status:** Pause und Sperre stehen neben dem Status aus R5. Status, Stufe und FSRS-Stand bleiben unverändert, auch der Status „ignoriert“ bleibt reserviert. So lässt sich auch ein Wort ohne Lernstand sperren, etwa beim ersten Kontakt. Gespeichert wird die Markierung nur in der Lerner-DB über die Eintrags-ID, mit Art, Beginn und bei einer Pause dem Ende (doc-3 E7).
+- **Ende einer Pause:** Beginn des Lerntags (doc-8, Begriffe) so viele Tage nach dem aktuellen Lerntag, wie gewählt wurde. Ein Wort kommt so für einen ganzen Lerntag zurück und nicht mitten in einer Sitzung.
+- **Bedienung:** Im Training öffnet ein Menü an der Übung die Wahl „1 Woche/1 Monat/3 Monate pausieren“ oder „Wort sperren“, vor und nach der Antwort. Eine schon gegebene Antwort bleibt gespeichert und zählt nach R2 und R3, eine noch offene Übung entfällt ohne Bewertung. Unter „Meine Wörter“ zeigen die Filter „Pausiert“ und „Gesperrt“ die markierten Wörter mit dem Tag der Rückkehr; „Zurückholen“ hebt die Markierung sofort auf. Ein Wort lässt sich jederzeit neu pausieren oder sperren; die neue Markierung ersetzt die alte.
+- **Rückkehr:** Weder Pause noch Sperre noch Zurückholen ändern Stufe, FSRS-Stand oder Status. War das Wort in der Zwischenzeit fällig, ist es danach überfällig und kommt wegen seiner niedrigen Abrufwahrscheinlichkeit früh dran (doc-8 S2.1). Eine falsche Antwort senkt die Stufe wie sonst (R2). Ein Wort, das vor seinem ersten Kontakt gesperrt wurde, ist danach wieder ein unbekannter Eintrag.
+- **Nur das Vokabeltraining:** Die Markierung wirkt auf Wiederholungen, Vorziehen, neue Wörter und Vormerkungen (doc-8 S2.3) und auf die KI-Lückensätze, die nur für das Training entstehen (doc-12 I4.2). Geschichten in „Lesen“, die Grammatik-Einheiten und ihre Sätze dürfen das Wort weiter enthalten; als bekanntes Wort zählt es dort wie bisher. Die Zähler auf dem Startbildschirm zählen es weiter nach seinem Status.
+
+**Begründung:** Manche Wörter passen gerade nicht, etwa weil sie für den Stand zu schwer sind oder im Alltag nicht vorkommen. Sie sollen das Training nicht verstopfen, aber auch nicht verloren gehen. Weil Pause und Sperre den Lernstand nicht anfassen, lassen sie sich ohne Folgen zurücknehmen; FSRS behandelt die Rückkehr wie eine lange Pause des Lernenden (Entscheidung des Entwicklers).
 
 ## R6 – Bewertung getippter Antworten (Stufe 3 und 4)
 

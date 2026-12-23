@@ -2,9 +2,11 @@ package de.dtonal.sprachgarten.core.session
 
 import de.dtonal.sprachgarten.core.data.personal.TrainingVocabulary
 import de.dtonal.sprachgarten.core.data.personal.TrainingWords
+import de.dtonal.sprachgarten.core.model.EntryHold
 import de.dtonal.sprachgarten.core.model.EntryKind
 import de.dtonal.sprachgarten.core.model.EntryProgress
 import de.dtonal.sprachgarten.core.model.Gender
+import de.dtonal.sprachgarten.core.model.HoldKind
 import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.model.PartOfSpeech
 import de.dtonal.sprachgarten.core.model.PersonalWord
@@ -14,6 +16,10 @@ import de.dtonal.sprachgarten.lang.sv.SwedishLanguageModule
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 
 class WordOverviewTest {
     private val progress = FakeProgress()
@@ -106,6 +112,37 @@ class WordOverviewTest {
 
             assertEquals(listOf(esId(1)), overview.learnedWords(SpanishLanguageModule).map { it.entryId })
             assertEquals(listOf("sv-000001"), overview.learnedWords(SwedishLanguageModule).map { it.entryId })
+        }
+
+    @Test
+    fun `lists paused and blocked words with the date a pause ends, also before their first answer`() =
+        runTest {
+            val holds = FakeHolds()
+            val berlin = ZoneId.of("Europe/Berlin")
+            val list = WordOverview(progress, lexicon, holds = holds, clock = Clock.fixed(NOW, berlin))
+            store(esId(1), LearningStatus.IN_TRAINING)
+            store(esId(2), LearningStatus.MASTERED)
+            val end = Instant.parse("2026-12-10T03:00:00Z")
+            holds.hold(EntryHold(esId(2), HoldKind.PAUSED, NOW, end))
+            holds.hold(EntryHold(esId(5), HoldKind.BLOCKED, NOW, null))
+            // An ended pause no longer counts.
+            holds.hold(EntryHold(esId(4), HoldKind.PAUSED, NOW.minusSeconds(120), NOW.minusSeconds(60)))
+
+            assertEquals(
+                listOf(
+                    LearnedWord(
+                        esId(2),
+                        "la casa",
+                        "Haus",
+                        LearningStatus.MASTERED,
+                        HoldKind.PAUSED,
+                        LocalDate.of(2026, 12, 10),
+                    ),
+                    LearnedWord(esId(1), "hablar", "sprechen", LearningStatus.IN_TRAINING),
+                    LearnedWord(esId(5), "zapato", "Schuh", LearningStatus.UNKNOWN, HoldKind.BLOCKED),
+                ),
+                list.learnedWords(SpanishLanguageModule),
+            )
         }
 
     @Test

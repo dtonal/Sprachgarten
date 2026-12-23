@@ -1,6 +1,7 @@
 package de.dtonal.sprachgarten.core.session
 
 import de.dtonal.sprachgarten.core.data.learner.AnswerLogRepository
+import de.dtonal.sprachgarten.core.data.learner.EntryHoldRepository
 import de.dtonal.sprachgarten.core.data.learner.LearningProgressRepository
 import de.dtonal.sprachgarten.core.data.learner.NewWordDosageRepository
 import de.dtonal.sprachgarten.core.data.learner.SessionRepository
@@ -45,6 +46,7 @@ class SessionStarter
         private val unitProgress: UnitProgressRepository,
         private val ladder: UnitLadderPolicy,
         private val vocabulary: TrainingVocabulary = TrainingVocabulary { TrainingWords() },
+        private val holds: EntryHoldRepository = EntryHoldRepository.NONE,
     ) {
         /**
          * Plans and records a session of [budgetMinutes] for [language], the language code of the
@@ -180,7 +182,9 @@ class SessionStarter
             val answeredToday = today.filter { it.unitId == null }.mapTo(mutableSetOf()) { it.entryId }
 
             val learned = progress.values.filter { it.entryId in active && it.status != LearningStatus.IGNORED }
-            val (due, notDue) = learned.partition { !it.card.due.isAfter(now) }
+            // Paused and blocked words leave the vocabulary training only; grammar still counts them (S2.3).
+            val held = holds.heldIds(now)
+            val (due, notDue) = learned.filter { it.entryId !in held }.partition { !it.card.due.isAfter(now) }
             val units = lexicon.grammarUnits(language).associateBy { it.id }
             val states = if (units.isEmpty()) emptyList() else unitProgress.allProgress().filter { it.unitId in units }
             val answeredUnits = today.mapNotNull { it.unitId }.toSet()
@@ -228,7 +232,7 @@ class SessionStarter
                 notDue =
                     notDue.filter { it.entryId !in answeredToday }.map { it.toPlanningEntry(now) } +
                         laterUnits.map { it.first }.filter { it.entryId !in answeredUnits },
-                unknownByRank = words.candidates(entries, progress.keys),
+                unknownByRank = words.candidates(entries, progress.keys).filter { it !in held },
                 newWordsPer10Min = newWordsPer10Min,
                 newWordsToday = today.count(::isNewWordOfTheDay),
             )

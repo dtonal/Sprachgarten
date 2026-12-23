@@ -13,6 +13,29 @@
     <string name="words_status_mastered">sitzt</string>
     <string name="words_empty">Hier ist noch nichts gewachsen. Nach deiner ersten Sitzung stehen hier die Wörter, die du übst.</string>
     <string name="words_none_with_status">Keine Wörter mit diesem Status.</string>
+    <string name="words_filter_paused">Pausiert (%1$d)</string>
+    <string name="words_filter_blocked">Gesperrt (%1$d)</string>
+    <string name="words_status_paused_until">pausiert, zurück am %1$s</string>
+    <!-- Date format of the German texts, independent of the language of the device. -->
+    <string name="words_date_pattern" translatable="false">d.M.yyyy</string>
+    <string name="words_status_blocked">gesperrt</string>
+    <string name="words_release">Zurückholen</string>
+    <string name="words_release_description">%1$s wieder ins Training holen</string>
+    <string name="word_hold_menu">Wort pausieren oder sperren</string>
+    <string name="word_hold_explanation">Das Wort kommt im Vokabeltraining nicht mehr dran. Zurückholen kannst du es unter „Meine Wörter“.</string>
+    <string name="word_block">Wort sperren</string>
+    <plurals name="word_pause_days">
+        <item quantity="one">%1$d Tag pausieren</item>
+        <item quantity="other">%1$d Tage pausieren</item>
+    </plurals>
+    <plurals name="word_pause_weeks">
+        <item quantity="one">%1$d Woche pausieren</item>
+        <item quantity="other">%1$d Wochen pausieren</item>
+    </plurals>
+    <plurals name="word_pause_months">
+        <item quantity="one">%1$d Monat pausieren</item>
+        <item quantity="other">%1$d Monate pausieren</item>
+    </plurals>
     <string name="start_budget_heading">Dauer der Sitzung</string>
     <!-- The abbreviation is the same for one and many minutes. -->
     <string name="start_budget_minutes" tools:ignore="PluralsCandidate">%1$d Min.</string>

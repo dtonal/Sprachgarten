@@ -5,9 +5,11 @@ import de.dtonal.sprachgarten.core.data.personal.TrainingWords
 import de.dtonal.sprachgarten.core.learner.LadderRules
 import de.dtonal.sprachgarten.core.learner.UnitLadderPolicy
 import de.dtonal.sprachgarten.core.model.AnswerResult
+import de.dtonal.sprachgarten.core.model.EntryHold
 import de.dtonal.sprachgarten.core.model.EntryProgress
 import de.dtonal.sprachgarten.core.model.ExerciseOccasion
 import de.dtonal.sprachgarten.core.model.GrammarUnit
+import de.dtonal.sprachgarten.core.model.HoldKind
 import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.model.NewWordDosage
 import de.dtonal.sprachgarten.core.model.PersonalWord
@@ -44,6 +46,7 @@ class SessionStarterTest {
     private val sessions = FakeSessions()
     private val dosage = FakeDosage()
     private val clock = Clock.fixed(NOW, ZoneId.of("Europe/Berlin"))
+    private val holds = FakeHolds()
 
     private fun starter(
         at: Clock = clock,
@@ -63,6 +66,7 @@ class SessionStarterTest {
         scheduler = FsrsScheduler(random = { 0.5 }),
         rules = rules,
         clock = at,
+        holds = holds,
     )
 
     private val own = "personal:es:test"
@@ -211,6 +215,41 @@ class SessionStarterTest {
             assertEquals(5 to 5, record.newWordsPer10MinBefore to record.newWordsPer10MinAfter)
             assertEquals(rules.sessionRulesVersion, record.sessionRulesVersion)
             assertNull(record.endedAt)
+        }
+
+    @Test
+    fun `paused and blocked words are neither due, pulled forward nor new words`() =
+        runTest {
+            val overdue = NOW.minus(Duration.ofDays(2))
+            learned(10, overdue)
+            learned(11, overdue)
+            learned(12, NOW.plus(Duration.ofDays(3)))
+            holds.hold(EntryHold(esId(11), HoldKind.BLOCKED, NOW.minusSeconds(60), null))
+            holds.hold(EntryHold(esId(12), HoldKind.PAUSED, NOW.minusSeconds(60), NOW.plus(Duration.ofDays(7))))
+            holds.hold(EntryHold(esId(1), HoldKind.BLOCKED, NOW.minusSeconds(60), null))
+
+            val session = starter().start("es", budgetMinutes = 20, random = Random(1))
+
+            val shown = generateSequence { session.next(0)?.also { session.onAnswer(AnswerResult.CORRECT) } }.toList()
+            val ids = shown.map { it.entryId }.toSet()
+            assertTrue(esId(10) in ids)
+            assertTrue(ids.none { it in setOf(esId(11), esId(12), esId(1)) })
+            // The blocked unknown word leaves a gap that the next word by rank fills (S2.3).
+            assertEquals(esId(2), shown.first { it.occasion == ExerciseOccasion.NEW_WORD }.entryId)
+            assertEquals(1, sessions.stored.single().plannedDueCount)
+        }
+
+    @Test
+    fun `an ended pause brings the word back with unchanged progress`() =
+        runTest {
+            val overdue = NOW.minus(Duration.ofDays(20))
+            val stored = learned(10, overdue)
+            holds.hold(EntryHold(esId(10), HoldKind.PAUSED, overdue, NOW.minusSeconds(1)))
+
+            val session = starter().start("es", budgetMinutes = 5, random = Random(1))
+
+            assertTrue(Exercise(esId(10), ExerciseOccasion.DUE) in session.pending)
+            assertEquals(stored, progress.stored.getValue(esId(10)))
         }
 
     @Test

@@ -20,6 +20,7 @@ import de.dtonal.sprachgarten.core.model.EntryProgress
 import de.dtonal.sprachgarten.core.model.ExerciseOccasion
 import de.dtonal.sprachgarten.core.model.FormCell
 import de.dtonal.sprachgarten.core.model.GrammarUnit
+import de.dtonal.sprachgarten.core.model.HoldKind
 import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.model.LexiconEntry
 import de.dtonal.sprachgarten.core.model.ListeningMode
@@ -34,6 +35,7 @@ import de.dtonal.sprachgarten.core.session.ExerciseBuilder
 import de.dtonal.sprachgarten.core.session.ExerciseTask
 import de.dtonal.sprachgarten.core.session.FakeAnswerLog
 import de.dtonal.sprachgarten.core.session.FakeDosage
+import de.dtonal.sprachgarten.core.session.FakeHolds
 import de.dtonal.sprachgarten.core.session.FakeLexicon
 import de.dtonal.sprachgarten.core.session.FakeProgress
 import de.dtonal.sprachgarten.core.session.FakeSessions
@@ -44,6 +46,7 @@ import de.dtonal.sprachgarten.core.session.SessionPlanner
 import de.dtonal.sprachgarten.core.session.SessionRules
 import de.dtonal.sprachgarten.core.session.SessionStarter
 import de.dtonal.sprachgarten.core.session.SummaryWord
+import de.dtonal.sprachgarten.core.session.WordHolds
 import de.dtonal.sprachgarten.core.srs.FsrsCard
 import de.dtonal.sprachgarten.core.srs.FsrsScheduler
 import de.dtonal.sprachgarten.core.srs.FsrsState
@@ -81,6 +84,7 @@ internal class TrainingViewModelTest {
     private val speech = FakeSpeechOutput()
     private val soundSetting = SoundSetting()
     private val unitProgress = FakeUnitProgress()
+    private val holds = FakeHolds()
     private val spanish = Locale.forLanguageTag("es-ES")
     private val occasions = mutableListOf<Pair<String, AiRequestOccasion>>()
 
@@ -110,6 +114,7 @@ internal class TrainingViewModelTest {
                 scheduler = scheduler,
                 rules = sessionRules,
                 clock = clock,
+                holds = holds,
             ),
         builder =
             ExerciseBuilder(
@@ -132,6 +137,7 @@ internal class TrainingViewModelTest {
         clock = clock,
         languageModules = LanguageModules(setOf(SpanishLanguageModule)),
         aiContent = { tag, occasion -> occasions += tag to occasion },
+        holds = WordHolds(holds, sessionRules, clock),
     )
 
     /** Only [entries] at [stage] are due, no new words are planned. */
@@ -633,6 +639,53 @@ internal class TrainingViewModelTest {
         val grade = checkNotNull(viewModel.question.feedback).grade
         assertEquals(AnswerResult.NEAR_MISS, grade.result)
         assertEquals(setOf(AnswerCategory.OTHER_FORM_OF_WORD), grade.categories)
+    }
+
+    @Test
+    fun `a word blocked before its answer is dropped unrated and the next unknown word takes its place`() {
+        val viewModel = viewModel()
+        viewModel.start(5)
+        assertEquals(listOf(7, 30, 90), viewModel.pauseDurationsDays)
+
+        viewModel.blockWord()
+
+        assertEquals(HoldKind.BLOCKED, holds.stored.getValue(Es.casa.id).kind)
+        assertEquals(emptyList<Any>(), progress.log)
+        assertNull(progress.stored[Es.casa.id])
+        assertNull(viewModel.question.feedback)
+        assertEquals(Es.coche.id, viewModel.question.task.entry.id)
+
+        viewModel.end()
+        viewModel.close()
+        viewModel.start(5)
+        // The next session starts with the next word by rank instead of the blocked one.
+        assertEquals(Es.perro.id, viewModel.question.task.entry.id)
+    }
+
+    @Test
+    fun `a word paused after its answer keeps the answer, gets no repetition and returns after the pause`() {
+        onlyDue(3, Es.casa, Es.perro)
+        val viewModel = viewModel()
+        viewModel.start(5)
+        val first = viewModel.question.task.entry.id
+        viewModel.submit("falsch")
+        val stored = progress.stored.getValue(first)
+
+        viewModel.pauseWord(7)
+
+        assertEquals(1, progress.log.size)
+        assertEquals(stored, progress.stored.getValue(first))
+        val other = viewModel.question.task.entry.id
+        assertTrue(other != first)
+        viewModel.submit(if (other == Es.casa.id) "la casa" else "el perro")
+        viewModel.next()
+        // Without the repetition after "falsch" nothing is left (doc-8 S2.3).
+        assertTrue((viewModel.state.value as TrainingUiState.Finished).finishedForToday)
+
+        viewModel.close()
+        clock.advance(Duration.ofDays(8))
+        viewModel.start(5)
+        assertEquals(first, viewModel.question.task.entry.id)
     }
 
     @Test

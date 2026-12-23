@@ -10,8 +10,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 /**
  * Learner database (doc-3 E7): learning progress, answer log, session data, the request log of the
- * AI functions (doc-12 I11.3), reading data and reports of AI content (I11.1, I11.2) and when
- * "Lesen" was unlocked (I3.6).
+ * AI functions (doc-12 I11.3), reading data and reports of AI content (I11.1, I11.2), when
+ * "Lesen" was unlocked (I3.6) and paused or blocked entries (doc-4 R5.1).
  *
  * It is only ever changed with real migrations, never destructively: losing it would lose all
  * learning progress. To change the schema, raise [VERSION], add a migration from the previous
@@ -35,6 +35,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         StoryWordTapEntity::class,
         StoryAnswerEntity::class,
         AiReportEntity::class,
+        EntryHoldEntity::class,
     ],
     version = LearnerDatabase.VERSION,
     exportSchema = true,
@@ -57,8 +58,10 @@ internal abstract class LearnerDatabase : RoomDatabase() {
 
     abstract fun readingLogDao(): ReadingLogDao
 
+    abstract fun entryHoldDao(): EntryHoldDao
+
     companion object {
-        const val VERSION = 8
+        const val VERSION = 9
 
         /** File name in the app's database folder; the backup rules refer to it. */
         const val FILE_NAME = "learner.db"
@@ -73,6 +76,7 @@ internal abstract class LearnerDatabase : RoomDatabase() {
                 Migration5To6,
                 Migration6To7,
                 Migration7To8,
+                Migration8To9,
             )
 
         /** Opens the learner database file. No destructive fallback (doc-3 E7). */
@@ -197,5 +201,15 @@ internal object Migration7To8 : Migration(7, 8) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE answer_log ADD COLUMN ai_content_id TEXT")
         db.execSQL("ALTER TABLE answer_log ADD COLUMN ai_request_id INTEGER")
+    }
+}
+
+/** Version 9 (SG-75, doc-4 R5.1): paused and blocked entries. Only adds a table. */
+internal object Migration8To9 : Migration(8, 9) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `entry_hold` (`entry_id` TEXT NOT NULL, `kind` TEXT NOT NULL, " +
+                "`since` INTEGER NOT NULL, `until` INTEGER, PRIMARY KEY(`entry_id`))",
+        )
     }
 }

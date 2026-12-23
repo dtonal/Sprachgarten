@@ -89,6 +89,9 @@ class MainActivity : ComponentActivity() {
                                     onEnd = viewModel::end,
                                     onClose = close,
                                     onSetSoundOff = viewModel::setSoundOff,
+                                    onPauseWord = viewModel::pauseWord,
+                                    onBlockWord = viewModel::blockWord,
+                                    pauseDurationsDays = viewModel.pauseDurationsDays,
                                 ),
                         )
                     }
@@ -189,6 +192,7 @@ class MainActivity : ComponentActivity() {
                         WordsScreen(
                             state = state,
                             onSelectFilter = wordsViewModel::selectFilter,
+                            onRelease = wordsViewModel::release,
                             onBack = { showWords = false },
                         )
                     }

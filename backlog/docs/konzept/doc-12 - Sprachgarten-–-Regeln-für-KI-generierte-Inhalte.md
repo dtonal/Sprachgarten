@@ -138,6 +138,8 @@ Die Planung liegt in `core.session` (`ReadingUnlock`, `StoryTargetWords`, Werte 
 
 Kandidaten sind Lerngegenstände, die in den nächsten 2 Lerntagen fällig werden (`aiSentenceLookaheadDays`) und deren nächste Übung auf einer Lückenstufe liegt oder nach einer richtigen Antwort dort läge, also Einträge auf Stufe 3 oder 4 mit Endstufe 4 und Einheiten eine Stufe unter oder auf ihrer Lückenstufe. Dazu kommt die zuletzt freigeschaltete Einheit.
 
+Pausierte und gesperrte Wörter (doc-4 R5.1, SG-75) sind keine Kandidaten, weil das Training sie nicht zeigt.
+
 Davon bekommen Sätze nur solche mit dünnem Vorrat: weniger als 3 sichtbare Sätze aus Lexikon und Satzvorrat zusammen (`aiSentencePoolMin`) und noch Platz bis `aiSentencesMaxPerItem`. Reihenfolge: zuerst die mit dem kleinsten Vorrat, dann die früher fälligen.
 
 ### I4.3 Haltbarkeit

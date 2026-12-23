@@ -3,6 +3,7 @@ package de.dtonal.sprachgarten.core.ui.training
 import android.content.res.Configuration
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -20,9 +21,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -43,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -99,6 +105,12 @@ data class TrainingActions(
     val onReport: (AiReportReason?) -> Unit = {},
     /** Switches "ohne Ton" (SG-51); without it the switch is not shown. */
     val onSetSoundOff: ((Boolean) -> Unit)? = null,
+    /** Pauses the word on screen for the given days (doc-4 R5.1); without it the word menu is not shown. */
+    val onPauseWord: ((Int) -> Unit)? = null,
+    /** Blocks the word on screen (doc-4 R5.1). */
+    val onBlockWord: () -> Unit = {},
+    /** Pause lengths offered in the word menu, in days. */
+    val pauseDurationsDays: List<Int> = emptyList(),
 )
 
 /**
@@ -139,6 +151,11 @@ fun TrainingScreen(
                             )
                         }
                         TextButton(onClick = actions.onEnd) { Text(stringResource(R.string.training_end)) }
+                        if (state is TrainingUiState.Question) {
+                            actions.onPauseWord?.let { onPause ->
+                                WordHoldMenu(actions.pauseDurationsDays, onPause, actions.onBlockWord)
+                            }
+                        }
                     },
                 )
             }
@@ -159,6 +176,77 @@ fun TrainingScreen(
         }
     }
 }
+
+/** Menu of a word exercise: pause or block the word (doc-4 R5.1); the next exercise follows. */
+@Composable
+private fun WordHoldMenu(
+    pauseDurationsDays: List<Int>,
+    onPause: (Int) -> Unit,
+    onBlock: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Box(modifier = modifier) {
+        IconButton(onClick = { expanded = true }) {
+            Icon(
+                painter = painterResource(R.drawable.ic_more_vert),
+                contentDescription = stringResource(R.string.word_hold_menu),
+            )
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            Text(
+                text = stringResource(R.string.word_hold_explanation),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.widthIn(max = 280.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+            pauseDurationsDays.forEach { days ->
+                DropdownMenuItem(
+                    text = { Text(pauseLabel(days)) },
+                    onClick = {
+                        expanded = false
+                        onPause(days)
+                    },
+                )
+            }
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.word_block)) },
+                onClick = {
+                    expanded = false
+                    onBlock()
+                },
+            )
+        }
+    }
+}
+
+/** "1 Woche pausieren", "3 Monate pausieren": whole months of 30 days and weeks read better than days. */
+@Composable
+private fun pauseLabel(days: Int): String =
+    when {
+        days % DAYS_PER_MONTH == 0 -> {
+            pluralStringResource(
+                R.plurals.word_pause_months,
+                days / DAYS_PER_MONTH,
+                days / DAYS_PER_MONTH,
+            )
+        }
+
+        days % DAYS_PER_WEEK == 0 -> {
+            pluralStringResource(
+                R.plurals.word_pause_weeks,
+                days / DAYS_PER_WEEK,
+                days / DAYS_PER_WEEK,
+            )
+        }
+
+        else -> {
+            pluralStringResource(R.plurals.word_pause_days, days, days)
+        }
+    }
+
+private const val DAYS_PER_WEEK = 7
+private const val DAYS_PER_MONTH = 30
 
 @Composable
 private fun Starting(modifier: Modifier = Modifier) {

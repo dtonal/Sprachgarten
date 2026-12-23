@@ -7,7 +7,7 @@ package de.dtonal.sprachgarten.core.session
  * every session (doc-8 S8).
  */
 data class SessionRules(
-    val sessionRulesVersion: Int = 3,
+    val sessionRulesVersion: Int = 4,
     val maxUnitChecksPerSession: Int = 3,
     val unitMinKnownWords: Int = 3,
     val unitKnownWordMinStage: Int = 2,
@@ -55,6 +55,8 @@ data class SessionRules(
     val maxRepeatsAfterSynonym: Int = 1,
     // S6
     val backgroundTimeoutMinutes: Int = 10,
+    // S2.3: pausing words
+    val pauseDurationsDays: List<Int> = listOf(7, 30, 90),
 ) {
     init {
         require(sessionBudgetsMinutes.isNotEmpty() && sessionBudgetsMinutes.all { it > 0 }) {
@@ -72,6 +74,9 @@ data class SessionRules(
         require(relearnGapMin in 0..relearnGapMax) { "relearnGapMin must be between 0 and relearnGapMax." }
         require(maxContactsNewUnit > 0 && unitIntroAfterExercises >= 0 && unitMinSentences > 0)
         require(maxContactsNewWord >= 1) { "A new word needs at least one contact." }
+        require(pauseDurationsDays.isNotEmpty() && pauseDurationsDays.all { it > 0 }) {
+            "pauseDurationsDays must contain positive values."
+        }
     }
 
     /** Estimated seconds for one exercise on [stage], feedback included (S1). */

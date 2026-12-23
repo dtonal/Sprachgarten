@@ -1,6 +1,7 @@
 package de.dtonal.sprachgarten.core.session
 
 import de.dtonal.sprachgarten.core.data.learner.AnswerLogRepository
+import de.dtonal.sprachgarten.core.data.learner.EntryHoldRepository
 import de.dtonal.sprachgarten.core.data.learner.LearningProgressRepository
 import de.dtonal.sprachgarten.core.data.learner.NewWordDosageRepository
 import de.dtonal.sprachgarten.core.data.learner.SessionRepository
@@ -8,6 +9,7 @@ import de.dtonal.sprachgarten.core.data.learner.UnitProgressRepository
 import de.dtonal.sprachgarten.core.data.lexicon.LexiconRepository
 import de.dtonal.sprachgarten.core.model.AnswerRecord
 import de.dtonal.sprachgarten.core.model.AnswerResult
+import de.dtonal.sprachgarten.core.model.EntryHold
 import de.dtonal.sprachgarten.core.model.EntryKind
 import de.dtonal.sprachgarten.core.model.EntryProgress
 import de.dtonal.sprachgarten.core.model.ExerciseOccasion
@@ -137,6 +139,20 @@ internal class FakeUnitProgress : UnitProgressRepository {
     ): List<AnswerRecord> {
         stored[progress.unitId] = progress
         return answers
+    }
+}
+
+internal class FakeHolds : EntryHoldRepository {
+    val stored = mutableMapOf<String, EntryHold>()
+
+    override suspend fun hold(hold: EntryHold) {
+        stored[hold.entryId] = hold
+    }
+
+    override suspend fun active(now: Instant) = stored.values.filter { it.isActive(now) }.sortedBy { it.since }
+
+    override suspend fun release(entryId: String) {
+        stored.remove(entryId)
     }
 }
 

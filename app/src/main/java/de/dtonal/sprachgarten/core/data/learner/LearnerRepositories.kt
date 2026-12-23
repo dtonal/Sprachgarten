@@ -1,6 +1,7 @@
 package de.dtonal.sprachgarten.core.data.learner
 
 import de.dtonal.sprachgarten.core.model.AnswerRecord
+import de.dtonal.sprachgarten.core.model.EntryHold
 import de.dtonal.sprachgarten.core.model.EntryProgress
 import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.model.NewWordDosage
@@ -106,4 +107,31 @@ interface NewWordDosageRepository {
     suspend fun get(): NewWordDosage?
 
     suspend fun save(dosage: NewWordDosage)
+}
+
+/** Entries taken out of the vocabulary training (doc-4 R5.1). */
+interface EntryHoldRepository {
+    /** Pauses or blocks an entry; replaces an earlier hold of the same entry. */
+    suspend fun hold(hold: EntryHold)
+
+    /** Holds still in force at [now], oldest first; ended pauses are left out. */
+    suspend fun active(now: Instant): List<EntryHold>
+
+    /** Brings [entryId] back into the training. Stage and FSRS state are untouched (doc-4 R5.1). */
+    suspend fun release(entryId: String)
+
+    /** Ids of the entries held at [now]. */
+    suspend fun heldIds(now: Instant): Set<String> = active(now).mapTo(mutableSetOf()) { it.entryId }
+
+    companion object {
+        /** Holds nothing; default for callers built without a learner database, e.g. in tests. */
+        val NONE: EntryHoldRepository =
+            object : EntryHoldRepository {
+                override suspend fun hold(hold: EntryHold) = error("No learner database to hold ${hold.entryId}.")
+
+                override suspend fun active(now: Instant): List<EntryHold> = emptyList()
+
+                override suspend fun release(entryId: String) = Unit
+            }
+    }
 }
