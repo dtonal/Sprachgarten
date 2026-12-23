@@ -9,7 +9,9 @@ import de.dtonal.sprachgarten.core.model.AnswerCategory.TYPO
 import de.dtonal.sprachgarten.core.model.AnswerResult
 import de.dtonal.sprachgarten.core.model.ExampleSentence
 import de.dtonal.sprachgarten.core.model.FormCell
+import de.dtonal.sprachgarten.core.model.LexiconEntry
 import de.dtonal.sprachgarten.core.model.PartOfSpeech
+import de.dtonal.sprachgarten.core.model.PersonalWord
 import de.dtonal.sprachgarten.lang.es.SpanishLanguageModule
 import de.dtonal.sprachgarten.lang.sv.SwedishLanguageModule
 import org.junit.Assert.assertEquals
@@ -152,6 +154,89 @@ class AnswerGraderTest {
     fun `a synonym entry is another matching word`() {
         assertEquals(Grade.OTHER_MATCHING_WORD, grader.gradeRecall(Es.coche, "el auto", es))
         assertEquals(Grade.OTHER_MATCHING_WORD, grader.gradeRecall(Es.coche, "auto", es))
+    }
+
+    // Stage 3: ambiguous German meanings (doc-4 R7.3, SG-23.1)
+
+    private val tener =
+        word("es-000015", "tener", PartOfSpeech.VERB, listOf("haben", "besitzen")).copy(hint = "Besitz")
+    private val haber =
+        word("es-000013", "haber", PartOfSpeech.VERB, listOf("haben", "es gibt")).copy(hint = "Hilfsverb")
+
+    /** An own word as the training session sees it, without synonyms (E20). */
+    private fun own(
+        lemma: String,
+        meanings: List<String>,
+        hint: String? = null,
+    ): LexiconEntry =
+        PersonalWord(lemma, PartOfSpeech.VERB, meanings, hint = hint)
+            .validated()
+            .trainingEntry("personal:es:$lemma", null, emptyList(), emptySet())
+
+    private fun lexicon(vararg entries: LexiconEntry) = AnswerLexicon(Es.all + entries, SpanishLanguageModule)
+
+    @Test
+    fun `distinguishing hints stay binding`() {
+        val lexicon = lexicon(tener, haber)
+
+        assertEquals(Grade.CORRECT, grader.gradeRecall(tener, "tener", lexicon))
+        assertEquals(Grade.CORRECT, grader.gradeRecall(haber, "haber", lexicon))
+        assertEquals(Grade.WRONG, grader.gradeRecall(tener, "haber", lexicon))
+        assertEquals(Grade.WRONG, grader.gradeRecall(haber, "tener", lexicon))
+    }
+
+    @Test
+    fun `an ambiguous meaning accepts the other fitting word in both directions with own words`() {
+        val ownTener = own("tener", listOf("haben"))
+        val ownHaber = own("haber", listOf("haben"))
+        val lexicon = lexicon(ownTener, ownHaber)
+
+        assertEquals(Grade.CORRECT, grader.gradeRecall(ownTener, "tener", lexicon))
+        assertEquals(Grade.OTHER_MATCHING_WORD, grader.gradeRecall(ownTener, "haber", lexicon))
+        assertEquals(Grade.CORRECT, grader.gradeRecall(ownHaber, "haber", lexicon))
+        assertEquals(Grade.OTHER_MATCHING_WORD, grader.gradeRecall(ownHaber, "tener", lexicon))
+    }
+
+    @Test
+    fun `a hint on one side only leaves the meaning ambiguous in a mixed vocabulary`() {
+        val ownHaber = own("haber", listOf("haben"))
+        val lexicon = lexicon(tener, ownHaber)
+
+        assertEquals(Grade.OTHER_MATCHING_WORD, grader.gradeRecall(tener, "haber", lexicon))
+        assertEquals(Grade.OTHER_MATCHING_WORD, grader.gradeRecall(ownHaber, "tener", lexicon))
+        assertEquals(Grade.CORRECT, grader.gradeRecall(ownHaber, "haber", lexicon))
+    }
+
+    @Test
+    fun `equal hints do not tell words apart`() {
+        val ownHaber = own("haber", listOf("haben"), hint = "besitz")
+        val lexicon = lexicon(tener, ownHaber)
+
+        assertEquals(Grade.OTHER_MATCHING_WORD, grader.gradeRecall(tener, "haber", lexicon))
+        assertEquals(Grade.OTHER_MATCHING_WORD, grader.gradeRecall(ownHaber, "tener", lexicon))
+    }
+
+    @Test
+    fun `an own word fits if the asked meaning is one of its meanings`() {
+        val poseer = own("poseer", listOf("besitzen"))
+        val lexicon = lexicon(tener, haber, poseer)
+
+        // tener has "besitzen" as a further meaning, so it fits the task of poseer.
+        assertEquals(Grade.OTHER_MATCHING_WORD, grader.gradeRecall(poseer, "tener", lexicon))
+        // poseer does not mean "haben", so it does not fit the task of tener.
+        assertEquals(Grade.WRONG, grader.gradeRecall(tener, "poseer", lexicon))
+    }
+
+    @Test
+    fun `unfitting answers stay wrong and gap sentences stay binding`() {
+        val ownHaber = own("haber", listOf("haben"))
+        val tenerGap =
+            tener.copy(examples = listOf(ExampleSentence("Yo [[tengo]] un perro.", "Ich habe einen Hund.")))
+        val lexicon = lexicon(tenerGap, ownHaber)
+
+        assertEquals(Grade.WRONG, grader.gradeRecall(tenerGap, "hablar", lexicon))
+        assertEquals(Grade.WRONG, grader.gradeRecall(ownHaber, "trabajar", lexicon))
+        assertEquals(Grade.WRONG, grader.gradeGap(tenerGap, tenerGap.examples[0], "haber", lexicon))
     }
 
     @Test

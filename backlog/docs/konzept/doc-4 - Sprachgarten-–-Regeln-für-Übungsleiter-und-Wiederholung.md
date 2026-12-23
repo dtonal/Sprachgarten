@@ -119,7 +119,7 @@ Abweichungen, die nach der Normalisierung verschwinden, sind keine Fehler: Für 
 ### R6.2 Reihenfolge der Prüfung
 
 1. Stimmt die Eingabe mit einer **akzeptierten Antwort** des Eintrags überein (Lemma bzw. Lückenform, erlaubte Alternativen, R7/R8), ist sie **richtig**.
-2. Stufe 3: Stimmt sie mit Lemma oder Alternative eines **Synonym-Eintrags** überein (R7.3), ist sie **anderes passendes Wort**.
+2. Stufe 3: Stimmt sie mit Lemma oder Alternative eines **Synonym-Eintrags** oder eines anderen **passenden Eintrags** überein (R7.3), ist sie **anderes passendes Wort**.
 3. Stimmt sie mit dem Lemma oder einer Alternative eines **anderen Eintrags** derselben Sprache überein, ist sie **falsch**, auch wenn sie nur einen Buchstaben abweicht (z. B. *pero* statt *perro*). So wird ein echtes anderes Wort nie als Tippfehler durchgewunken.
 4. Liegt sie innerhalb der **Toleranz** (R6.3), ist sie **fast richtig**.
 5. Sonst ist sie **falsch**.
@@ -158,7 +158,7 @@ Akzente gelten bewusst nicht als „richtig“: Im Spanischen unterscheiden sie 
 
 ### R7.1 Aufgabe
 
-Die App zeigt die deutsche Hauptbedeutung (bei Nomen mit deutschem Artikel) und, falls vorhanden, den Hinweis zur Abgrenzung aus dem Lexikon (z. B. „schnell (Adverb)“). Gesucht ist das Lemma in der Zielsprache. Akzeptierte Antworten sind das Lemma und die im Lexikon erlaubten Alternativen (andere Schreibweisen, z. B. *vídeo/video*); beide gelten als richtig.
+Die App zeigt die deutsche Hauptbedeutung (bei Nomen mit deutschem Artikel) und, falls vorhanden, den Hinweis zur Abgrenzung aus dem Lexikon oder vom eigenen Wort (z. B. „schnell (Adverb)“). Gesucht ist das Lemma in der Zielsprache. Akzeptierte Antworten sind das Lemma und die im Lexikon erlaubten Alternativen (andere Schreibweisen, z. B. *vídeo/video*); beide gelten als richtig.
 
 ### R7.2 Artikel bei Nomen
 
@@ -174,7 +174,8 @@ Zu einer deutschen Bedeutung kann es mehrere passende Wörter geben (*das Auto*:
 
 1. **Vermeiden:** Die Hauptbedeutung plus Hinweis soll innerhalb einer Sprache eindeutig sein. Haben zwei Einträge dieselbe deutsche Hauptbedeutung, braucht mindestens einer einen Hinweis. Das prüft die Lexikon-Aufbereitung automatisch (SG-10.4).
 2. **Erkennen:** Das Lexikon führt zu jedem Eintrag die IDs seiner Synonym-Einträge (Einträge mit überschneidender Bedeutung).
-3. **Bewerten:** Tippt der Lernende Lemma oder Alternative eines Synonym-Eintrags, ist das **anderes passendes Wort**: keine Änderung an Stufe und FSRS-Stand, Anzeige „Auch richtig, gesucht war: *el coche*“. Der getippte Synonym-Eintrag wird im MVP nicht gutgeschrieben.
+3. **Passend ohne Synonym-Verweis** (ab `rulesVersion` 5, SG-23.1): Eigene Wörter haben keine Synonym-Einträge, und das Lexikon führt Überschneidungen in Nebenbedeutungen nicht als Synonyme (*tener* und *haber* bei „haben“). Ein anderer Eintrag, aus dem Lexikon oder eigen, passt deshalb auch, wenn er die gefragte deutsche Hauptbedeutung unter seinen Bedeutungen führt und die Hinweise die beiden nicht unterscheiden. Unterscheidend sind sie nur, wenn beide Einträge einen Hinweis haben und die Hinweise verschieden sind (Vergleich ohne Groß- und Kleinschreibung): Bei „haben (Besitz)“ für *tener* bleibt *haber* („Hilfsverb“) falsch. Fehlt einer der Hinweise oder sind sie gleich, bleibt die Aufgabe mehrdeutig. Einträge ohne die gefragte Bedeutung bleiben falsch (R6.2 Schritt 3), Lückensätze legen das Wort weiter fest (R8.2).
+4. **Bewerten:** Tippt der Lernende Lemma oder Alternative eines Synonym-Eintrags oder eines passenden Eintrags nach Punkt 3, ist das **anderes passendes Wort**: keine Änderung an Stufe und FSRS-Stand, Anzeige „Auch richtig, gesucht war: *el coche*“. Darunter erklärt die App das gesuchte Wort mit allen Bedeutungen und dem Hinweis, z. B. „tener – haben, besitzen (Besitz)“. Der getippte Eintrag wird im MVP nicht gutgeschrieben.
 
 **Begründung:** Ein richtiges Wort als falsch zu werten, wäre entmutigend und würde die Wiederholungsplanung verfälschen. Es als richtig für den gesuchten Eintrag zu werten, wäre aber auch falsch, weil das gesuchte Wort nicht abgerufen wurde.
 
@@ -245,7 +246,7 @@ Alle Schwellwerte liegen an **einer** Stelle als benannte Konfiguration in `core
 
 | Name | Startwert | Regel |
 |---|---|---|
-| `rulesVersion` | 4 | R11, R12 (2: Grundform als Hinweis im Lückensatz, R8.1; 3: Grammatik-Einheiten, Endstufe der Verben und Kategorien bei „falsch“, doc-11, SG-61, 4 für KI-Sätze und Rücknahmen, SG-79) |
+| `rulesVersion` | 5 | R11, R12 (2: Grundform als Hinweis im Lückensatz, R8.1; 3: Grammatik-Einheiten, Endstufe der Verben und Kategorien bei „falsch“, doc-11, SG-61, 4 für KI-Sätze und Rücknahmen, SG-79; 5: passende Einträge ohne Synonym-Verweis im Abruf, R7.3, SG-23.1) |
 | `minStage` | 1 | R2 |
 | `maxStage` | 4 | R2 |
 | `stepsUpOnCorrect` | 1 | R2 |

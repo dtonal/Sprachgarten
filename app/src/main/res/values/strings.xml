@@ -105,6 +105,7 @@
     <string name="training_result_other_matching_word">Auch richtig, gesucht war: %1$s</string>
     <string name="training_solution">Lösung: %1$s</string>
     <string name="training_word_meaning">%1$s – %2$s</string>
+    <string name="training_word_meaning_hint">%1$s – %2$s (%3$s)</string>
     <string name="training_your_answer">Deine Antwort: %1$s</string>
     <string name="training_no_answer">Keine Eingabe</string>
     <string name="training_near_miss_diacritic">Achte auf die Akzente und Sonderzeichen.</string>

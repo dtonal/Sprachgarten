@@ -19,6 +19,7 @@ import de.dtonal.sprachgarten.core.model.GrammarUnit
 import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.model.LexiconEntry
 import de.dtonal.sprachgarten.core.model.ListeningMode
+import de.dtonal.sprachgarten.core.model.PartOfSpeech
 import de.dtonal.sprachgarten.core.model.PersonalWord
 import de.dtonal.sprachgarten.core.model.UnitLadder
 import de.dtonal.sprachgarten.core.model.UnitType
@@ -187,6 +188,30 @@ class ExerciseBuilderTest {
         assertEquals("das Haus", noun.meaning)
         assertTrue(noun.withArticle)
         assertFalse(verb.withArticle)
+    }
+
+    @Test
+    fun `stage 3 shows the hint of bundled and own words`() {
+        val tener =
+            Es.trabajar.copy(
+                id = "es-000015",
+                lemma = "tener",
+                meanings = listOf("haben"),
+                hint = "Besitz",
+                examples = emptyList(),
+            )
+        val ownHaber =
+            PersonalWord("haber", PartOfSpeech.VERB, listOf("haben"), hint = "Hilfsverb")
+                .validated()
+                .trainingEntry("personal:es:haber", null, emptyList(), emptySet())
+
+        val bundled = build(tener, progress(tener, 3)) as ExerciseTask.Recall
+        val own = build(ownHaber, progress(ownHaber, 3)) as ExerciseTask.Recall
+
+        assertEquals("haben", bundled.meaning)
+        assertEquals("Besitz", bundled.hint)
+        assertEquals("haben", own.meaning)
+        assertEquals("Hilfsverb", own.hint)
     }
 
     @Test

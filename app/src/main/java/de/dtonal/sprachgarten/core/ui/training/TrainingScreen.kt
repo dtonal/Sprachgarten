@@ -512,6 +512,20 @@ private fun FeedbackPanel(
                         stringResource(categoryHint(it)),
                     )
                 }
+            } else if (result == AnswerResult.OTHER_MATCHING_WORD) {
+                // doc-4 R7.3: explain the sought word, so the difference to the typed one is clear.
+                val meanings = task.entry.meanings.joinToString(", ")
+                Text(
+                    task.entry.hint?.let {
+                        stringResource(
+                            R.string.training_word_meaning_hint,
+                            task.word,
+                            meanings,
+                            it,
+                        )
+                    }
+                        ?: stringResource(R.string.training_word_meaning, task.word, meanings),
+                )
             } else if (task is ExerciseTask.Choice) {
                 Text(stringResource(R.string.training_word_meaning, task.word, task.correctOption))
             }
