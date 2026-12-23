@@ -31,6 +31,7 @@ sealed interface WordSuggestionResult {
     /** The checked suggestions; empty if none passed. */
     data class Suggested(
         val items: List<WordSuggestionItem>,
+        val singleMeaning: Boolean = false,
     ) : WordSuggestionResult
 
     /** No answer; [AiError.INVALID_RESPONSE] also for an answer outside the schema. */
@@ -131,7 +132,7 @@ class WordSuggestionService
                                 rejections = check.rejections.map { AiRejectionRecord(it) },
                             ),
                         )
-                        WordSuggestionResult.Suggested(check.items)
+                        WordSuggestionResult.Suggested(check.items, check.singleMeaning)
                     }
                 }
             }

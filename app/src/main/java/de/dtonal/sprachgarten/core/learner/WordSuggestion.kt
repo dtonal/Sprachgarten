@@ -95,6 +95,7 @@ data class WordSuggestionCheck(
     val items: List<WordSuggestionItem>,
     val delivered: Int,
     val rejections: List<AiRejectReason>,
+    val singleMeaning: Boolean,
 )
 
 /**
@@ -237,7 +238,7 @@ class WordSuggestionChecker internal constructor(
                 rejections += AiRejectReason.DUPLICATE
             }
         }
-        return WordSuggestionCheck(items, delivered, rejections)
+        return WordSuggestionCheck(items, delivered, rejections, answer.meanings.size == 1)
     }
 
     private data class Answer(

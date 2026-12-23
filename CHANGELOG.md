@@ -6,6 +6,8 @@ Jeder Task, der auf dem Gerät etwas spürbar ändert, trägt das unter „Noch 
 
 ## Noch nicht ausgeliefert
 
+- Im optionalen KI-Schnellmodus kannst du eine spanische Grundform abschicken und einen eindeutigen Vorschlag automatisch speichern lassen. Bei mehreren Bedeutungen entscheidest du selbst. Die manuelle Eingabe bleibt verfügbar (SG-86.1).
+
 ## 1.3 (Build 4) – 22.12.2026
 
 - Beim Ergänzen eines eigenen Worts kannst du dir Vorschläge von der KI holen: Wortart, Artikel, weitere Bedeutungen, Formen und Beispielsätze. Vorher zeigt die App, was an Anthropic geht (nur die Grundform und, wenn du willst, Wortart und Bedeutung), und sendet erst nach deiner Bestätigung. Die App prüft die Vorschläge, du übernimmst sie einzeln, gespeichert wird erst mit „Wort speichern“. Ohne Key, ohne Netz oder beim Abbrechen bleibt das Formular, wie es ist. Jede Anfrage zählt zu den KI-Anfragen des Tages (SG-86).

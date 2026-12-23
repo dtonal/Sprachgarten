@@ -162,7 +162,11 @@ class MainActivity : ComponentActivity() {
                         val editorActions =
                             remember(model) {
                                 WordEditorActions(
-                                    onDraft = assist::update,
+                                    onDraft = { if (!model.state.value.busy) assist.update(it) },
+                                    onQuick = model::setQuick,
+                                    dailyLimit = model.dailyLimit,
+                                    onSubmit = { if (!model.state.value.busy) assist.submit() },
+                                    onNext = { assist.start("") },
                                     onSave = model::save,
                                     onAsk = assist::ask,
                                     onChoose = assist::choose,

@@ -39,6 +39,10 @@ import de.dtonal.sprachgarten.core.model.PartOfSpeech
 
 /** What the input form can do; the AI aid only on the user's explicit request (doc-3 E20). */
 internal data class WordEditorActions(
+    val onQuick: (Boolean) -> Unit,
+    val dailyLimit: Int,
+    val onSubmit: () -> Unit,
+    val onNext: () -> Unit,
     val onDraft: (WordDraft) -> Unit,
     val onSave: () -> Unit,
     val onAsk: () -> Unit,
@@ -65,10 +69,17 @@ internal fun WordEditor(
         modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Field(draft.lemma, R.string.v_lemma, { change(draft.copy(lemma = it)) })
+        val correcting = assist.correctionId != null
+        if (correcting) {
+            Text(stringResource(R.string.v_quick_saved))
+            Button(onClick = actions.onNext, enabled = !state.busy) { Text(stringResource(R.string.v_next)) }
+        }
+        Field(draft.lemma, R.string.v_lemma, { change(draft.copy(lemma = it)) }, enabled = !correcting)
+        if (!correcting) QuickMode(state, assist, actions)
+        state.message?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
         Column {
             val title = parts.getOrNull(draft.kind) ?: stringResource(R.string.v_pos)
-            OutlinedButton(onClick = { expanded = true }) {
+            OutlinedButton(onClick = { expanded = true }, enabled = !correcting) {
                 Text(title)
             }
             DropdownMenu(
@@ -103,9 +114,9 @@ internal fun WordEditor(
             Text(stringResource(R.string.v_noun))
             Check(draft.noGermanArticle, R.string.v_no_article, { change(draft.copy(noGermanArticle = it)) })
         }
-        Field(draft.meaning, R.string.v_meaning, { change(draft.copy(meaning = it)) })
+        Field(draft.meaning, R.string.v_meaning, { change(draft.copy(meaning = it)) }, enabled = !correcting)
         Field(draft.hint, R.string.v_hint, { change(draft.copy(hint = it)) })
-        AiAid(state, assist, actions)
+        if (!correcting && !(assist.quick && assist.waiting)) AiAid(state, assist, actions)
         TextButton(onClick = { change(draft.copy(more = !draft.more)) }) { Text(stringResource(R.string.v_more)) }
         if (draft.more) {
             Field(draft.meanings, R.string.v_meanings, { change(draft.copy(meanings = it)) }, single = false)
@@ -114,20 +125,18 @@ internal fun WordEditor(
             Field(draft.forms, R.string.v_forms, { change(draft.copy(forms = it)) }, single = false)
             Field(draft.examples, R.string.v_examples, { change(draft.copy(examples = it)) }, single = false)
         }
-        Check(draft.reserve, R.string.v_reserve, { change(draft.copy(reserve = it)) })
+        if (!correcting) Check(draft.reserve, R.string.v_reserve, { change(draft.copy(reserve = it)) })
         Text(
             stringResource(R.string.v_backup),
             style = MaterialTheme.typography.bodySmall,
         )
         if (assist.invalid) {
             Text(stringResource(R.string.v_invalid), color = MaterialTheme.colorScheme.error)
-        } else {
-            state.message?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
         }
         Button(
             enabled = !state.busy && !assist.waiting,
             onClick = actions.onSave,
-        ) { Text(stringResource(R.string.v_save)) }
+        ) { Text(stringResource(if (correcting) R.string.v_correct else R.string.v_save)) }
     }
     assist.preview?.let { preview ->
         AiPreview(
@@ -139,6 +148,61 @@ internal fun WordEditor(
             sendMeaning = assist.sendMeaning,
             actions = actions,
         )
+    }
+}
+
+@Composable
+private fun QuickMode(
+    state: SearchState,
+    assist: AssistState,
+    actions: WordEditorActions,
+) {
+    Column {
+        var confirm by remember { mutableStateOf(false) }
+        Check(assist.quick, R.string.v_quick, { if (it) confirm = true else actions.onQuick(false) })
+        if (confirm) {
+            val provider =
+                if (assist.provider ==
+                    AiProvider.FAKE
+                ) {
+                    R.string.v_ai_provider_fake
+                } else {
+                    R.string.v_ai_provider_anthropic
+                }
+            AlertDialog(
+                onDismissRequest = { confirm = false },
+                title = { Text(stringResource(R.string.v_quick)) },
+                text = {
+                    Column(Modifier.verticalScroll(rememberScrollState())) {
+                        Text(stringResource(R.string.v_quick_info, stringResource(provider), actions.dailyLimit))
+                        Text(stringResource(R.string.v_backup))
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        confirm = false
+                        actions.onQuick(true)
+                    }) { Text(stringResource(R.string.v_enable)) }
+                },
+                dismissButton = {
+                    TextButton(
+                        onClick = { confirm = false },
+                    ) { Text(stringResource(R.string.v_ai_cancel)) }
+                },
+            )
+        }
+        if (assist.canSubmit && !assist.waiting) {
+            Button(onClick = actions.onSubmit, enabled = !state.busy && assist.draft.lemma.isNotBlank()) {
+                Text(stringResource(R.string.v_submit))
+            }
+        }
+        if (assist.quick && assist.waiting) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.v_ai_waiting), Modifier.weight(1f))
+                TextButton(onClick = actions.onCancel) { Text(stringResource(R.string.v_ai_cancel)) }
+            }
+        }
+        if (assist.quick) assist.message?.let { Text(stringResource(it)) }
     }
 }
 
@@ -163,7 +227,7 @@ private fun AiAid(
                 Text(stringResource(R.string.v_ai_ask))
             }
         }
-        assist.message?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium) }
+        if (!assist.quick) assist.message?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium) }
         if (assist.suggestions.isNotEmpty()) {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -269,6 +333,7 @@ private fun Field(
     onChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     single: Boolean = true,
+    enabled: Boolean = true,
 ) {
     OutlinedTextField(
         value = value,
@@ -276,6 +341,7 @@ private fun Field(
         label = { Text(stringResource(label)) },
         modifier = modifier.fillMaxWidth(),
         singleLine = single,
+        enabled = enabled,
     )
 }
 
