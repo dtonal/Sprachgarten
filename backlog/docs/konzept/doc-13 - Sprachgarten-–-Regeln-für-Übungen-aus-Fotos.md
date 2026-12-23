@@ -32,7 +32,7 @@ Zunächst nur Spanisch. Alle Zahlen sind Startwerte und stehen als benannte Konf
 
 1. **Einstieg:** Auf dem Startbildschirm steht neben „Lesen“ der Bereich **„Foto“**. Er zeigt „Foto aufnehmen“, „Aus der Galerie“ und die Liste der letzten Foto-Lektionen (P11). Eine Schwelle wie bei „Lesen“ (doc-12 I3.6) gibt es nicht: Die Lektion übt gerade neue Wörter und setzt keinen Wortschatz voraus.
 2. **Hinweis beim ersten Mal:** Vor dem ersten Foto zeigt die App einmal den Datenschutzhinweis (P9.3) und wartet auf „Verstanden“.
-3. **Aufnehmen oder wählen:** „Foto aufnehmen“ öffnet die Kamera-App des Systems, die direkt in eine Datei im privaten Speicher der App schreibt; das Foto landet nicht in der Galerie. „Aus der Galerie“ öffnet die Fotoauswahl von Android. Beides geht ohne Kamera- oder Speicherberechtigung der App.
+3. **Aufnehmen oder wählen:** „Foto aufnehmen“ öffnet die Kamera-App des Systems, die direkt in eine Datei im Cache-Verzeichnis der App schreibt; das Foto landet nicht in der Galerie. „Aus der Galerie“ öffnet die Fotoauswahl von Android. Beides geht ohne Kamera- oder Speicherberechtigung der App.
 4. **Vorschau und Senden:** Die App zeigt das Foto mit „Senden“ und „Anderes Foto“ und darunter in einer Zeile, dass das Foto an Anthropic (Claude) geht. Erst „Senden“ startet die Anfrage (P2), wie bei der Eingabehilfe für eigene Wörter (doc-3 E20) nur auf ausdrückliche Bestätigung.
 5. **Warten:** Wartehinweis wie bei „Neue Geschichte“, übliche Dauer etwa 10 bis 20 Sekunden. „Abbrechen“ beendet nur das Warten; die Anfrage läuft zu Ende, eine bestandene Lektion landet ungeöffnet in der Liste (wie doc-12 I3.7). Danach wird das Foto gelöscht (P9.2).
 6. **Ergebnis prüfen:** Die App zeigt, was sie übernommen hat, gruppiert:
@@ -283,7 +283,7 @@ Die Lektion lässt sich jederzeit beenden. Beim nächsten Öffnen beginnt sie vo
 
 ### P9.2 Was auf dem Gerät bleibt
 
-- **Das Foto wird nach der Verarbeitung gelöscht** (Entscheidung des Entwicklers): nach einer Lektion, nach einem endgültigen Fehler, beim Verlassen des Bildschirms und bei „Anderes Foto“. Es liegt bis dahin nur als verkleinerte Kopie im Cache-Verzeichnis der App, nicht im Backup. Beim App-Start löscht die App übrig gebliebene Dateien, etwa nach einem Absturz.
+- **Das Foto wird nach der Verarbeitung gelöscht** (Entscheidung des Entwicklers): nach einer Lektion, nach einem endgültigen Fehler, beim Verlassen des Bildschirms und bei „Anderes Foto“. Bis dahin liegt nur die verkleinerte Kopie im Cache-Verzeichnis der App, nicht im Backup. Die Originalaufnahme der Kamera liegt ebenfalls im Cache-Verzeichnis und wird direkt nach dem Verkleinern gelöscht; von einem Foto aus der Galerie entsteht nur die verkleinerte Kopie. Beim App-Start löscht die App übrig gebliebene Dateien, etwa nach einem Absturz.
 - Eine Aufnahme mit der Kamera landet nicht in der Galerie (P1). Ein Foto aus der Galerie bleibt dort unverändert; die App liest es nur.
 - Die Lektion bleibt als Text in der Inhalts-DB (P11), ohne Foto. Die Lerner-DB enthält kein Foto und keinen Text vom Foto, außer im Inhalt einer Meldung (P7.4).
 - Die Sammelliste in `personal.db` geht mit dem Backup (E9). Darauf weist der Hinweis aus E20 zu eigenen Texten im Backup schon hin; er wird um die Lexikon-Wünsche ergänzt.
@@ -354,7 +354,7 @@ Geht eine Lektion mit der Inhalts-DB verloren, bleiben Vormerkungen, Wünsche un
 | `photoRetryWrongOnce` | ja | P7.2 |
 | `photoLessonArchiveSize` | 20 | P11 |
 
-Sonnet 5.5 verarbeitet Bilder bis 2.576 Pixel an der langen Seite (bis 4.784 Bild-Tokens); kleinere Bilder kosten nach Fläche. 1568 Pixel begrenzen ein Foto auf etwa 1.600 Bild-Tokens, also rund 0,5 Cent Eingabe, und reichen für Schilder und Speisekarten aus normalem Abstand (doc-3 E16). Liest die KI kleinen Text oft schlecht (Meldungen „Wort falsch erkannt“), steigt der Wert bis 2576. Die Metadaten wertet die API zwar nicht aus, die App entfernt sie trotzdem, weil sie das Gerät nicht verlassen sollen. Die Zeitgrenze liegt über den 30 s aus doc-12 I13, weil Bild und längere Antwort mehr Zeit brauchen. Ob das reicht, zeigt die Dauer im Anfrageprotokoll.
+Sonnet 5.5 verarbeitet Bilder bis 2.576 Pixel an der langen Seite (bis 4.784 Bild-Tokens); ein Bild kostet ⌈Breite/28⌉ × ⌈Höhe/28⌉ Bild-Tokens (Vision-Doku von Anthropic). Ein Foto im Format 4:3 mit 1568 × 1176 Pixeln kostet damit etwa 2.350 Bild-Tokens statt bis zu 4.784, also deutlich unter 1 Cent; die genauen Kosten zeigt das Anfrageprotokoll (Tokens, doc-12 I11.3). 1568 Pixel reichen für Schilder und Speisekarten aus normalem Abstand (doc-3 E16). Liest die KI kleinen Text oft schlecht (Meldungen „Wort falsch erkannt“), steigt der Wert bis 2576. Die Metadaten wertet die API zwar nicht aus, die App entfernt sie trotzdem, weil sie das Gerät nicht verlassen sollen. Die Zeitgrenze liegt über den 30 s aus doc-12 I13, weil Bild und längere Antwort mehr Zeit brauchen. Ob das reicht, zeigt die Dauer im Anfrageprotokoll.
 
 ## P13 – Aufteilung
 

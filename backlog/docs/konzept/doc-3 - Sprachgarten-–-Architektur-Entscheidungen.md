@@ -264,7 +264,7 @@ Ein Umstieg auf Weg 2 oder 3 bleibt möglich, ohne den Rest der App anzufassen: 
 | Sonnet 5.5, `medium` | 961 | 0,0110 USD | 6,4 s | am besten, nutzte aber eine nicht freigeschaltete Einheit (Objektpronomen) |
 | Haiku 5.5, `medium` | 3.644 | 0,0019 USD | 15,0 s | hölzern, Format nicht eingehalten, Glossar unbrauchbar |
 
-Eine Geschichte kostet damit knapp 1 Cent; bei täglichem Üben mit ein bis zwei Anfragen je Sitzung etwa 0,30 bis 0,60 USD im Monat. Ein Foto (SG-53) kommt mit etwa 1.500 bis 2.000 Tokens Eingabe dazu, rund 0,4 Cent. Modell und effort sind Einstellungen der Implementierung hinter `core.ai` und lassen sich ohne Konzeptänderung anpassen. Auch Sonnet hält die Grammatik-Grenzen nicht immer ein; das fängt die automatische Prüfung in der App ab (doc-12 I7, SG-41).
+Eine Geschichte kostet damit knapp 1 Cent; bei täglichem Üben mit ein bis zwei Anfragen je Sitzung etwa 0,30 bis 0,60 USD im Monat. Ein Foto (SG-53) kommt verkleinert auf 1568 Pixel an der langen Seite mit etwa 2.350 Bild-Tokens Eingabe dazu, deutlich unter 1 Cent (doc-13 P12). Modell und effort sind Einstellungen der Implementierung hinter `core.ai` und lassen sich ohne Konzeptänderung anpassen. Auch Sonnet hält die Grammatik-Grenzen nicht immer ein; das fängt die automatische Prüfung in der App ab (doc-12 I7, SG-41).
 
 **Kostenbremse:**
 

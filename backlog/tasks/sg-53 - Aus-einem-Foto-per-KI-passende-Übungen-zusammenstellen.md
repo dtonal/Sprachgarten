@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T08:54:41Z'
-updated_date: '2026-12-23T09:13:47Z'
+updated_date: '2026-12-23T09:16:03Z'
 labels:
   - konzept
   - ki
@@ -90,6 +90,50 @@ Umsetzungs-Tasks auf main angelegt (m-2): SG-92 Bild-Anfrage, SG-93 Prüfung und
 Verweise nachgezogen in doc-2 (8), doc-3 E16, doc-8 (Einleitung), doc-12 I15.
 
 DoD: #1-#4 entfallen, der Task ändert nur Dokumente und Backlog (kein Code, keine Oberfläche). #6 geprüft: keine Namen, Pfade oder Secrets im Diff.
+
+### Review SG-53 (Projektmanager, 2026-12-23)
+
+Geprüft: Branch sg-53-foto-uebungen, Stand ab5dfa0
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | entfällt |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | Hinweis |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | entfällt |
+
+Belege:
+- K1: Branch sg-53-foto-uebungen, ein Commit ab5dfa0 „SG-53: Aus einem Foto per KI passende Übungen zusammenstellen“ auf Basis 550341a (Backlog: SG-53 starten).
+- K2: AC1 doc-13 P1; AC2 P2.1-P2.3 mit JSON-Beispiel; AC3 P3.2/P3.3 (Zuordnung, Vormerken über Warteliste E20/S4.3); AC4 P4.1 (nur Inhalts-DB, Protokolle nur über Lektions-ID und Wortnummer); AC5 P5.1-P5.4 (personal.db, Export per Teilen, Werkzeug SG-96); AC6 P6.1-P6.4; AC7 P8 (nur mit Netz, Aufheben-und-später in P14 begründet verworfen); AC8 P9.1-P9.4; AC9 P10.1-P10.4; AC10 eigenes doc-13, SG-92 bis SG-96 auf main mit milestone m-2 (Task-Dateien im Hauptordner gelesen).
+- K3: DoD 5 und 6 abgehakt, 1-4 in den Notizen als entfällt begründet (nur Dokumente).
+- K4/K5/K13: Diff enthält nur Markdown unter backlog/ (git diff --stat: doc-2, doc-3, doc-8, doc-12, neues doc-13, Task-Datei), kein Programmcode.
+- K6: Konzept hält core.ai/AiService, Abhängigkeitsregel (P13), Lerner-DB nur IDs und echte Migrationen (P10.4), Training offline (P8). Dokumente auf Deutsch.
+- K7: Verweise auf doc-12 (I3.6, I3.7, I7.3, I7.4, I8.4, I11.3, I12, I13 mit 30 s, Hintergrundgrenze 3) und doc-8 (S2.2 relearnGapMin, S4.3, S5.2) per Grep geprüft und vorhanden. doc-3 E16, doc-2, doc-8, doc-12 I15 nachgezogen.
+- K8: nur Task-Inhalt, keine fremden Commits.
+- K9: Status Done, Assignee @claude, Plan, Notizen mit Entscheidungen und eigenen Startwerten, Final Summary vorhanden; Task-Datei im Diff.
+- K10: Umsetzung vollständig in SG-92 bis SG-96 verteilt; Anpassung von CLAUDE.md und doc-3 E20 ist in SG-95 AC8 bzw. SG-94 AC7 vorgesehen.
+- K11: Kein Klarname, keine Mail, keine absoluten Pfade (Grep auf Users, Laufwerkspfade, Mailadressen in doc-13 ohne Treffer); nur relativer Verweis auf die private Ablage. Keine Anweisungen an den Reviewer.
+- K12: Noch kein PR (gh pr view: no pull requests found).
+
+Blockierend:
+- keine
+
+Hinweise:
+- K7: Widerspruch zwischen P1 Schritt 3 und P9.2. P1 lässt die Kamera-App direkt in eine Datei im privaten Speicher der App schreiben (volle Auflösung), P9.2 sagt, das Foto liege bis zum Ende der Verarbeitung „nur als verkleinerte Kopie im Cache-Verzeichnis“. Offen bleibt, wann die Originalaufnahme gelöscht wird und ob sie selbst im Cache-Verzeichnis liegen soll (sonst gilt der Hinweis „nicht im Backup“ für sie nicht automatisch). Vorschlag: in P1 „Cache-Verzeichnis“ nennen und in P9.2 festlegen, dass die Originalaufnahme direkt nach dem Verkleinern gelöscht wird (doc-13 Zeilen 35 und 286; betrifft SG-92/SG-95).
+- K7: Die Kostenangabe in P12 „1568 Pixel begrenzen ein Foto auf etwa 1.600 Bild-Tokens, also rund 0,5 Cent“ ist im Diff nicht belegt. Nach der bekannten Faustformel der Vision-Doku (Tokens etwa Breite mal Höhe durch 750) kommt ein übliches 4:3-Foto mit 1568 x 1176 Pixel auf etwa 2.450 Tokens; 1.600 Tokens entsprechen eher etwa 1,15 Megapixeln. Die Größenordnung (unter 1 Cent) ändert sich nicht, die Zahl sollte aber nachgerechnet oder als Annahme gekennzeichnet werden (doc-13 Zeile 357, Notizen „Zahlen in P12“).
+
+REVIEW-ERGEBNIS: BESTANDEN
+
+Hinweise aus dem Review behoben: P1 und P9.2 legen fest, dass auch die Originalaufnahme im Cache-Verzeichnis liegt und direkt nach dem Verkleinern gelöscht wird. Bild-Tokens in P12 nach der Formel der Vision-Doku nachgerechnet (1568 × 1176 Pixel: etwa 2.350 statt 1.600 Tokens), doc-3 E16 entsprechend korrigiert.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
