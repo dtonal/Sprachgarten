@@ -445,7 +445,7 @@ Die Abhängigkeitsregel bleibt (CLAUDE.md): `core` kennt nur `lang.api`.
 - **Vorbereitete Geschichte im Hintergrund:** nur, wenn die Wartezeit in „Lesen“ stört.
 - **Melden von Lexikon-Sätzen** und **Einspruch** „Doch richtig“ (doc-4 R14): eigene Tasks, falls gewünscht.
 - **Ansicht der Meldungen in der App** (I8.4).
-- **Foto als Quelle** (SG-53): baut auf I5–I12 auf und regelt, was beim Foto anders ist.
+- **Foto als Quelle** (SG-53): geregelt in doc-13. Die Foto-Lektion liegt wie „Lesen“ außerhalb der Sitzung, nutzt Formabgleich, Satzprüfung, Melden, Anfrageprotokoll und Inhalts-DB aus diesem Dokument und ändert keinen Lernstand.
 
 ## I16 – Umsetzungs-Tasks (Meilenstein m-2)
 
