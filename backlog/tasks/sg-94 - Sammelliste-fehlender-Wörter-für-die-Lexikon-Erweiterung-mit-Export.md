@@ -1,9 +1,11 @@
 ---
 id: SG-94
 title: Sammelliste fehlender Wörter für die Lexikon-Erweiterung mit Export
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-23T09:12:12Z'
+updated_date: '2026-12-23T11:47:11Z'
 labels:
   - ki
   - lexikon
@@ -44,3 +46,14 @@ Wörter von Fotos, die nicht im Lexikon stehen, sollen nicht verloren gehen: Sie
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. personal.db: Tabelle lexicon_wishes mit Migration (Schema-Export, Migrationstest)
+2. Kern: Normalisierung/Dubletten, Erledigt-Abgleich gegen aktives Lexikon, Exportformat (JSON, formatVersion) mit Unit-Tests
+3. Repository: addFinding (Dublette erhöht Funde), list (räumt Erledigte ab), delete, export (setzt lastExportedAt)
+4. UI: 'Lexikon-Wünsche' unter 'Meine Wörter' mit Löschen, Als eigenes Wort übernehmen (vorbefülltes Formular), Export per Teilen-Menü (FileProvider)
+5. Backup-Hinweis E20 nennt Lexikon-Wünsche; JSON-Schema der Exportdatei im Repo
+6. doc-3 E20 Umsetzung ergänzen, CHANGELOG, Emulator-Prüfung
+<!-- SECTION:PLAN:END -->
