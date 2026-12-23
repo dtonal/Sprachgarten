@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@codex'
 created_date: '2026-12-23T12:28:37Z'
-updated_date: '2026-12-23T12:41:18Z'
+updated_date: '2026-12-23T12:42:13Z'
 labels:
   - ki
 dependencies: []
@@ -51,6 +51,32 @@ Anfrageart im AiService auswerten, zwei Zähler gemeinsam speichern, Anzeigen un
 Bestehender Tagesverbrauch bleibt beim Update bei Lerninhalten, da bisher nur die Summe gespeichert war. Verbindungstests zählen dort weiter mit. Neuer Wortzähler startet bei null. Kein Schemawechsel. 862 JVM-Tests erfolgreich, assembleDebug, spotlessCheck und lint erfolgreich. Testlexikon und Fake im Emulator, beide Zähler unter KI-Funktionen sichtbar (captures/sg-99/01-ki-limits.png). Beim ersten Start unter Build-Last einmal ANR, nach Warten bedienbar, erneuter Kaltstart erfolgreich. Keine echten Anfragen.
 
 ### Review SG-99 (Projektmanager, 2026-12-23)
+
+Geprüft: sg-99-ki-limits, Stand b610f6c
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok – Branch, Commit und Task stimmen überein |
+| K2 Akzeptanzkriterien erfüllt | ok – alle sechs belegt durch AiRequestQuota, AiService, PreferencesAiQuotaStore, UI, Konzepte und Tests |
+| K3 Definition of Done | ok – sechs Punkte abgehakt, Emulatornachweis unter captures/sg-99/01-ki-limits.png vorhanden |
+| K4 Build, Tests, Stil | ok – lokaler Lauf mit assembleDebug, testDebugUnitTest (862 erfolgreich), spotlessCheck und lint laut Prüfnachweis und Buildprotokoll erfolgreich |
+| K5 Tests für Fachlogik | entfällt – keine Änderung in core.model, core.learner, core.srs oder core.session. Tests für core.ai liegen vor |
+| K6 Architekturregeln | ok – Prüfung zentral in core.ai, Preferences auf dem IO-Dispatcher, UI-Texte in strings.xml |
+| K7 Konsistenz mit Konzept-Dokumenten | ok – doc-3 E16, doc-12 und doc-13 stimmen mit der Aufteilung überein |
+| K8 Kein Scope Creep | ok – ab Merge-Basis 15928e7 nur der SG-99-Commit |
+| K9 Task-Dokumentation | ok – Done, @codex, Plan, Notizen zum bisherigen Verbrauch und Abschluss vorhanden |
+| K10 Folge-Tasks | entfällt – keine verschobenen Kriterien |
+| K11 Datenschutz, Secrets, Sicherheit | ok – Diff und Commit ohne private Angaben oder Zugangsdaten, Tests verwenden den Fake |
+| K12 PR-Beschreibung und Label | entfällt – vor PR-Erstellung. Für low-risk keine Sperrlistentreffer, Tests ergänzt und keine Prüfungen gelockert |
+| K13 Code-Qualität und Korrektheit (nur lokal) | ok – synchronisierte Prüfung und Fortschreibung pro Anfrageart, gemeinsamer Lerntag, beide Zähler in einem Schreibvorgang. AiServiceTest prüft beide Sperrrichtungen, Fehler, Neuinitialisierung und Tageswechsel |
+
+Blockierend:
+keine
+
+Hinweise:
+keine
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
