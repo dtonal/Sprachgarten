@@ -1,9 +1,11 @@
 ---
 id: SG-75
 title: Vokabeln pausieren und sperren
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-21T18:37:39Z'
+updated_date: '2026-12-23T07:48:46Z'
 labels: []
 dependencies: []
 priority: medium
@@ -43,3 +45,23 @@ Umfang:
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Entscheidungen des Entwicklers (23.12.2026):
+- Pause mit wählbarer Dauer (1 Woche, 1 Monat, 3 Monate), danach kommt das Wort von selbst zurück; vorzeitig über die Liste.
+- Rückkehr ändert nichts: Stufe und FSRS-Stand bleiben, ein überfälliges Wort kommt über seine niedrige Abrufwahrscheinlichkeit früh dran.
+- Bedienung im Training (Menü an der Karte) und in der Wörter-Übersicht (Filter Pausiert/Gesperrt, Zurückholen).
+- Pause und Sperre gelten nur fürs Vokabeltraining (Wiederholung, Vorziehen, neue Wörter, Vormerkungen). Geschichten, Lesen, Grammatik-Einheiten bleiben unberührt.
+
+Umsetzung:
+1. doc-4 R5 um Pausieren/Sperren ergänzen (eigene Markierung neben dem Status, kein neuer Status; "ignoriert" bleibt reserviert), doc-8 S2.1, S4.3 (Lücke rückt nach), S9 (pauseDurationsDays, sessionRulesVersion 4).
+2. core.model: EntryHold (entryId, kind PAUSED/BLOCKED, since, until?) mit isActive(now).
+3. Lerner-DB: Tabelle entry_hold, DAO, EntryHoldRepository, Migration 8->9 (nur CREATE TABLE), Schema 9 exportieren, Migrationstest.
+4. SessionStarter: aktive Sperren/Pausen aus Wiederholungen, Vorziehen und neuen Wörtern ausnehmen; Grammatik-Planung sieht weiter alle gelernten Wörter.
+5. TrainingSession.hold(entryId): aktuelle Übung und ausstehende Wiederholungen des Worts entfallen; beim ersten Kontakt rückt ein Reservewort nach (wie S4.4).
+6. GapSentenceCandidates: keine KI-Lückensätze für gesperrte/pausierte Wörter.
+7. UI: Menü im Training (Pausieren 1 Woche/1 Monat/3 Monate, Sperren), Wörter-Übersicht mit Filtern Pausiert/Gesperrt und Zurückholen.
+8. Unit-Tests (Fachlogik, Planung, Session, Repository, Migration), Emulator-Prüfung mit Screenshots, CHANGELOG.
+<!-- SECTION:PLAN:END -->
