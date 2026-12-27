@@ -334,4 +334,21 @@
     <string name="training_ai_sentence">Satz von der KI</string>
     <string name="training_report">Satz melden</string>
     <string name="training_report_text">Der Satz wird entfernt und die Bewertung zurückgenommen. Du kannst einen Grund angeben.</string>
+    <string name="detail_new">Noch keine Antwort. Nach der ersten Antwort siehst du hier deinen Lernstand.</string>
+    <string name="detail_due">Wiederholung fällig am %1$s</string>
+    <string name="detail_stage">Stufe %1$d von %2$d · %3$s</string>
+    <string name="detail_stability">Stabilität %1$s von %2$s Tagen · %3$s</string>
+    <string name="detail_goal">Wann sitzt das Wort?</string>
+    <string name="detail_help">Die Stabilität schätzt, wie lange du dich an das Wort erinnerst. Fehler können sie senken.</string>
+    <string name="detail_met">erfüllt</string>
+    <string name="detail_open">noch offen</string>
+    <string name="detail_answers">Deine Antworten</string>
+    <string name="detail_answer">%1$s · %2$s</string>
+    <string name="detail_other">Anderes passendes Wort</string>
+    <string name="detail_input">Eingabe „%1$s“</string>
+    <string name="detail_blank">Keine Eingabe</string>
+    <string name="detail_change">Stufe %1$d → %2$d</string>
+    <string name="detail_first">Einstieg auf Stufe %1$d</string>
+    <string name="detail_after">Stabilität danach %1$s Tage</string>
+    <string name="detail_retracted">Bewertung zurückgenommen · zählt nicht</string>
 </resources>

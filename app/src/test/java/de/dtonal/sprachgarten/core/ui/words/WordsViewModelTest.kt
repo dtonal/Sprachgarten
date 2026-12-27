@@ -1,14 +1,20 @@
 package de.dtonal.sprachgarten.core.ui.words
 
+import de.dtonal.sprachgarten.core.data.personal.TrainingVocabulary
+import de.dtonal.sprachgarten.core.data.personal.TrainingWords
+import de.dtonal.sprachgarten.core.learner.LadderRules
 import de.dtonal.sprachgarten.core.model.EntryProgress
 import de.dtonal.sprachgarten.core.model.LearningStatus
+import de.dtonal.sprachgarten.core.session.FakeAnswerLog
 import de.dtonal.sprachgarten.core.session.FakeHolds
 import de.dtonal.sprachgarten.core.session.FakeLexicon
 import de.dtonal.sprachgarten.core.session.FakeProgress
+import de.dtonal.sprachgarten.core.session.LoadWordDetails
 import de.dtonal.sprachgarten.core.session.NOW
 import de.dtonal.sprachgarten.core.session.SessionRules
 import de.dtonal.sprachgarten.core.session.WordHolds
 import de.dtonal.sprachgarten.core.session.WordOverview
+import de.dtonal.sprachgarten.core.session.answer
 import de.dtonal.sprachgarten.core.session.esId
 import de.dtonal.sprachgarten.core.session.lexiconEntry
 import de.dtonal.sprachgarten.core.srs.FsrsCard
@@ -199,11 +205,50 @@ internal class WordsViewModelTest {
             assertEquals(emptyList<Any>(), progress.log)
         }
 
+    @Test
+    fun `details use effective stage and configured stability and sort just this word newest first`() =
+        runTest {
+            val id = esId(1)
+            val vm = viewModel()
+            progress.stored[id] =
+                EntryProgress(id, 4, LearningStatus.IN_TRAINING, FsrsCard.new(NOW).copy(stability = 11.999))
+            progress.log.addAll(listOf(answer(1), answer(2), answer(3, entryId = id, answeredAt = NOW)))
+            vm.refresh()
+            val word =
+                vm.state.value.words!!
+                    .single()
+            vm.selectWord(word)
+            val details = requireNotNull(vm.state.value.details)
+            assertEquals(listOf(3L, 1L), details.answers.map { it.record.id })
+            val mastery = requireNotNull(details.mastery)
+            assertEquals(3, mastery.finalStage)
+            assertEquals(true, mastery.atFinalStage)
+            assertEquals(false, mastery.stable)
+            assertEquals(true, mastery.copy(stability = 12.0).stable)
+            assertEquals(false, mastery.copy(stage = 2).atFinalStage)
+            assertEquals(NOW, mastery.due)
+            vm.selectWord(null)
+            assertNull(vm.state.value.details)
+            progress.stored.clear()
+            vm.selectWord(word)
+            assertNull(requireNotNull(vm.state.value.details).mastery)
+        }
+
     private val holds = FakeHolds()
     private val clock = Clock.fixed(NOW, ZoneId.of("Europe/Berlin"))
 
     private fun viewModel(wordHolds: WordHolds? = null) =
         WordsViewModel(
+            details =
+                LoadWordDetails(
+                    progress,
+                    FakeAnswerLog(progress),
+                    lexicon,
+                    TrainingVocabulary {
+                        TrainingWords()
+                    },
+                    LadderRules(masteredMinStabilityDays = 12.0),
+                ),
             overview = WordOverview(progress, lexicon, holds = holds, clock = clock),
             languageModules = LanguageModules(setOf(SpanishLanguageModule)),
             holds = wordHolds,

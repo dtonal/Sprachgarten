@@ -6,6 +6,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import de.dtonal.sprachgarten.core.model.HoldKind
 import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.session.LearnedWord
+import de.dtonal.sprachgarten.core.session.LoadWordDetails
+import de.dtonal.sprachgarten.core.session.WordDetails
 import de.dtonal.sprachgarten.core.session.WordHolds
 import de.dtonal.sprachgarten.core.session.WordOverview
 import de.dtonal.sprachgarten.core.ui.LearningLanguage
@@ -47,6 +49,7 @@ enum class WordFilter {
  */
 data class WordsUiState(
     val words: List<LearnedWord>? = null,
+    val details: WordDetails? = null,
     val filter: WordFilter = WordFilter.ALL,
 ) {
     /** The words that pass [filter]; empty until loaded. */
@@ -67,6 +70,7 @@ data class WordsUiState(
 class WordsViewModel
     @Inject
     constructor(
+        private val details: LoadWordDetails,
         private val overview: WordOverview,
         languageModules: LanguageModules,
         private val holds: WordHolds? = null,
@@ -98,6 +102,19 @@ class WordsViewModel
                 wordHolds.release(entryId)
                 refresh()
             }
+        }
+
+        private var selection: Job? = null
+
+        fun selectWord(word: LearnedWord?) {
+            selection?.cancel()
+            mutableState.update { it.copy(details = null) }
+            if (word == null) return
+            selection =
+                viewModelScope.launch {
+                    val result = details.load(word, language)
+                    mutableState.update { it.copy(details = result) }
+                }
         }
 
         fun selectFilter(filter: WordFilter) {

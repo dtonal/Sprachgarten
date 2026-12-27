@@ -112,6 +112,9 @@ internal class RoomAnswerLogRepository
 
         override suspend fun since(from: Instant): List<AnswerRecord> = dao.since(from).map { it.toModel() }
 
+        override suspend fun history(entryId: String): List<WordAnswer> =
+            dao.history(entryId).map { WordAnswer(it.answer.toModel(), it.retracted) }
+
         override suspend fun forEntry(entryId: String): List<AnswerRecord> = dao.forEntry(entryId).map { it.toModel() }
 
         override suspend fun forUnit(unitId: String): List<AnswerRecord> = dao.forUnit(unitId).map { it.toModel() }

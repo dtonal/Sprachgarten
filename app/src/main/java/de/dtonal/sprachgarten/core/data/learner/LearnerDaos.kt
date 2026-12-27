@@ -59,8 +59,19 @@ internal data class StatusCount(
 private const val ACTIVE_ANSWERS =
     "SELECT * FROM answer_log WHERE id NOT IN (SELECT answer_id FROM ai_report WHERE answer_id IS NOT NULL)"
 
+internal data class HistoricalAnswer(
+    @androidx.room.Embedded val answer: AnswerLogEntity,
+    val retracted: Boolean,
+)
+
 @Dao
 internal interface AnswerLogDao {
+    @Query(
+        "SELECT a.*, EXISTS(SELECT 1 FROM ai_report WHERE answer_id = a.id) AS retracted " +
+            "FROM answer_log a WHERE entry_id = :entryId AND unit_id IS NULL",
+    )
+    suspend fun history(entryId: String): List<HistoricalAnswer>
+
     @Insert
     suspend fun insert(answer: AnswerLogEntity): Long
 
