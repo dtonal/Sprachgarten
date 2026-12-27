@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-27T20:03:18Z'
-updated_date: '2026-12-27T22:17:31Z'
+updated_date: '2026-12-27T22:25:50Z'
 labels: []
 dependencies: []
 type: enhancement
@@ -73,6 +73,58 @@ Vorher-Nachher (AC1), fester Satz aus 12 Wörtern in QuickModeSamples: eindeutig
 Prüfung:
 - assembleDebug, testDebugUnitTest (101 Testklassen, 0 Fehler), spotlessCheck, lint, Claude- und Codex-Hook-Tests grün. Gradle mit --no-daemon wegen des KSP-Fehlers im geteilten Daemon (siehe SG-104.1).
 - Emulator (Pixel_8_API_35): Im Emulator ist kein API-Key hinterlegt, und Claude Code gibt keine Keys ein (CLAUDE.md). Die Oberfläche ist deshalb mit dem instrumentierten Test QuickModeUiTest geprüft (Fake-Antworten wie im Debug-Build, im Emulator gelaufen, zusammen mit ManualSharingTest grün). Screenshots captures/sg-105/01-auswahl-bedeutung, 02-gespeichert-nach-auswahl, 03-offene-felder. Den Ablauf über die echte App mit Fake-Key kann der Entwickler bei Bedarf selbst nachstellen (Lemmas banco, agua, tetera).
+
+### Review SG-105 (Projektmanager, 2026-12-27)
+
+Geprüft: Branch sg-105-ki-schnellmodus, Stand e1fa934
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | Hinweis |
+| K3 Definition of Done | Hinweis |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | Hinweis |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis |
+
+Belege zu den ok-Punkten:
+- K1: Branch sg-105-ki-schnellmodus, ein Commit `SG-105: …` ab Basis e7fbbee (`git log --oneline e7fbbee..HEAD`).
+- K4: `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` im Worktree: BUILD SUCCESSFUL (Aufgaben auf diesem Stand up-to-date). Die Variante mit `--no-daemon` blockiert der Wächter-Hook; der Lauf ohne die Option reichte. Keine Hook- oder tools-Dateien im Diff.
+- K5: Neue Logik in `core.learner` (WordSuggestionChecker mit Lesarten) ist in WordSuggestionCheckerTest abgedeckt (Lesarten getrennt, verworfene Lesart samt Sätzen, Synonym rückt nach, altes Format 1 und `meanings` abgelehnt). WordAssist und WordDraft haben eigene Tests (WordAssistTest, WordDraftTest), dazu QuickModeComparisonTest.
+- K6: Keine Android-Imports in `core/learner/WordSuggestion.kt`, alle neuen UI-Texte in strings.xml (`v_quick_choose`, `v_quick_missing`, `v_field_*`), KI nur über `core.ai`/WordSuggestionSource, Fake in Tests. Arbeitsanweisung neu unter `assets/ai/v2/` mit `PROMPT_VERSION = 2`; `git diff --no-index assets/ai/v1 assets/ai/v2` zeigt nur Änderungen an word-suggestion.md und word-suggestion.schema.json, Lückensätze und Geschichten sind gleich. PROMPT_VERSION wird nur protokolliert (GapSentenceGenerator, StoryService, WordSuggestionService), kein Cache hängt daran.
+- K7: doc-3 E20 (Schnellmodus, Umsetzung) und doc-12 I5 im selben Branch angepasst; die neue Regel (Auswahl vor dem Speichern bei mehreren Lesarten, nichts überschreiben) steht dort.
+- K8: Nebenänderungen (Helfer im Companion private, AiContentRules nicht mehr in WordSuggestionService) gehören direkt zum Formatwechsel.
+- K9: Status Done, Assignee @claude, Plan, Notizen mit Ursachen, Vorher-Nachher und Prüfung, Final Summary; Task-Datei im Diff.
+- K11: Keine Pfade, Namen oder Keys im Diff und in der Task-Datei; Screenshots liegen nur unter captures/ (ignoriert).
+- K12: Noch kein PR (`gh pr list --head sg-105-ki-schnellmodus` leer). Für den späteren PR: Der Diff berührt nichts von der Sperrliste (keine Lerner-DB-Entities, kein Manifest, keine Version), `low-risk` ist zulässig.
+
+Blockierend:
+- keine
+
+Hinweise:
+- K2 (AC1): Der Vorher-Wert 26 steht als Konstante BEFORE_MANUAL in QuickModeComparisonTest und ist im Branch nicht nachrechenbar; die v1-Antworten in QuickModeSamples werden nur noch für `noun` gelesen. Nachgerechnet passt die Zahl zur Logik von SG-86.1 (2 gespeichert, 10 leere Formulare mit je 3 Feldern bei Nomen und 2 sonst = 26). Beide Messungen beruhen auf gebauten Fake-Antworten; ob das echte Modell Lesarten so trennt, ist offen (in den Notizen genannt).
+- K3 (DoD 4): Die UI ist über den instrumentierten Test QuickModeUiTest im Emulator geprüft, nicht über die laufende App. Die Verdrahtung in MainActivity (`onChooseSense` mit busy-Sperre, SearchViewModel.saveQuick mit NeedsHint) ist damit nicht im Emulator gelaufen. Die Begründung (kein Key im Emulator) steht in den Notizen; der Debug-Build nutzt allerdings ohnehin FakeAiClient, und laut CLAUDE.md lösen Fake-Keys dort die Fälle aus. Der Entwickler entscheidet, ob ihm der Testnachweis genügt.
+- K10: Die Prüfung des echten Modells mit Arbeitsanweisung v2 (Trennung der Lesarten, Anteil automatischer Speicherungen) hat keinen Folge-Task; sie steht nur als Einschränkung in den Notizen.
+- K13: WordAssist.request (WordAssist.kt Zeile 253) setzt im Zweig `result.unclear` den Zustand aus `current`, also dem Stand vor der Anfrage. Dadurch kehren alte Werte zurück. Szenario 1: Schnellmodus abschicken, Abbrechen (message = v_ai_cancelled), erneut abschicken, Antwort mit zwei Lesarten: Unter der Auswahl steht wieder „abgebrochen“. Szenario 2: Eine Antwort ohne verwertbare Felder lässt das Formular leer (canSubmit bleibt true, missing = Wortart, Bedeutung); erneutes Abschicken mit mehreren Lesarten zeigt die Auswahl und weiter „Ergänze noch: Wortart, Bedeutung“, obwohl die Wortart nun gefüllt ist. Nichts wird falsch gespeichert, nur die Anzeige ist veraltet; `mutable.update { it.copy(waiting = false, draft = draft, senses = …, message = null, missing = emptySet()) }` wie in `finish` würde das beheben.
+- K13: WordSuggestionChecker.check (WordSuggestion.kt Zeile 231 bis 245): Wiederholen zwei Lesarten die Bedeutung der Anfrage, bleiben beide als Lesart mit derselben Bedeutung stehen, weil `repeatsQuery` die Dublettenprüfung überspringt. Betrifft nur die manuelle Eingabehilfe (der Schnellmodus sendet keine Bedeutung), dort entstehen keine doppelten Einzelvorschläge; vermuteter Randfall ohne Folgen.
+- K13: Die Arbeitsanweisung begrenzt auf höchstens drei Lesarten und drei Synonyme, der Checker setzt keine Grenze durch. Bei einer längeren Antwort zeigt die Auswahl entsprechend mehr Knöpfe; kein Fehler, nur zur Kenntnis.
+
+REVIEW-ERGEBNIS: BESTANDEN
+
+Nach dem Review (Stand e1fa934):
+- K13 behoben: Im Zweig mit Auswahl der Lesarten setzt WordAssist den Zustand jetzt aus dem aktuellen Stand wie finish (Meldung und offene Felder früherer Versuche verschwinden). Test: the choice of readings shows no outcome of an earlier try.
+- K13 behoben: Nur eine Lesart kann die Bedeutung der Anfrage wiederholen, eine zweite gilt als Dublette. Test: only one reading can repeat the meaning of the request.
+- K13 Grenze von drei Lesarten und drei Synonymen: bewusst nicht im Prüfer erzwungen; mehr Knöpfe in der Auswahl sind kein Fehler.
+- K10: Folge-Task SG-106 auf main angelegt (Prüfung am echten Modell; nur der Entwickler kann sie mit echtem Key ausführen).
+- K2 und K3: Hinweise bleiben stehen, Begründung siehe oben.
+- Prüfung: assembleDebug, testDebugUnitTest, spotlessCheck, lint grün (--no-daemon), QuickModeUiTest und ManualSharingTest erneut im Emulator grün.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

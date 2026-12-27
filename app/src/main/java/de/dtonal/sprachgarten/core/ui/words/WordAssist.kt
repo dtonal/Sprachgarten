@@ -251,7 +251,18 @@ internal class WordAssist(
                     val draft = result.common.fold(current.draft, WordDraft::fill)
                     // A reading dropped by the check makes the one left unclear as well.
                     if (result.unclear) {
-                        mutable.value = current.copy(draft = draft, senses = result.senses)
+                        mutable.update {
+                            it.copy(
+                                draft = draft,
+                                waiting = false,
+                                invalid = false,
+                                senses = result.senses,
+                                suggestions = emptyList(),
+                                accepted = emptySet(),
+                                missing = emptySet(),
+                                message = null,
+                            )
+                        }
                     } else {
                         finish(
                             result.senses

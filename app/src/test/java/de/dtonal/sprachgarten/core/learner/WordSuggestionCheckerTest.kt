@@ -330,4 +330,16 @@ class WordSuggestionCheckerTest {
         assertEquals(listOf(WordSuggestionSense("das Wasser")), check.senses)
         assertEquals(listOf(AiRejectReason.FIELD_MISMATCH), check.rejections)
     }
+
+    @Test
+    fun `only one reading can repeat the meaning of the request`() {
+        val check =
+            checker.check(
+                WordSuggestionQuery("mesa", meaning = "der Tisch"),
+                answer("noun", "feminine", "la", "[${sense("der Tisch")},${sense("der Tisch", listOf("die Tafel"))}]"),
+            )!!
+
+        assertEquals(listOf(WordSuggestionSense("der Tisch")), check.senses)
+        assertEquals(listOf(AiRejectReason.DUPLICATE, AiRejectReason.DUPLICATE), check.rejections)
+    }
 }

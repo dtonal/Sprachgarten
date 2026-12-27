@@ -196,6 +196,28 @@ class WordAssistTest {
         }
 
     @Test
+    fun `the choice of readings shows no outcome of an earlier try`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val assist = WordAssist(backgroundScope, source, { true }) { error("Unexpected save") }
+            assist.start("banco")
+            assist.submit()
+            assist.cancel()
+            assertEquals(R.string.v_ai_cancelled, assist.state.value.message)
+            source.answer = CompletableDeferred(quick(common = emptyList()))
+            assist.submit()
+            assertEquals(setOf(DraftField.KIND, DraftField.MEANING), assist.state.value.missing)
+
+            source.answer =
+                CompletableDeferred(quick(WordSuggestionSense("die Bank"), WordSuggestionSense("die Sitzbank")))
+            assist.submit()
+
+            val state = assist.state.value
+            assertEquals(2, state.senses.size)
+            assertNull(state.message)
+            assertTrue(state.missing.isEmpty())
+        }
+
+    @Test
     fun `without a fitting reading the user types the meaning`() =
         runTest(UnconfinedTestDispatcher()) {
             val assist = WordAssist(backgroundScope, source, { true }) { error("Unexpected save") }

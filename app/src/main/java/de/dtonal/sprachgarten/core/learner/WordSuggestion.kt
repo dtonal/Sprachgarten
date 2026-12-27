@@ -194,6 +194,8 @@ class WordSuggestionChecker internal constructor(
         val seenMeanings = listOfNotNull(queryMeaning).mapTo(mutableSetOf()) { it.comparisonKey() }
         val sentences = mutableSetOf<String>()
         val senses = mutableListOf<WordSuggestionSense>()
+        // Only one reading can be the one of the meaning of the request; a second one repeats it.
+        var queryReadingFound = false
 
         /** The reason a German meaning does not fit, null if it does; a duplicate is not checked here. */
         fun reject(meaning: String): AiRejectReason? =
@@ -228,7 +230,8 @@ class WordSuggestionChecker internal constructor(
             }
             val main = fitting.firstOrNull()
             // The meaning of the request is the user's: a reading that repeats it is that reading.
-            val repeatsQuery = main != null && main.comparisonKey() == queryMeaning?.comparisonKey()
+            val repeatsQuery =
+                main != null && main.comparisonKey() == queryMeaning?.comparisonKey() && !queryReadingFound
             if (main == null || (!repeatsQuery && main.comparisonKey() in seenMeanings)) {
                 // Without a meaning of its own the reading is unclear: a repeated one is dropped with
                 // its translations, and its sentences cannot be placed.
@@ -237,6 +240,7 @@ class WordSuggestionChecker internal constructor(
                 return@forEach
             }
             seenMeanings += main.comparisonKey()
+            if (repeatsQuery) queryReadingFound = true
             val synonyms =
                 fitting.drop(1).filter { synonym ->
                     seenMeanings.add(synonym.comparisonKey()).also { if (!it) rejections += AiRejectReason.DUPLICATE }
