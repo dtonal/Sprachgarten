@@ -1,10 +1,11 @@
 ---
 id: SG-95
 title: 'Foto-Lektion in der App: aufnehmen, Ergebnis prüfen, vormerken und üben'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-23T09:12:28Z'
-updated_date: '2026-12-23T12:25:07Z'
+updated_date: '2026-12-27T19:55:43Z'
 labels:
   - ki
   - lernlogik
@@ -56,4 +57,6 @@ Person A soll im Alltag auf Spanisch Erlebtes direkt zum Lernstoff machen: ein F
 
 <!-- SECTION:NOTES:BEGIN -->
 Hinweis aus SG-94 (Entscheidung des Entwicklers vom 23.12.2026): Beim Sammeln eines Worts (LexiconWishRepository.add) als Beispiel den geprüften Satz der Lektion zu diesem Wort übergeben, falls es einen gibt, nicht den Text vom Foto. Nur Sätze mit markierter Zielstelle [[…]] übernimmt das vorbefüllte Formular für eigene Wörter (WordDraft.fromWish, doc-13 P5.5); Text vom Foto soll nach P5.4 ohnehin kein Beispielsatz werden. Außerdem mit SG-95: Zurücknehmen eines Funds beim Melden (P5.2) und Transaktion in LexiconWishRepository.wishes prüfen, sobald add parallel laufen kann.
+
+Aufteilung (27.12.2026): SG-95 ist zu groß für einen PR und läuft in fünf Unteraufgaben, in dieser Reihenfolge: SG-95.1 Protokolle in der Lerner-DB (Migration, Sperrliste, Merge durch den Entwickler) → SG-95.2 Anfrage, Prüfung und Ablage in content.db samt Arbeitsanweisung → SG-95.3 Bereich „Foto“ mit Aufnahme, Auswahl, Senden, Fehlern und Löschen des Fotos → SG-95.4 Ergebnisanzeige, Vormerken, Sammeln, eigenes Wort, Liste der Lektionen → SG-95.5 Üben, Melden, CHANGELOG. Zuordnung der AC: #1–#3 → 95.3, #4 → 95.4, #5 → 95.4 (P6.2) und 95.5 (P7), #6 → 95.2 und 95.4, #7 → 95.1, #8 → 95.2, #9 → 95.3 bis 95.5. SG-95 wird mit dem Abschluss von SG-95.5 Done. Die Hinweise aus SG-94 stehen in SG-95.4 und SG-95.5.
 <!-- SECTION:NOTES:END -->
