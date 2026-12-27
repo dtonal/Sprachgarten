@@ -3,9 +3,11 @@ id: SG-103
 title: >-
   Lernstand eines Worts im Detail anzeigen, damit nachvollziehbar wird, warum es
   noch nicht sitzt
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@codex'
 created_date: '2026-12-27T16:43:18Z'
+updated_date: '2026-12-27T16:44:50Z'
 labels: []
 dependencies: []
 documentation:
@@ -50,3 +52,9 @@ Die Ansicht soll auch helfen zu entscheiden, ob die Schwellen in doc-4 später a
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Lernstand und Antwortverlauf je Wort aus den vorhandenen Daten laden. 2. Bedingungen mit Leiterregeln aufbereiten und testen. 3. Details in Meine Wörter integrieren und Changelog ergänzen. 4. Projektprüfungen, drei Emulatorfälle und Review durchführen.
+<!-- SECTION:PLAN:END -->
