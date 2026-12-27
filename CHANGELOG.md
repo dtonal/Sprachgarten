@@ -6,16 +6,17 @@ Jeder Task, der auf dem Gerät etwas spürbar ändert, trägt das unter „Noch 
 
 ## Noch nicht ausgeliefert
 
-- Für eigene Wortvorschläge stehen dir jetzt 100 KI-Anfragen pro Lerntag zur Verfügung. Die 20 Anfragen für Lerninhalte bleiben davon unabhängig. Unter „KI-Funktionen“ siehst du beide Zähler.
+## 1.4 (Build 5) – 23.12.2026
 
+- Für eigene Wortvorschläge stehen dir jetzt 100 KI-Anfragen pro Lerntag zur Verfügung. Die 20 Anfragen für Lerninhalte bleiben davon unabhängig. Unter „KI-Funktionen“ siehst du beide Zähler (SG-99).
 - Nach einem Update siehst du beim ersten Start, was neu ist. Tippe auf „Verstanden“, um den Hinweis bis zum nächsten Update zu schließen (SG-52.2).
 - Unter „Über die App“ zeigt „Was ist neu?“ auch ohne Internet, was sich mit jeder Version geändert hat (SG-52.1).
 - Du kannst ein Wort im Training über das Menü ⋮ oben rechts für 1 Woche, 1 Monat oder 3 Monate pausieren oder ganz sperren, etwa wenn es zu schwer ist oder nicht passt. Es kommt dann im Vokabeltraining nicht mehr dran, eine schon gegebene Antwort bleibt gespeichert. Unter „Meine Wörter“ zeigen die Filter „Pausiert“ und „Gesperrt“ diese Wörter; mit „Zurückholen“ übst du sie wieder, ohne dass dein Lernstand verloren geht. Pausierte Wörter kommen nach der gewählten Zeit von selbst zurück. In Geschichten und Grammatikübungen können sie weiter vorkommen (SG-75).
 - Beim Satzpuzzle kannst du schon ab dem ersten Wort prüfen und siehst dann die ganze Lösung. Satzschlusszeichen und Wortzähler verraten die Lösung nicht mehr. Du kannst auch alle Zusatzkacheln auswählen (SG-65.1).
-
 - Beim Abrufen eines Worts zählt ein anderes Wort mit derselben deutschen Bedeutung nicht mehr als falsch, wenn der Hinweis unter der Aufgabe die beiden Wörter nicht unterscheidet. Tippst du z. B. bei „haben“ ohne passenden Hinweis „haber“ statt „tener“, heißt es „Auch richtig“, der Lernstand bleibt gleich, und die App erklärt das gesuchte Wort mit Bedeutung und Hinweis. Steht ein unterscheidender Hinweis da, etwa „Besitz“ oder „Hilfsverb“, gilt er weiter (SG-23.1).
 - Unter „Meine Wörter“ gibt es oben rechts die „Lexikon-Wünsche“: Wörter von deinen Fotos, die noch nicht im Lexikon stehen. Du kannst einen Wunsch löschen, als eigenes Wort übernehmen oder die Liste mit „Lexikon-Wünsche exportieren“ über das Teilen-Menü an den Entwickler schicken. Die App lädt dabei nichts selbst hoch. Kommt ein Wort mit einem Lexikon-Update dazu, verschwindet es von selbst aus der Liste. Gefüllt wird die Liste mit der Foto-Lektion, die noch folgt (SG-94).
 - Im optionalen KI-Schnellmodus kannst du eine spanische Grundform abschicken und einen eindeutigen Vorschlag automatisch speichern lassen. Bei mehreren Bedeutungen entscheidest du selbst. Die manuelle Eingabe bleibt verfügbar (SG-86.1).
+- Wortschatz Version 6: dieselben 299 spanischen Wörter, Wendungen und Sätze; zwei Übungssätze im Satzbau sind verbessert („Sé que Elena viene.“ und „Si Elena hace la cena, preparo el café.“). Der Lernstand bleibt erhalten (SG-72).
 
 ## 1.3 (Build 4) – 22.12.2026
 
