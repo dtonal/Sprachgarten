@@ -15,15 +15,58 @@ internal class ThemeModeRepositoryTest {
         }
     }
 
+    /** Records what the system was told, in order. */
+    private class RecordingNightMode : AppNightMode {
+        val applied = mutableListOf<ThemeMode>()
+
+        override fun apply(mode: ThemeMode) {
+            applied += mode
+        }
+    }
+
+    private fun repository(
+        store: ThemeModeStore = MemoryStore(),
+        nightMode: AppNightMode = RecordingNightMode(),
+    ) = ThemeModeRepository(store, nightMode)
+
     @Test
     fun `without a stored choice the app follows the system`() {
-        assertEquals(ThemeMode.SYSTEM, ThemeModeRepository(MemoryStore()).mode.value)
+        assertEquals(ThemeMode.SYSTEM, repository().mode.value)
+    }
+
+    @Test
+    fun `the stored choice is handed to the system at start`() {
+        val nightMode = RecordingNightMode()
+
+        repository(MemoryStore("DARK"), nightMode)
+
+        assertEquals(listOf(ThemeMode.DARK), nightMode.applied)
+    }
+
+    @Test
+    fun `without a stored choice the system is told to follow the device`() {
+        // Resets a mode the system may still keep after the app data was cleared.
+        val nightMode = RecordingNightMode()
+
+        repository(nightMode = nightMode)
+
+        assertEquals(listOf(ThemeMode.SYSTEM), nightMode.applied)
+    }
+
+    @Test
+    fun `a choice is handed to the system`() {
+        val nightMode = RecordingNightMode()
+        val repository = repository(MemoryStore("LIGHT"), nightMode)
+
+        repository.select(ThemeMode.SYSTEM)
+
+        assertEquals(listOf(ThemeMode.LIGHT, ThemeMode.SYSTEM), nightMode.applied)
     }
 
     @Test
     fun `a choice applies at once and is stored`() {
         val store = MemoryStore()
-        val repository = ThemeModeRepository(store)
+        val repository = repository(store)
 
         repository.select(ThemeMode.DARK)
 
@@ -34,13 +77,13 @@ internal class ThemeModeRepositoryTest {
     @Test
     fun `the stored choice is restored after a restart`() {
         val store = MemoryStore()
-        ThemeModeRepository(store).select(ThemeMode.LIGHT)
+        repository(store).select(ThemeMode.LIGHT)
 
-        assertEquals(ThemeMode.LIGHT, ThemeModeRepository(store).mode.value)
+        assertEquals(ThemeMode.LIGHT, repository(store).mode.value)
     }
 
     @Test
     fun `an unknown stored value falls back to the system`() {
-        assertEquals(ThemeMode.SYSTEM, ThemeModeRepository(MemoryStore("SEPIA")).mode.value)
+        assertEquals(ThemeMode.SYSTEM, repository(MemoryStore("SEPIA")).mode.value)
     }
 }
