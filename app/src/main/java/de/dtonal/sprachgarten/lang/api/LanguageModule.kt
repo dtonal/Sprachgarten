@@ -19,14 +19,19 @@ interface LanguageModule {
     /** Hide sentence boundaries and remove sentence-initial capitalization (G9.1). */
     fun sentenceTiles(sentence: String): List<String> {
         val text = sentence.trim().replace(Regex("\\s+([.,!?;:…])"), "$1")
-        val first = text.indexOfFirst { it.isLetter() }
-        if (first < 0) return emptyList()
-        return text
-            .replaceRange(first, first + 1, text[first].toString().lowercase(locale))
-            .split(Regex("\\s+"))
-            .map { tile -> tile.trim { !it.isLetterOrDigit() } }
-            .filter { it.isNotEmpty() }
+        if (text.none { it.isLetter() }) return emptyList()
+        var initial = true
+        return text.split(Regex("\\s+")).mapNotNull { token ->
+            val word = token.trim { !it.isLetterOrDigit() }
+            if (word.isEmpty()) return@mapNotNull null
+            val start = initial || token.takeWhile { !it.isLetterOrDigit() }.any { it in "¿¡«" }
+            initial = token.takeLastWhile { !it.isLetterOrDigit() }.any { it in ".!?" }
+            if (start && !keepsCapital(word)) word.replaceFirstChar { it.lowercase(locale) } else word
+        }
     }
+
+    /** Proper names and words with internal capitals keep their spelling at sentence boundaries. */
+    fun keepsCapital(word: String): Boolean = word.drop(1).any { it.isUpperCase() }
 
     /** Match a moved word even when the sentence boundary has shifted. */
     fun tileWord(tile: String): String = tile.trim { !it.isLetterOrDigit() }.lowercase(locale)

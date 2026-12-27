@@ -6,6 +6,8 @@ Jeder Task, der auf dem Gerät etwas spürbar ändert, trägt das unter „Noch 
 
 ## Noch nicht ausgeliefert
 
+- Im Satzpuzzle siehst du jetzt ausdrücklich, wenn auch deine Reihenfolge richtig ist. Namen wie Marta bleiben großgeschrieben und gleiche Kacheln kannst du vertauschen.
+
 - Tippe unter „Meine Wörter“ auf ein Wort. Du siehst, was noch bis „sitzt“ fehlt, wann du es wiederholst und wie deine bisherigen Antworten ausgefallen sind.
 
 ## 1.4 (Build 5) – 23.12.2026
