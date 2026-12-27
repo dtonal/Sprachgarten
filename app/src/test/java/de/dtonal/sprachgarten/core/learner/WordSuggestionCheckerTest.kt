@@ -21,6 +21,7 @@ class WordSuggestionCheckerTest {
     private val mesa = WordSuggestionQuery("mesa")
     private val noun = WordKind(PartOfSpeech.NOUN)
 
+    /** One reading with [meanings] (the first is its meaning, the others its synonyms) and [examples]. */
     private fun answer(
         kind: String = "noun",
         gender: String? = "feminine",
@@ -28,14 +29,35 @@ class WordSuggestionCheckerTest {
         meanings: List<String> = listOf("der Tisch"),
         forms: List<Pair<String, String>> = emptyList(),
         examples: List<Pair<String, String>> = emptyList(),
-        formatVersion: Int = 1,
+        formatVersion: Int = 2,
     ): String {
-        fun text(value: String?) = if (value == null) "null" else "\"$value\""
+        val senses = if (meanings.isEmpty()) "" else sense(meanings.first(), meanings.drop(1), examples)
+        return answer(kind, gender, article, "[$senses]", forms, formatVersion)
+    }
+
+    private fun answer(
+        kind: String,
+        gender: String?,
+        article: String?,
+        senses: String,
+        forms: List<Pair<String, String>> = emptyList(),
+        formatVersion: Int = 2,
+    ): String {
         val formJson = forms.joinToString(",") { (cell, form) -> """{"cell":"$cell","form":"$form"}""" }
-        val exampleJson = examples.joinToString(",") { (t, tr) -> """{"text":"$t","translation":"$tr"}""" }
         return """{"formatVersion":$formatVersion,"partOfSpeech":"$kind","gender":${text(gender)},""" +
-            """"article":${text(article)},"meanings":[${meanings.joinToString(",") { text(it) }}],""" +
-            """"forms":[$formJson],"examples":[$exampleJson]}"""
+            """"article":${text(article)},"senses":$senses,"forms":[$formJson]}"""
+    }
+
+    private fun text(value: String?) = if (value == null) "null" else "\"$value\""
+
+    private fun sense(
+        meaning: String,
+        synonyms: List<String> = emptyList(),
+        examples: List<Pair<String, String>> = emptyList(),
+    ): String {
+        val exampleJson = examples.joinToString(",") { (t, tr) -> """{"text":"$t","translation":"$tr"}""" }
+        return """{"meaning":${text(meaning)},"synonyms":[${synonyms.joinToString(",") { text(it) }}],""" +
+            """"examples":[$exampleJson]}"""
     }
 
     @Test
@@ -114,9 +136,9 @@ class WordSuggestionCheckerTest {
             )!!
 
         assertEquals(listOf(Kind(noun), Article(Gender.FEMININE, "la"), FurtherMeaning("die Tafel")), check.items)
+        // Repeating the meaning of the request names its reading, as the instructions ask (SG-105).
         assertEquals(
             listOf(
-                AiRejectReason.DUPLICATE,
                 AiRejectReason.WRONG_LANGUAGE,
                 AiRejectReason.WRONG_LANGUAGE,
                 AiRejectReason.FIELD_MISMATCH,
@@ -183,7 +205,6 @@ class WordSuggestionCheckerTest {
                 answer(
                     gender = null,
                     article = null,
-                    meanings = emptyList(),
                     examples =
                         listOf(
                             "La [[mesa]] es roja." to "Der Tisch ist rot.",
@@ -229,15 +250,96 @@ class WordSuggestionCheckerTest {
     @Test
     fun `an answer outside the schema is rejected as a whole`() {
         assertNull(checker.check(mesa, "Hier sind Vorschläge: la mesa"))
-        assertNull(checker.check(mesa, answer(formatVersion = 2)))
+        assertNull(checker.check(mesa, answer(formatVersion = 1)))
+        assertNull(checker.check(mesa, answer().replace("\"senses\"", "\"meanings\"")))
         assertNull(checker.check(mesa, answer(kind = "noun phrase")))
         assertNull(checker.check(mesa, answer(gender = "neuter")))
         assertNull(
             checker.check(
                 mesa,
-                """{"formatVersion":1,"partOfSpeech":"noun","gender":null,"meanings":[],"forms":[],"examples":[]}""",
+                """{"formatVersion":2,"partOfSpeech":"noun","gender":null,"senses":[],"forms":[]}""",
             ),
         )
         assertNull(checker.check(mesa, answer().replace("\"der Tisch\"", "3")))
+    }
+
+    @Test
+    fun `translations of one reading stay together, other readings stay apart`() {
+        val check =
+            checker.check(
+                WordSuggestionQuery("banco"),
+                answer(
+                    "noun",
+                    "masculine",
+                    "el",
+                    "[${sense("die Bank", listOf("das Geldinstitut"))},${sense("die Sitzbank")}]",
+                ),
+            )!!
+
+        assertEquals(
+            listOf(
+                WordSuggestionSense("die Bank", listOf("das Geldinstitut")),
+                WordSuggestionSense("die Sitzbank"),
+            ),
+            check.senses,
+        )
+        assertEquals(listOf(Kind(noun), Article(Gender.MASCULINE, "el")), check.common)
+        // One by one, both readings are offered as main meaning.
+        assertEquals(
+            listOf(MainMeaning("die Bank"), FurtherMeaning("das Geldinstitut"), MainMeaning("die Sitzbank")),
+            check.items.drop(2),
+        )
+        assertEquals(emptyList<AiRejectReason>(), check.rejections)
+    }
+
+    @Test
+    fun `a reading without a fitting meaning of its own is dropped with its sentences`() {
+        val check =
+            WordSuggestionChecker(null, emptyList()).check(
+                WordSuggestionQuery("tiempo"),
+                answer(
+                    "noun",
+                    "masculine",
+                    "el",
+                    "[${sense("die Zeit")},${sense("die Zeit", listOf("die Uhrzeit"))}," +
+                        "${sense("Wetter", examples = listOf("Hace buen [[tiempo]]." to "Das Wetter ist gut."))}]",
+                ),
+            )!!
+
+        assertEquals(listOf(WordSuggestionSense("die Zeit")), check.senses)
+        assertEquals(3, check.readings)
+        assertEquals(
+            listOf(
+                AiRejectReason.DUPLICATE,
+                AiRejectReason.DUPLICATE,
+                AiRejectReason.FIELD_MISMATCH,
+                AiRejectReason.FIELD_MISMATCH,
+            ),
+            check.rejections,
+        )
+    }
+
+    @Test
+    fun `a synonym that fits stands in for a meaning that does not`() {
+        val check =
+            checker.check(
+                WordSuggestionQuery("agua"),
+                answer(article = "el", meanings = listOf("Wasser", "das Wasser")),
+            )!!
+
+        assertEquals(listOf(WordSuggestionSense("das Wasser")), check.senses)
+        assertEquals(listOf(AiRejectReason.FIELD_MISMATCH), check.rejections)
+    }
+
+    @Test
+    fun `only one reading can repeat the meaning of the request`() {
+        val check =
+            checker.check(
+                WordSuggestionQuery("mesa", meaning = "der Tisch"),
+                answer("noun", "feminine", "la", "[${sense("der Tisch")},${sense("der Tisch", listOf("die Tafel"))}]"),
+            )!!
+
+        assertEquals(listOf(WordSuggestionSense("der Tisch")), check.senses)
+        assertEquals(listOf(AiRejectReason.DUPLICATE, AiRejectReason.DUPLICATE), check.rejections)
     }
 }

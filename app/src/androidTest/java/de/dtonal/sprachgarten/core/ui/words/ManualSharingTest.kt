@@ -34,7 +34,7 @@ class ManualSharingTest {
 
                 override suspend fun suggest(query: WordSuggestionQuery): WordSuggestionResult {
                     queries += query
-                    return WordSuggestionResult.Suggested(emptyList(), false)
+                    return WordSuggestionResult.Suggested(emptyList())
                 }
             }
         var stored = ManualSharing()
@@ -56,6 +56,8 @@ class ManualSharingTest {
                 onCancel = assist::cancel,
                 onAccept = assist::accept,
                 onClose = assist::close,
+                onChooseSense = assist::chooseSense,
+                onSkipSenses = assist::skipSenses,
             )
         compose.setContent {
             SprachgartenTheme { WordEditor(SearchState(), assist.state.collectAsState().value, actions) }

@@ -15,11 +15,11 @@ import de.dtonal.sprachgarten.core.data.learner.AiRequestOccasion
 import de.dtonal.sprachgarten.core.data.learner.AiRequestOutcome
 import de.dtonal.sprachgarten.core.data.learner.AiRequestRecord
 import de.dtonal.sprachgarten.core.data.lexicon.LexiconRepository
-import de.dtonal.sprachgarten.core.learner.AiContentRules
 import de.dtonal.sprachgarten.core.learner.FormIndex
 import de.dtonal.sprachgarten.core.learner.WordSuggestionChecker
 import de.dtonal.sprachgarten.core.learner.WordSuggestionItem
 import de.dtonal.sprachgarten.core.learner.WordSuggestionQuery
+import de.dtonal.sprachgarten.core.learner.WordSuggestionSense
 import de.dtonal.sprachgarten.lang.api.LanguageModules
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -28,11 +28,19 @@ import javax.inject.Inject
 
 /** Result of one request of the input aid. */
 sealed interface WordSuggestionResult {
-    /** The checked suggestions; empty if none passed. */
+    /**
+     * The checked suggestions; empty if none passed. [items] are for taking over one by one,
+     * [common] and [senses] for the quick mode (SG-105), [readings] as in `WordSuggestionCheck`.
+     */
     data class Suggested(
         val items: List<WordSuggestionItem>,
-        val singleMeaning: Boolean = false,
-    ) : WordSuggestionResult
+        val common: List<WordSuggestionItem> = emptyList(),
+        val senses: List<WordSuggestionSense> = emptyList(),
+        val readings: Int = senses.size,
+    ) : WordSuggestionResult {
+        /** Whether the user must pick the reading before anything is saved. */
+        val unclear: Boolean get() = senses.size > 1 || (senses.isNotEmpty() && readings > senses.size)
+    }
 
     /** No answer; [AiError.INVALID_RESPONSE] also for an answer outside the schema. */
     data class Failed(
@@ -68,7 +76,6 @@ class WordSuggestionService
         private val requestLog: AiRequestLogRepository,
         private val clock: Clock,
     ) : WordSuggestionSource {
-        private val rules = AiContentRules.DEFAULT
         private var checker: WordSuggestionChecker? = null
 
         override val keyState: ApiKeyState get() = ai.keyState
@@ -96,7 +103,7 @@ class WordSuggestionService
                     model = null,
                     effort = null,
                     promptVersion = AiPrompts.PROMPT_VERSION,
-                    formatVersion = rules.aiFormatVersion,
+                    formatVersion = WordSuggestionChecker.FORMAT_VERSION,
                     inputTokens = null,
                     outputTokens = null,
                     durationMillis = null,
@@ -132,7 +139,7 @@ class WordSuggestionService
                                 rejections = check.rejections.map { AiRejectionRecord(it) },
                             ),
                         )
-                        WordSuggestionResult.Suggested(check.items, check.singleMeaning)
+                        WordSuggestionResult.Suggested(check.items, check.common, check.senses, check.readings)
                     }
                 }
             }
@@ -143,7 +150,7 @@ class WordSuggestionService
             checker ?: withContext(Dispatchers.Default) {
                 val entries = lexicon.entriesByRank(LANGUAGE)
                 val index = FormIndex(entries, lexicon.formTables(entries.map { it.id }), languages[LANGUAGE_TAG])
-                WordSuggestionChecker(index, lexicon.grammarUnits(LANGUAGE), rules.aiFormatVersion)
+                WordSuggestionChecker(index, lexicon.grammarUnits(LANGUAGE))
             }.also { checker = it }
 
         private companion object {

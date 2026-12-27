@@ -147,4 +147,47 @@ class WordDraftTest {
         assertEquals("", verb.article)
         assertEquals(PartOfSpeech.VERB, verb.toWord().partOfSpeech)
     }
+
+    @Test
+    fun `filling keeps what the user typed`() {
+        val typed =
+            WordDraft(
+                lemma = "mesa",
+                kind = PartOfSpeech.NOUN.ordinal,
+                gender = Gender.FEMININE,
+                article = "la",
+                meaning = "der Tisch",
+                forms = "pl = mesas",
+            )
+
+        val filled =
+            listOf(
+                WordSuggestionItem.Kind(WordKind(PartOfSpeech.VERB)),
+                WordSuggestionItem.Article(Gender.MASCULINE, "el"),
+                WordSuggestionItem.MainMeaning("die Tafel"),
+                WordSuggestionItem.FurtherMeaning("der  Tisch"),
+                WordSuggestionItem.FurtherMeaning("die Tafel"),
+                WordSuggestionItem.Form(FormCell("pl", "meses", emptySet())),
+            ).fold(typed, WordDraft::fill)
+
+        assertEquals(typed.copy(meanings = "die Tafel", more = true), filled)
+    }
+
+    @Test
+    fun `missing names the open required fields`() {
+        assertEquals(
+            setOf(DraftField.KIND, DraftField.MEANING),
+            WordDraft(lemma = "mesa").missing(),
+        )
+        val noun = WordDraft(lemma = "mesa", kind = PartOfSpeech.NOUN.ordinal, meaning = "Tisch")
+        assertEquals(setOf(DraftField.ARTICLE, DraftField.GERMAN_ARTICLE), noun.missing())
+        assertEquals(
+            emptySet<DraftField>(),
+            noun.copy(gender = Gender.FEMININE, article = "la", noGermanArticle = true).missing(),
+        )
+        assertEquals(
+            setOf(DraftField.OTHER),
+            noun.copy(gender = Gender.FEMININE, article = "la", meaning = "der Tisch", forms = "pl").missing(),
+        )
+    }
 }

@@ -1,5 +1,6 @@
 package de.dtonal.sprachgarten.core.ui.words
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -53,6 +54,8 @@ internal data class WordEditorActions(
     val onCancel: () -> Unit,
     val onAccept: (Int) -> Unit,
     val onClose: () -> Unit,
+    val onChooseSense: (Int) -> Unit,
+    val onSkipSenses: () -> Unit,
 )
 
 @Composable
@@ -204,6 +207,47 @@ private fun QuickMode(
             }
         }
         if (assist.quick) assist.message?.let { Text(stringResource(it)) }
+        if (assist.senses.isNotEmpty()) SenseChoice(assist, actions)
+        if (assist.missing.isNotEmpty()) {
+            val names = assist.missing.map { stringResource(it.label()) }.joinToString(", ")
+            Text(stringResource(R.string.v_quick_missing, names), color = MaterialTheme.colorScheme.error)
+        }
+    }
+}
+
+@StringRes
+private fun DraftField.label(): Int =
+    when (this) {
+        DraftField.KIND -> R.string.v_field_kind
+        DraftField.ARTICLE -> R.string.v_field_article
+        DraftField.MEANING -> R.string.v_field_meaning
+        DraftField.GERMAN_ARTICLE -> R.string.v_field_german_article
+        DraftField.HINT -> R.string.v_field_hint
+        DraftField.OTHER -> R.string.v_field_other
+    }
+
+/** The readings of a quick answer by their German meanings; nothing is saved before a choice (SG-105). */
+@Composable
+private fun SenseChoice(
+    assist: AssistState,
+    actions: WordEditorActions,
+    modifier: Modifier = Modifier,
+) {
+    Card(modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(stringResource(R.string.v_quick_choose), style = MaterialTheme.typography.titleMedium)
+            assist.senses.forEachIndexed { index, sense ->
+                OutlinedButton(onClick = { actions.onChooseSense(index) }, modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.fillMaxWidth()) {
+                        Text(sense.meaning)
+                        if (sense.synonyms.isNotEmpty()) {
+                            Text(sense.synonyms.joinToString(", "), style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+            }
+            TextButton(onClick = actions.onSkipSenses) { Text(stringResource(R.string.v_quick_choose_self)) }
+        }
     }
 }
 

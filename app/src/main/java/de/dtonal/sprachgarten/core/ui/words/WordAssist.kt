@@ -9,6 +9,7 @@ import de.dtonal.sprachgarten.core.data.personal.WordSuggestionResult
 import de.dtonal.sprachgarten.core.data.personal.WordSuggestionSource
 import de.dtonal.sprachgarten.core.learner.WordSuggestionItem
 import de.dtonal.sprachgarten.core.learner.WordSuggestionQuery
+import de.dtonal.sprachgarten.core.learner.WordSuggestionSense
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -28,6 +29,8 @@ import kotlinx.coroutines.launch
  * @property suggestions checked suggestions of the last answer, each taken over on its own
  * @property accepted indexes of [suggestions] taken over
  * @property invalid the last try to save found a missing or unfitting field
+ * @property senses readings of a quick answer to choose from, before anything is saved (SG-105)
+ * @property missing required fields a quick answer left open; the rest of it is in the form
  * @property message string resource of the last outcome of the aid
  */
 internal data class AssistState(
@@ -41,6 +44,8 @@ internal data class AssistState(
     val suggestions: List<WordSuggestionItem> = emptyList(),
     val accepted: Set<Int> = emptySet(),
     val invalid: Boolean = false,
+    val senses: List<WordSuggestionSense> = emptyList(),
+    val missing: Set<DraftField> = emptySet(),
     val message: Int? = null,
 ) {
     val canSubmit: Boolean
@@ -84,15 +89,33 @@ internal class WordAssist(
                     message = null,
                     suggestions = emptyList(),
                     accepted = emptySet(),
+                    senses = emptyList(),
+                    missing = emptySet(),
                 )
             } else {
-                it.copy(draft = draft, invalid = false)
+                it.copy(draft = draft, invalid = false, missing = stillMissing(it.missing, draft))
             }
         }
     }
 
+    /** What is still open of [before] after a change; a hint stays open until one is typed. */
+    private fun stillMissing(
+        before: Set<DraftField>,
+        draft: WordDraft,
+    ): Set<DraftField> {
+        if (before.isEmpty()) return before
+        val hint = if (DraftField.HINT in before && draft.hint.isBlank()) setOf(DraftField.HINT) else emptySet()
+        return draft.missing() + hint
+    }
+
+    /** The quick answer was not saved: the lemma exists already. The form keeps the answer. */
     fun existingLemma() {
         mutable.update { it.copy(message = R.string.v_quick_existing) }
+    }
+
+    /** The quick answer was not saved: its main meaning needs a hint (doc-3 E20). */
+    fun needsHint() {
+        mutable.update { it.copy(missing = it.missing + DraftField.HINT) }
     }
 
     fun setQuick(enabled: Boolean) {
@@ -223,22 +246,32 @@ internal class WordAssist(
                     }
                 ensureActive()
                 if (quick && result is WordSuggestionResult.Suggested) {
-                    val candidate = result.items.fold(current.draft, WordDraft::accept)
-                    val valid =
-                        result.singleMeaning && result.items.none { it is WordSuggestionItem.FurtherMeaning } &&
-                            try {
-                                candidate.toWord()
-                                true
-                            } catch (_: IllegalArgumentException) {
-                                false
-                            }
-                    mutable.value =
-                        current.copy(
-                            invalid = false,
-                            suggestions = if (valid) emptyList() else result.items,
-                            message = if (valid) null else R.string.v_quick_manual,
+                    // Everything that passed goes into the form at once, without a field by field
+                    // confirmation; only an unclear meaning waits for a choice (SG-105).
+                    val draft = result.common.fold(current.draft, WordDraft::fill)
+                    // A reading dropped by the check makes the one left unclear as well.
+                    if (result.unclear) {
+                        mutable.update {
+                            it.copy(
+                                draft = draft,
+                                waiting = false,
+                                invalid = false,
+                                senses = result.senses,
+                                suggestions = emptyList(),
+                                accepted = emptySet(),
+                                missing = emptySet(),
+                                message = null,
+                            )
+                        }
+                    } else {
+                        finish(
+                            result.senses
+                                .singleOrNull()
+                                ?.items
+                                .orEmpty()
+                                .fold(draft, WordDraft::fill),
                         )
-                    if (valid) onComplete(candidate)
+                    }
                     return@launch
                 }
                 mutable.update { state ->
@@ -258,6 +291,34 @@ internal class WordAssist(
                     }
                 }
             }
+    }
+
+    /** Takes over the reading the user chose of a quick answer and saves it if complete. */
+    fun chooseSense(index: Int) {
+        val state = mutable.value
+        val sense = state.senses.getOrNull(index) ?: return
+        finish(sense.items.fold(state.draft, WordDraft::fill))
+    }
+
+    /** None of the readings fits: the user types the meaning. */
+    fun skipSenses() = mutable.update { it.copy(senses = emptyList(), missing = it.draft.missing()) }
+
+    /** Saves a complete quick draft; otherwise it stays in the form with the open fields named. */
+    private fun finish(draft: WordDraft) {
+        val missing = draft.missing()
+        mutable.update {
+            it.copy(
+                draft = draft,
+                waiting = false,
+                invalid = false,
+                senses = emptyList(),
+                suggestions = emptyList(),
+                accepted = emptySet(),
+                missing = missing,
+                message = null,
+            )
+        }
+        if (missing.isEmpty()) onComplete(draft)
     }
 
     /** Stops waiting; the answer, if it still comes, is dropped. */

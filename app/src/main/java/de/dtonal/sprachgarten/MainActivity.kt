@@ -202,6 +202,8 @@ class MainActivity : ComponentActivity() {
                                     onCancel = assist::cancel,
                                     onAccept = assist::accept,
                                     onClose = assist::close,
+                                    onChooseSense = { if (!model.state.value.busy) assist.chooseSense(it) },
+                                    onSkipSenses = assist::skipSenses,
                                 )
                             }
                         SearchScreen(state, assistState, model::search, model::edit, model::toggle, editorActions, back)

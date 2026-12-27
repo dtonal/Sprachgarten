@@ -85,17 +85,40 @@ sealed interface WordSuggestionItem {
 }
 
 /**
+ * One reading of the lemma (SG-105): its German main meaning, translations that mean the same and
+ * sentences of this reading. Different readings are different words for the learner (doc-3 E20).
+ */
+data class WordSuggestionSense(
+    val meaning: String,
+    val synonyms: List<String> = emptyList(),
+    val examples: List<WordSuggestionItem.Example> = emptyList(),
+) {
+    /** The fields of this reading for the form: main meaning, further meanings, sentences. */
+    val items: List<WordSuggestionItem>
+        get() =
+            listOf(WordSuggestionItem.MainMeaning(meaning)) + synonyms.map(WordSuggestionItem::FurtherMeaning) +
+                examples
+}
+
+/**
  * Result of the check of an answer.
  *
- * @property items the suggestions that passed, in the order of the form
+ * @property items the suggestions that passed, in the order of the form, for taking over one by one
+ * @property common the fields that belong to the lemma whatever its reading: part of speech, article
+ *   and forms
+ * @property senses the readings that passed, the most common first; empty if no meaning passed
+ * @property readings the readings the answer gave before the check; more than [senses] means a
+ *   reading was dropped, so the one left is not clear
  * @property delivered fields the answer suggested
  * @property rejections one reason per suggested field that did not pass
  */
 data class WordSuggestionCheck(
     val items: List<WordSuggestionItem>,
+    val common: List<WordSuggestionItem>,
+    val senses: List<WordSuggestionSense>,
+    val readings: Int,
     val delivered: Int,
     val rejections: List<AiRejectReason>,
-    val singleMeaning: Boolean,
 )
 
 /**
@@ -108,12 +131,12 @@ data class WordSuggestionCheck(
  */
 class WordSuggestionChecker internal constructor(
     private val examples: PersonalExampleCheck?,
-    private val formatVersion: Int = AiContentRules.DEFAULT.aiFormatVersion,
+    private val formatVersion: Int = FORMAT_VERSION,
 ) {
     constructor(
         index: FormIndex?,
         catalog: List<GrammarUnit>,
-        formatVersion: Int = AiContentRules.DEFAULT.aiFormatVersion,
+        formatVersion: Int = FORMAT_VERSION,
     ) : this(index?.let { PersonalExampleCheck(it, catalog, it.entries.keys) }, formatVersion)
 
     /** Null if the answer as a whole does not fit the schema. */
@@ -122,15 +145,15 @@ class WordSuggestionChecker internal constructor(
         json: String,
     ): WordSuggestionCheck? {
         val answer = parse(json) ?: return null
-        val items = mutableListOf<WordSuggestionItem>()
+        val common = mutableListOf<WordSuggestionItem>()
         val rejections = mutableListOf<AiRejectReason>()
-        var delivered = 1 + answer.meanings.size + answer.forms.size + answer.examples.size
+        var delivered = 1 + answer.forms.size
         val lemma = query.lemma
 
         // The part of speech of the request is confirmed already; a different one does not fit.
         val kind = query.kind ?: answer.kind
         when {
-            query.kind == null -> items += WordSuggestionItem.Kind(answer.kind)
+            query.kind == null -> common += WordSuggestionItem.Kind(answer.kind)
             answer.kind != query.kind -> rejections += AiRejectReason.FIELD_MISMATCH
         }
         val pos = kind.partOfSpeech
@@ -149,39 +172,7 @@ class WordSuggestionChecker internal constructor(
                 }
 
                 else -> {
-                    items += WordSuggestionItem.Article(gender, article)
-                }
-            }
-        }
-
-        val seenMeanings = listOfNotNull(query.meaning).mapTo(mutableSetOf()) { it.comparisonKey() }
-        var mainOffered = query.meaning != null
-        answer.meanings.forEach { raw ->
-            val meaning = raw.cleaned()
-            when {
-                meaning.isEmpty() -> {
-                    rejections += AiRejectReason.SCHEMA
-                }
-
-                !isGerman(meaning) || meaning.comparisonKey() == lemma.comparisonKey() -> {
-                    rejections += AiRejectReason.WRONG_LANGUAGE
-                }
-
-                pos == PartOfSpeech.NOUN && !hasGermanArticle(meaning) -> {
-                    rejections += AiRejectReason.FIELD_MISMATCH
-                }
-
-                !seenMeanings.add(meaning.comparisonKey()) -> {
-                    rejections += AiRejectReason.DUPLICATE
-                }
-
-                !mainOffered -> {
-                    mainOffered = true
-                    items += WordSuggestionItem.MainMeaning(meaning)
-                }
-
-                else -> {
-                    items += WordSuggestionItem.FurtherMeaning(meaning)
+                    common += WordSuggestionItem.Article(gender, article)
                 }
             }
         }
@@ -195,59 +186,146 @@ class WordSuggestionChecker internal constructor(
                 !validCell(cell, pos) -> rejections += AiRejectReason.FIELD_MISMATCH
                 !isSpanish(form) -> rejections += AiRejectReason.WRONG_LANGUAGE
                 !cells.add(cell) -> rejections += AiRejectReason.DUPLICATE
-                else -> items += WordSuggestionItem.Form(FormCell(cell, form, emptySet()))
+                else -> common += WordSuggestionItem.Form(FormCell(cell, form, emptySet()))
             }
         }
 
+        val queryMeaning = query.meaning?.cleaned()
+        val seenMeanings = listOfNotNull(queryMeaning).mapTo(mutableSetOf()) { it.comparisonKey() }
         val sentences = mutableSetOf<String>()
-        answer.examples.forEach { (text, rawTranslation) ->
-            val translation = rawTranslation.cleaned()
-            val sentence =
-                try {
-                    ExampleSentence(text.cleaned(), translation)
-                } catch (_: IllegalArgumentException) {
-                    null
-                }
-            val result =
+        val senses = mutableListOf<WordSuggestionSense>()
+        // Only one reading can be the one of the meaning of the request; a second one repeats it.
+        var queryReadingFound = false
+
+        /** The reason a German meaning does not fit, null if it does; a duplicate is not checked here. */
+        fun reject(meaning: String): AiRejectReason? =
+            when {
+                meaning.isEmpty() -> AiRejectReason.SCHEMA
+                !isGerman(meaning) || meaning.comparisonKey() == lemma.comparisonKey() -> AiRejectReason.WRONG_LANGUAGE
+                pos == PartOfSpeech.NOUN && !hasGermanArticle(meaning) -> AiRejectReason.FIELD_MISMATCH
+                else -> null
+            }
+
+        answer.senses.forEach { sense ->
+            delivered += 1 + sense.synonyms.size + sense.examples.size
+            // Translations of one reading: the first that fits is its meaning, the others mean the same.
+            val fitting = mutableListOf<String>()
+            (listOf(sense.meaning) + sense.synonyms).forEach { raw ->
+                val meaning = raw.cleaned()
+                val reason = reject(meaning)
                 when {
-                    sentence == null || translation.isEmpty() -> {
-                        Unusable(AiRejectReason.SCHEMA)
+                    reason != null -> {
+                        rejections += reason
                     }
 
-                    !isSpanish(sentence.plainText) || !isGerman(translation) ||
-                        translation.comparisonKey() == sentence.plainText.comparisonKey() -> {
-                        Unusable(AiRejectReason.WRONG_LANGUAGE)
-                    }
-
-                    examples == null -> {
-                        Unusable(AiRejectReason.UNKNOWN_WORD)
+                    fitting.any { it.comparisonKey() == meaning.comparisonKey() } -> {
+                        rejections +=
+                            AiRejectReason.DUPLICATE
                     }
 
                     else -> {
-                        examples.check(lemma, sentence)
+                        fitting += meaning
                     }
                 }
-            if (result is Unusable) {
-                rejections += result.reason
+            }
+            val main = fitting.firstOrNull()
+            // The meaning of the request is the user's: a reading that repeats it is that reading.
+            val repeatsQuery =
+                main != null && main.comparisonKey() == queryMeaning?.comparisonKey() && !queryReadingFound
+            if (main == null || (!repeatsQuery && main.comparisonKey() in seenMeanings)) {
+                // Without a meaning of its own the reading is unclear: a repeated one is dropped with
+                // its translations, and its sentences cannot be placed.
+                rejections += List(fitting.size) { AiRejectReason.DUPLICATE }
+                rejections += List(sense.examples.size) { AiRejectReason.FIELD_MISMATCH }
                 return@forEach
             }
-            val checked = (result as Checked).sentence
-            if (sentences.add(checked.plainText.comparisonKey())) {
-                items += WordSuggestionItem.Example(checked)
-            } else {
-                rejections += AiRejectReason.DUPLICATE
-            }
+            seenMeanings += main.comparisonKey()
+            if (repeatsQuery) queryReadingFound = true
+            val synonyms =
+                fitting.drop(1).filter { synonym ->
+                    seenMeanings.add(synonym.comparisonKey()).also { if (!it) rejections += AiRejectReason.DUPLICATE }
+                }
+            val checked = sense.examples.mapNotNull { example -> checkExample(lemma, example, sentences, rejections) }
+            senses += WordSuggestionSense(if (repeatsQuery) queryMeaning else main, synonyms, checked)
         }
-        return WordSuggestionCheck(items, delivered, rejections, answer.meanings.size == 1)
+
+        // For taking over one by one: a meaning typed in the request stays the main meaning.
+        val meanings =
+            senses.flatMap { sense ->
+                val main =
+                    if (queryMeaning != null) {
+                        listOfNotNull(
+                            sense.meaning.takeUnless { it == queryMeaning }?.let(WordSuggestionItem::FurtherMeaning),
+                        )
+                    } else {
+                        listOf(WordSuggestionItem.MainMeaning(sense.meaning))
+                    }
+                main + sense.synonyms.map(WordSuggestionItem::FurtherMeaning)
+            }
+        val items =
+            common.filter { it !is WordSuggestionItem.Form } + meanings +
+                common.filterIsInstance<WordSuggestionItem.Form>() +
+                senses.flatMap { it.examples }
+        return WordSuggestionCheck(items, common, senses, answer.senses.size, delivered, rejections)
     }
+
+    private fun checkExample(
+        lemma: String,
+        example: Pair<String, String>,
+        sentences: MutableSet<String>,
+        rejections: MutableList<AiRejectReason>,
+    ): WordSuggestionItem.Example? {
+        val (text, rawTranslation) = example
+        val translation = rawTranslation.cleaned()
+        val sentence =
+            try {
+                ExampleSentence(text.cleaned(), translation)
+            } catch (_: IllegalArgumentException) {
+                null
+            }
+        val result =
+            when {
+                sentence == null || translation.isEmpty() -> {
+                    Unusable(AiRejectReason.SCHEMA)
+                }
+
+                !isSpanish(sentence.plainText) || !isGerman(translation) ||
+                    translation.comparisonKey() == sentence.plainText.comparisonKey() -> {
+                    Unusable(AiRejectReason.WRONG_LANGUAGE)
+                }
+
+                examples == null -> {
+                    Unusable(AiRejectReason.UNKNOWN_WORD)
+                }
+
+                else -> {
+                    examples.check(lemma, sentence)
+                }
+            }
+        if (result is Unusable) {
+            rejections += result.reason
+            return null
+        }
+        val checked = (result as Checked).sentence
+        if (!sentences.add(checked.plainText.comparisonKey())) {
+            rejections += AiRejectReason.DUPLICATE
+            return null
+        }
+        return WordSuggestionItem.Example(checked)
+    }
+
+    private data class Sense(
+        val meaning: String,
+        val synonyms: List<String>,
+        val examples: List<Pair<String, String>>,
+    )
 
     private data class Answer(
         val kind: WordKind,
         val gender: Gender?,
         val article: String?,
-        val meanings: List<String>,
+        val senses: List<Sense>,
         val forms: List<Pair<String, String>>,
-        val examples: List<Pair<String, String>>,
     )
 
     private fun parse(json: String): Answer? {
@@ -269,14 +347,24 @@ class WordSuggestionChecker internal constructor(
                 else -> return null
             }
         val article = root.text("article")
-        val meanings =
-            (root["meanings"] as? JsonArray)?.map {
-                (it as? JsonPrimitive)?.takeIf { value -> value.isString }?.content ?: return null
+        val senses =
+            (root["senses"] as? JsonArray)?.map { element ->
+                val sense = element as? JsonObject ?: return null
+                Sense(
+                    meaning = sense.text("meaning") ?: return null,
+                    synonyms = sense.strings("synonyms") ?: return null,
+                    examples = sense.pairs("examples", "text", "translation") ?: return null,
+                )
             } ?: return null
         val forms = root.pairs("forms", "cell", "form") ?: return null
-        val examples = root.pairs("examples", "text", "translation") ?: return null
-        return Answer(kind, gender, article, meanings, forms, examples)
+        return Answer(kind, gender, article, senses, forms)
     }
+
+    private fun JsonObject.strings(name: String): List<String>? =
+        (get(name) as? JsonArray)?.map {
+            (it as? JsonPrimitive)?.takeIf { value -> value.isString }?.content
+                ?: return null
+        }
 
     private fun JsonObject.text(name: String): String? = (get(name) as? JsonPrimitive)?.takeIf { it.isString }?.content
 
@@ -298,7 +386,13 @@ class WordSuggestionChecker internal constructor(
             (item.text(first) ?: return null) to (item.text(second) ?: return null)
         }
 
-    private companion object {
+    companion object {
+        /**
+         * The only `formatVersion` of an answer of the input aid: 2 since its readings (SG-105), apart
+         * from the content of doc-12 I6.
+         */
+        const val FORMAT_VERSION = 2
+
         private val spaces = Regex("[\\s\\p{Z}]+")
 
         /** Letters that Spanish does not use, e.g. *ä* or *ß*. */
@@ -307,10 +401,10 @@ class WordSuggestionChecker internal constructor(
         /** Characters only Spanish uses. */
         private val spanishOnly = Regex("[ñÑ¿¡]")
 
-        fun String.cleaned(): String = Normalizer.normalize(trim().replace(spaces, " "), Normalizer.Form.NFC)
+        private fun String.cleaned(): String = Normalizer.normalize(trim().replace(spaces, " "), Normalizer.Form.NFC)
 
-        fun isSpanish(text: String) = !nonSpanishLetter.containsMatchIn(text)
+        private fun isSpanish(text: String) = !nonSpanishLetter.containsMatchIn(text)
 
-        fun isGerman(text: String) = !spanishOnly.containsMatchIn(text)
+        private fun isGerman(text: String) = !spanishOnly.containsMatchIn(text)
     }
 }

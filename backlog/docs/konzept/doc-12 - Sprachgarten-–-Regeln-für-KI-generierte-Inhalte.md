@@ -178,7 +178,7 @@ Nicht gesendet werden Lernstufen einzelner Einträge, FSRS-Daten, Antworten, Nam
 
 Die Endstufe eigener Wörter richtet sich weiter nach doc-4 R2. Erst beim Prüfen der erzeugten Lückensätze und Geschichten nach I7.3 zählen auch eigene Wörter mit ihren Alternativen und freigeschalteten Formen.
 
-Die Arbeitsanweisungen liegen versioniert in der App (Asset), nicht im Code verstreut. Ihre Version (`aiPromptVersion`) wird mit jeder Anfrage protokolliert (I11.3). Sprachspezifisches (Beispiele, Hinweise zur Sprache) kommt aus dem Sprachmodul oder dem Asset der Sprache, damit der Kern sprachunabhängig bleibt (doc-2 Abschnitt 7).
+Die Arbeitsanweisungen liegen versioniert in der App (Asset), nicht im Code verstreut. Ihre Version (`aiPromptVersion`) wird mit jeder Anfrage protokolliert (I11.3). Version 2 (SG-105) ändert nur die Arbeitsanweisung der Eingabehilfe für eigene Wörter (doc-3 E20); die Texte der Lückensätze und Geschichten sind unverändert übernommen, `aiFormatVersion` bleibt für sie 1. Sprachspezifisches (Beispiele, Hinweise zur Sprache) kommt aus dem Sprachmodul oder dem Asset der Sprache, damit der Kern sprachunabhängig bleibt (doc-2 Abschnitt 7).
 
 ## I6 – Ausgabeformat
 

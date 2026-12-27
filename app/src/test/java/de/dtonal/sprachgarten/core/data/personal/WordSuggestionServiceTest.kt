@@ -66,10 +66,13 @@ class WordSuggestionServiceTest {
                 setOf("language", "lemma"),
                 Json.parseToJsonElement(client.requests.single().input).jsonObject.keys,
             )
-            assertTrue(single.singleMeaning)
+            assertEquals(listOf("die Teekanne"), single.senses.map { it.meaning })
             assertTrue(WordSuggestionItem.MainMeaning("die Teekanne") in single.items)
-            val multiple = source.suggest(WordSuggestionQuery("mesa")) as WordSuggestionResult.Suggested
-            assertEquals(false, multiple.singleMeaning)
+            // Translations that mean the same are one reading; really different ones are two (SG-105).
+            val synonyms = source.suggest(WordSuggestionQuery("mesa")) as WordSuggestionResult.Suggested
+            assertEquals(listOf(listOf("die Probe")), synonyms.senses.map { it.synonyms })
+            val readings = source.suggest(WordSuggestionQuery("banco")) as WordSuggestionResult.Suggested
+            assertEquals(listOf("die Bank", "die Sitzbank"), readings.senses.map { it.meaning })
         }
 
     @Test
