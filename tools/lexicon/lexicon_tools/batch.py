@@ -27,7 +27,9 @@ CATALOG_DIR = TOOL_DIR / "grammar"
 # labelling rules and the cross-check that verifies them.
 GRAMMAR_SECTIONS = ("G1", "G3", "G11", "G12")
 
-MAX_TOKENS = 32000
+# Thinking counts as output. Claude Haiku 5.5 at effort medium used all of 32000 tokens for thinking
+# on a package of 50 entries, Claude Opus 5.6 up to 25000 (SG-73); the models allow 128000.
+MAX_TOKENS = 64000
 
 # Standard prices in US dollars per million tokens (platform.claude.com/docs/en/about-claude/pricing,
 # checked 27.12.2026); cache_write is the 5-minute cache. Only used for the cost estimate in the

@@ -81,6 +81,7 @@ class RequestTest(unittest.TestCase):
         default = batch.SETTINGS[("enrich", "enrich")]
         self.assertEqual(params["model"], default.model)
         self.assertEqual(params["output_config"], {"effort": default.effort})
+        self.assertEqual(params["max_tokens"], batch.MAX_TOKENS)
         self.assertEqual(package_in(params), package)
         system = params["system"]
         self.assertIn("Arbeitsanweisung", system[0]["text"])
