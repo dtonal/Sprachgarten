@@ -248,8 +248,10 @@ private val MIGRATION_9_TO_10_SQL =
             "ON UPDATE NO ACTION ON DELETE CASCADE )",
         "CREATE INDEX IF NOT EXISTS `index_ai_photo_rejection_request_id` ON `ai_photo_rejection` (`request_id`)",
         "CREATE TABLE IF NOT EXISTS `photo_lesson_take` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
-            "`lesson_id` TEXT NOT NULL, `request_id` INTEGER NOT NULL, `taken_at` INTEGER NOT NULL)",
+            "`lesson_id` TEXT NOT NULL, `request_id` INTEGER NOT NULL, `taken_at` INTEGER NOT NULL, " +
+            "FOREIGN KEY(`request_id`) REFERENCES `ai_request`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
         "CREATE INDEX IF NOT EXISTS `index_photo_lesson_take_lesson_id` ON `photo_lesson_take` (`lesson_id`)",
+        "CREATE INDEX IF NOT EXISTS `index_photo_lesson_take_request_id` ON `photo_lesson_take` (`request_id`)",
         "CREATE TABLE IF NOT EXISTS `photo_lesson_word` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
             "`take_id` INTEGER NOT NULL, `word_number` INTEGER NOT NULL, `entry_id` TEXT, " +
             "`practised` INTEGER NOT NULL, `reserved` INTEGER NOT NULL, `known` INTEGER NOT NULL, " +

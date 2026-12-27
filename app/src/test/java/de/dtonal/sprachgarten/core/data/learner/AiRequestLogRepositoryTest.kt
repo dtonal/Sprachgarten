@@ -11,6 +11,7 @@ import de.dtonal.sprachgarten.core.learner.PhotoRejection
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.time.Instant
@@ -145,6 +146,17 @@ internal class AiRequestLogRepositoryTest : LearnerDatabaseTest() {
                 )
 
             assertEquals(listOf(log.record(retry)), log.since(t0))
+        }
+
+    @Test
+    fun `photo details are refused for other kinds of request`() =
+        runTest {
+            val story = request().copy(kind = AiRequestKind.STORY, photo = AiPhotoRequestDetails(status = null))
+
+            val refused = runCatching { log.record(story) }.exceptionOrNull()
+
+            assertTrue(refused is IllegalArgumentException)
+            assertEquals(emptyList<AiRequestRecord>(), log.since(t0))
         }
 
     @Test

@@ -275,6 +275,9 @@ internal class RoomAiRequestLogRepository
         private val dao = database.aiRequestLogDao()
 
         override suspend fun record(request: AiRequestRecord): AiRequestRecord {
+            require(request.photo == null || request.kind == AiRequestKind.PHOTO_LESSON) {
+                "Photo details belong to photo requests only"
+            }
             val id =
                 dao.insert(
                     request.toEntity(),

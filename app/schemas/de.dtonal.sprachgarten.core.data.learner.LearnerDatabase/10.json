@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 10,
-    "identityHash": "5a8a9a32e0159c5685e1bb2cf1eabf44",
+    "identityHash": "6e74835aa2df5ae4464f0ea0964fee75",
     "entities": [
       {
         "tableName": "reservation",
@@ -1254,7 +1254,7 @@
       },
       {
         "tableName": "photo_lesson_take",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `lesson_id` TEXT NOT NULL, `request_id` INTEGER NOT NULL, `taken_at` INTEGER NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `lesson_id` TEXT NOT NULL, `request_id` INTEGER NOT NULL, `taken_at` INTEGER NOT NULL, FOREIGN KEY(`request_id`) REFERENCES `ai_request`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
         "fields": [
           {
             "fieldPath": "id",
@@ -1296,6 +1296,28 @@
             ],
             "orders": [],
             "createSql": "CREATE INDEX IF NOT EXISTS `index_photo_lesson_take_lesson_id` ON `${TABLE_NAME}` (`lesson_id`)"
+          },
+          {
+            "name": "index_photo_lesson_take_request_id",
+            "unique": false,
+            "columnNames": [
+              "request_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_photo_lesson_take_request_id` ON `${TABLE_NAME}` (`request_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "ai_request",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "request_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
           }
         ]
       },
@@ -1479,7 +1501,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '5a8a9a32e0159c5685e1bb2cf1eabf44')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '6e74835aa2df5ae4464f0ea0964fee75')"
     ]
   }
 }

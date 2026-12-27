@@ -87,7 +87,18 @@ interface PhotoLessonLogRepository {
     suspend fun answers(lessonId: String): List<PhotoLessonAnswer>
 }
 
-@Entity(tableName = "photo_lesson_take", indices = [Index("lesson_id")])
+@Entity(
+    tableName = "photo_lesson_take",
+    foreignKeys = [
+        ForeignKey(
+            entity = AiRequestEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["request_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("lesson_id"), Index("request_id")],
+)
 internal data class PhotoLessonTakeEntity(
     @PrimaryKey(autoGenerate = true) @ColumnInfo(name = "id") val id: Long,
     @ColumnInfo(name = "lesson_id") val lessonId: String,
@@ -131,6 +142,12 @@ internal data class PhotoLessonAnswerEntity(
     @ColumnInfo(name = "answered_at") val answeredAt: Instant,
 )
 
+/** All takings over with their words, read together. */
+internal data class PhotoLessonTakeRows(
+    val takes: List<PhotoLessonTakeEntity>,
+    val words: List<PhotoLessonWordEntity>,
+)
+
 @Dao
 internal interface PhotoLessonLogDao {
     @Insert
@@ -157,6 +174,10 @@ internal interface PhotoLessonLogDao {
 
     @Query("SELECT * FROM photo_lesson_word ORDER BY take_id, word_number")
     suspend fun words(): List<PhotoLessonWordEntity>
+
+    /** Reads takings over and words in one transaction, so a taking over never lacks its words. */
+    @Transaction
+    suspend fun takesWithWords(): PhotoLessonTakeRows = PhotoLessonTakeRows(takes(), words())
 
     @Query("SELECT * FROM photo_lesson_answer WHERE lesson_id = :lessonId ORDER BY id")
     suspend fun answers(lessonId: String): List<PhotoLessonAnswerEntity>
@@ -204,8 +225,9 @@ internal class RoomPhotoLessonLogRepository
             )
 
         override suspend fun takes(): List<PhotoLessonTake> {
-            val words = dao.words().groupBy { it.takeId }
-            return dao.takes().map { take ->
+            val rows = dao.takesWithWords()
+            val words = rows.words.groupBy { it.takeId }
+            return rows.takes.map { take ->
                 PhotoLessonTake(
                     id = take.id,
                     lessonId = take.lessonId,

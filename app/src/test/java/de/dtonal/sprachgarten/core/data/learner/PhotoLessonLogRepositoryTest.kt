@@ -17,6 +17,14 @@ internal class PhotoLessonLogRepositoryTest : LearnerDatabaseTest() {
     @Before
     fun createRepository() {
         log = RoomPhotoLessonLogRepository(database)
+        // A taking over refers to the request that delivered its lesson.
+        listOf(7, 8).forEach { id ->
+            database.openHelper.writableDatabase.execSQL(
+                "INSERT INTO ai_request (id, requested_at, kind, occasion, language, model, effort, prompt_version, " +
+                    "format_version, input_tokens, output_tokens, duration_millis, outcome, delivered, accepted) " +
+                    "VALUES ($id, 0, 'PHOTO_LESSON', 'ON_DEMAND', 'es', 'fake', 'none', 1, 1, 1, 1, 1, 'SUCCESS', 1, 1)",
+            )
+        }
     }
 
     private val reserved = PhotoWordDecision(0, "es-000110", true, reserved = true, known = false, false, false)
