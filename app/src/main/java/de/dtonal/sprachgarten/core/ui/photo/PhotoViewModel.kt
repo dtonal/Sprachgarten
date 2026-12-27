@@ -209,24 +209,25 @@ class PhotoViewModel
         ) {
             mutableState.update { it.copy(step = PhotoStep.Preparing) }
             val photo = photos.prepare(uri, target)
-            mutableState.update {
-                it.copy(
-                    step =
-                        if (photo ==
-                            null
-                        ) {
-                            PhotoStep.Problem(PhotoProblem.UNREADABLE)
-                        } else {
-                            PhotoStep.Preview(photo)
-                        },
-                )
+            // Left or "Anderes Foto" meanwhile: the copy is not shown, so it goes at once (P9.2).
+            if (mutableState.value.step != PhotoStep.Preparing) {
+                photo?.let { photos.delete(it) }
+                return
             }
+            val step = photo?.let(PhotoStep::Preview) ?: PhotoStep.Problem(PhotoProblem.UNREADABLE)
+            mutableState.update { it.copy(step = step) }
         }
 
-        /** "Senden" on the preview, or "Nochmal versuchen" with the kept photo: starts the request. */
+        /**
+         * "Senden" on the preview, or "Nochmal versuchen" with the kept photo: starts the request.
+         * Not while a block is known (P8); a block found only by the service keeps the photo and its
+         * step, so it can be sent once the block is gone.
+         */
         fun send() {
+            if (mutableState.value.block != null) return
+            val previous = mutableState.value.step
             val photo =
-                when (val step = mutableState.value.step) {
+                when (val step = previous) {
                     is PhotoStep.Preview -> step.photo
                     is PhotoStep.Problem -> step.photo?.takeIf { step.problem.retry }
                     else -> null
@@ -238,8 +239,8 @@ class PhotoViewModel
                 try {
                     val result = lessons.send(LearningLanguage.TAG, photo.image)
                     val shown = id == shownRequest
-                    val step = result.step(photo)
-                    keep = shown && step is PhotoStep.Problem && step.photo != null
+                    val step = if (result is PhotoLessonResult.Blocked) previous else result.step(photo)
+                    keep = shown && (step is PhotoStep.Preview || (step is PhotoStep.Problem && step.photo != null))
                     if (shown) mutableState.update { it.copy(step = step) }
                 } finally {
                     if (!keep) photos.delete(photo)
@@ -301,6 +302,7 @@ class PhotoViewModel
                     PhotoStep.Done(lesson)
                 }
 
+                // Handled in send: the step before stays.
                 is PhotoLessonResult.Blocked -> {
                     PhotoStep.Choose
                 }

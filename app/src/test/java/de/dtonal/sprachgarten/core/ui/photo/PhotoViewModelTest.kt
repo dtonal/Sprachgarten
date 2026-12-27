@@ -34,6 +34,7 @@ import de.dtonal.sprachgarten.core.session.SessionRules
 import de.dtonal.sprachgarten.core.srs.FsrsCard
 import de.dtonal.sprachgarten.lang.api.LanguageModules
 import de.dtonal.sprachgarten.lang.es.SpanishLanguageModule
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -348,16 +349,67 @@ internal class PhotoViewModelTest {
         }
 
     @Test
-    fun `a rejected key during the request disables the buttons and deletes the photo`() =
+    fun `a rejected key during the request disables sending and keeps the photo until the area is left`() =
         runTest {
             keyStore.save("fake-401")
             val (viewModel, photo) = withPreview()
 
             viewModel.send()
 
-            assertEquals(PhotoStep.Choose, viewModel.state.value.step)
+            assertEquals(PhotoStep.Preview(photo), viewModel.state.value.step)
             assertEquals(PhotoLessonBlock.KEY_REJECTED, viewModel.state.value.block)
+            assertTrue(photos.kept(photo))
+
+            viewModel.leave()
             assertFalse(photos.kept(photo))
+        }
+
+    @Test
+    fun `while the network is gone Nochmal versuchen sends nothing and the photo stays`() =
+        runTest {
+            keyStore.save("fake-offline")
+            val (viewModel, photo) = withPreview()
+            viewModel.send()
+            // The network went away during the request; back in the app the block is known.
+            online = false
+            viewModel.onForeground()
+            val problem = viewModel.state.value.step
+            assertEquals(PhotoStep.Problem(PhotoProblem.NO_CONNECTION, photo), problem)
+            assertEquals(PhotoLessonBlock.NO_NETWORK, viewModel.state.value.block)
+            val sent = client.requests.size
+
+            viewModel.send()
+
+            assertEquals(problem, viewModel.state.value.step)
+            assertEquals(sent, client.requests.size)
+            assertTrue(photos.kept(photo))
+
+            // Back online: the same photo goes.
+            online = true
+            keyStore.save("sk-test")
+            answers += market
+            viewModel.onForeground()
+            viewModel.send()
+            assertTrue(viewModel.state.value.step is PhotoStep.Done)
+            assertFalse(photos.kept(photo))
+        }
+
+    @Test
+    fun `a photo still being prepared when the area is left is deleted and not shown`() =
+        runTest {
+            notice.confirmed = true
+            val viewModel = viewModel()
+            photos.gate = CompletableDeferred()
+            viewModel.choose(PhotoSource.GALLERY)
+            viewModel.picked(Uri.parse("content://media/picked/1"))
+            assertEquals(PhotoStep.Preparing, viewModel.state.value.step)
+
+            viewModel.leave()
+            photos.gate?.complete(Unit)
+
+            assertEquals(PhotoStep.Choose, viewModel.state.value.step)
+            assertEquals(1, photos.prepared.size)
+            assertTrue(photos.keptNone())
         }
 
     private class FakeNotice : PhotoNotice {
@@ -379,7 +431,12 @@ internal class PhotoViewModelTest {
         private val all = mutableListOf<PendingPhoto>()
         var readable = true
 
+        /** If set, [prepare] waits for it, like a large photo. */
+        var gate: CompletableDeferred<Unit>? = null
+
         fun kept(photo: PendingPhoto) = photo in keptPhotos
+
+        fun keptNone() = keptPhotos.isEmpty()
 
         override suspend fun newCameraTarget(): CameraTarget {
             val n = targets.size + 1
@@ -391,6 +448,7 @@ internal class PhotoViewModelTest {
             target: CameraTarget?,
         ): PendingPhoto? {
             prepared += source to target
+            gate?.await()
             target?.let { discarded += it }
             if (!readable) return null
             val n = all.size + 1

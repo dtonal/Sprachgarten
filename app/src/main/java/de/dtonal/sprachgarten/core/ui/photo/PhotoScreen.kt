@@ -120,9 +120,9 @@ fun PhotoScreen(
             when (val step = state.step) {
                 PhotoStep.Choose -> Choose(state, actions)
                 PhotoStep.Preparing -> Busy(stringResource(R.string.photo_preparing))
-                is PhotoStep.Preview -> PhotoPreview(step.photo, actions)
+                is PhotoStep.Preview -> PhotoPreview(step.photo, state.block, actions)
                 PhotoStep.Waiting -> Waiting(actions.onCancel)
-                is PhotoStep.Problem -> Problem(step, actions)
+                is PhotoStep.Problem -> Problem(step, state.block, actions)
                 is PhotoStep.Done -> Done(step, actions.onAgain)
             }
         }
@@ -153,14 +153,23 @@ private fun Choose(
         ) {
             Text(stringResource(R.string.photo_pick))
         }
-        state.block?.let {
-            Text(
-                text = stringResource(blockText(it)),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        BlockHint(state.block)
     }
+}
+
+/** Why sending is not possible now (P8), nothing without a block. */
+@Composable
+private fun BlockHint(
+    block: PhotoLessonBlock?,
+    modifier: Modifier = Modifier,
+) {
+    if (block == null) return
+    Text(
+        text = stringResource(blockText(block)),
+        modifier = modifier,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 private fun blockText(block: PhotoLessonBlock): Int =
@@ -190,6 +199,7 @@ private fun Busy(text: String) {
 @Composable
 private fun PhotoPreview(
     photo: PendingPhoto,
+    block: PhotoLessonBlock?,
     actions: PhotoActions,
     modifier: Modifier = Modifier,
 ) {
@@ -206,9 +216,14 @@ private fun PhotoPreview(
                 modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp).clip(RoundedCornerShape(12.dp)),
             )
         }
-        Button(onClick = actions.onSend, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+        Button(
+            onClick = actions.onSend,
+            enabled = block == null,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+        ) {
             Text(stringResource(R.string.photo_send))
         }
+        BlockHint(block)
         OutlinedButton(onClick = actions.onAgain, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.photo_other))
         }
@@ -241,15 +256,21 @@ private fun Waiting(
 @Composable
 private fun Problem(
     step: PhotoStep.Problem,
+    block: PhotoLessonBlock?,
     actions: PhotoActions,
     modifier: Modifier = Modifier,
 ) {
     StepColumn(modifier) {
         Text(stringResource(problemText(step.problem)), color = MaterialTheme.colorScheme.error)
         if (step.photo != null && step.problem.retry) {
-            Button(onClick = actions.onSend, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+            Button(
+                onClick = actions.onSend,
+                enabled = block == null,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+            ) {
                 Text(stringResource(R.string.photo_retry))
             }
+            BlockHint(block)
         }
         OutlinedButton(onClick = actions.onAgain, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.photo_close_problem))
