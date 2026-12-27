@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-27T18:53:36Z'
-updated_date: '2026-12-27T19:09:37Z'
+updated_date: '2026-12-27T19:11:27Z'
 labels: []
 dependencies: []
 references:
@@ -71,6 +71,49 @@ Prüfung:
 - assembleDebug, testDebugUnitTest, spotlessCheck, lint grün (Gradle mit --no-daemon, weil der geteilte Daemon einen KSP-Fehler 'Could not initialize class PluginEnabler' hatte).
 - Unit-Tests: ThemeModeTest (Zuordnung, Voreinstellung, Rückfall), ThemeModeRepositoryTest (Voreinstellung, Speichern, Wiederherstellen nach Neustart, unbekannter Wert).
 - Emulator (Pixel_8_API_35): System bei hellem Gerät, Dunkel bei hellem Gerät, Hell bei dunklem Gerät; Wahl sofort wirksam und nach force-stop erhalten. Alle Bildschirme (Start, Meine Wörter, Vokabeln suchen, Grammatik, Lesen, KI-Funktionen, Lizenzen, Training) in Hell und Dunkel gut lesbar, Statusleisten-Symbole passend. Screenshots unter captures/sg-104/ (21 Bilder, nicht im Repo).
+
+### Review SG-104 (Projektmanager, 2026-12-27)
+
+Geprüft: Branch sg-104-hell-dunkelmodus, Stand fafb675
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | Hinweis |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K2: AC #3 gilt erst ab dem ersten Compose-Bild. Der Splash-Screen beim Kaltstart folgt weiter dem Gerät (Fenster-Theme aus values-night). Die Grenze ist in den Implementation Notes genannt und für den Zweck gleichwertig. Der Entwickler entscheidet, ob das so bleibt.
+- K13: `MainActivity.kt` Z. 68-72 nutzt `DisposableEffect(darkTheme)` mit leerem `onDispose {}` nur für einen Nebeneffekt. `LaunchedEffect(darkTheme)` oder `SideEffect` drückt das direkter aus. Funktional korrekt: Der Effekt läuft beim ersten Bild und bei jedem Wechsel von `darkTheme`, `enableEdgeToEdge` wird also wie bisher vor dem ersten Zeichnen gesetzt.
+- K13: `ThemeModeRepository` liest beim Anlegen synchron aus SharedPreferences (`ThemeModeRepository.kt` Z. 53). Das passiert beim ersten Zugriff auf `appearanceViewModel.mode` in `setContent`, also auf dem Main-Thread. Das ist bewusst so, damit das erste Bild stimmt (KDoc und Notes), die Datei ist winzig, und andere Stores im Projekt machen es genauso (`WordAssistPreferences`, `PreferencesAiQuotaStore`). Ein konkretes Fehlerszenario gibt es nicht, deshalb nur Hinweis.
+
+Belege:
+- K1: Branch `sg-104-hell-dunkelmodus`, einziger Commit `fafb675 SG-104: Hell- und Dunkelmodus in der App umschalten` ab Basis 6617b97 (Backlog-Start).
+- K2: AC #1 `AppearanceChoice.kt` (Dialog mit allen `ThemeMode.entries`), AC #2 `ThemeMode.DEFAULT = SYSTEM` und `fromStored(null)`, AC #3 `ThemeMode.isDark` an `SprachgartenTheme(darkTheme = ...)` und Systemleisten, AC #4 StateFlow im Singleton-Repository und SharedPreferences, im Emulator mit force-stop geprüft (Notes), AC #5 Emulator-Nachweis mit 21 Screenshots unter captures/sg-104/ (Notes), AC #6 `ThemeModeRepositoryTest`, `ThemeModeTest`, AC #7 `CHANGELOG.md` unter „Noch nicht ausgeliefert“.
+- K3: alle sechs DoD-Punkte abgehakt und in den Notes belegt.
+- K4: eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` auf fafb675: BUILD SUCCESSFUL, mit dem geteilten Daemon ohne KSP-Fehler.
+- K5: `ThemeMode` in `core.model` ist durch `ThemeModeTest` abgedeckt (Zuordnung, Voreinstellung, unbekannter Wert, Rundlauf aller Namen).
+- K6: `core.model.ThemeMode` ohne Android-Importe; kein Import aus `lang.es`/`lang.sv`; alle UI-Texte in `strings.xml` (sieben neue Einträge); keine neuen Abhängigkeiten oder Versionen; Backup-Regeln unverändert, die neue Datei `appearance` ist nicht eingeschlossen (`backup_rules.xml`, `data_extraction_rules.xml` schließen nur learner.db und personal.db ein).
+- K8: Diff enthält nur Theme-Wahl, Tests, CHANGELOG und die Task-Datei.
+- K9: Status Done, Assignee @claude, Plan, Notes mit Grenze (Splash-Screen) und Final Summary vorhanden, Task-Datei im Commit.
+- K11: keine Namen, Pfade mit Benutzernamen oder Secrets im Diff und in der Commit-Nachricht.
+- K12: noch kein PR. Der Diff berührt nichts von der Sperrliste (kein Manifest, keine Lerner-DB, keine Backup-Regeln, kein `.claude/`, kein `.github/`), das Label `low-risk` ist also zulässig.
+- K13: Gelesen wurden `MainActivity.kt`, `ThemeModeRepository.kt`, `ThemeMode.kt`, `AppearanceChoice.kt`, `AppearanceViewModel.kt`, `AppearanceModule.kt`, die Änderung in `StartScreen.kt` und die Tests. Logik (`isDark`, `fromStored` mit Rückfall auf SYSTEM), Speichern über `edit { }` (apply) und der Dialogzustand über `rememberSaveable` sind korrekt. Kein Bildschirm fragt `isSystemInDarkTheme` an `SprachgartenTheme` vorbei ab (einzige Stelle `Theme.kt` Z. 117 als Vorgabewert).
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
