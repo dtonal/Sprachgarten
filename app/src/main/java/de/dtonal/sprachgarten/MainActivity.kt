@@ -26,6 +26,9 @@ import de.dtonal.sprachgarten.core.ui.licenses.LicensesScreen
 import de.dtonal.sprachgarten.core.ui.licenses.LicensesViewModel
 import de.dtonal.sprachgarten.core.ui.licenses.UpdateNotice
 import de.dtonal.sprachgarten.core.ui.licenses.UpdateNoticeViewModel
+import de.dtonal.sprachgarten.core.ui.photo.PhotoActions
+import de.dtonal.sprachgarten.core.ui.photo.PhotoScreen
+import de.dtonal.sprachgarten.core.ui.photo.PhotoViewModel
 import de.dtonal.sprachgarten.core.ui.reading.ReadingActions
 import de.dtonal.sprachgarten.core.ui.reading.ReadingScreen
 import de.dtonal.sprachgarten.core.ui.reading.ReadingViewModel
@@ -57,6 +60,7 @@ class MainActivity : ComponentActivity() {
     private val wishesViewModel: LexiconWishesViewModel by viewModels()
     private val aiSettingsViewModel: AiSettingsViewModel by viewModels()
     private val readingViewModel: ReadingViewModel by viewModels()
+    private val photoViewModel: PhotoViewModel by viewModels()
     private val appearanceViewModel: AppearanceViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -79,6 +83,7 @@ class MainActivity : ComponentActivity() {
                 var showWishes by rememberSaveable { mutableStateOf(false) }
                 var showAiSettings by rememberSaveable { mutableStateOf(false) }
                 var showReading by rememberSaveable { mutableStateOf(false) }
+                var showPhoto by rememberSaveable { mutableStateOf(false) }
                 val training by trainingViewModel.state.collectAsState()
                 when {
                     training != TrainingUiState.Idle -> {
@@ -177,6 +182,35 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
+                    showPhoto -> {
+                        val model = photoViewModel
+                        val state by model.state.collectAsState()
+                        // Asked each time the area is shown: key, daily limit and network may have changed (doc-13 P8).
+                        LaunchedEffect(Unit) { model.refresh() }
+                        // Leaving the area deletes a photo still kept (doc-13 P9.2).
+                        val back = {
+                            model.leave()
+                            showPhoto = false
+                        }
+                        BackHandler(onBack = back)
+                        PhotoScreen(
+                            state = state,
+                            actions =
+                                PhotoActions(
+                                    onChoose = model::choose,
+                                    onAcknowledgeNotice = model::acknowledgeNotice,
+                                    onDismissNotice = model::dismissNotice,
+                                    onLaunched = model::launched,
+                                    onCaptured = model::captured,
+                                    onPicked = model::picked,
+                                    onSend = model::send,
+                                    onCancel = model::cancel,
+                                    onAgain = model::again,
+                                    onBack = back,
+                                ),
+                        )
+                    }
+
                     showSearch -> {
                         val model = searchViewModel
                         val state by model.state.collectAsState()
@@ -262,6 +296,7 @@ class MainActivity : ComponentActivity() {
                                     onShowLicenses = { showLicenses = true },
                                     onShowAiSettings = { showAiSettings = true },
                                     onShowReading = { showReading = true },
+                                    onShowPhoto = { showPhoto = true },
                                     onSelectThemeMode = appearanceViewModel::select,
                                 ),
                         )
@@ -278,6 +313,7 @@ class MainActivity : ComponentActivity() {
         startViewModel.onForeground()
         trainingViewModel.onForeground()
         readingViewModel.onForeground()
+        photoViewModel.onForeground()
     }
 
     override fun onStop() {

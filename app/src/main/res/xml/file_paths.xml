@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Files the app hands to the share sheet: only the export of the lexicon wishes (SG-94, doc-13 P5.3).
-     Keep the folder in sync with WishExportFiles.FOLDER. -->
+<!-- Files the app hands to other apps: the export of the lexicon wishes for the share sheet
+     (SG-94, doc-13 P5.3, keep in sync with WishExportFiles.FOLDER) and the empty target file the
+     camera app writes a photo to (SG-95.3, doc-13 P1, keep in sync with PhotoFolder.FOLDER and
+     PhotoFolder.CAPTURES). Access only through the permission granted with the intent. -->
 <paths>
     <cache-path name="exports" path="exports/" />
+    <cache-path name="photo_capture" path="photos/capture/" />
 </paths>
