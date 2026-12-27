@@ -55,6 +55,7 @@ data class StartActions(
     val onRules: () -> Unit = {},
     val onShowAiSettings: () -> Unit = {},
     val onShowReading: () -> Unit = {},
+    val onShowPhoto: () -> Unit = {},
     val onSelectThemeMode: (ThemeMode) -> Unit = {},
 )
 
@@ -99,6 +100,7 @@ fun StartScreen(
             TextButton(onClick = actions.onSearch) { Text(stringResource(R.string.v_title)) }
             TextButton(onClick = actions.onRules) { Text(stringResource(R.string.grammar)) }
             TextButton(onClick = actions.onShowReading) { Text(stringResource(R.string.reading_title)) }
+            TextButton(onClick = actions.onShowPhoto) { Text(stringResource(R.string.photo_title)) }
             BudgetChoice(
                 budgetsMinutes = state.budgetsMinutes,
                 selectedMinutes = state.selectedBudgetMinutes,
