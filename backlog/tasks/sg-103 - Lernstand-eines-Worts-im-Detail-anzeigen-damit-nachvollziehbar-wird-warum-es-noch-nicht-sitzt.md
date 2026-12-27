@@ -7,7 +7,7 @@ status: Done
 assignee:
   - '@codex'
 created_date: '2026-12-27T16:43:18Z'
-updated_date: '2026-12-27T17:08:59Z'
+updated_date: '2026-12-27T17:11:27Z'
 labels: []
 dependencies: []
 documentation:
@@ -65,6 +65,36 @@ Die Ansicht soll auch helfen zu entscheiden, ob die Schwellen in doc-4 später a
 Die Übersicht umfasst auch vor der ersten Antwort gesperrte Wörter. Eigene Beispiele werden für die Endstufe wie im Training gegen Wortformen, Grammatik und bekannte Wörter geprüft. Die bestehende Abfrage forEntry blendet zurückgenommene KI-Bewertungen aus. Für den vollständigen Verlauf liefert history diese mit Kennzeichnung, ohne sie wieder zu werten. Antworten auf Grammatik-Einheiten gehören nach doc-11 G14.1 nicht zur Wortleiter. Keine Schema- oder Regeländerung. Testlexikon im flüchtigen Emulator mit eigenem Testprofil und synthetischen Lerndaten. 206 Lexikontests mit lokalem jsonschema sowie 7 Claude- und 5 Codex-Hook-Tests bestanden.
 
 Gradle mit frischer JVM nach KSP-Initialisierungsfehler und getrenntem spotlessApply erfolgreich: assembleDebug, testDebugUnitTest (863 Tests), spotlessCheck, lint. git diff --check sauber. Pixel_8_API_35 unter captures/sg-103/ mit 01-training.png (el agua, Stufe 4 erreicht, 7,23 von 21 Tagen, fehlender Artikel), 02-sitzt.png (beide erfüllt) und 03-ohne-lernstand.png (gesperrt vor Erstkontakt). Datums- und Zahlenformat folgen der Geräteeinstellung.
+
+### Review SG-103 (Projektmanager, 2026-12-27)
+
+Geprüft: sg-103-details, Stand a615702
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok, einziger Commit ab 2bb2892 |
+| K2 Akzeptanzkriterien erfüllt | ok, zehn Kriterien durch Dialog, Verlauf, Tests, Screenshots und Changelog belegt |
+| K3 Definition of Done | ok, sechs Punkte und drei Nachweise unter captures/sg-103/ |
+| K4 Build, Tests, Stil | ok, final.log belegt assembleDebug, testDebugUnitTest, spotlessCheck und lint mit BUILD SUCCESSFUL |
+| K5 Tests für Fachlogik | ok, WordsViewModelTest und AnswerLogRepositoryTest |
+| K6 Architekturregeln | ok, StateFlow, Use-Case, Repository und Ressourcen |
+| K7 Konsistenz mit Konzept-Dokumenten | ok, doc-4 R2/R5/R12 und doc-12 I8.1 berücksichtigt |
+| K8 Kein Scope Creep | ok, ausschließlich SG-103 |
+| K9 Task-Dokumentation | ok, Done, @codex, Plan, Notizen und Abschluss vorhanden |
+| K10 Folge-Tasks | ok, keine verschobenen Kriterien |
+| K11 Datenschutz, Secrets, Sicherheit | ok, keine privaten Angaben oder Secrets im Diff und Commit |
+| K12 PR-Beschreibung und Label | entfällt, noch kein PR. Keine Sperrlistendateien geändert |
+| K13 Code-Qualität und Korrektheit (nur lokal) | blockiert |
+
+Blockierend:
+- K13: Während ein eigenes Wort mit Beispielsätzen lädt, kann der Nutzer die Liste über Zurück verlassen. Der Ladejob im Activity-ViewModel setzt anschließend weiterhin details. Beim nächsten Öffnen erscheint der alte Dialog ohne Auswahl und kann nach weiterem Training veraltete Werte zeigen. Beide Zurück-Wege setzen nur showWords zurück. refresh aktualisiert nur words. Die Auswahl muss beim Verlassen abgebrochen und gelöscht werden (MainActivity.kt:218–229, WordsViewModel.kt:90–117, WordDetails.kt:72–89).
+
+Hinweise:
+keine
+
+REVIEW-ERGEBNIS: BLOCKIERT
+
+Nacharbeit: Nach dem Rebase auf Version 1.4 steht der Eintrag weiterhin unter Noch nicht ausgeliefert. refresh verwirft die Auswahl und bricht laufende Detailabfragen beim erneuten Laden der Liste ab. WordsViewModelTest prüft das Zurücksetzen.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

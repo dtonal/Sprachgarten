@@ -87,6 +87,7 @@ class WordsViewModel
          * cancelled, so an older result never replaces a newer one.
          */
         fun refresh() {
+            selectWord(null)
             loading?.cancel()
             loading =
                 viewModelScope.launch {
