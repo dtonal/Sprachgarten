@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-27T20:03:18Z'
-updated_date: '2026-12-27T22:26:52Z'
+updated_date: '2026-12-27T22:39:02Z'
 labels: []
 dependencies: []
 type: enhancement
@@ -164,6 +164,8 @@ Hinweise:
 - K3 (DoD 4): Unverändert: Die UI ist über den instrumentierten Test QuickModeUiTest im Emulator geprüft (erneut grün laut Notizen), nicht über die laufende App mit Fake-Key. Der Entwickler entscheidet, ob ihm der Testnachweis genügt.
 
 REVIEW-ERGEBNIS: BESTANDEN
+
+Nach dem Rebase auf main (SG-95.2 mit Foto-Lektionen kam dazu): Die CI des PR scheiterte, weil ai/v2 die neuen Dateien photo-lesson.* aus ai/v1 fehlten (PhotoLessonServiceTest, IllegalStateException in AiPrompts). Die Dateien sind unverändert nach ai/v2 kopiert, PhotoLessonServiceTest liest das Schema jetzt aus ai/v<PROMPT_VERSION>, doc-13 nennt v2. Prüfung danach: assembleDebug, testDebugUnitTest (inkl. PhotoLessonServiceTest), spotlessCheck, lint grün (--no-daemon).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

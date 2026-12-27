@@ -147,7 +147,10 @@ class PhotoLessonServiceTest {
             val request = client.requests.single()
             assertEquals(AiRequestKind.PHOTO_LESSON, request.kind)
             assertEquals(image, request.image)
-            assertEquals(File("src/main/assets/ai/v1/photo-lesson.schema.json").readText(), request.jsonSchema)
+            assertEquals(
+                File("src/main/assets/ai/v${AiPrompts.PROMPT_VERSION}/photo-lesson.schema.json").readText(),
+                request.jsonSchema,
+            )
             assertTrue(request.instructions.contains("unsuitable"))
             assertTrue("Spanish notes follow", request.instructions.contains("Language notes for Spanish"))
             val input = Json.parseToJsonElement(request.input).jsonObject
