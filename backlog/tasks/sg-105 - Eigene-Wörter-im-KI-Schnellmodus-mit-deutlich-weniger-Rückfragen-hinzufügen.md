@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-27T20:03:18Z'
-updated_date: '2026-12-27T22:25:50Z'
+updated_date: '2026-12-27T22:26:52Z'
 labels: []
 dependencies: []
 type: enhancement
@@ -125,6 +125,45 @@ Nach dem Review (Stand e1fa934):
 - K10: Folge-Task SG-106 auf main angelegt (Prüfung am echten Modell; nur der Entwickler kann sie mit echtem Key ausführen).
 - K2 und K3: Hinweise bleiben stehen, Begründung siehe oben.
 - Prüfung: assembleDebug, testDebugUnitTest, spotlessCheck, lint grün (--no-daemon), QuickModeUiTest und ManualSharingTest erneut im Emulator grün.
+
+### Review SG-105 (Projektmanager, 2026-12-27)
+
+Geprüft: Branch sg-105-ki-schnellmodus, Stand 33c9075
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | Hinweis |
+| K3 Definition of Done | Hinweis |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | ok |
+
+Belege (Schwerpunkt Commit 33c9075, übrige Punkte unverändert gegenüber dem Review von e1fa934):
+- K1: Zwei Commits `SG-105: …` ab Basis e7fbbee (`git log --oneline main..HEAD`), keine fremden Commits.
+- K4: `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` im Worktree: BUILD SUCCESSFUL (Kompilierung und Tests up-to-date auf diesem Stand, spotlessKotlin und lint ausgeführt). Keine Hook- oder tools-Dateien im Diff.
+- K5: Beide Korrekturen haben neue Tests: `only one reading can repeat the meaning of the request` (WordSuggestionCheckerTest) und `the choice of readings shows no outcome of an earlier try` (WordAssistTest). Kein Test gelöscht oder gelockert (`git show 33c9075 -- app` nur Ergänzungen in den Tests).
+- K9: Status Done, Assignee @claude, Plan, Notizen mit Nachtrag zum Review, Final Summary; Task-Datei im Diff.
+- K10: Folge-Task SG-106 (Prüfung am echten Modell) liegt auf main (`git show main:backlog/tasks`), in den Notizen genannt.
+- K11: Neuer Commit enthält nur Code, Tests und Task-Notizen, keine Pfade, Namen oder Keys; Autor-Adresse ist GitHub-noreply.
+- K12: Noch kein PR (`gh pr list --head sg-105-ki-schnellmodus` leer). Der Diff berührt nichts von der Sperrliste, `low-risk` ist zulässig.
+- K13: WordAssist.request (WordAssist.kt Zeile 253 bis 265) setzt im Zweig `result.unclear` den Zustand jetzt per `mutable.update` aus dem aktuellen Stand und leert message, missing, suggestions, accepted und invalid wie `finish`; beide Szenarien aus dem vorigen Review (Meldung abgebrochen, veraltete offene Felder) sind damit behoben und durch den neuen Test abgedeckt. Dass `draft` weiter aus `current.draft` gefaltet wird, ist korrekt: Jede Eingabe während der Anfrage ruft `update` und damit `cancel`, die Antwort verfällt dann. WordSuggestionChecker.check (WordSuggestion.kt Zeile 197 bis 243): `queryReadingFound` lässt nur die erste Lesart mit der Bedeutung der Anfrage gelten, eine zweite fällt samt Übersetzungen als Dublette weg; der Test prüft Lesarten und Ablehnungsgründe (zwei DUPLICATE). Keine neuen Funde in den geänderten Funktionen. Die nicht erzwungene Grenze von drei Lesarten und drei Synonymen ist in den Notizen bewusst entschieden.
+
+Blockierend:
+- keine
+
+Hinweise:
+- K2 (AC1): Unverändert gegenüber dem vorigen Review: Der Vorher-Wert 26 steht als Konstante in QuickModeComparisonTest, beide Messungen beruhen auf gebauten Fake-Antworten; die Prüfung am echten Modell folgt mit SG-106.
+- K3 (DoD 4): Unverändert: Die UI ist über den instrumentierten Test QuickModeUiTest im Emulator geprüft (erneut grün laut Notizen), nicht über die laufende App mit Fake-Key. Der Entwickler entscheidet, ob ihm der Testnachweis genügt.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
