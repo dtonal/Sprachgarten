@@ -1,9 +1,11 @@
 ---
 id: SG-104
 title: Hell- und Dunkelmodus in der App umschalten
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-27T18:53:36Z'
+updated_date: '2026-12-27T18:55:06Z'
 labels: []
 dependencies: []
 references:
@@ -43,3 +45,14 @@ Kontext: Das Farbschema mit heller und dunkler Variante stammt aus SG-42 (Gestal
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. core.model: enum ThemeMode (SYSTEM, LIGHT, DARK) mit Zuordnung zu dunkel/hell (reine Logik, Unit-Test).
+2. core.data.app: ThemePreferences (SharedPreferences 'appearance', nicht im Backup) mit StateFlow; Speichern/Wiederherstellen über eine kleine Store-Schnittstelle, Unit-Tests mit Fake-Speicher.
+3. AppearanceViewModel (Hilt) mit StateFlow; MainActivity reicht den Modus an SprachgartenTheme; Systemleisten passend zum gewählten Modus.
+4. Startbildschirm: Eintrag 'Erscheinungsbild' mit Auswahldialog System/Hell/Dunkel; Texte in strings.xml.
+5. Emulator: beide Modi auf allen Bildschirmen prüfen, Screenshots unter captures/sg-104/.
+6. CHANGELOG ergänzen, Review, PR.
+<!-- SECTION:PLAN:END -->
