@@ -71,6 +71,65 @@ internal class InMemoryStoryArchive(
     }
 }
 
+/** Photo lesson archive in memory, opened last first; a lesson never opened counts from its creation. */
+internal class InMemoryPhotoLessonArchive(
+    private val size: Int = 20,
+) : PhotoLessonArchiveRepository {
+    val stored = mutableListOf<ArchivedPhotoLesson>()
+
+    override suspend fun latest(language: String) =
+        stored.filter { it.language == language }.sortedByDescending { it.openedAt ?: it.createdAt }
+
+    override suspend fun lesson(id: String) = stored.find { it.id == id }
+
+    override suspend fun add(
+        language: String,
+        scene: String,
+        answer: String,
+        requestId: Long,
+        now: Instant,
+    ): ArchivedPhotoLesson {
+        val lesson =
+            ArchivedPhotoLesson(
+                "photo-${stored.size + 1}",
+                language,
+                scene,
+                answer,
+                emptyMap(),
+                emptySet(),
+                requestId,
+                now,
+                null,
+            )
+        stored += lesson
+        latest(language).drop(size).forEach { old -> stored.removeAll { it.id == old.id } }
+        return lesson
+    }
+
+    override suspend fun markOpened(
+        id: String,
+        now: Instant,
+    ) = update(id) { it.copy(openedAt = now) }
+
+    override suspend fun updateSelection(
+        id: String,
+        choices: Map<Int, String>,
+        excluded: Set<Int>,
+    ) = update(id) { it.copy(choices = choices, excluded = excluded) }
+
+    override suspend fun delete(id: String) {
+        stored.removeAll { it.id == id }
+    }
+
+    private fun update(
+        id: String,
+        change: (ArchivedPhotoLesson) -> ArchivedPhotoLesson,
+    ) {
+        val index = stored.indexOfFirst { it.id == id }
+        if (index >= 0) stored[index] = change(stored[index])
+    }
+}
+
 /** Reading data, unlocking and reports in memory. */
 internal class InMemoryReadingLog : ReadingLogRepository {
     val unlocked = mutableMapOf<String, Instant>()

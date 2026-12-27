@@ -353,6 +353,15 @@ Typische Auswertungen: Wie viele Foto-Wörter sind gefunden, wie viele werden vo
 
 Geht eine Lektion mit der Inhalts-DB verloren, bleiben Vormerkungen, Wünsche und eigene Wörter erhalten; nur das erneute Üben dieser Lektion entfällt. Reihenfolge der Liste: zuletzt geöffnet zuerst, wie das Archiv der Geschichten (doc-12 I3.7).
 
+**Umsetzung (SG-95.2):** `PhotoLessonService` in `core.data.content` verbindet Anfrage, Prüfung und Ablage ohne UI; die Oberfläche ruft ihn ab SG-95.3 auf.
+
+- **Arbeitsanweisung:** `photo-lesson.md`, `photo-lesson.es.md` und `photo-lesson.schema.json` liegen neben den übrigen Dateien in `ai/v1/`. Wie bei Geschichten und Wortvorschlägen kamen nur Dateien dazu, die vorhandenen Texte sind unverändert, deshalb bleibt `aiPromptVersion` 1. Die Anfrage enthält außer dem Foto nur Sprache, die Grenzen aus P2.2, den bekannten Wortschatz (bekannte Lexikon-Einträge nach Rang, dann bekannte eigene Wörter, höchstens `aiMaxVocabularyWords`) und die freigeschalteten Einheiten wie bei Geschichten.
+- **Ergebnis:** Lektion fertig, gesperrt (kein Key, Key abgelehnt, kein Netz, Tageslimit), `nothing_found`, `unsuitable`, alle Wörter durchgefallen, ungültige Antwort nach dem Neuversuch und Fehler des Dienstes (kein Netz, Zeitüberschreitung, 429, Serverfehler). Eine Antwort ohne verwertbaren Text (abgeschnitten, verweigert) zählt wie ungültiges JSON und bekommt den Neuversuch. Bei abgelehntem Key gibt es keinen.
+- **Abbrechen:** Die Anfrage läuft ohne Abbruch durch den Aufrufer zu Ende (`NonCancellable`), auch wenn der Bildschirm geschlossen wird; Protokoll und Lektion entstehen also immer. Eine neue Lektion liegt ungeöffnet im Archiv, bis die Oberfläche sie öffnet.
+- **Ablage:** Tabelle `photo_lesson` in `content.db` (Version 3), mit Szene als Titel, der Antwort als Text im Format von P2.3, den Wahlen bei mehrdeutigen Wörtern und den abgewählten Wörtern (P7.3), beides nach Nummer des Worts. Die Zuordnung selbst wird nicht gespeichert: Beim Öffnen prüft und ordnet die App die gespeicherte Antwort mit dem aktuellen Lexikon und den eigenen Wörtern neu zu (P3.2); so bleiben die Nummern der Wörter stabil. Eigene Wörter sind alle auffindbar; Vorrang (P3.2 Punkt 3) haben die mit Lernstand oder Vormerkung. Reihenfolge nach letztem Öffnen, eine nie geöffnete Lektion nach ihrer Entstehung; ältere als `photoLessonArchiveSize` fallen beim Speichern weg.
+- **Anfrageprotokoll:** Je gesendeter Anfrage ein Eintrag, auch beim Neuversuch. `delivered` zählt die gelieferten Wörter, `accepted` die übernommenen. Die Herkunft `text`/`image` und `fromPhoto` werden in der Antwort gezählt, auch bei Wörtern und Sätzen, die die Prüfung nicht bestehen. Ohne lesbare Antwort fehlt der Status.
+- **Fake:** Er liefert die feste Beispiel-Lektion; die Keys `fake-photo-nothing` und `fake-photo-unsuitable` liefern bei einer Foto-Anfrage `nothing_found` bzw. `unsuitable`, die übrigen Fehler-Keys wirken wie bei allen Anfragen.
+
 ## P12 – Konfiguration
 
 | Name | Startwert | Regel |

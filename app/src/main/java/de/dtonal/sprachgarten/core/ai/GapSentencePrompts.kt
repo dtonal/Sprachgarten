@@ -114,6 +114,21 @@ data class WordSuggestionInput(
 )
 
 /**
+ * Everything one photo lesson request sends besides the photo (doc-13 P2.1): the limits of the answer,
+ * the known lemmas and the unlocked units. No stages, FSRS data, answers, wishes or names.
+ *
+ * @property knownWords lemmas of known entries, at most `aiMaxVocabularyWords`; own words only as lemma
+ */
+data class PhotoLessonInput(
+    val languageTag: String,
+    val maxWords: Int,
+    val maxTexts: Int,
+    val maxSentences: Int,
+    val knownWords: List<String>,
+    val unlockedUnits: List<UnlockedUnitInput>,
+)
+
+/**
  * The working instructions and the answer schema for AI content (doc-12 I5, I6), versioned as assets
  * under `ai/v<aiPromptVersion>/`. The instructions are language independent; the notes of a language
  * come from `gap-sentences.<language>.md` next to them, so the core knows no language (doc-2
@@ -169,6 +184,35 @@ class AiPrompts(
                 }.toString(),
             jsonSchema = require("word-suggestion.schema.json"),
             maxOutputTokens = WORD_SUGGESTION_MAX_OUTPUT_TOKENS,
+        )
+    }
+
+    /**
+     * Builds the request for a photo lesson (doc-13 P2) with the prepared [image]; fails if an asset
+     * of this version is missing.
+     */
+    fun photoLesson(
+        input: PhotoLessonInput,
+        image: AiImage,
+    ): AiRequest {
+        val language = input.languageTag.substringBefore('-')
+        val instructions =
+            listOfNotNull(require("photo-lesson.md"), assets.read(path("photo-lesson.$language.md")))
+                .joinToString("\n\n") { it.trim() }
+        return AiRequest(
+            kind = AiRequestKind.PHOTO_LESSON,
+            instructions = instructions,
+            input =
+                buildJsonObject {
+                    put("language", input.languageTag)
+                    put("maxWords", input.maxWords)
+                    put("maxTexts", input.maxTexts)
+                    put("maxSentences", input.maxSentences)
+                    put("knownWords", strings(input.knownWords))
+                    put("unlockedUnits", unitsJson(input.unlockedUnits))
+                }.toString(),
+            jsonSchema = require("photo-lesson.schema.json"),
+            image = image,
         )
     }
 

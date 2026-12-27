@@ -171,13 +171,30 @@ enum class PhotoCheckOutcome {
 }
 
 /**
+ * What an answer to a photo delivered before the check, for the request log (doc-13 P10.3). Words
+ * count by the `source` they name and sentences by `fromPhoto`, also when they fail the check.
+ */
+data class PhotoAnswerCounts(
+    val words: Int = 0,
+    val wordsFromText: Int = 0,
+    val wordsFromImage: Int = 0,
+    val texts: Int = 0,
+    val sentences: Int = 0,
+    val sentencesFromPhoto: Int = 0,
+)
+
+/**
  * Result of checking an answer to a photo.
  *
  * @property lesson the lesson for [PhotoCheckOutcome.ACCEPTED], null otherwise
  * @property rejections the words, texts and sentences dropped one by one
+ * @property status the status of the answer; null for [PhotoCheckOutcome.INVALID]
+ * @property counts what the answer delivered; empty for [PhotoCheckOutcome.INVALID]
  */
 data class PhotoLessonCheck(
     val outcome: PhotoCheckOutcome,
     val lesson: CheckedPhotoLesson? = null,
     val rejections: List<PhotoRejection> = emptyList(),
+    val status: PhotoLessonStatus? = null,
+    val counts: PhotoAnswerCounts = PhotoAnswerCounts(),
 )

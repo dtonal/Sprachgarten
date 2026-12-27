@@ -4,20 +4,27 @@ import de.dtonal.sprachgarten.core.learner.CheckedPhotoLesson
 import de.dtonal.sprachgarten.core.model.AnswerResult
 
 /**
- * The values of the exercise order of a photo lesson (doc-13 P7.2, P12). The logic of
- * [PhotoLessonRun] reads only these names.
+ * The values of a photo lesson (doc-13 P12): the exercise order (P7.2), the retry of a request (P8)
+ * and the archive (P11). The logic reads only these names.
  *
  * @property photoRetryWrongOnce a word answered wrong comes once more at the end, with the same kind
  *   of exercise
  * @property photoExerciseGapMin other exercises between two exercises of the same word, as far as
  *   possible; the value of `relearnGapMin` (doc-8 S2.2)
+ * @property photoAutoRetries automatic retries after an answer that is no valid JSON or does not fit
+ *   the schema (doc-13 P8)
+ * @property photoLessonArchiveSize lessons kept in the content database, opened last first (P11)
  */
 data class PhotoLessonRules(
     val photoRetryWrongOnce: Boolean = true,
     val photoExerciseGapMin: Int = SessionRules.DEFAULT.relearnGapMin,
+    val photoAutoRetries: Int = 1,
+    val photoLessonArchiveSize: Int = 20,
 ) {
     init {
         require(photoExerciseGapMin >= 0) { "photoExerciseGapMin must not be negative." }
+        require(photoAutoRetries >= 0) { "photoAutoRetries must not be negative." }
+        require(photoLessonArchiveSize > 0) { "photoLessonArchiveSize must be positive." }
     }
 
     companion object {

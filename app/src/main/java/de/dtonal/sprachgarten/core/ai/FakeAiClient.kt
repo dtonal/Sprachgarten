@@ -18,9 +18,11 @@ import kotlinx.serialization.json.put
  * Without further setup it answers each kind with valid sample content in the format of doc-12 I6.
  * Gap sentences and stories come from the request (see [echoGapSentences], [echoStory]), so the
  * debug build fills the sentence pool and shows stories in the emulator. A photo lesson gets the
- * fixed [SAMPLE_PHOTO_LESSON], whatever the image shows. The error cases come from the key, so they can be tried in the emulator through the
- * settings: a key from [FAILURE_KEYS] (e.g. `fake-401`) fails with that error, any other key
- * succeeds. [ERROR_INVALID_JSON] answers with text that is not JSON.
+ * fixed [SAMPLE_PHOTO_LESSON], whatever the image shows. The error cases come from the key, so they
+ * can be tried in the emulator through the settings: a key from [FAILURE_KEYS] (e.g. `fake-401`)
+ * fails with that error, any other key succeeds. [ERROR_INVALID_JSON] answers with text that is not
+ * JSON. For a photo lesson, [PHOTO_STATUS_KEYS] answer with `nothing_found` or `unsuitable`
+ * (doc-13 P8); other kinds answer normally with them.
  *
  * @param content answer text per request; tests pass their own to script answers
  * @param delayMillis simulated duration of a request, e.g. to see the waiting state
@@ -43,7 +45,13 @@ class FakeAiClient(
         synchronized(mutableRequests) { mutableRequests += request }
         if (delayMillis > 0) delay(delayMillis)
         FAILURE_KEYS[apiKey]?.let { return AiResult.Failure(it) }
-        val text = if (apiKey == ERROR_INVALID_JSON) INVALID_JSON_TEXT else content(request)
+        val photoStatus = PHOTO_STATUS_KEYS[apiKey]?.takeIf { request.kind == AiRequestKind.PHOTO_LESSON }
+        val text =
+            when {
+                apiKey == ERROR_INVALID_JSON -> INVALID_JSON_TEXT
+                photoStatus != null -> photoStatusAnswer(photoStatus)
+                else -> content(request)
+            }
         return AiResult.Success(
             AiResponse(
                 text = text,
@@ -75,6 +83,17 @@ class FakeAiClient(
             )
 
         const val INVALID_JSON_TEXT = "Hier ist deine Geschichte: Ana entra en un café."
+
+        /** Keys that make the fake answer a photo with this status (doc-13 P2.2), by key. */
+        val PHOTO_STATUS_KEYS: Map<String, String> =
+            mapOf(
+                "fake-photo-nothing" to "nothing_found",
+                "fake-photo-unsuitable" to "unsuitable",
+            )
+
+        /** An answer to a photo with [status] and nothing else, as the schema wants it. */
+        fun photoStatusAnswer(status: String): String =
+            """{"formatVersion":1,"status":"$status","scene":"","words":[],"texts":[],"sentences":[]}"""
 
         private const val CHARS_PER_TOKEN = 4
 
