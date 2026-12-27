@@ -285,8 +285,12 @@ def _as_json(value: object) -> str:
     return json.dumps(value, ensure_ascii=False, indent=2)
 
 
-def build_request(context: Context, kind: str, unit_input: dict, output: dict | None = None) -> dict:
-    """One batch request: make the unit of `unit_input`, or review its `output`."""
+def build_request(
+    context: Context, kind: str, unit_input: dict, output: dict | None = None, use: batch.Setting | None = None
+) -> dict:
+    """One batch request: make the unit of `unit_input`, or review its `output`. `use` is the model
+    and effort, by default the one in batch.SETTINGS."""
+    use = use or batch.setting("units", kind)
     unit = unit_input["unit"]
     if kind == "make":
         text = f"Stelle Karte und Sätze für die Einheit {unit['id']} her.\n\n```json\n{_as_json(unit_input)}\n```"
@@ -298,9 +302,9 @@ def build_request(context: Context, kind: str, unit_input: dict, output: dict | 
     return {
         "custom_id": custom_id(context.language, kind, unit["position"]),
         "params": {
-            "model": batch.MODEL,
+            "model": use.model,
             "max_tokens": UNIT_MAX_TOKENS,
-            "output_config": {"effort": batch.EFFORT},
+            "output_config": {"effort": use.effort},
             "system": system_blocks(context, kind),
             "messages": [{"role": "user", "content": text}],
         },

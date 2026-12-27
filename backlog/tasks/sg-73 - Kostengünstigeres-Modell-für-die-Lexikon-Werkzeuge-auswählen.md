@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-21T15:47:25Z'
-updated_date: '2026-12-27T17:08:28Z'
+updated_date: '2026-12-27T17:18:23Z'
 labels:
   - lexikon
 dependencies: []
@@ -59,3 +59,17 @@ Ergebnis ist eine Entscheidung des Entwicklers (Modell und effort je Werkzeug un
 5. Ergebnis in den Notizen, Entscheidung des Entwicklers je Werkzeug und Schritt, doc-3 E15 und tools/lexicon/README.md anpassen, Standardwerte setzen.
 Andere Anbieter geprüft und verworfen (nicht deutlich günstiger, Aufwand für zweites SDK und Secret); Prüfrunde durch ein Modell eines anderen Anbieters als mögliche spätere Option.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-27 Vorklärung mit dem Entwickler:
+- Andere Anbieter (OpenAI, Google Gemini, Mistral, DeepSeek) nach Preisvergleichsseiten Dritter geprüft und verworfen: im Batch-Betrieb nicht deutlich günstiger als die Claude-Modelle (GPT-6 Luna gleich teuer wie Haiku 5.5, Mittelklasse höchstens etwa 25 % billiger als Sonnet), dafür zweites SDK, eigenes Batch-Format und ein fünftes Secret (CLAUDE.md, Sperrliste). DeepSeek zusätzlich wegen Verarbeitung in China ausgeschlossen. Eine Prüfrunde durch ein Modell eines anderen Anbieters bleibt als mögliche spätere Option für die Qualität, nicht für die Kosten.
+- Schwerpunkt Wortschatz: Die 50 Einheiten sind fertig (SG-60, 15,30 USD), neue kommen erst mit Schwedisch oder einer Stufe über A2. Offen sind 1864 rohe Einträge, nach SG-10.7 etwa 0,40 USD je Paket mit 50 Einträgen (Anreicherung 0,27, Prüfrunde 0,13), also rund 15 USD mit Opus 5.5 high. Stichprobe daher 2 Pakete Wortschatz (100 Einträge) und 3 Einheiten.
+- Seit SG-60 gibt es Claude Opus 5.6 und Sonnet 5.6 zum Preis der 5.5er; für unsere Batch-Anfragen ändert sich nur die Modell-ID (Opus 5.6 verlangt 30 Tage Datenaufbewahrung, der Standard). Entscheidung des Entwicklers: Vergleich mit A Opus 5.6 medium, B Sonnet 5.6 medium, C Haiku 5.5 medium; Prüfrunde jeweils Opus 5.6 medium. Maßstab bleiben SG-60 und SG-10.7 (Opus 5.5 high).
+- Preise aus der offiziellen Preisseite (27.12.2026) in batch.PRICES; Haiku 5.5 kostet bei Prompts über 100.000 Tokens das Fünffache. Prompts der Werkzeuge haben etwa 87.000 bis 90.000 Zeichen, also deutlich weniger.
+
+Umsetzung AC #1: batch.SETTINGS mit Modell und effort je Werkzeug und Schritt (Standard vorerst unverändert Opus 5.5 high), Optionen --model und --effort bei submit in enrich_batch.py und units_batch.py. Das Batch-Protokoll (batches.json) hält Modell, effort und je Paket bzw. Einheit die Tokens (Eingabe, Cache lesen und schreiben, Ausgabe) mit geschätzten Kosten; status zeigt je Batch eine Zeile mit Summen und Kosten je Anfrage. notes.md nennt das Modell auch für die Prüfrunde. Tests in test_batch.py und test_unitmake.py.
+
+Vergleich vorbereitet in ../Sprachgarten-lexikon/vergleich-sg73/{a-opus,b-sonnet,c-haiku} (Kopien von lexicon, grammar, units, enrichment mit leerem Batch-Protokoll): je Paket 7 und 8 (Rang 276-358) vorbereitet, Einheiten es.praes.ar, es.pron.stellung (in SG-60 am Ausgabelimit gescheitert) und es.satz.relativ (in SG-60 von Hand korrigiert). Die Kopien werden nach der Auswertung vor der nächsten Sicherung gelöscht, weil backup.py den ganzen Ordner außer backups/ sichert.
+<!-- SECTION:NOTES:END -->

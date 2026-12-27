@@ -9,6 +9,7 @@ from __future__ import annotations
 import copy
 import json
 import re
+from dataclasses import dataclass
 from pathlib import Path
 
 from lexicon_tools.enrich import DEFAULT_SIZE
@@ -26,13 +27,52 @@ CATALOG_DIR = TOOL_DIR / "grammar"
 # labelling rules and the cross-check that verifies them.
 GRAMMAR_SECTIONS = ("G1", "G3", "G11", "G12")
 
-MODEL = "claude-opus-5-5"
-EFFORT = "high"
 MAX_TOKENS = 32000
 
-# US dollars per million tokens for MODEL in the Batches API (half the standard price).
-# Only used for the cost estimate in the log; the bill in the Anthropic Console counts.
-BATCH_PRICES = {"input": 2.00, "output": 10.00, "cache_read": 0.10, "cache_write": 2.50}
+# Standard prices in US dollars per million tokens (platform.claude.com/docs/en/about-claude/pricing,
+# checked 27.12.2026); cache_write is the 5-minute cache. Only used for the cost estimate in the
+# log, the bill in the Claude Console counts.
+PRICES = {
+    "claude-opus-5-6": {"input": 4.00, "output": 20.00, "cache_read": 0.20, "cache_write": 5.00},
+    "claude-opus-5-5": {"input": 4.00, "output": 20.00, "cache_read": 0.20, "cache_write": 5.00},
+    "claude-sonnet-5-6": {"input": 2.00, "output": 10.00, "cache_read": 0.10, "cache_write": 2.50},
+    "claude-sonnet-5-5": {"input": 2.00, "output": 10.00, "cache_read": 0.10, "cache_write": 2.50},
+    "claude-haiku-5-5": {"input": 0.10, "output": 0.50, "cache_read": 0.01, "cache_write": 0.125},
+}
+# Claude Haiku 5.5 costs five times as much for a prompt over 100,000 tokens, cache included.
+LONG_PROMPT_TOKENS = 100_000
+LONG_PROMPT_FACTOR = {"claude-haiku-5-5": 5.0}
+BATCH_DISCOUNT = 0.5
+MODELS = tuple(PRICES)
+EFFORTS = ("low", "medium", "high", "xhigh", "max")
+
+# Model of the batches logged before SG-73, which did not record it.
+LEGACY_MODEL = "claude-opus-5-5"
+
+
+@dataclass(frozen=True)
+class Setting:
+    model: str
+    effort: str
+
+    def __post_init__(self):
+        if self.model not in PRICES:
+            raise ValueError(f"unknown model {self.model!r}, known: {', '.join(MODELS)}")
+        if self.effort not in EFFORTS:
+            raise ValueError(f"unknown effort {self.effort!r}, known: {', '.join(EFFORTS)}")
+
+
+# Model and effort per tool and step (SG-73, doc-3 E15). The options --model and --effort of
+# submit override them for one batch.
+SETTINGS = {
+    ("enrich", "enrich"): Setting("claude-opus-5-5", "high"),
+    ("enrich", "review"): Setting("claude-opus-5-5", "high"),
+    ("enrich", "label"): Setting("claude-opus-5-5", "high"),
+    ("units", "make"): Setting("claude-opus-5-5", "high"),
+    ("units", "review"): Setting("claude-opus-5-5", "high"),
+}
+
+USAGE_FIELDS = ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
 
 KINDS = ("enrich", "review", "label")
 
@@ -103,9 +143,19 @@ def _as_json(document: dict) -> str:
     return json.dumps(document, ensure_ascii=False, indent=2)
 
 
-def build_request(language: str, kind: str, number: int, document: dict, phrases: list[str] = ()) -> dict:
+def setting(tool: str, step: str, model: str | None = None, effort: str | None = None) -> Setting:
+    """The setting of a step of a tool ("enrich" or "units"), with model or effort replaced if given."""
+    default = SETTINGS[(tool, step)]
+    return Setting(model or default.model, effort or default.effort)
+
+
+def build_request(
+    language: str, kind: str, number: int, document: dict, phrases: list[str] = (), use: Setting | None = None
+) -> dict:
     """One batch request. `document` is the input package (enrich, label) or the enriched package
-    (review). `phrases` are the fixed phrases of the lexicon, for the labels (doc-11 G11.3)."""
+    (review). `phrases` are the fixed phrases of the lexicon, for the labels (doc-11 G11.3).
+    `use` is the model and effort, by default the one in SETTINGS."""
+    use = use or setting("enrich", kind)
     if kind == "enrich":
         text = f"Reichere Paket {number} an.\n\n```json\n{_as_json(document)}\n```"
     elif kind == "review":
@@ -119,9 +169,9 @@ def build_request(language: str, kind: str, number: int, document: dict, phrases
     return {
         "custom_id": custom_id(language, kind, number),
         "params": {
-            "model": MODEL,
+            "model": use.model,
             "max_tokens": MAX_TOKENS,
-            "output_config": {"effort": EFFORT},
+            "output_config": {"effort": use.effort},
             "system": system_blocks(language, kind),
             "messages": [{"role": "user", "content": text}],
         },
@@ -171,15 +221,45 @@ def apply_corrections(result: dict, corrections: object) -> tuple[dict, list[dic
     return corrected, applied, problems
 
 
-def estimate_cost(usage: dict) -> float:
-    """Estimated cost in US dollars for the token counts of one answer."""
-    million = 1_000_000
+def estimate_cost(usage: dict, model: str = LEGACY_MODEL) -> float:
+    """Estimated cost in US dollars for the token counts of one answer in the Batches API."""
+    prices = PRICES[model]
+    prompt = sum(usage.get(name, 0) for name in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))
+    factor = BATCH_DISCOUNT * (LONG_PROMPT_FACTOR.get(model, 1.0) if prompt > LONG_PROMPT_TOKENS else 1.0)
+    return factor * (
+        usage.get("input_tokens", 0) * prices["input"]
+        + usage.get("output_tokens", 0) * prices["output"]
+        + usage.get("cache_read_input_tokens", 0) * prices["cache_read"]
+        + usage.get("cache_creation_input_tokens", 0) * prices["cache_write"]
+    ) / 1_000_000
+
+
+def usage_of(message) -> dict:
+    """The token counts of an answer of the SDK, missing counts as 0."""
+    return {name: getattr(message.usage, name, 0) or 0 for name in USAGE_FIELDS}
+
+
+def log_usage(entry: dict, key: str, usage: dict) -> float:
+    """Record the tokens and estimated cost of one answer in the batch log entry; returns the cost."""
+    cost = estimate_cost(usage, entry.get("model", LEGACY_MODEL))
+    entry.setdefault("usage", {})[key] = {**usage, "cost": round(cost, 4)}
+    return cost
+
+
+def summary(entry: dict) -> str:
+    """One line on a logged batch: step, model, effort, tokens and cost, also per request."""
+    model = entry.get("model", LEGACY_MODEL)
+    head = f"{entry['kind']} {model} {entry.get('effort', '?')}"
+    usage = entry.get("usage")
+    if not usage:
+        return f"{head}: {entry.get('estimatedCost', 0):.2f} USD (no tokens logged)"
+    totals = {name: sum(u.get(name, 0) for u in usage.values()) for name in USAGE_FIELDS}
+    cost = sum(u["cost"] for u in usage.values())
     return (
-        usage.get("input_tokens", 0) * BATCH_PRICES["input"]
-        + usage.get("output_tokens", 0) * BATCH_PRICES["output"]
-        + usage.get("cache_read_input_tokens", 0) * BATCH_PRICES["cache_read"]
-        + usage.get("cache_creation_input_tokens", 0) * BATCH_PRICES["cache_write"]
-    ) / million
+        f"{head}: {len(usage)} requests, input {totals['input_tokens']}"
+        f" + cache read {totals['cache_read_input_tokens']} + cache write {totals['cache_creation_input_tokens']},"
+        f" output {totals['output_tokens']} tokens, {cost:.2f} USD ({cost / len(usage):.3f} USD per request)"
+    )
 
 
 def next_packages(document: dict, count: int, busy: set[str], size: int = DEFAULT_SIZE) -> list[dict]:

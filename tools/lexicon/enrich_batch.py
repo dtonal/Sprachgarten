@@ -170,15 +170,15 @@ def _selected(work: Work, kind: str, limit: int | None) -> list[int]:
     return numbers[:limit] if limit else numbers
 
 
-def _requests(work: Work, kind: str, numbers: list[int]) -> list[dict]:
+def _requests(work: Work, kind: str, numbers: list[int], use: batch.Setting) -> list[dict]:
     if kind == "label":
         phrases = label.phrases(_load(work.lexicon))
         return [
-            batch.build_request(work.language, kind, n, _load(work.label_file(n, "input.json")), phrases)
+            batch.build_request(work.language, kind, n, _load(work.label_file(n, "input.json")), phrases, use)
             for n in numbers
         ]
     part = "input" if kind == "enrich" else "output"
-    return [batch.build_request(work.language, kind, n, _load(work.package(n, part))) for n in numbers]
+    return [batch.build_request(work.language, kind, n, _load(work.package(n, part)), use=use) for n in numbers]
 
 
 def cmd_submit(work: Work, args, client=None) -> int:
@@ -186,7 +186,8 @@ def cmd_submit(work: Work, args, client=None) -> int:
     if not numbers:
         print(f"no packages to {args.kind}")
         return 0
-    requests = _requests(work, args.kind, numbers)
+    use = batch.setting("enrich", args.kind, args.model, args.effort)
+    requests = _requests(work, args.kind, numbers, use)
     if args.dry_run:
         target = work.work / f"dry-run-{args.kind}.json"
         enrich_cli._write(target, requests)
@@ -199,13 +200,15 @@ def cmd_submit(work: Work, args, client=None) -> int:
         {
             "id": created.id,
             "kind": args.kind,
+            "model": use.model,
+            "effort": use.effort,
             "packages": numbers,
             "created": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
             "collected": False,
         }
     )
     work.save_batches(batches)
-    print(f"submitted batch {created.id}: {args.kind} for packages {numbers}")
+    print(f"submitted batch {created.id}: {args.kind} with {use.model} {use.effort} for packages {numbers}")
     return 0
 
 
@@ -219,26 +222,20 @@ def _text(message) -> str:
     return "".join(block.text for block in message.content if getattr(block, "type", None) == "text")
 
 
-def _usage(message) -> dict:
-    usage = message.usage
-    names = ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
-    return {name: getattr(usage, name, 0) or 0 for name in names}
-
-
-def _handle_enrich(work: Work, number: int, text: str) -> list[str]:
+def _handle_enrich(work: Work, number: int, text: str, model: str) -> list[str]:
     work.file(number, "enrich.response.md").write_text(text, encoding="utf-8")
     result, notes = batch.extract_answer(text)
     errors, warnings = enrich.check_package(_load(work.package(number, "input")), result, _load(work.lexicon))
     if errors:
         return errors
     enrich_cli._write(work.package(number, "output"), result)
-    header = f"# Paket {number} ({batch.MODEL}, Batch-API)\n\n"
+    header = f"# Paket {number} ({model}, Batch-API)\n\n"
     work.file(number, "notes.md").write_text(header + (notes or "Keine Besonderheiten.") + "\n", encoding="utf-8")
     print(f"  package {number}: enriched, {len(warnings)} warnings (see enrich.py check)")
     return []
 
 
-def _handle_review(work: Work, number: int, text: str) -> list[str]:
+def _handle_review(work: Work, number: int, text: str, model: str) -> list[str]:
     work.file(number, "review.response.md").write_text(text, encoding="utf-8")
     answer, summary = batch.extract_answer(text)
     result = _load(work.package(number, "output"))
@@ -250,7 +247,7 @@ def _handle_review(work: Work, number: int, text: str) -> list[str]:
     else:
         enrich_cli._write(work.package(number, "output"), corrected)
     enrich_cli._write(work.file(number, "review.json"), review)
-    lines = ["", "## Zweite Prüfrunde", "", summary or "Keine Zusammenfassung."]
+    lines = ["", f"## Zweite Prüfrunde ({model})", "", summary or "Keine Zusammenfassung."]
     lines += [f"- korrigiert {c['id']}: {c['reason']}" for c in review["applied"]]
     lines += [f"- nicht übernommen: {p}" for p in problems + errors]
     with work.file(number, "notes.md").open("a", encoding="utf-8") as notes:
@@ -279,14 +276,14 @@ def _check_label(work: Work, number: int, catalog: dict) -> tuple[list[str], lis
     return errors, warnings
 
 
-def _handle_label(work: Work, number: int, text: str) -> list[str]:
+def _handle_label(work: Work, number: int, text: str, model: str) -> list[str]:
     work.label_file(number, "response.md").write_text(text, encoding="utf-8")
     answer, notes = batch.extract_answer(text)
     result, errors = label.apply_answer(_load(work.label_file(number, "input.json")), answer)
     if errors:
         return errors
     enrich_cli._write(work.label_file(number, "output.json"), result)
-    header = f"# Nachanreicherung Paket {number} ({batch.MODEL}, Batch-API)\n\n"
+    header = f"# Nachanreicherung Paket {number} ({model}, Batch-API)\n\n"
     work.label_file(number, "notes.md").write_text(header + (notes or "Keine Besonderheiten.") + "\n", encoding="utf-8")
     check_errors, warnings = _check_label(work, number, work.catalog())
     print(f"  label package {number}: {len(check_errors)} errors, {len(warnings)} warnings (label-{number:03d}.check.txt)")
@@ -318,14 +315,14 @@ def cmd_collect(work: Work, args, client=None) -> int:
                 outcomes[str(number)] = f"request {item.result.type}"
                 continue
             message = item.result.message
-            cost += batch.estimate_cost(_usage(message))
+            cost += batch.log_usage(entry, str(number), batch.usage_of(message))
             if message.stop_reason != "end_turn":
                 outcomes[str(number)] = f"stop_reason {message.stop_reason}"
                 target = work.label_file(number, "response.md") if kind == "label" else work.file(number, f"{kind}.response.md")
                 target.write_text(_text(message), encoding="utf-8")
                 continue
             try:
-                problems = HANDLERS[kind](work, number, _text(message))
+                problems = HANDLERS[kind](work, number, _text(message), entry.get("model", batch.LEGACY_MODEL))
             except batch.ResponseError as error:
                 problems = [str(error)]
             outcomes[str(number)] = "; ".join(problems[:5]) if problems else "ok"
@@ -416,6 +413,9 @@ def cmd_status(work: Work, args) -> int:
     todo = sum(1 for e in document["entries"] if label.needs_labels(e))
     if document["formatVersion"] >= 2 and (batch.CATALOG_DIR / f"{work.language}.catalog.json").is_file():
         print(f"enriched entries without units or inflection: {todo}")
+    for entry in work.batches():
+        if entry["collected"]:
+            print(f"batch {entry['id']}: {batch.summary(entry)}")
     cost = sum(b.get("estimatedCost", 0) for b in work.batches())
     print(f"estimated cost so far: {cost:.2f} USD")
     print(", ".join(f"{name}: {count}" for name, count in enrich.progress(document).items()))
@@ -442,6 +442,8 @@ def main(argv: list[str] | None = None, client=None) -> int:
     parser.add_argument("--size", type=int, default=enrich.DEFAULT_SIZE, help="entries per package")
     parser.add_argument("--limit", type=int, help="submit at most this many packages")
     parser.add_argument("--dry-run", action="store_true", help="write the requests to a file instead of sending")
+    parser.add_argument("--model", choices=batch.MODELS, help="model for this batch instead of batch.SETTINGS")
+    parser.add_argument("--effort", choices=batch.EFFORTS, help="effort for this batch instead of batch.SETTINGS")
     args = parser.parse_args(argv)
     if not args.data_dir:
         parser.error("--data-dir or SPRACHGARTEN_LEXICON_DIR is required")

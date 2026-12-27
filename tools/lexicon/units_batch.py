@@ -140,11 +140,12 @@ def cmd_submit(work: Work, args, client=None) -> int:
         print(f"no units to {args.kind}")
         return 0
     context = work.context()
+    use = batch.setting("units", args.kind, args.model, args.effort)
     requests = []
     for unit_id in units:
         unit_input = _load(work.file(unit_id, "input.json"))
         output = _load(work.file(unit_id, "output.json")) if args.kind == "review" else None
-        requests.append(unitmake.build_request(context, args.kind, unit_input, output))
+        requests.append(unitmake.build_request(context, args.kind, unit_input, output, use))
     if args.dry_run:
         target = work.work / f"dry-run-{args.kind}.json"
         _write(target, requests)
@@ -157,13 +158,15 @@ def cmd_submit(work: Work, args, client=None) -> int:
         {
             "id": created.id,
             "kind": args.kind,
+            "model": use.model,
+            "effort": use.effort,
             "units": {request["custom_id"]: unit_id for request, unit_id in zip(requests, units)},
             "created": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
             "collected": False,
         }
     )
     work.save_batches(batches)
-    print(f"submitted batch {created.id}: {args.kind} for {len(units)} units")
+    print(f"submitted batch {created.id}: {args.kind} with {use.model} {use.effort} for {len(units)} units")
     return 0
 
 
@@ -177,12 +180,6 @@ def _text(message) -> str:
     return "".join(block.text for block in message.content if getattr(block, "type", None) == "text")
 
 
-def _usage(message) -> dict:
-    usage = message.usage
-    names = ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
-    return {name: getattr(usage, name, 0) or 0 for name in names}
-
-
 def _write_check(work: Work, unit_id: str, item: dict) -> tuple[list[str], list[str]]:
     return _write_report(work, unit_id, *unitmake.check_item(item, work.context(), unit_id))
 
@@ -194,7 +191,7 @@ def _write_report(work: Work, unit_id: str, errors: list[str], warnings: list[st
     return errors, warnings
 
 
-def _handle_make(work: Work, unit_id: str, text: str) -> list[str]:
+def _handle_make(work: Work, unit_id: str, text: str, model: str) -> list[str]:
     work.file(unit_id, "make.response.md").write_text(text, encoding="utf-8")
     answer, notes = batch.extract_answer(text)
     item = unitmake.read_item(answer, unit_id)
@@ -205,14 +202,14 @@ def _handle_make(work: Work, unit_id: str, text: str) -> list[str]:
         return schema[:5]
     _write(work.file(unit_id, "output.json"), item)
     work.file(unit_id, "review.json").unlink(missing_ok=True)
-    header = f"# {unit_id} ({batch.MODEL}, Batch-API)\n\n"
+    header = f"# {unit_id} ({model}, Batch-API)\n\n"
     work.file(unit_id, "notes.md").write_text(header + (notes or "Keine Besonderheiten.") + "\n", encoding="utf-8")
     errors, warnings = _write_check(work, unit_id, item)
     print(f"  {unit_id}: made, {len(errors)} errors, {len(warnings)} warnings ({unit_id}.check.txt)")
     return []
 
 
-def _handle_review(work: Work, unit_id: str, text: str) -> list[str]:
+def _handle_review(work: Work, unit_id: str, text: str, model: str) -> list[str]:
     work.file(unit_id, "review.response.md").write_text(text, encoding="utf-8")
     answer, summary = batch.extract_answer(text)
     item = _load(work.file(unit_id, "output.json"))
@@ -226,7 +223,7 @@ def _handle_review(work: Work, unit_id: str, text: str) -> list[str]:
     if not rejected:
         _write(work.file(unit_id, "output.json"), corrected)
     _write(work.file(unit_id, "review.json"), review)
-    lines = ["", "## Zweite Prüfrunde", "", summary or "Keine Zusammenfassung."]
+    lines = ["", f"## Zweite Prüfrunde ({model})", "", summary or "Keine Zusammenfassung."]
     lines += [f"- korrigiert {c['where']}: {c['reason']}" for c in review["applied"]]
     lines += [f"- nicht übernommen: {p}" for p in problems + rejected]
     with work.file(unit_id, "notes.md").open("a", encoding="utf-8") as notes:
@@ -263,13 +260,13 @@ def cmd_collect(work: Work, args, client=None) -> int:
                 outcomes[unit_id] = f"request {item.result.type}"
                 continue
             message = item.result.message
-            cost += batch.estimate_cost(_usage(message))
+            cost += batch.log_usage(entry, unit_id, batch.usage_of(message))
             if message.stop_reason != "end_turn":
                 outcomes[unit_id] = f"stop_reason {message.stop_reason}"
                 work.file(unit_id, f"{kind}.response.md").write_text(_text(message), encoding="utf-8")
                 continue
             try:
-                problems = HANDLERS[kind](work, unit_id, _text(message))
+                problems = HANDLERS[kind](work, unit_id, _text(message), entry.get("model", batch.LEGACY_MODEL))
             except batch.ResponseError as error:
                 problems = [str(error)]
             outcomes[unit_id] = "; ".join(problems[:5]) if problems else "ok"
@@ -339,6 +336,9 @@ def cmd_status(work: Work, args) -> int:
             print(f"{state} ({len(states[state])}): {', '.join(shown)}")
     cards = {i["unit"]: i["card"]["status"] for i in (grammar_file or {}).get("units", [])}
     print(f"grammar file: {len(cards)} units, {sum(1 for s in cards.values() if s == 'reviewed')} cards reviewed")
+    for entry in work.batches():
+        if entry["collected"]:
+            print(f"batch {entry['id']}: {batch.summary(entry)}")
     cost = sum(b.get("estimatedCost", 0) for b in work.batches())
     print(f"estimated cost so far: {cost:.2f} USD")
     return 0
@@ -364,6 +364,8 @@ def main(argv: list[str] | None = None, client=None) -> int:
     parser.add_argument("--limit", type=int, help="submit at most this many units")
     parser.add_argument("--redo", action="store_true", help="prepare or make units again that were done before")
     parser.add_argument("--dry-run", action="store_true", help="write the requests to a file instead of sending")
+    parser.add_argument("--model", choices=batch.MODELS, help="model for this batch instead of batch.SETTINGS")
+    parser.add_argument("--effort", choices=batch.EFFORTS, help="effort for this batch instead of batch.SETTINGS")
     parser.add_argument("--without-review", action="store_true", help="merge also units without second review")
     parser.add_argument("--replace-reviewed", action="store_true", help="merge also over cards already reviewed")
     args = parser.parse_args(argv)
