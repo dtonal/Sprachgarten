@@ -5,6 +5,8 @@ import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.lemonappdev.konsist.api.Konsist
+import de.dtonal.sprachgarten.core.ai.AiRequestKind
+import kotlinx.coroutines.test.runTest
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -12,6 +14,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.File
+import java.time.Instant
 
 /**
  * Guards the learner database against losing learning progress (doc-3 E7): every exported schema
@@ -80,6 +83,53 @@ internal class LearnerDatabaseMigrationTest {
             assertTrue("Progress from schema version $version is lost or changed", markerProgressKept)
         }
     }
+
+    @Test
+    fun `version 9 keeps its request log and takes photo details afterwards`() =
+        runTest {
+            val name = "learner-v9-photo.db"
+            createFromSchema(name, 9)
+            val path = context.getDatabasePath(name).path
+            SQLiteDatabase.openDatabase(path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
+                db.execSQL(
+                    """
+                    INSERT INTO ai_request (id, requested_at, kind, occasion, language, model, effort, prompt_version,
+                        format_version, input_tokens, output_tokens, duration_millis, outcome, delivered, accepted)
+                    VALUES (1, 0, 'STORY', 'ON_DEMAND', 'es', 'fake', 'none', 1, 1, 100, 50, 900, 'SUCCESS', 1, 1)
+                    """.trimIndent(),
+                )
+            }
+
+            val database = openWithRoom(name)
+            val requests = RoomAiRequestLogRepository(database)
+            val old = requests.since(Instant.EPOCH).single()
+            val photo =
+                requests.record(
+                    old.copy(
+                        id = 0,
+                        kind = AiRequestKind.PHOTO_LESSON,
+                        photo = AiPhotoRequestDetails(status = null),
+                    ),
+                )
+            val lessons = RoomPhotoLessonLogRepository(database)
+            val take =
+                lessons.recordTake(
+                    PhotoLessonTake(
+                        lessonId = "lesson-1",
+                        requestId = photo.id,
+                        takenAt = Instant.EPOCH,
+                        words = emptyList(),
+                    ),
+                )
+            val stored = requests.since(Instant.EPOCH)
+            val takes = lessons.takes()
+            database.close()
+
+            assertEquals(AiRequestKind.STORY, old.kind)
+            assertEquals(null, old.photo)
+            assertEquals(listOf(old, photo), stored)
+            assertEquals(listOf(take), takes)
+        }
 
     @Test
     fun `no production code allows a destructive migration`() {

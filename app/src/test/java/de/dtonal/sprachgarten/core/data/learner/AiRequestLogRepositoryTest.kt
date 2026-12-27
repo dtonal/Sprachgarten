@@ -5,9 +5,13 @@ import de.dtonal.sprachgarten.core.ai.AiRequestKind
 import de.dtonal.sprachgarten.core.learner.AiRejectReason
 import de.dtonal.sprachgarten.core.learner.AiTarget
 import de.dtonal.sprachgarten.core.learner.AiTargetKind
+import de.dtonal.sprachgarten.core.learner.PhotoLessonStatus
+import de.dtonal.sprachgarten.core.learner.PhotoPart
+import de.dtonal.sprachgarten.core.learner.PhotoRejection
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.time.Instant
@@ -94,6 +98,65 @@ internal class AiRequestLogRepositoryTest : LearnerDatabaseTest() {
             val third = log.record(request(requestedAt = t0.plusSeconds(60)))
 
             assertEquals(listOf(second, third), log.since(t0))
+        }
+
+    @Test
+    fun `a photo request keeps its counts and rejections without text`() =
+        runTest {
+            val photo =
+                request().copy(
+                    kind = AiRequestKind.PHOTO_LESSON,
+                    occasion = AiRequestOccasion.ON_DEMAND,
+                    photo =
+                        AiPhotoRequestDetails(
+                            status = PhotoLessonStatus.OK,
+                            wordsFromText = 7,
+                            wordsFromImage = 3,
+                            texts = 2,
+                            sentences = 8,
+                            sentencesFromPhoto = 1,
+                            foundInLexicon = 6,
+                            foundOwnWords = 1,
+                            ambiguous = 1,
+                            notFound = 1,
+                            acceptedSentences = 6,
+                            rejections =
+                                listOf(
+                                    PhotoRejection(PhotoPart.WORD, 4, AiRejectReason.SCHEMA),
+                                    PhotoRejection(PhotoPart.SENTENCE, 2, AiRejectReason.LOCKED_UNIT),
+                                ),
+                        ),
+                )
+            val other = request(requestedAt = t0.plusSeconds(1))
+
+            val stored = log.record(photo)
+            val storedOther = log.record(other)
+
+            assertEquals(listOf(photo.copy(id = stored.id), storedOther), log.since(t0))
+        }
+
+    @Test
+    fun `a photo request without a readable answer has no status`() =
+        runTest {
+            val retry =
+                request(outcome = AiRequestOutcome.INVALID_FORMAT).copy(
+                    kind = AiRequestKind.PHOTO_LESSON,
+                    occasion = AiRequestOccasion.AUTO_RETRY,
+                    photo = AiPhotoRequestDetails(status = null),
+                )
+
+            assertEquals(listOf(log.record(retry)), log.since(t0))
+        }
+
+    @Test
+    fun `photo details are refused for other kinds of request`() =
+        runTest {
+            val story = request().copy(kind = AiRequestKind.STORY, photo = AiPhotoRequestDetails(status = null))
+
+            val refused = runCatching { log.record(story) }.exceptionOrNull()
+
+            assertTrue(refused is IllegalArgumentException)
+            assertEquals(emptyList<AiRequestRecord>(), log.since(t0))
         }
 
     @Test

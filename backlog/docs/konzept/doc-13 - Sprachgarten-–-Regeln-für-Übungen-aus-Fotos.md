@@ -336,6 +336,8 @@ In der Lerner-DB, nur angehängt, mit echter Migration, ohne Wortinhalte:
 - **Je übernommener Lektion:** ID der Lektion und der Anfrage, Zeitpunkt, je Wort die Nummer in der Lektion, die gefundene Eintrags-ID (falls vorhanden) und die Entscheidung von Person A (vorgemerkt, schon bekannt, abgewählt, gesammelt, als eigenes Wort übernommen).
 - **Je Antwort in einer Lektion:** ID der Lektion, Nummer des Worts, Eintrags-ID (falls vorhanden), Übungsart (Erkennen, Abrufen, Satz), Ergebnis nach doc-4 R1, Antwortzeit, Zeitpunkt. Diese Antworten stehen nicht im Antwortprotokoll des Trainings (doc-4 R12), damit sie die spätere Optimierung der FSRS-Parameter (doc-3 E10) nicht verfälschen.
 
+**Umsetzung (SG-95.1):** Lerner-DB Version 10, nur neue Tabellen. `ai_photo_request` ergänzt eine Foto-Anfrage in `ai_request` um Status und Zählwerte aus P10.3, `ai_photo_rejection` hält die einzeln verworfenen Wörter, Texte und Sätze mit Position und Grund, ohne Text. Eine Übernahme steht in `photo_lesson_take`, die Entscheidungen je Wort in `photo_lesson_word`. Weil ein Wort zugleich gesammelt und als eigenes Wort übernommen werden kann (P4.2), sind die Entscheidungen einzelne Merkmale (geübt, vorgemerkt, schon bekannt, gesammelt, eigenes Wort), kein einzelner Wert; „abgewählt“ ist „nicht geübt“. Holt Person A Vormerken oder Sammeln in der Liste nach (P7.3), kommt eine weitere Übernahme dazu, die letzte einer Lektion gilt. Die Antworten stehen in `photo_lesson_answer`.
+
 Typische Auswertungen: Wie viele Foto-Wörter sind gefunden, wie viele werden vorgemerkt und wie viele sitzen später (Eintrags-ID gegen Lernstand)? Wie oft wird „Wort falsch erkannt“ gemeldet? Wie viele Wünsche kommen je Woche zusammen?
 
 ## P11 – Ablage
