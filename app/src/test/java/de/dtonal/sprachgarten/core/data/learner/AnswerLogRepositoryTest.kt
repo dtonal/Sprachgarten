@@ -148,6 +148,7 @@ internal class AnswerLogRepositoryTest : LearnerDatabaseTest() {
                 assertTrue(answerLog.forSession(sessionId).isEmpty())
                 assertTrue(answerLog.since(T0).isEmpty())
                 assertTrue(answerLog.forEntry(before.entryId).isEmpty())
+                assertEquals(listOf(WordAnswer(stored, true)), answerLog.history(before.entryId))
             } finally {
                 cache.close()
             }

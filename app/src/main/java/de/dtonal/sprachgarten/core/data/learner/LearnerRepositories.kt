@@ -61,8 +61,15 @@ interface UnitProgressRepository {
     ): List<AnswerRecord>
 }
 
-/** Answers still counted for planning and grading. Retracted rows remain in the database (doc-12 I8.1). */
+data class WordAnswer(
+    val record: AnswerRecord,
+    val retracted: Boolean,
+)
+
+/** Only history includes retracted answers. Planning and grading exclude them (doc-12 I8.1). */
 interface AnswerLogRepository {
+    suspend fun history(entryId: String): List<WordAnswer> = forEntry(entryId).map { WordAnswer(it, false) }
+
     /** The newest [limit] answers, newest first (doc-8 S4.1). */
     suspend fun latest(limit: Int): List<AnswerRecord>
 

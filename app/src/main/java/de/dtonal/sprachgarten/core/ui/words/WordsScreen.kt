@@ -59,8 +59,10 @@ fun WordsScreen(
     onRelease: (String) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onSelectWord: (LearnedWord?) -> Unit = {},
     onShowWishes: () -> Unit = {},
 ) {
+    state.details?.let { WordDetailDialog(it, onClose = { onSelectWord(null) }) }
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
@@ -100,6 +102,7 @@ fun WordsScreen(
                     FilterRow(state = state, onSelectFilter = onSelectFilter)
                     WordList(
                         words = state.shownWords,
+                        onSelectWord = onSelectWord,
                         onRelease = onRelease,
                         contentPadding =
                             PaddingValues(
@@ -138,6 +141,7 @@ private fun FilterRow(
 @Composable
 private fun WordList(
     words: List<LearnedWord>,
+    onSelectWord: (LearnedWord) -> Unit,
     onRelease: (String) -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
@@ -156,7 +160,9 @@ private fun WordList(
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        items(words, key = { it.entryId }) { word -> WordRow(word, onRelease = { onRelease(word.entryId) }) }
+        items(words, key = {
+            it.entryId
+        }) { word -> WordRow(word, onClick = { onSelectWord(word) }, onRelease = { onRelease(word.entryId) }) }
     }
 }
 
@@ -164,11 +170,13 @@ private fun WordList(
 @Composable
 private fun WordRow(
     word: LearnedWord,
+    onClick: () -> Unit,
     onRelease: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val mastered = word.hold == null && word.status == LearningStatus.MASTERED
     Surface(
+        onClick = onClick,
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
         color =
@@ -212,7 +220,7 @@ private fun WordRow(
 
 /** "gesperrt" or "pausiert, zurück am 30.12.2026". */
 @Composable
-private fun holdText(word: LearnedWord): String {
+internal fun holdText(word: LearnedWord): String {
     val returnsOn = word.returnsOn
     return if (word.hold == HoldKind.PAUSED && returnsOn != null) {
         val format = DateTimeFormatter.ofPattern(stringResource(R.string.words_date_pattern))

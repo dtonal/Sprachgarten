@@ -222,6 +222,7 @@ class MainActivity : ComponentActivity() {
                         val state by wordsViewModel.state.collectAsState()
                         WordsScreen(
                             state = state,
+                            onSelectWord = wordsViewModel::selectWord,
                             onSelectFilter = wordsViewModel::selectFilter,
                             onRelease = wordsViewModel::release,
                             onBack = { showWords = false },
