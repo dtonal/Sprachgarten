@@ -55,7 +55,14 @@ internal class SearchViewModel
         /** The input form and its optional AI aid (SG-86). */
         val dailyLimit = limits.wordRequestLimit
         val assist: WordAssist =
-            WordAssist(viewModelScope, suggestions, { preferences.quick }, ::saveQuick)
+            WordAssist(
+                viewModelScope,
+                suggestions,
+                quickEnabled = { preferences.quick },
+                loadSharing = { preferences.manual },
+                saveSharing = { preferences.manual = it },
+                onComplete = ::saveQuick,
+            )
 
         fun setQuick(enabled: Boolean) {
             preferences.quick = enabled

@@ -261,7 +261,11 @@
     <string name="v_ai_take">Übernehmen</string>
     <string name="v_ai_taken">Übernommen</string>
     <string name="v_ai_close">Vorschläge ausblenden</string>
-    <string name="v_ai_preview_title">Daten an die KI senden?</string>
+    <string name="v_ai_preview_title">KI-Wortvorschläge erlauben?</string>
+    <string name="v_ai_scope">Beim Abruf wird die Grundform gesendet. Zusätzlich mitsenden, falls ausgefüllt:</string>
+    <string name="v_ai_kind">Wortart</string>
+    <string name="v_ai_meaning">Deutsche Hauptbedeutung</string>
+    <string name="v_ai_revoke">Freigabe für Wortvorschläge widerrufen</string>
     <string name="v_ai_provider">Anbieter: %1$s</string>
     <string name="v_ai_provider_anthropic">Anthropic (Claude)</string>
     <string name="v_ai_provider_fake">Testdienst ohne Netz (Debug-Build)</string>
@@ -269,8 +273,8 @@
     <string name="v_ai_field_lemma">Grundform: %1$s</string>
     <string name="v_ai_field_kind">Wortart: %1$s</string>
     <string name="v_ai_field_meaning">Bedeutung: %1$s</string>
-    <string name="v_ai_preview_hint">Hinweise, weitere Angaben, andere Wörter und dein Lernstand bleiben auf dem Gerät. Die Anfrage kann Kosten verursachen und zählt zum Tageslimit für eigene Wortvorschläge. Sende keine privaten Angaben.</string>
-    <string name="v_ai_send">Senden</string>
+    <string name="v_ai_preview_hint">Die Freigabe gilt auf diesem Gerät auch für weitere manuelle Abrufe, bis du sie im Formular widerrufst. Jeder Abruf sendet die Grundform und, falls ausgewählt und ausgefüllt, Wortart und deutsche Hauptbedeutung. Er kann Kosten verursachen und zählt zum Limit von %1$d Anfragen für eigene Wortvorschläge pro Lerntag. Sende keine privaten Angaben.</string>
+    <string name="v_ai_send">Erlauben und senden</string>
     <string name="v_ai_dont_send">Nicht senden</string>
     <string name="v_ai_item_kind">Wortart: %1$s</string>
     <string name="v_ai_item_article">%1$s, Artikel %2$s</string>

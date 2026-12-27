@@ -4,6 +4,7 @@ import de.dtonal.sprachgarten.R
 import de.dtonal.sprachgarten.core.ai.AiError
 import de.dtonal.sprachgarten.core.ai.AiProvider
 import de.dtonal.sprachgarten.core.ai.ApiKeyState
+import de.dtonal.sprachgarten.core.data.personal.ManualSharing
 import de.dtonal.sprachgarten.core.data.personal.WordSuggestionResult
 import de.dtonal.sprachgarten.core.data.personal.WordSuggestionSource
 import de.dtonal.sprachgarten.core.learner.WordKind
@@ -136,6 +137,53 @@ class WordAssistTest {
             hint = "Möbel",
             examples = "x",
         )
+
+    @Test
+    fun manualConsentSurvivesRestartUntilRevoked() =
+        runTest(UnconfinedTestDispatcher()) {
+            var stored = ManualSharing()
+
+            fun open() = WordAssist(backgroundScope, source, loadSharing = { stored }, saveSharing = { stored = it })
+            val assist = open()
+            assist.start(typed)
+            assist.ask()
+            assist.dismiss()
+            assist.ask()
+            assertFalse(stored.allowed)
+            assertTrue(source.queries.isEmpty())
+            assist.choose(kind = false, meaning = false)
+            assist.send()
+            assist.send()
+            assist.ask()
+            assertEquals(listOf(WordSuggestionQuery("mesa")), source.queries)
+            source.answer.complete(WordSuggestionResult.Suggested(items, true))
+            assertEquals(typed, assist.state.value.draft)
+            assist.start(typed.copy(lemma = "casa"))
+            assist.ask()
+            assertEquals(WordSuggestionQuery("casa"), source.queries.last())
+            val restarted = open()
+            restarted.start(typed)
+            restarted.choose(kind = false, meaning = true)
+            assertEquals(2, source.queries.size)
+            restarted.ask()
+            assertNull(restarted.state.value.preview)
+            assertEquals(WordSuggestionQuery("mesa", meaning = "der Tisch"), source.queries.last())
+            restarted.revoke()
+            restarted.ask()
+            assertEquals(
+                "mesa",
+                restarted.state.value.preview
+                    ?.lemma,
+            )
+            open().apply {
+                start(typed)
+                ask()
+                assertFalse(state.value.sharing.allowed)
+                assertEquals("mesa", state.value.preview?.lemma)
+            }
+            assertEquals(3, source.queries.size)
+        }
+
     private val items =
         listOf(
             WordSuggestionItem.Article(Gender.FEMININE, "la"),

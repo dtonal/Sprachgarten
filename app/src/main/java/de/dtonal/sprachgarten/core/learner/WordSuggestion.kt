@@ -40,7 +40,7 @@ data class WordKind(
 }
 
 /**
- * What the input aid sends after the confirmation of the preview (doc-3 E20): the Spanish lemma and,
+ * What the input aid sends with device consent (doc-3 E20): the Spanish lemma and,
  * if the user leaves them in, the part of speech and one German meaning. Nothing else.
  */
 data class WordSuggestionQuery(

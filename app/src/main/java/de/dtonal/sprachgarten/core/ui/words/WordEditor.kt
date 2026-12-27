@@ -45,6 +45,7 @@ internal data class WordEditorActions(
     val onNext: () -> Unit,
     val onDraft: (WordDraft) -> Unit,
     val onSave: () -> Unit,
+    val onRevoke: () -> Unit,
     val onAsk: () -> Unit,
     val onChoose: (kind: Boolean, meaning: Boolean) -> Unit,
     val onDismiss: () -> Unit,
@@ -144,8 +145,8 @@ internal fun WordEditor(
             kind = preview.kind?.let { kindName(it, parts) },
             meaning = preview.meaning,
             provider = assist.provider,
-            sendKind = assist.sendKind,
-            sendMeaning = assist.sendMeaning,
+            sendKind = assist.sharing.kind,
+            sendMeaning = assist.sharing.meaning,
             actions = actions,
         )
     }
@@ -223,6 +224,12 @@ private fun AiAid(
                 TextButton(onClick = actions.onCancel) { Text(stringResource(R.string.v_ai_cancel)) }
             }
         } else {
+            if (assist.sharing.allowed) {
+                Text(stringResource(R.string.v_ai_scope), style = MaterialTheme.typography.bodySmall)
+                Check(assist.sharing.kind, R.string.v_ai_kind, { actions.onChoose(it, assist.sharing.meaning) })
+                Check(assist.sharing.meaning, R.string.v_ai_meaning, { actions.onChoose(assist.sharing.kind, it) })
+                TextButton(onClick = actions.onRevoke) { Text(stringResource(R.string.v_ai_revoke)) }
+            }
             OutlinedButton(onClick = actions.onAsk, enabled = !state.busy) {
                 Text(stringResource(R.string.v_ai_ask))
             }
@@ -249,7 +256,7 @@ private fun AiAid(
     }
 }
 
-/** The preview before every request: provider, the fields to send and the hints (doc-3 E20). */
+/** The preview before granting manual access: provider, the fields to send and the hints (doc-3 E20). */
 @Composable
 private fun AiPreview(
     lemma: String,
@@ -266,7 +273,7 @@ private fun AiPreview(
         onDismissRequest = actions.onDismiss,
         title = { Text(stringResource(R.string.v_ai_preview_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val name =
                     when (provider) {
                         AiProvider.FAKE -> R.string.v_ai_provider_fake
@@ -281,7 +288,10 @@ private fun AiPreview(
                 meaning?.let { text ->
                     Check(sendMeaning, R.string.v_ai_field_meaning, { actions.onChoose(sendKind, it) }, argument = text)
                 }
-                Text(stringResource(R.string.v_ai_preview_hint), style = MaterialTheme.typography.bodySmall)
+                Text(
+                    stringResource(R.string.v_ai_preview_hint, actions.dailyLimit),
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
         },
         confirmButton = { TextButton(onClick = actions.onSend) { Text(stringResource(R.string.v_ai_send)) } },
