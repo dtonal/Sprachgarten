@@ -8,6 +8,8 @@ Jeder Task, der auf dem Gerät etwas spürbar ändert, trägt das unter „Noch 
 
 - Auf dem Startbildschirm wählst du unter „Erscheinungsbild“, ob die App hell oder dunkel aussieht, unabhängig von der Einstellung des Geräts. Voreingestellt ist „System“: Die App folgt wie bisher dem Gerät. Die Wahl wirkt sofort und bleibt gespeichert (SG-104).
 
+- Auch der Startbildschirm beim Öffnen der App zeigt jetzt das gewählte Erscheinungsbild, statt kurz in der Einstellung des Geräts aufzublitzen (SG-104.1).
+
 - Für KI-Vorschläge beim Eingeben eigener Wörter genügt eine Freigabe pro Gerät. Du kannst im Formular auswählen, ob Wortart und Bedeutung mitgesendet werden, und die Freigabe jederzeit widerrufen.
 
 - Im Satzpuzzle siehst du jetzt ausdrücklich, wenn auch deine Reihenfolge richtig ist. Namen wie Marta bleiben großgeschrieben und gleiche Kacheln kannst du vertauschen.
