@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@codex'
 created_date: '2026-12-23T09:12:41Z'
-updated_date: '2026-12-27T19:26:28Z'
+updated_date: '2026-12-27T19:27:07Z'
 labels:
   - lexikon
   - daten
@@ -91,6 +91,35 @@ Hinweise:
 REVIEW-ERGEBNIS: BLOCKIERT
 
 K13 behoben. Beide CLIs weisen nichtpositive Paketgrößen ab. 219 Lexikon-Tests grün einschließlich Regressionstest für beide Befehle.
+
+### Review SG-96 (Projektmanager, 2026-12-27)
+
+Geprüft: sg-96-wuensche, Stand 55acb57
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok – Branch und beide Commits gehören zu SG-96 |
+| K2 Akzeptanzkriterien | Hinweis |
+| K3 Definition of Done | ok – Emulator entfällt ohne UI-Änderung |
+| K4 Build, Tests, Stil | ok – assembleDebug, testDebugUnitTest, spotlessCheck, lint, 219 Lexikon- und 12 Hook-Tests laut Laufnachweis grün |
+| K5 Tests für Fachlogik | entfällt – keine Android-Fachlogik |
+| K6 Architekturregeln | ok – Änderungen auf Werkzeuge und Dokumentation begrenzt |
+| K7 Konzepttreue | ok – doc-13 P5.4 und doc-7 F4/F7 |
+| K8 Umfang | ok – zwei Task-Commits ab b5003f0 |
+| K9 Task-Dokumentation | ok – Plan, Notizen, Abschluss und Nachbesserung dokumentiert |
+| K10 Folge-Tasks | ok – SG-34 ergänzt |
+| K11 Datenschutz und Secrets | ok – ausschließlich synthetische Testdaten im Diff |
+| K12 PR-Beschreibung und Label | entfällt – noch kein PR, low-risk nach Ablage dieses Reviews möglich |
+| K13 Code-Qualität und Korrektheit (nur lokal) | ok – beide CLI-Einstiege weisen nichtpositive Paketgrößen vor der Auswahl ab, `test_invalid_size` prüft 0 und −1 für beide Befehle |
+
+Blockierend:
+
+keine
+
+Hinweise:
+- K2: AC6 ist hinsichtlich der Sicherung bedingt erfüllt. Laut Task-Notizen blieb die private Ablage unverändert. README und SG-34 verlangen die Sicherung nach dem ersten echten Import.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
