@@ -1,9 +1,11 @@
 ---
 id: SG-96
 title: Exportierte Lexikon-Wünsche mit einem Werkzeug in die Rohliste übernehmen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@codex'
 created_date: '2026-12-23T09:12:41Z'
+updated_date: '2026-12-27T19:15:19Z'
 labels:
   - lexikon
   - daten
@@ -46,3 +48,9 @@ Die App exportiert Wörter von Fotos, die im Lexikon fehlen, als JSON-Datei (SG-
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Exporte vorab validieren und normalisiert zusammenführen. 2. Stabile IDs vergeben, private Hinweise und Vorrang in beiden Paketwegen berücksichtigen. 3. Neuaufbau und Fehlerfälle testen, README und SG-34 ergänzen, Sicherungsbedarf prüfen.
+<!-- SECTION:PLAN:END -->
