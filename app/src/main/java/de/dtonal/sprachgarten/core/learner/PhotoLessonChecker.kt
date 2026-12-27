@@ -41,13 +41,23 @@ class PhotoLessonChecker(
             schema.photoLesson(json, index.language.partsOfSpeech)
                 ?: return PhotoLessonCheck(PhotoCheckOutcome.INVALID)
         when (answer.status) {
-            PhotoLessonStatus.NOTHING_FOUND -> return PhotoLessonCheck(PhotoCheckOutcome.NOTHING_FOUND)
-            PhotoLessonStatus.UNSUITABLE -> return PhotoLessonCheck(PhotoCheckOutcome.UNSUITABLE)
+            PhotoLessonStatus.NOTHING_FOUND -> return PhotoLessonCheck(
+                PhotoCheckOutcome.NOTHING_FOUND,
+                status = answer.status,
+            )
+
+            PhotoLessonStatus.UNSUITABLE -> return PhotoLessonCheck(
+                PhotoCheckOutcome.UNSUITABLE,
+                status = answer.status,
+            )
+
             PhotoLessonStatus.OK -> Unit
         }
         val rejections = mutableListOf<PhotoRejection>()
         val words = words(answer.words, choices, rejections)
-        if (words.isEmpty()) return PhotoLessonCheck(PhotoCheckOutcome.NO_WORDS, rejections = rejections)
+        if (words.isEmpty()) {
+            return PhotoLessonCheck(PhotoCheckOutcome.NO_WORDS, null, rejections, answer.status, answer.counts)
+        }
         val texts =
             answer.texts.mapIndexedNotNull { number, text ->
                 if (text.value == null) rejections += PhotoRejection(PhotoPart.TEXT, number, text.reason!!)
@@ -55,7 +65,7 @@ class PhotoLessonChecker(
             }
         val sentences = sentences(answer.sentences, words, rejections)
         val lesson = CheckedPhotoLesson(answer.scene, words, texts, sentences)
-        return PhotoLessonCheck(PhotoCheckOutcome.ACCEPTED, lesson, rejections)
+        return PhotoLessonCheck(PhotoCheckOutcome.ACCEPTED, lesson, rejections, answer.status, answer.counts)
     }
 
     /** P3.1 for words, without duplicates after normalization (doc-4 R6.1), then the match of P3.2. */

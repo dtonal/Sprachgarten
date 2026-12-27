@@ -107,6 +107,7 @@ internal class AiContentSchema(
         val words: List<Parsed<PhotoWordDraft>>,
         val texts: List<Parsed<PhotoText>>,
         val sentences: List<Parsed<PhotoSentenceDraft>>,
+        val counts: PhotoAnswerCounts = PhotoAnswerCounts(),
     )
 
     /**
@@ -132,9 +133,19 @@ internal class AiContentSchema(
         ) {
             return null
         }
+        val counts =
+            PhotoAnswerCounts(
+                words = words.size,
+                wordsFromText = words.count { (it as? JsonObject)?.text("source") == PhotoWordSource.TEXT.json },
+                wordsFromImage = words.count { (it as? JsonObject)?.text("source") == PhotoWordSource.IMAGE.json },
+                texts = texts.size,
+                sentences = sentences.size,
+                sentencesFromPhoto = sentences.count { (it as? JsonObject)?.get("fromPhoto") == JsonPrimitive(true) },
+            )
         return PhotoAnswer(
             status = status,
             scene = scene,
+            counts = counts,
             words = words.map { photoWord(it as? JsonObject, partsOfSpeech) },
             texts =
                 texts.map { element ->
