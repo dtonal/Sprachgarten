@@ -12,7 +12,7 @@ import io
 import json
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -78,8 +78,10 @@ class RequestTest(unittest.TestCase):
         request = batch.build_request("es", "enrich", 7, package)
         self.assertEqual(request["custom_id"], "es-enrich-007")
         params = request["params"]
-        self.assertEqual(params["model"], batch.MODEL)
-        self.assertEqual(params["output_config"], {"effort": batch.EFFORT})
+        default = batch.SETTINGS[("enrich", "enrich")]
+        self.assertEqual(params["model"], default.model)
+        self.assertEqual(params["output_config"], {"effort": default.effort})
+        self.assertEqual(params["max_tokens"], batch.MAX_TOKENS)
         self.assertEqual(package_in(params), package)
         system = params["system"]
         self.assertIn("Arbeitsanweisung", system[0]["text"])
@@ -123,9 +125,68 @@ class RequestTest(unittest.TestCase):
         self.assertEqual(len(problems), 3)
         self.assertEqual(batch.apply_corrections(result, None)[2], ["'corrections' is not a list"])
 
+    def test_build_request_with_setting(self):
+        package = enrich.next_package(lexicon(), size=3)
+        use = batch.Setting("claude-haiku-5-5", "medium")
+        params = batch.build_request("es", "review", 7, package, use=use)["params"]
+        self.assertEqual(params["model"], "claude-haiku-5-5")
+        self.assertEqual(params["output_config"], {"effort": "medium"})
+
+    def test_setting(self):
+        for tool, step in batch.SETTINGS:
+            self.assertIn(tool, ("enrich", "units"))
+        default = batch.SETTINGS[("units", "make")]
+        self.assertEqual(batch.setting("units", "make"), default)
+        self.assertEqual(batch.setting("units", "make", effort="low"), batch.Setting(default.model, "low"))
+        self.assertEqual(batch.setting("enrich", "review", "claude-sonnet-5-6").model, "claude-sonnet-5-6")
+        with self.assertRaises(ValueError):
+            batch.Setting("claude-sonnet-4-6", "high")
+        with self.assertRaises(ValueError):
+            batch.Setting("claude-opus-5-6", "very high")
+        with self.assertRaises(KeyError):
+            batch.setting("enrich", "make")
+
     def test_estimate_cost(self):
         usage = {"input_tokens": 1_000_000, "output_tokens": 1_000_000, "cache_read_input_tokens": 1_000_000}
+        # Batch prices: half of 4 + 20 + 0.20 for Opus 5.5, the model of the batches before SG-73.
         self.assertAlmostEqual(batch.estimate_cost(usage), 12.10)
+        self.assertAlmostEqual(batch.estimate_cost(usage, "claude-opus-5-6"), 12.10)
+        self.assertAlmostEqual(batch.estimate_cost(usage, "claude-sonnet-5-6"), 6.05)
+        write = {"cache_creation_input_tokens": 1_000_000}
+        self.assertAlmostEqual(batch.estimate_cost(write, "claude-sonnet-5-5"), 1.25)
+        with self.assertRaises(KeyError):
+            batch.estimate_cost(usage, "claude-unknown")
+
+    def test_estimate_cost_haiku_long_prompt(self):
+        short = {"input_tokens": 10_000, "cache_read_input_tokens": 90_000, "output_tokens": 20_000}
+        self.assertAlmostEqual(batch.estimate_cost(short, "claude-haiku-5-5"), 0.5 * (0.001 + 0.0009 + 0.01))
+        long = {**short, "cache_creation_input_tokens": 1}
+        self.assertAlmostEqual(
+            batch.estimate_cost(long, "claude-haiku-5-5"), 5 * batch.estimate_cost(short, "claude-haiku-5-5"), places=6
+        )
+        long_opus = {**short, "input_tokens": 200_000}
+        self.assertAlmostEqual(batch.estimate_cost(long_opus, "claude-opus-5-6"), 0.5 * (0.8 + 0.018 + 0.4))
+
+    def test_usage_log_and_summary(self):
+        entry = {"kind": "enrich", "model": "claude-sonnet-5-6", "effort": "medium"}
+        first = {"input_tokens": 1000, "output_tokens": 4000, "cache_read_input_tokens": 30000,
+                 "cache_creation_input_tokens": 0}
+        cost = batch.log_usage(entry, "7", first)
+        self.assertAlmostEqual(cost, batch.estimate_cost(first, "claude-sonnet-5-6"))
+        batch.log_usage(entry, "8", {**first, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 30000})
+        self.assertEqual(entry["usage"]["7"]["output_tokens"], 4000)
+        self.assertEqual(set(entry["usage"]), {"7", "8"})
+        line = batch.summary(entry)
+        self.assertIn("enrich claude-sonnet-5-6 medium: 2 requests", line)
+        self.assertIn("input 2000 + cache read 30000 + cache write 30000, output 8000 tokens", line)
+        self.assertIn("USD per request", line)
+        old = {"kind": "review", "estimatedCost": 0.27}
+        self.assertEqual(batch.summary(old), "review claude-opus-5-5 ?: 0.27 USD (no tokens logged)")
+
+    def test_usage_of_message(self):
+        usage = batch.usage_of(SimpleNamespace(usage=SimpleNamespace(input_tokens=5, output_tokens=None)))
+        self.assertEqual(usage, {"input_tokens": 5, "output_tokens": 0, "cache_read_input_tokens": 0,
+                                 "cache_creation_input_tokens": 0})
 
     def test_next_packages_skips_busy_entries(self):
         packages = batch.next_packages(lexicon(), count=3, busy={"es-000002"}, size=2)
@@ -202,6 +263,44 @@ class CommandLineTest(unittest.TestCase):
         batches = json.loads((self.work / "batches.json").read_text(encoding="utf-8"))
         self.assertTrue(all(b["collected"] for b in batches))
         self.assertGreater(batches[0]["estimatedCost"], 0)
+        self.assertEqual(set(batches[0]["usage"]), {"1", "2"}, "tokens per package, failed ones too")
+        self.assertEqual(batches[0]["usage"]["1"]["output_tokens"], 2000)
+        self.assertEqual(batches[0]["model"], batch.SETTINGS[("enrich", "enrich")].model)
+        default = batch.SETTINGS[("enrich", "enrich")]
+        self.assertIn(f"enrich {default.model} {default.effort}: 2 requests", self.state())
+
+    def test_model_and_effort_per_batch(self):
+        self.run_cli("prepare", "--size", "3")
+        seen = []
+
+        def enrich_answer(custom_id, params):
+            seen.append((params["model"], params["output_config"]["effort"]))
+            return message(answer(good_result(package_in(params))))
+
+        client = fake_client(enrich_answer)
+        code, out = self.run_cli("submit", "--kind", "enrich", "--model", "claude-haiku-5-5", "--effort", "low",
+                                 client=client)
+        self.assertEqual(code, 0)
+        self.assertIn("enrich with claude-haiku-5-5 low", out)
+        self.assertEqual(self.run_cli("collect", client=client)[0], 0)
+        self.assertEqual(seen, [("claude-haiku-5-5", "low")])
+        batches = json.loads((self.work / "batches.json").read_text(encoding="utf-8"))
+        self.assertEqual((batches[0]["model"], batches[0]["effort"]), ("claude-haiku-5-5", "low"))
+        expected = batch.estimate_cost(batches[0]["usage"]["1"], "claude-haiku-5-5")
+        self.assertAlmostEqual(batches[0]["usage"]["1"]["cost"], expected, places=4)
+        self.assertIn("# Paket 1 (claude-haiku-5-5, Batch-API)", (self.work / "package-001.notes.md").read_text(encoding="utf-8"))
+
+        client = fake_client(lambda c, p: message(answer({"corrections": []})))
+        self.run_cli("submit", "--kind", "review", "--model", "claude-opus-5-6", "--effort", "medium", client=client)
+        self.run_cli("collect", client=client)
+        self.assertIn("## Zweite Prüfrunde (claude-opus-5-6)", (self.work / "package-001.notes.md").read_text(encoding="utf-8"))
+        state = self.state()
+        self.assertIn("enrich claude-haiku-5-5 low: 1 requests", state)
+        self.assertIn("review claude-opus-5-6 medium: 1 requests", state)
+
+    def test_unknown_model_is_refused(self):
+        with self.assertRaises(SystemExit), redirect_stderr(io.StringIO()):
+            self.run_cli("submit", "--kind", "enrich", "--model", "gpt-6", "--dry-run")
 
     def test_review_correction_breaking_rules_is_rejected(self):
         self.run_cli("prepare", "--size", "3")

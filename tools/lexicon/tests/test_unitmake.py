@@ -16,7 +16,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 
 import units_batch
-from lexicon_tools import unitmake
+from lexicon_tools import batch, unitmake
 from tests.test_batch import answer, fake_client, message
 
 CATALOG_FILE = Path(__file__).resolve().parents[1] / "grammar" / "es.catalog.json"
@@ -123,6 +123,11 @@ class ContextTest(unittest.TestCase):
         self.assertEqual(make["custom_id"], "es-unitmake-004")
         self.assertEqual(review["custom_id"], "es-unitreview-004")
         self.assertEqual(make["params"]["max_tokens"], unitmake.UNIT_MAX_TOKENS)
+        default = batch.SETTINGS[("units", "review")]
+        self.assertEqual((review["params"]["model"], review["params"]["output_config"]["effort"]),
+                         (default.model, default.effort))
+        cheap = unitmake.build_request(self.context, "make", unit_input, use=batch.Setting("claude-sonnet-5-6", "low"))
+        self.assertEqual((cheap["params"]["model"], cheap["params"]["output_config"]), ("claude-sonnet-5-6", {"effort": "low"}))
         system = "\n".join(block["text"] for block in make["params"]["system"])
         self.assertIn("Arbeitsanweisung: Einführungskarte und Sätze je Einheit", system)
         self.assertIn("## Kennzeichnung und Formangaben", system)
@@ -355,6 +360,26 @@ class CommandLineTest(unittest.TestCase):
         self.assertIn(f"merged (1): {AR}", self.state(), "setting reviewed keeps the unit merged")
         self.assertIn("1 cards reviewed", self.state())
         self.assertEqual(self.run_cli("submit", "--kind", "make", "--units", AR, client=client)[1].strip(), "no units to make")
+
+    def test_model_effort_and_usage_per_unit(self):
+        self.run_cli("prepare", "--units", AR, "es.neg.no")
+        seen = []
+
+        def made(custom_id, params):
+            seen.append((params["model"], params["output_config"]["effort"]))
+            return self.made(custom_id, params)
+
+        client = fake_client(made)
+        code, out = self.run_cli("submit", "--kind", "make", "--units", AR, "--model", "claude-haiku-5-5",
+                                 "--effort", "medium", client=client)
+        self.assertIn("make with claude-haiku-5-5 medium for 1 units", out)
+        self.assertEqual(self.run_cli("collect", client=client)[0], 0)
+        self.assertEqual(seen, [("claude-haiku-5-5", "medium")])
+        batches = json.loads((self.work / "batches.json").read_text(encoding="utf-8"))
+        self.assertEqual(list(batches[0]["usage"]), [AR], "tokens per unit")
+        self.assertEqual(batches[0]["usage"][AR]["input_tokens"], 1000)
+        self.assertIn(f"# {AR} (claude-haiku-5-5, Batch-API)", (self.work / f"{AR}.notes.md").read_text(encoding="utf-8"))
+        self.assertIn("make claude-haiku-5-5 medium: 1 requests", self.state())
 
     def test_review_that_adds_errors_is_rejected(self):
         self.run_cli("prepare", "--units", AR)
