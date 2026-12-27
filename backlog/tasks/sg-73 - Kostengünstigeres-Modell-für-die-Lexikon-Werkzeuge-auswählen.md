@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-21T15:47:25Z'
-updated_date: '2026-12-27T18:35:28Z'
+updated_date: '2026-12-27T18:37:17Z'
 labels:
   - lexikon
 dependencies: []
@@ -97,6 +97,49 @@ Weitere Änderung: Ausgabelimit der Anreicherung von 32.000 auf 64.000 Tokens (b
 Nebenbei: check_units.py lief zur Kontrolle einmal über das echte Lexikon (0 Fehler) und schrieb dabei lexicon/es.units-report.txt der privaten Ablage neu, Daten unverändert. Die Vergleichskopien unter ../Sprachgarten-lexikon/vergleich-sg73/ löscht der Entwickler vor der nächsten Sicherung (backup.py nimmt sonst den Ordner mit). Python-Abhängigkeiten liefen für Tests und Vergleich aus einer venv nach tools/lexicon/README.md.
 
 DoD #1-#3: assembleDebug, testDebugUnitTest, spotlessCheck und lint grün (mit --no-daemon, der gemeinsame Daemon meldete einen KSP-Fehler beim Laden einer Klasse, ohne Bezug zur Änderung); Lexikon-Tests 214 grün. DoD #4 entfällt: keine UI-Änderung. CHANGELOG entfällt: auf dem Gerät ändert sich nichts.
+
+### Review SG-73 (Projektmanager, 2026-12-27)
+
+Geprüft: Branch sg-73-modellwahl-lexikon, Stand 10d2df7
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | Hinweis |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | Hinweis |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis |
+
+Belege zu den ok-Punkten:
+- K1: Branch sg-73-modellwahl-lexikon, drei Commits im Format `SG-73: <Titel>` (git log e8c8574..HEAD).
+- K2: AC #1 batch.SETTINGS, batch.setting, --model/--effort in enrich_batch.py und units_batch.py, batch.log_usage schreibt Tokens und Kosten je Paket bzw. Einheit in batches.json, batch.summary in status; Tests in test_batch.py (test_setting, test_estimate_cost*, test_usage_log_and_summary, test_model_and_effort_per_batch, test_unknown_model_is_refused) und test_unitmake.py (test_model_effort_and_usage_per_unit). AC #3 doc-3 E15 Abschnitt Modellwahl und tools/lexicon/README.md stimmen mit SETTINGS überein. AC #4 Summe der Kostenschätzungen laut Notizen 2,78 USD; die Einzelwerte je Paket und Einheit in den Notizen passen rechnerisch zu den Batch-Summen.
+- K3: alle DoD-Punkte abgehakt, DoD #4 und CHANGELOG in den Notizen als entfällt begründet.
+- K6: nur tools/ und Dokumente, Key bleibt beim Entwickler (doc-3 E15), keine Versionsangaben außerhalb von libs.versions.toml berührt.
+- K7: doc-3 E15 im Branch angepasst, Kopfzeile ergänzt, Begründung aus dem Vergleich nachvollziehbar.
+- K8: Ausgabelimit 64.000 gehört zum Vergleich und ist in den Notizen begründet.
+- K9: Status Done, Assignee @claude, Plan, Notizen mit Abweichungen (5.6er statt 5.5er Modelle), Final Summary; Task-Datei im Diff.
+- K11: keine Klarnamen, Pfade mit Benutzernamen oder Secrets im Diff und in den Commit-Nachrichten (Autor nur GitHub-noreply).
+- K12: noch kein PR (gh pr list --head sg-73-modellwahl-lexikon leer). Der Diff berührt die Sperrliste nicht (nur tools/lexicon, doc-3, Task-Datei), Tests für die geänderte Logik liegen im Diff; low-risk ist damit möglich.
+
+Blockierend:
+- keine
+
+Hinweise:
+- K2: AC #2 verlangt zwei günstigere Varianten gegen die Ergebnisse von SG-60. Für die Anreicherung lieferte nur Sonnet 5.6 ein Ergebnis (Haiku 5.5 beide Pakete stop_reason max_tokens, Opus 5.6 medium kostet mit 0,41 USD je Paket nicht weniger als SG-10.7 mit 0,40 USD). Die Pakete 7 und 8 sind neu, ein Qualitätsvergleich mit Opus 5.5 high an denselben Einträgen gibt es dort nicht; Maßstab war Variante A. Für die Einheiten sind beide günstigeren Varianten verglichen. Für den Zweck (Entscheidung) gleichwertig und in den Notizen offen beschrieben; der Entwickler hat entschieden.
+- K4: Eigener Lauf der Lexikon-Tests nicht möglich: Mit dem System-Python scheitern die Tests an `ModuleNotFoundError: No module named jsonschema` (Umgebung, nicht der Code), der Aufruf über die venv wird vom Bash-Wächter blockiert. Grundlage sind die Notizen (214 Tests grün) und die CI des PRs, die die Lexikon-Tests als Pflicht-Check ausführt. Gradle-Prüfungen entfallen nach doc-5 K4 (keine Dateien unter app/, gradle/ oder *.gradle.kts im Diff); laut Notizen trotzdem grün mit --no-daemon.
+- K13: `batch.estimate_cost` wirft KeyError, wenn batches.json ein Modell enthält, das später aus PRICES entfernt wird; `status` (über batch.summary nur bei fehlender usage geschützt) und `collect` eines offenen Batches brechen dann ab. Heute nicht erreichbar, weil --model nur Werte aus MODELS zulässt; beim Entfernen alter Preise beachten (tools/lexicon/lexicon_tools/batch.py, estimate_cost und log_usage).
+- K13: `batch.summary` meldet bei einem neuen Batch, dessen Anfragen alle errored oder expired sind, ebenfalls „(no tokens logged)“, als wäre es ein Batch vor SG-73 (batch.py, summary). Nur Anzeige.
+- K13: Der Kommentar zu MAX_TOKENS nennt 128000 als Grenze aller Modelle; für Haiku 5.5 im Diff nicht belegt (batch.py, Kommentar über MAX_TOKENS). Ansonsten geprüft und ohne Befund: Kosten mit Batch-Rabatt 0,5 entsprechen den alten BATCH_PRICES für Opus 5.5, Haiku-Aufschlag zählt Eingabe und beide Cache-Anteile und greift erst über 100.000 Tokens, cache_write passt zum 5-Minuten-Cache (`cache_control` ephemeral ohne ttl), alte Batches ohne model fallen auf LEGACY_MODEL zurück, auch beim Abholen eines vor SG-73 abgeschickten Batches; Tokens werden auch bei stop_reason max_tokens protokolliert.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
