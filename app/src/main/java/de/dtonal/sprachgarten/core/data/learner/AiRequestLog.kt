@@ -14,6 +14,9 @@ import de.dtonal.sprachgarten.core.ai.AiRequestKind
 import de.dtonal.sprachgarten.core.learner.AiRejectReason
 import de.dtonal.sprachgarten.core.learner.AiTarget
 import de.dtonal.sprachgarten.core.learner.AiTargetKind
+import de.dtonal.sprachgarten.core.learner.PhotoLessonStatus
+import de.dtonal.sprachgarten.core.learner.PhotoPart
+import de.dtonal.sprachgarten.core.learner.PhotoRejection
 import java.time.Instant
 import javax.inject.Inject
 
@@ -66,6 +69,36 @@ data class AiRejectionRecord(
 )
 
 /**
+ * What the request log adds for a photo lesson (doc-13 P10.3): counts and reasons only, never text
+ * from the photo, because it may contain private details.
+ *
+ * @property status the status of the answer (P2.2); null without a readable answer
+ * @property wordsFromText words the service read on the photo (`source` `text`)
+ * @property wordsFromImage things the service named in the image (`source` `image`)
+ * @property sentencesFromPhoto delivered sentences taken from the photo (`fromPhoto`)
+ * @property foundInLexicon words matched to a lexicon entry (P3.2)
+ * @property foundOwnWords words matched to an own word (`personal:es:…`)
+ * @property ambiguous words with several readings for Person A to choose from
+ * @property notFound words without an entry (P4)
+ * @property acceptedSentences sentences that passed the check (P6.3)
+ * @property rejections words, texts and sentences dropped one by one, by position and reason
+ */
+data class AiPhotoRequestDetails(
+    val status: PhotoLessonStatus?,
+    val wordsFromText: Int = 0,
+    val wordsFromImage: Int = 0,
+    val texts: Int = 0,
+    val sentences: Int = 0,
+    val sentencesFromPhoto: Int = 0,
+    val foundInLexicon: Int = 0,
+    val foundOwnWords: Int = 0,
+    val ambiguous: Int = 0,
+    val notFound: Int = 0,
+    val acceptedSentences: Int = 0,
+    val rejections: List<PhotoRejection> = emptyList(),
+)
+
+/**
  * One entry of the request log (doc-12 I11.3). Requests stopped before sending (no key, daily limit)
  * are not logged: they reached no service.
  *
@@ -73,6 +106,7 @@ data class AiRejectionRecord(
  * @property model model and [effort] as the service reported them; null without an answer
  * @property delivered pieces of content the answer had: gap sentences, or 1 for a story
  * @property accepted pieces of content that passed the checks
+ * @property photo the details of a photo request (doc-13 P10.3); null for every other kind
  */
 data class AiRequestRecord(
     val id: Long = 0,
@@ -91,6 +125,7 @@ data class AiRequestRecord(
     val delivered: Int,
     val accepted: Int,
     val rejections: List<AiRejectionRecord> = emptyList(),
+    val photo: AiPhotoRequestDetails? = null,
 )
 
 /** The request log in the learner database: append only, backed up like the answer log. */
@@ -142,6 +177,54 @@ internal data class AiRejectionEntity(
     @ColumnInfo(name = "text") val text: String?,
 )
 
+/** Details of a photo request (doc-13 P10.3), one row per request of kind photo. */
+@Entity(
+    tableName = "ai_photo_request",
+    foreignKeys = [
+        ForeignKey(
+            entity = AiRequestEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["request_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+)
+internal data class AiPhotoRequestEntity(
+    @PrimaryKey @ColumnInfo(name = "request_id") val requestId: Long,
+    @ColumnInfo(name = "status") val status: PhotoLessonStatus?,
+    @ColumnInfo(name = "words_from_text") val wordsFromText: Int,
+    @ColumnInfo(name = "words_from_image") val wordsFromImage: Int,
+    @ColumnInfo(name = "texts") val texts: Int,
+    @ColumnInfo(name = "sentences") val sentences: Int,
+    @ColumnInfo(name = "sentences_from_photo") val sentencesFromPhoto: Int,
+    @ColumnInfo(name = "found_in_lexicon") val foundInLexicon: Int,
+    @ColumnInfo(name = "found_own_words") val foundOwnWords: Int,
+    @ColumnInfo(name = "ambiguous") val ambiguous: Int,
+    @ColumnInfo(name = "not_found") val notFound: Int,
+    @ColumnInfo(name = "accepted_sentences") val acceptedSentences: Int,
+)
+
+/** A word, text or sentence of a photo answer dropped by the check, without its text (doc-13 P3.1). */
+@Entity(
+    tableName = "ai_photo_rejection",
+    foreignKeys = [
+        ForeignKey(
+            entity = AiRequestEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["request_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("request_id")],
+)
+internal data class AiPhotoRejectionEntity(
+    @PrimaryKey(autoGenerate = true) @ColumnInfo(name = "id") val id: Long,
+    @ColumnInfo(name = "request_id") val requestId: Long,
+    @ColumnInfo(name = "part") val part: PhotoPart,
+    @ColumnInfo(name = "number") val number: Int,
+    @ColumnInfo(name = "reason") val reason: AiRejectReason,
+)
+
 @Dao
 internal interface AiRequestLogDao {
     @Insert
@@ -150,13 +233,24 @@ internal interface AiRequestLogDao {
     @Insert
     suspend fun insert(rejections: List<AiRejectionEntity>)
 
+    @Insert
+    suspend fun insert(photo: AiPhotoRequestEntity)
+
+    @Insert
+    suspend fun insertPhotoRejections(rejections: List<AiPhotoRejectionEntity>)
+
     @Transaction
     suspend fun insert(
         request: AiRequestEntity,
         rejections: (Long) -> List<AiRejectionEntity>,
+        photo: (Long) -> Pair<AiPhotoRequestEntity, List<AiPhotoRejectionEntity>>? = { null },
     ): Long {
         val id = insert(request)
         insert(rejections(id))
+        photo(id)?.let { (details, photoRejections) ->
+            insert(details)
+            insertPhotoRejections(photoRejections)
+        }
         return id
     }
 
@@ -165,6 +259,12 @@ internal interface AiRequestLogDao {
 
     @Query("SELECT * FROM ai_rejection WHERE request_id IN (:requestIds) ORDER BY id")
     suspend fun rejections(requestIds: List<Long>): List<AiRejectionEntity>
+
+    @Query("SELECT * FROM ai_photo_request WHERE request_id IN (:requestIds)")
+    suspend fun photoDetails(requestIds: List<Long>): List<AiPhotoRequestEntity>
+
+    @Query("SELECT * FROM ai_photo_rejection WHERE request_id IN (:requestIds) ORDER BY id")
+    suspend fun photoRejections(requestIds: List<Long>): List<AiPhotoRejectionEntity>
 }
 
 internal class RoomAiRequestLogRepository
@@ -176,24 +276,66 @@ internal class RoomAiRequestLogRepository
 
         override suspend fun record(request: AiRequestRecord): AiRequestRecord {
             val id =
-                dao.insert(request.toEntity()) { id ->
-                    request.rejections.map {
-                        AiRejectionEntity(0, id, it.reason, it.target?.kind?.json, it.target?.id, it.text)
-                    }
-                }
+                dao.insert(
+                    request.toEntity(),
+                    rejections = { id ->
+                        request.rejections.map {
+                            AiRejectionEntity(0, id, it.reason, it.target?.kind?.json, it.target?.id, it.text)
+                        }
+                    },
+                    photo = { id -> request.photo?.let { it.toEntity(id) to it.rejectionEntities(id) } },
+                )
             return request.copy(id = id)
         }
 
         override suspend fun since(from: Instant): List<AiRequestRecord> {
             val requests = dao.since(from)
-            val rejections =
-                requests
-                    .map { it.id }
-                    .chunked(MAX_IDS_PER_QUERY)
-                    .flatMap { dao.rejections(it) }
-                    .groupBy { it.requestId }
-            return requests.map { it.toModel(rejections[it.id].orEmpty()) }
+            val chunks = requests.map { it.id }.chunked(MAX_IDS_PER_QUERY)
+            val rejections = chunks.flatMap { dao.rejections(it) }.groupBy { it.requestId }
+            val photos = chunks.flatMap { dao.photoDetails(it) }.associateBy { it.requestId }
+            val photoRejections = chunks.flatMap { dao.photoRejections(it) }.groupBy { it.requestId }
+            return requests.map { request ->
+                request.toModel(
+                    rejections = rejections[request.id].orEmpty(),
+                    photo = photos[request.id]?.toModel(photoRejections[request.id].orEmpty()),
+                )
+            }
         }
+
+        private fun AiPhotoRequestDetails.toEntity(requestId: Long) =
+            AiPhotoRequestEntity(
+                requestId = requestId,
+                status = status,
+                wordsFromText = wordsFromText,
+                wordsFromImage = wordsFromImage,
+                texts = texts,
+                sentences = sentences,
+                sentencesFromPhoto = sentencesFromPhoto,
+                foundInLexicon = foundInLexicon,
+                foundOwnWords = foundOwnWords,
+                ambiguous = ambiguous,
+                notFound = notFound,
+                acceptedSentences = acceptedSentences,
+            )
+
+        private fun AiPhotoRequestDetails.rejectionEntities(requestId: Long) =
+            rejections.map { AiPhotoRejectionEntity(0, requestId, it.part, it.number, it.reason) }
+
+        private fun AiPhotoRequestEntity.toModel(rejections: List<AiPhotoRejectionEntity>) =
+            AiPhotoRequestDetails(
+                status = status,
+                wordsFromText = wordsFromText,
+                wordsFromImage = wordsFromImage,
+                texts = texts,
+                sentences = sentences,
+                sentencesFromPhoto = sentencesFromPhoto,
+                foundInLexicon = foundInLexicon,
+                foundOwnWords = foundOwnWords,
+                ambiguous = ambiguous,
+                notFound = notFound,
+                acceptedSentences = acceptedSentences,
+                rejections = rejections.map { PhotoRejection(it.part, it.number, it.reason) },
+            )
 
         private fun AiRequestRecord.toEntity() =
             AiRequestEntity(
@@ -214,33 +356,36 @@ internal class RoomAiRequestLogRepository
                 accepted = accepted,
             )
 
-        private fun AiRequestEntity.toModel(rejections: List<AiRejectionEntity>) =
-            AiRequestRecord(
-                id = id,
-                requestedAt = requestedAt,
-                kind = kind,
-                occasion = occasion,
-                language = language,
-                model = model,
-                effort = effort,
-                promptVersion = promptVersion,
-                formatVersion = formatVersion,
-                inputTokens = inputTokens,
-                outputTokens = outputTokens,
-                durationMillis = durationMillis,
-                outcome = outcome,
-                delivered = delivered,
-                accepted = accepted,
-                rejections =
-                    rejections.map { row ->
-                        val kind = AiTargetKind.entries.find { it.json == row.targetKind }
-                        AiRejectionRecord(
-                            reason = row.reason,
-                            target = if (kind != null && row.targetId != null) AiTarget(kind, row.targetId) else null,
-                            text = row.text,
-                        )
-                    },
-            )
+        private fun AiRequestEntity.toModel(
+            rejections: List<AiRejectionEntity>,
+            photo: AiPhotoRequestDetails?,
+        ) = AiRequestRecord(
+            id = id,
+            requestedAt = requestedAt,
+            kind = kind,
+            occasion = occasion,
+            language = language,
+            model = model,
+            effort = effort,
+            promptVersion = promptVersion,
+            formatVersion = formatVersion,
+            inputTokens = inputTokens,
+            outputTokens = outputTokens,
+            durationMillis = durationMillis,
+            outcome = outcome,
+            delivered = delivered,
+            accepted = accepted,
+            rejections =
+                rejections.map { row ->
+                    val kind = AiTargetKind.entries.find { it.json == row.targetKind }
+                    AiRejectionRecord(
+                        reason = row.reason,
+                        target = if (kind != null && row.targetId != null) AiTarget(kind, row.targetId) else null,
+                        text = row.text,
+                    )
+                },
+            photo = photo,
+        )
 
         private companion object {
             const val MAX_IDS_PER_QUERY = 500

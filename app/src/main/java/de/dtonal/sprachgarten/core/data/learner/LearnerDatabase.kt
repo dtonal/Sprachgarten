@@ -11,7 +11,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 /**
  * Learner database (doc-3 E7): learning progress, answer log, session data, the request log of the
  * AI functions (doc-12 I11.3), reading data and reports of AI content (I11.1, I11.2), when
- * "Lesen" was unlocked (I3.6) and paused or blocked entries (doc-4 R5.1).
+ * "Lesen" was unlocked (I3.6), paused or blocked entries (doc-4 R5.1) and the log of photo lessons
+ * (doc-13 P10.4).
  *
  * It is only ever changed with real migrations, never destructively: losing it would lose all
  * learning progress. To change the schema, raise [VERSION], add a migration from the previous
@@ -36,6 +37,11 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         StoryAnswerEntity::class,
         AiReportEntity::class,
         EntryHoldEntity::class,
+        AiPhotoRequestEntity::class,
+        AiPhotoRejectionEntity::class,
+        PhotoLessonTakeEntity::class,
+        PhotoLessonWordEntity::class,
+        PhotoLessonAnswerEntity::class,
     ],
     version = LearnerDatabase.VERSION,
     exportSchema = true,
@@ -60,8 +66,10 @@ internal abstract class LearnerDatabase : RoomDatabase() {
 
     abstract fun entryHoldDao(): EntryHoldDao
 
+    abstract fun photoLessonLogDao(): PhotoLessonLogDao
+
     companion object {
-        const val VERSION = 9
+        const val VERSION = 10
 
         /** File name in the app's database folder; the backup rules refer to it. */
         const val FILE_NAME = "learner.db"
@@ -77,6 +85,7 @@ internal abstract class LearnerDatabase : RoomDatabase() {
                 Migration6To7,
                 Migration7To8,
                 Migration8To9,
+                Migration9To10,
             )
 
         /** Opens the learner database file. No destructive fallback (doc-3 E7). */
@@ -213,3 +222,45 @@ internal object Migration8To9 : Migration(8, 9) {
         )
     }
 }
+
+/**
+ * Version 10 (SG-95.1, doc-13 P10.3, P10.4): details of photo requests and the log of photo
+ * lessons. Only adds tables.
+ */
+internal object Migration9To10 : Migration(9, 10) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        MIGRATION_9_TO_10_SQL.forEach(db::execSQL)
+    }
+}
+
+private val MIGRATION_9_TO_10_SQL =
+    listOf(
+        "CREATE TABLE IF NOT EXISTS `ai_photo_request` (`request_id` INTEGER NOT NULL, `status` TEXT, " +
+            "`words_from_text` INTEGER NOT NULL, `words_from_image` INTEGER NOT NULL, `texts` INTEGER NOT NULL, " +
+            "`sentences` INTEGER NOT NULL, `sentences_from_photo` INTEGER NOT NULL, " +
+            "`found_in_lexicon` INTEGER NOT NULL, `found_own_words` INTEGER NOT NULL, " +
+            "`ambiguous` INTEGER NOT NULL, `not_found` INTEGER NOT NULL, `accepted_sentences` INTEGER NOT NULL, " +
+            "PRIMARY KEY(`request_id`), FOREIGN KEY(`request_id`) REFERENCES `ai_request`(`id`) " +
+            "ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "CREATE TABLE IF NOT EXISTS `ai_photo_rejection` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+            "`request_id` INTEGER NOT NULL, `part` TEXT NOT NULL, `number` INTEGER NOT NULL, " +
+            "`reason` TEXT NOT NULL, FOREIGN KEY(`request_id`) REFERENCES `ai_request`(`id`) " +
+            "ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "CREATE INDEX IF NOT EXISTS `index_ai_photo_rejection_request_id` ON `ai_photo_rejection` (`request_id`)",
+        "CREATE TABLE IF NOT EXISTS `photo_lesson_take` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+            "`lesson_id` TEXT NOT NULL, `request_id` INTEGER NOT NULL, `taken_at` INTEGER NOT NULL)",
+        "CREATE INDEX IF NOT EXISTS `index_photo_lesson_take_lesson_id` ON `photo_lesson_take` (`lesson_id`)",
+        "CREATE TABLE IF NOT EXISTS `photo_lesson_word` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+            "`take_id` INTEGER NOT NULL, `word_number` INTEGER NOT NULL, `entry_id` TEXT, " +
+            "`practised` INTEGER NOT NULL, `reserved` INTEGER NOT NULL, `known` INTEGER NOT NULL, " +
+            "`collected` INTEGER NOT NULL, `own_word` INTEGER NOT NULL, " +
+            "FOREIGN KEY(`take_id`) REFERENCES `photo_lesson_take`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "CREATE INDEX IF NOT EXISTS `index_photo_lesson_word_take_id` ON `photo_lesson_word` (`take_id`)",
+        "CREATE INDEX IF NOT EXISTS `index_photo_lesson_word_entry_id` ON `photo_lesson_word` (`entry_id`)",
+        "CREATE TABLE IF NOT EXISTS `photo_lesson_answer` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+            "`lesson_id` TEXT NOT NULL, `word_number` INTEGER NOT NULL, `entry_id` TEXT, " +
+            "`exercise_kind` TEXT NOT NULL, `result` TEXT NOT NULL, `response_millis` INTEGER NOT NULL, " +
+            "`answered_at` INTEGER NOT NULL)",
+        "CREATE INDEX IF NOT EXISTS `index_photo_lesson_answer_lesson_id` ON `photo_lesson_answer` (`lesson_id`)",
+        "CREATE INDEX IF NOT EXISTS `index_photo_lesson_answer_entry_id` ON `photo_lesson_answer` (`entry_id`)",
+    )
