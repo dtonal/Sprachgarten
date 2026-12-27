@@ -12,7 +12,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from lexicon_tools.enrich import DEFAULT_SIZE
+from lexicon_tools.enrich import next_packages as next_packages
 
 TOOL_DIR = Path(__file__).resolve().parent.parent
 REPO_DIR = TOOL_DIR.parent.parent
@@ -263,23 +263,3 @@ def summary(entry: dict) -> str:
         f" + cache read {totals['cache_read_input_tokens']} + cache write {totals['cache_creation_input_tokens']},"
         f" output {totals['output_tokens']} tokens, {cost:.2f} USD ({cost / len(usage):.3f} USD per request)"
     )
-
-
-def next_packages(document: dict, count: int, busy: set[str], size: int = DEFAULT_SIZE) -> list[dict]:
-    """The next `count` packages of raw entries by rank, skipping entries already in a package."""
-    raw = sorted(
-        (e for e in document["entries"] if e["status"] == "raw" and e["id"] not in busy),
-        key=lambda e: (e["rank"], e["id"]),
-    )
-    packages = []
-    for start in range(0, min(len(raw), count * size), size):
-        packages.append(
-            {
-                "formatVersion": document["formatVersion"],
-                "language": document["language"],
-                "variant": document["variant"],
-                "note": "Enrichment package (SG-10.4), see tools/lexicon/enrichment/anweisung.md.",
-                "entries": copy.deepcopy(raw[start : start + size]),
-            }
-        )
-    return packages

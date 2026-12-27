@@ -19,7 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from lexicon_tools import curation, elelex, kelly, validate  # noqa: E402
+from lexicon_tools import curation, elelex, kelly, validate, wishes  # noqa: E402
 from lexicon_tools.build import DEFAULT_LIMIT, assign_ids, rank_candidates  # noqa: E402
 from lexicon_tools.model import BuildError  # noqa: E402
 from lexicon_tools.sources import SOURCES, sha256_of, source_entry  # noqa: E402
@@ -41,7 +41,8 @@ def build_document(language: str, source_file: Path, curation_file: Path, existi
     )
     for _, reason in rejected:
         report.rejected[reason] += 1
-    entries, messages = assign_ids(language, ranked, existing["entries"] if existing else [])
+    metadata = wishes.hints(existing or {})
+    entries, messages = assign_ids(language, ranked, existing["entries"] if existing else [], metadata)
     document = {
         # A new file gets the current format; an existing one keeps its version (doc-7 F10 point 5).
         "formatVersion": existing["formatVersion"] if existing else validate.CURRENT_FORMAT_VERSION,
@@ -51,6 +52,8 @@ def build_document(language: str, source_file: Path, curation_file: Path, existi
         "sources": [source_entry(SOURCES[language])],
         "entries": entries,
     }
+    if metadata:
+        wishes.set_hints(document, metadata)
     return document, report.lines() + messages
 
 

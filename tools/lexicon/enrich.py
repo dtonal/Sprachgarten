@@ -156,6 +156,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--package", type=int)
     parser.add_argument("--size", type=int, default=enrich.DEFAULT_SIZE)
     args = parser.parse_args(argv)
+    if args.size <= 0:
+        parser.error("--size must be positive")
     if not args.data_dir:
         parser.error("--data-dir or SPRACHGARTEN_LEXICON_DIR is required")
     if args.command in ("check", "merge") and args.package is None:
