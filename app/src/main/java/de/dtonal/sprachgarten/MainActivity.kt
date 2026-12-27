@@ -1,11 +1,15 @@
 package de.dtonal.sprachgarten
 
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -17,6 +21,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import de.dtonal.sprachgarten.core.ui.ai.AiSettingsActions
 import de.dtonal.sprachgarten.core.ui.ai.AiSettingsScreen
 import de.dtonal.sprachgarten.core.ui.ai.AiSettingsViewModel
+import de.dtonal.sprachgarten.core.ui.appearance.AppearanceViewModel
 import de.dtonal.sprachgarten.core.ui.licenses.LicensesScreen
 import de.dtonal.sprachgarten.core.ui.licenses.LicensesViewModel
 import de.dtonal.sprachgarten.core.ui.licenses.UpdateNotice
@@ -52,12 +57,20 @@ class MainActivity : ComponentActivity() {
     private val wishesViewModel: LexiconWishesViewModel by viewModels()
     private val aiSettingsViewModel: AiSettingsViewModel by viewModels()
     private val readingViewModel: ReadingViewModel by viewModels()
+    private val appearanceViewModel: AppearanceViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         setContent {
-            SprachgartenTheme {
+            val themeMode by appearanceViewModel.mode.collectAsState()
+            val darkTheme = themeMode.isDark(systemDark = isSystemInDarkTheme())
+            // The bar icons follow the chosen appearance, not the device (SG-104).
+            DisposableEffect(darkTheme) {
+                val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { darkTheme }
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+                onDispose {}
+            }
+            SprachgartenTheme(darkTheme = darkTheme) {
                 val release by updateNotice.state.collectAsState()
                 release?.let { UpdateNotice(it, updateNotice::acknowledge) }
                 var showSearch by rememberSaveable { mutableStateOf(false) }
@@ -235,6 +248,7 @@ class MainActivity : ComponentActivity() {
                         val state by startViewModel.state.collectAsState()
                         StartScreen(
                             state = state,
+                            themeMode = themeMode,
                             actions =
                                 StartActions(
                                     onSelectBudget = startViewModel::selectBudget,
@@ -246,6 +260,7 @@ class MainActivity : ComponentActivity() {
                                     onShowLicenses = { showLicenses = true },
                                     onShowAiSettings = { showAiSettings = true },
                                     onShowReading = { showReading = true },
+                                    onSelectThemeMode = appearanceViewModel::select,
                                 ),
                         )
                     }

@@ -32,7 +32,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import de.dtonal.sprachgarten.R
 import de.dtonal.sprachgarten.core.audio.SpeechAvailability
+import de.dtonal.sprachgarten.core.model.ThemeMode
 import de.dtonal.sprachgarten.core.session.LearningProgress
+import de.dtonal.sprachgarten.core.ui.appearance.AppearanceChoice
 import de.dtonal.sprachgarten.core.ui.garden.Blossom
 import de.dtonal.sprachgarten.core.ui.garden.GardenBed
 import de.dtonal.sprachgarten.core.ui.garden.Sprout
@@ -53,6 +55,7 @@ data class StartActions(
     val onRules: () -> Unit = {},
     val onShowAiSettings: () -> Unit = {},
     val onShowReading: () -> Unit = {},
+    val onSelectThemeMode: (ThemeMode) -> Unit = {},
 )
 
 /**
@@ -64,6 +67,7 @@ fun StartScreen(
     state: StartUiState,
     actions: StartActions,
     modifier: Modifier = Modifier,
+    themeMode: ThemeMode = ThemeMode.DEFAULT,
 ) {
     // The texts of the app are German only, so is the name of the language.
     val language = remember(state.locale) { state.locale.getDisplayLanguage(Locale.GERMAN) }
@@ -114,6 +118,7 @@ fun StartScreen(
             TextButton(onClick = actions.onShowAiSettings) {
                 Text(stringResource(R.string.show_ai_settings))
             }
+            AppearanceChoice(mode = themeMode, onSelect = actions.onSelectThemeMode)
             // The lexicon licenses require naming the sources (doc-6).
             TextButton(onClick = actions.onShowLicenses) {
                 Text(stringResource(R.string.show_licenses))

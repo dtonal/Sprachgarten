@@ -66,6 +66,14 @@
     <string name="show_licenses">Version, Quellen und Lizenzen</string>
     <string name="navigate_back">Zurück</string>
     <string name="show_ai_settings">KI-Funktionen</string>
+    <!-- Appearance (SG-104) -->
+    <string name="appearance_button">Erscheinungsbild: %1$s</string>
+    <string name="appearance_title">Erscheinungsbild</string>
+    <string name="appearance_system">System</string>
+    <string name="appearance_system_hint">Folgt der Einstellung des Geräts</string>
+    <string name="appearance_light">Hell</string>
+    <string name="appearance_dark">Dunkel</string>
+    <string name="appearance_close">Schließen</string>
     <!-- AI settings (SG-74, doc-3 E16) -->
     <string name="ai_settings_title">KI-Funktionen</string>
     <string name="ai_settings_intro">Für Inhalte von der KI braucht dieses Gerät einen eigenen API-Key. Training und Fortschritt funktionieren auch ohne Key und ohne Netz vollständig.</string>
