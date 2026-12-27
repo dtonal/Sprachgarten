@@ -64,14 +64,15 @@ class Setting:
             raise ValueError(f"unknown effort {self.effort!r}, known: {', '.join(EFFORTS)}")
 
 
-# Model and effort per tool and step (SG-73, doc-3 E15). The options --model and --effort of
+# Model and effort per tool and step, decided by the developer in SG-73 (doc-3 E15): Sonnet makes
+# the enrichment, Opus reviews it; the units stay with Opus. The options --model and --effort of
 # submit override them for one batch.
 SETTINGS = {
-    ("enrich", "enrich"): Setting("claude-opus-5-5", "high"),
-    ("enrich", "review"): Setting("claude-opus-5-5", "high"),
-    ("enrich", "label"): Setting("claude-opus-5-5", "high"),
-    ("units", "make"): Setting("claude-opus-5-5", "high"),
-    ("units", "review"): Setting("claude-opus-5-5", "high"),
+    ("enrich", "enrich"): Setting("claude-sonnet-5-6", "medium"),
+    ("enrich", "review"): Setting("claude-opus-5-6", "medium"),
+    ("enrich", "label"): Setting("claude-sonnet-5-6", "medium"),
+    ("units", "make"): Setting("claude-opus-5-6", "medium"),
+    ("units", "review"): Setting("claude-opus-5-6", "medium"),
 }
 
 USAGE_FIELDS = ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")

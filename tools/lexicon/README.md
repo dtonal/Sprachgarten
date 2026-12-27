@@ -186,7 +186,17 @@ Sprachgarten-lexikon/
 
 ## Anreicherung über die Batch-API
 
-`enrich_batch.py` schickt viele Pakete auf einmal über die Message-Batches-API der Claude-API (doc-3 E15). Die Batch-API kostet die Hälfte der normalen Preise und liefert die Ergebnisse meist innerhalb einer Stunde, spätestens nach 24 Stunden. Modell, Denkaufwand und Preise für die Kostenschätzung stehen in `lexicon_tools/batch.py`.
+`enrich_batch.py` schickt viele Pakete auf einmal über die Message-Batches-API der Claude-API (doc-3 E15). Die Batch-API kostet die Hälfte der normalen Preise und liefert die Ergebnisse meist innerhalb einer Stunde, spätestens nach 24 Stunden. Preise für die Kostenschätzung stehen in `lexicon_tools/batch.py` (`PRICES`).
+
+**Modell und Denkaufwand** je Werkzeug und Schritt legt `SETTINGS` in `lexicon_tools/batch.py` fest, entschieden in SG-73 (doc-3 E15):
+
+| Werkzeug | Schritt | Modell | effort |
+|---|---|---|---|
+| `enrich_batch.py` | Anreicherung (`enrich`), Nachanreicherung (`label`) | Claude Sonnet 5.6 | `medium` |
+| `enrich_batch.py` | Prüfrunde (`review`) | Claude Opus 5.6 | `medium` |
+| `units_batch.py` | Herstellung (`make`) und Prüfrunde (`review`) | Claude Opus 5.6 | `medium` |
+
+`submit --model <id> --effort <stufe>` weicht für einen Batch davon ab, z. B. für einen Vergleich. Claude Haiku 5.5 taugt für die Anreicherung nicht: Im Vergleich von SG-73 verbrauchte es selbst 64.000 Tokens nur zum Nachdenken.
 
 **Wer was ausführt:** `submit` und `collect` brauchen den API-Key und laufen nur beim Entwickler, in einem eigenen Terminal außerhalb von Claude Code (CLAUDE.md, Abschnitt „Secrets“). Der Key gilt nur für diese Terminal-Sitzung, z. B. in PowerShell:
 
@@ -236,7 +246,7 @@ python tools/lexicon/enrich_batch.py merge   --data-dir ../Sprachgarten-lexikon 
 5. `merge --kind label` übernimmt jedes Paket ohne Fehler in `lexicon/<sprache>.json` und vermerkt es in `label-log.tsv`. Es prüft vorher, dass sich außer `units` und `inflection` nichts geändert hat.
 6. `check_units.py` schreibt den vollständigen Bericht mit dem Abgleich P13 und der Abdeckung entlang der Progression (doc-11 G5), danach Sicherung aktualisieren.
 
-`status` zeigt den Stand jedes Pakets (`open`, `enriching`, `enriched`, `reviewing`, `reviewed`, `merged`, für die Nachanreicherung `label open`, `label labelling`, `label labelled`, `label merged`) und die geschätzten Kosten aller abgeholten Batches. Die Batch-IDs und Ergebnisse je Paket stehen in `enrichment/<sprache>/batches.json`. Abgerechnet wird nach der Anthropic-Console, nicht nach der Schätzung.
+`status` zeigt den Stand jedes Pakets (`open`, `enriching`, `enriched`, `reviewing`, `reviewed`, `merged`, für die Nachanreicherung `label open`, `label labelling`, `label labelled`, `label merged`) und je abgeholtem Batch Modell, effort, Tokens (Eingabe, Cache lesen und schreiben, Ausgabe einschließlich Nachdenken) und geschätzte Kosten, auch je Anfrage, zuletzt die Summe. Die Batch-IDs, Ergebnisse, Tokens und Kosten je Paket stehen in `enrichment/<sprache>/batches.json`. Abgerechnet wird nach der Anthropic-Console, nicht nach der Schätzung.
 
 ## Lexikon-Datei für die App bauen
 
@@ -373,7 +383,7 @@ python tools/lexicon/units_batch.py status  --data-dir ../Sprachgarten-lexikon -
 | Satz länger als 10 Wörter (Nebensatz-Einheiten 12), Wörter außerhalb von Startpaket und Funktionswörtern | Warnung |
 | markierte Form keine Form der Einheit in den Formtabellen (Ausnahme: Artikel bei `es.nomen.genus-artikel`), Kontrastform keine Form desselben Worts, nicht genau 2 falsche Varianten, keine Variante mit zusätzlichem Wort | Warnung |
 
-`status` zeigt den Stand jeder Einheit (`new`, `open`, `making`, `made`, `reviewing`, `reviewed`, `merged`), die Zahl der geprüften Karten in der Grammatik-Datei und die geschätzten Kosten. Eine Einheit bleibt `merged`, wenn der Entwickler in der Grammatik-Datei nur den Stand der Karte ändert.
+`status` zeigt den Stand jeder Einheit (`new`, `open`, `making`, `made`, `reviewing`, `reviewed`, `merged`), die Zahl der geprüften Karten in der Grammatik-Datei und wie bei der Anreicherung je Batch Modell, effort, Tokens und Kosten; Tokens und Kosten je Einheit stehen in `units/<sprache>/batches.json`. Eine Einheit bleibt `merged`, wenn der Entwickler in der Grammatik-Datei nur den Stand der Karte ändert.
 
 ## Tests
 

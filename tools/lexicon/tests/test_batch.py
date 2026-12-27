@@ -266,7 +266,8 @@ class CommandLineTest(unittest.TestCase):
         self.assertEqual(set(batches[0]["usage"]), {"1", "2"}, "tokens per package, failed ones too")
         self.assertEqual(batches[0]["usage"]["1"]["output_tokens"], 2000)
         self.assertEqual(batches[0]["model"], batch.SETTINGS[("enrich", "enrich")].model)
-        self.assertIn("enrich claude-opus-5-5 high: 2 requests", self.state())
+        default = batch.SETTINGS[("enrich", "enrich")]
+        self.assertIn(f"enrich {default.model} {default.effort}: 2 requests", self.state())
 
     def test_model_and_effort_per_batch(self):
         self.run_cli("prepare", "--size", "3")

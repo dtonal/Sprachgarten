@@ -10,7 +10,7 @@ tags:
 ---
 # Sprachgarten – Architektur-Entscheidungen
 
-*Ergebnis von SG-2 · Grundlage: doc-1 (Konzeptentwurf), doc-2 (Vision & MVP) · Status: entschieden (Stand 01.12.2026, E19 ergänzt am 02.12.2026, Verweis auf doc-6 und Lizenz in E19 am 03.12.2026, Antwortprotokoll und Sitzungsdaten in E7/E11 am 03.12.2026, E15 geändert am 03.12.2026, Startpaket in E15 und Folgerung in E16 am 04.12.2026, E16 entschieden am 21.12.2026, Verweise auf doc-12 in E16 am 21.12.2026, Bild-Anfrage in E16 am 23.12.2026)*
+*Ergebnis von SG-2 · Grundlage: doc-1 (Konzeptentwurf), doc-2 (Vision & MVP) · Status: entschieden (Stand 01.12.2026, E19 ergänzt am 02.12.2026, Verweis auf doc-6 und Lizenz in E19 am 03.12.2026, Antwortprotokoll und Sitzungsdaten in E7/E11 am 03.12.2026, E15 geändert am 03.12.2026, Startpaket in E15 und Folgerung in E16 am 04.12.2026, E16 entschieden am 21.12.2026, Verweise auf doc-12 in E16 am 21.12.2026, Bild-Anfrage in E16 am 23.12.2026, Modellwahl in E15 am 27.12.2026)*
 
 Jede Entscheidung folgt dem Muster „Wir nehmen X, weil Y“. Bewusst vertagte Punkte stehen am Ende.
 
@@ -224,9 +224,27 @@ Der Status „unbekannt“ wird nicht gespeichert: Ein Eintrag ohne Lernstand is
 
 ## E15 – KI für die Lexikon-Aufbereitung (MVP)
 
-**Entscheidung (geändert am 03.12.2026, SG-10.4):** Die einmalige KI-Anreicherung des Lexikons (Übersetzungen, Genus, Hinweise, Beispielsätze mit Markierung des Zielworts) läuft über die **Claude-API mit der Message-Batches-API**. Ein Python-Skript unter `tools/lexicon/` schickt die Pakete mit der Arbeitsanweisung als Prompt ab, holt die Ergebnisse und gibt sie an dieselbe Prüfung und Übernahme weiter, die auch für das Probepaket galt (`enrich.py check` und `merge`). Modell ist das jeweils aktuelle Opus-Modell (derzeit Claude Opus 5.5). Eine zweite Prüfrunde über die API sieht jedes Paket auf falsche Übersetzungen, falsches Genus und unnatürliche Sätze durch.
+**Entscheidung (geändert am 03.12.2026, SG-10.4):** Die einmalige KI-Anreicherung des Lexikons (Übersetzungen, Genus, Hinweise, Beispielsätze mit Markierung des Zielworts) läuft über die **Claude-API mit der Message-Batches-API**. Ein Python-Skript unter `tools/lexicon/` schickt die Pakete mit der Arbeitsanweisung als Prompt ab, holt die Ergebnisse und gibt sie an dieselbe Prüfung und Übernahme weiter, die auch für das Probepaket galt (`enrich.py check` und `merge`). Eine zweite Prüfrunde über die API sieht jedes Paket auf falsche Übersetzungen, falsches Genus und unnatürliche Sätze durch. Welches Modell welchen Schritt übernimmt, regelt der Abschnitt „Modellwahl“ unten (SG-73).
 
-**Begründung:** Das Probepaket in Claude Code (je 50 Einträge Spanisch und Schwedisch) hat gezeigt, dass Werkzeug und Arbeitsanweisung tragen. Der volle Umfang von rund 43 Paketen je Sprache würde aber viele Sitzungen und das Claude-Abo des Entwicklers belasten. Die Batch-API kostet die Hälfte der normalen API-Preise; die Schätzung für das spanische Lexikon einschließlich zweiter Prüfrunde liegt bei etwa 10–20 $. Das ist die in der ursprünglichen Fassung vorgesehene Rückfallebene. Seit dem 04.12.2026 wird im MVP nur das Startpaket von ca. 300 Einträgen angereichert (doc-6 Q4); die Kosten sinken entsprechend. Weil weder der Entwickler noch Person A die Ergebnisse sprachlich prüfen können, wird das stärkste Modell genutzt statt eines günstigeren.
+**Begründung:** Das Probepaket in Claude Code (je 50 Einträge Spanisch und Schwedisch) hat gezeigt, dass Werkzeug und Arbeitsanweisung tragen. Der volle Umfang von rund 43 Paketen je Sprache würde aber viele Sitzungen und das Claude-Abo des Entwicklers belasten. Die Batch-API kostet die Hälfte der normalen API-Preise; die Schätzung für das spanische Lexikon einschließlich zweiter Prüfrunde liegt bei etwa 10–20 $. Das ist die in der ursprünglichen Fassung vorgesehene Rückfallebene. Seit dem 04.12.2026 wird im MVP nur das Startpaket von ca. 300 Einträgen angereichert (doc-6 Q4); die Kosten sinken entsprechend. Weil weder der Entwickler noch Person A die Ergebnisse sprachlich prüfen können, prüft das stärkste Modell jedes Ergebnis (Modellwahl unten).
+
+**Modellwahl (entschieden am 27.12.2026 in SG-73):**
+
+| Werkzeug | Schritt | Modell | effort |
+|---|---|---|---|
+| Anreicherung (`enrich_batch.py`) | Herstellung, Nachanreicherung | Claude Sonnet 5.6 | `medium` |
+| Anreicherung | Prüfrunde | Claude Opus 5.6 | `medium` |
+| Karten und Sätze je Einheit (`units_batch.py`) | Herstellung und Prüfrunde | Claude Opus 5.6 | `medium` |
+
+Begründung aus dem Vergleich an derselben Stichprobe (2 Pakete mit 100 Einträgen, 3 Einheiten, zusammen 2,78 USD; Einzelheiten in SG-73):
+
+- Die Masse künftiger Läufe ist Wortschatz; die Einheiten kommen erst mit Schwedisch oder einer Stufe über A2 wieder.
+- Sonnet 5.6 mit Opus-Prüfrunde kostet bei der Anreicherung 0,22 USD je Paket mit 50 Einträgen, Opus 5.6 allein 0,41 USD (Opus 5.5 mit effort `high` in SG-10.7: 0,40 USD). Für den restlichen Grundwortschatz sind das etwa 8 statt 16 USD. Die Bedeutungen stimmen weitgehend überein; die Prüfrunde durch Opus fand bei Sonnet echte Fehler (Übersetzung, unnatürlicher Satz, fehlende Kennzeichnung) und behebt sie. Opus erkennt Fehler der Quelle besser (Fehllemmatisierung), deshalb bleibt es in der Prüfrunde.
+- Bei den Einheiten bleibt Opus 5.6: Sie laufen selten, ihre Karten liest Person A direkt, und der Aufpreis gegenüber Sonnet ist gering (0,23 statt 0,14 USD je Einheit, Opus 5.5 `high` in SG-60: 0,29 USD).
+- Claude Haiku 5.5 scheidet aus: Bei der Anreicherung reichten selbst 64.000 Ausgabe-Tokens nicht über das Nachdenken hinaus, bei den Einheiten machte es sachliche Fehler, die erst die Prüfrunde behob.
+- Andere Anbieter sind im Batch-Betrieb nicht deutlich günstiger und bräuchten ein zweites SDK und einen weiteren Key.
+
+Die Werkzeuge halten die Wahl in `SETTINGS` (`tools/lexicon/lexicon_tools/batch.py`) und protokollieren Tokens und Kosten je Paket bzw. Einheit; für einen Vergleich weicht `submit --model --effort` für einen Batch ab. Erscheint ein neues Modell, wird an einer kleinen Stichprobe neu verglichen.
 
 **Folgerungen:**
 
