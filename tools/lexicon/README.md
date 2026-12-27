@@ -142,6 +142,33 @@ add   ¿qué tal?      phrase         60
 - `note`-Regeln für Einträge außerhalb der Liste meldet der Bericht nur.
 - Begründungen stehen auf Englisch (Code-Konvention), Hinweise für die App auf Deutsch.
 
+## Lexikon-Wünsche übernehmen (SG-96, vor SG-34)
+
+Die JSON-Exporte aus dem Teilen-Menü in der privaten Ablage unter `wishes/` speichern.
+Vor der Anreicherung alle gewünschten Dateien **einer Sprache zusammen** angeben.
+Der Befehl läuft vom Hauptordner aus.
+
+```
+python tools/lexicon/import_wishes.py --data-dir ../Sprachgarten-lexikon ../Sprachgarten-lexikon/wishes/a.json ../Sprachgarten-lexikon/wishes/b.json
+```
+
+Der Import prüft alle Exporte gegen das Schema und die Rohliste vor und nach der Änderung.
+Er addiert die Funde gleicher normalisierter Grundform und Wortart. Überlappende
+Momentaufnahmen desselben Geräts daher vermeiden. Die erste Bedeutung und das erste
+verfügbare Beispiel bleiben erhalten. Bereits vorhandene Paare einschließlich veralteter
+Einträge meldet und überspringt das Werkzeug. Ein erneuter Import erhöht deren Zähler nicht.
+
+Neue Wörter bekommen fortlaufende IDs und Ränge am Listenende. Die Herkunft »Wunsch«,
+Funde und privaten Hinweise stehen nach ID in der Datei-Notiz (`note`). Der Neuaufbau
+behält Wünsche auch außerhalb der Häufigkeitsliste. Beide Paketwege wählen zuerst
+Wünsche nach Zahl der Funde. Nur die Hinweise der ausgewählten Wörter gelangen ins
+Eingabepaket und beim späteren API-Versand an den Anbieter. Vor dem Versand auf
+private Angaben prüfen. Eigene Sätze erzeugen und bei der Prüfrunde auf Übernahmen
+achten. Die Paketprüfung blockiert normalisierte Kopien von Fototext und Übersetzung.
+
+Exporte, Rohliste und Pakete bleiben außerhalb des Repositories. Nach dem Import
+sofort die [Sicherung](#sicherung) einschließlich Drive-Kontrolle aktualisieren.
+
 ## Neuaufbau und stabile IDs
 
 Liegt schon eine Datei `lexicon/<sprache>.json` vor, liest `build_raw.py` sie zuerst und hält die Regeln aus doc-7 F4 ein:
@@ -166,7 +193,7 @@ python tools/lexicon/enrich.py status --data-dir ../Sprachgarten-lexikon --langu
 
 Ablauf je Paket:
 
-1. `next` schreibt `enrichment/<sprache>/package-NNN.input.json` in die private Ablage: die 50 häufigsten Einträge im Stand `raw`, nach Rang und ID. Solange ein Paket nicht übernommen ist, legt `next` kein neues an.
+1. `next` schreibt `enrichment/<sprache>/package-NNN.input.json` in die private Ablage: 50 Einträge im Stand `raw`, zuerst Wünsche, danach nach Rang und ID. Solange ein Paket nicht übernommen ist, legt `next` kein neues an.
 2. Claude liest die Arbeitsanweisung und schreibt `package-NNN.output.json` mit denselben Einträgen im Stand `enriched` (oder `deprecated`) und einen Bericht `package-NNN.notes.md`.
 3. `check` prüft das Ergebnis. **Fehler** (verhindern die Übernahme): Schema und Pflichtfelder für `enriched`, NFC (P5), jeder Eintrag des Pakets genau einmal, keine fremden Einträge, `id`, `kind`, `lemma`, `rank` und `level` unverändert, keine `synonyms` im Paket, `replacedBy` zeigt auf einen aktiven Eintrag (P4). **Warnungen** (werden einzeln angesehen): geänderte Wortart oder geändertes Genus, Nomen ohne deutschen Artikel in der Hauptbedeutung, Satz länger als 10 Wörter, Klammern in der Übersetzung, Markierung ohne Lücke, markierte Form passt nicht zum Lemma (meist unregelmäßige Formen), Wort mit mehreren markierten Wörtern, Wendung nicht ganz markiert, `otherForms` wiederholt die markierte Form.
 4. `merge` prüft erneut, schreibt die Einträge in `lexicon/<sprache>.json`, prüft die ganze Datei gegen das Schema und vermerkt das Paket in `enrichment/<sprache>/log.tsv`.
@@ -217,7 +244,7 @@ python tools/lexicon/enrich_batch.py merge   --data-dir ../Sprachgarten-lexikon 
 python tools/lexicon/enrich_batch.py status  --data-dir ../Sprachgarten-lexikon --language es
 ```
 
-1. `prepare` schneidet die nächsten Pakete (je 50 Einträge im Stand `raw`, nach Rang), ohne Einträge, die schon in einem offenen Paket stehen. `--count` legt fest, wie viele. Angereichert wird in Stufen (doc-6 Q4): im MVP nur das Startpaket mit den ca. 300 häufigsten Einträgen, also etwa 6 Pakete einschließlich des Probepakets.
+1. `prepare` schneidet die nächsten Pakete (je 50 Einträge im Stand `raw`, zuerst Wünsche, dann nach Rang), ohne Einträge, die schon in einem offenen Paket stehen. `--count` legt fest, wie viele. Angereichert wird in Stufen (doc-6 Q4): im MVP nur das Startpaket mit den ca. 300 häufigsten Einträgen, also etwa 6 Pakete einschließlich des Probepakets.
 2. `submit --kind enrich` schickt alle offenen Pakete als einen Batch ab. Der Prompt besteht aus Arbeitsanweisung, doc-7, der Beispieldatei der Sprache und `enrichment/api-ausgabe.md`; dieser Teil ist für alle Pakete gleich und wird zwischengespeichert (Prompt-Caching). `--limit` begrenzt die Zahl der Pakete, `--dry-run` schreibt die Anfragen nur nach `enrichment/<sprache>/dry-run-enrich.json` und schickt nichts.
 3. `collect` holt fertige Batches ab. Jede Antwort wird als `package-NNN.enrich.response.md` gespeichert und mit denselben Regeln geprüft wie in `enrich.py check`. Nur ein Ergebnis ohne Fehler wird `package-NNN.output.json`, der Bericht des Modells `package-NNN.notes.md`. Scheitert ein Paket (Prüffehler, ungültiges JSON, Ablehnung, Abbruch), bleibt es offen und geht mit dem nächsten `submit` erneut raus. Ist ein Batch noch nicht fertig, meldet `collect` das und kann später wiederholt werden.
 4. `submit --kind review` schickt die angereicherten Pakete in die zweite Prüfrunde nach `enrichment/pruefung.md`. Das Modell gibt nur Korrekturen zurück, jeweils als vollständigen Eintrag mit Begründung.

@@ -199,7 +199,7 @@ def _id_number(entry_id: str) -> int:
     return int(entry_id.split("-")[1])
 
 
-def assign_ids(language: str, built: list[Candidate], existing: list[dict]) -> tuple[list[dict], list[str]]:
+def assign_ids(language: str, built: list[Candidate], existing: list[dict], wish_ids=()) -> tuple[list[dict], list[str]]:
     """Merge the built list into the entries of an earlier file, keeping IDs stable (doc-7 F4).
 
     - An entry with the same kind, lemma and part of speech keeps its ID. Raw entries are
@@ -227,7 +227,7 @@ def assign_ids(language: str, built: list[Candidate], existing: list[dict]) -> t
             orphans = [
                 (k, e)
                 for k, e in active.items()
-                if k[:2] == key[:2] and k not in built_keys and k not in seen
+                if e["id"] not in wish_ids and k[:2] == key[:2] and k not in built_keys and k not in seen
             ]
             if len(orphans) == 1:
                 key, entry = orphans[0]
@@ -252,7 +252,7 @@ def assign_ids(language: str, built: list[Candidate], existing: list[dict]) -> t
                 entry["level"] = fields["level"]
 
     for key, entry in active.items():
-        if key not in seen:
+        if key not in seen and entry["id"] not in wish_ids:
             entry["status"] = "deprecated"
             messages.append(f"{entry['lemma']} ({entry['id']}): no longer in the list, deprecated")
 
