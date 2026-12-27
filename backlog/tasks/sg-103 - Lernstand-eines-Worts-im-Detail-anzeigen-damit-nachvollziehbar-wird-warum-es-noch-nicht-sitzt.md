@@ -7,7 +7,7 @@ status: Done
 assignee:
   - '@codex'
 created_date: '2026-12-27T16:43:18Z'
-updated_date: '2026-12-27T17:11:27Z'
+updated_date: '2026-12-27T17:15:41Z'
 labels: []
 dependencies: []
 documentation:
@@ -95,6 +95,36 @@ keine
 REVIEW-ERGEBNIS: BLOCKIERT
 
 Nacharbeit: Nach dem Rebase auf Version 1.4 steht der Eintrag weiterhin unter Noch nicht ausgeliefert. refresh verwirft die Auswahl und bricht laufende Detailabfragen beim erneuten Laden der Liste ab. WordsViewModelTest prüft das Zurücksetzen.
+
+Nach der Korrektur im Emulator erneut geöffnet und Rückkehr zur Liste geprüft (04-nach-review.png, 05-rueckkehr.png).
+
+### Review SG-103 (Projektmanager, 2026-12-27)
+
+Geprüft: sg-103-details, Stand 1f4b643
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok, beide Commits ab e8c8574 gehören zu SG-103 |
+| K2 Akzeptanzkriterien erfüllt | ok, alle zehn Kriterien durch Wortdialog, Verlaufsabfrage, Tests, Screenshots und Changelog belegt |
+| K3 Definition of Done | ok, alle sechs Punkte erfüllt, drei Emulatorfälle unter captures/sg-103/ |
+| K4 Build, Tests, Stil | ok, review.log Zeilen 63, 80, 106, 114 und 116 belegen spotlessCheck, assembleDebug, testDebugUnitTest und lint mit BUILD SUCCESSFUL |
+| K5 Tests für Fachlogik | ok, WordsViewModelTest prüft wirksame Stufe, Stabilitätsschwelle, Sortierung, fehlenden Lernstand und Zurücksetzen. AnswerLogRepositoryTest prüft zurückgenommene Bewertungen |
+| K6 Architekturregeln | ok, StateFlow, Use-Case, Repository und Ressourcen. Keine Schemaänderung |
+| K7 Konsistenz mit Konzept-Dokumenten | ok, bestehende Leiterregeln und getrennte Behandlung zurückgenommener Bewertungen gemäß doc-4 und doc-12 I8.1 |
+| K8 Kein Scope Creep | ok, der Rebase passt nur den Kontext des Changelog-Eintrags an |
+| K9 Task-Dokumentation | ok, Done, @codex, Plan, Notizen, erstes Review, Nacharbeit und Abschluss vorhanden |
+| K10 Folge-Tasks | ok, keine verschobenen Kriterien |
+| K11 Datenschutz, Secrets, Sicherheit | ok, keine privaten Angaben oder Secrets im Diff und in den Commit-Nachrichten |
+| K12 PR-Beschreibung und Label | entfällt, noch kein PR. Keine Sperrlistendateien oder Testlockerungen. Nach Ablage dieses Reviews ist low-risk zulässig |
+| K13 Code-Qualität und Korrektheit (nur lokal) | ok, der vorherige Blocker ist behoben. Beim erneuten Öffnen ruft MainActivity refresh auf. WordsViewModel.kt:89–97 und 108–118 verwerfen die Auswahl und brechen laufende Detailabfragen ab |
+
+Blockierend:
+keine
+
+Hinweise:
+keine
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
