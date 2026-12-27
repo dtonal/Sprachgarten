@@ -445,6 +445,8 @@ def main(argv: list[str] | None = None, client=None) -> int:
     parser.add_argument("--model", choices=batch.MODELS, help="model for this batch instead of batch.SETTINGS")
     parser.add_argument("--effort", choices=batch.EFFORTS, help="effort for this batch instead of batch.SETTINGS")
     args = parser.parse_args(argv)
+    if args.size <= 0:
+        parser.error("--size must be positive")
     if not args.data_dir:
         parser.error("--data-dir or SPRACHGARTEN_LEXICON_DIR is required")
     if args.command == "submit" and not args.kind:

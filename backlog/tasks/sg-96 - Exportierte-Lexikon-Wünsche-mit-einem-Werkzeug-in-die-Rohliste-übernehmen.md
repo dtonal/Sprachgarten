@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@codex'
 created_date: '2026-12-23T09:12:41Z'
-updated_date: '2026-12-27T19:24:19Z'
+updated_date: '2026-12-27T19:26:28Z'
 labels:
   - lexikon
   - daten
@@ -61,6 +61,36 @@ Die App exportiert Wörter von Fotos, die im Lexikon fehlen, als JSON-Datei (SG-
 Die Datei-Notiz hält Herkunft Wunsch und Hinweise nach ID getrennt von App-Feldern, weil doc-7 F7 für neue Felder eine neue Formatversion verlangt. Hinweise gehen nur im jeweiligen Anreicherungspaket mit. Die Prüfung erkennt normalisierte Satzkopien einschließlich Markierungen. 218 Lexikon-Tests sowie 7 Claude- und 5 Codex-Hook-Tests grün. AC6: README und SG-34 verweisen auf Import und Sicherung. Kein App-Export in der privaten Ablage, ausschließlich synthetische Testdaten in temporären Ordnern. Damit entfällt eine neue Drive-Sicherung bis zum echten Import. DoD4 entfällt ohne UI-Änderung.
 
 Nach KSP-Initialisierungsfehler im geteilten Daemon isoliert mit --no-daemon --no-configuration-cache erfolgreich: assembleDebug, testDebugUnitTest, spotlessCheck, lint.
+
+### Review SG-96 (Projektmanager, 2026-12-27)
+
+Geprüft: sg-96-wuensche, Stand 7440bde
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien | Hinweis |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok – assembleDebug, testDebugUnitTest, spotlessCheck und lint erfolgreich, 218 Lexikon- und 12 Hook-Tests grün laut Laufnachweis |
+| K5 Tests für Fachlogik | entfällt – keine Android-Fachlogik |
+| K6 Architekturregeln | ok |
+| K7 Konzepttreue | ok – doc-13 P5.4 und doc-7 F4/F7 |
+| K8 Umfang | ok – ein Task-Commit ab b5003f0 |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok – SG-34 ergänzt |
+| K11 Datenschutz und Secrets | ok – ausschließlich synthetische Testdaten im Diff |
+| K12 PR-Beschreibung und Label | entfällt – noch kein PR, keine Sperrlistendateien oder Testlockerungen |
+| K13 Code-Qualität und Korrektheit (nur lokal) | blockiert |
+
+Blockierend:
+- K13: Die gemeinsame Paketauswahl lässt `enrich.py next --size 0` bei vorhandener Rohliste und ohne offenes Paket mit unbehandeltem `ValueError` abbrechen. `tools/lexicon/enrich.py:157` akzeptiert 0 als Integer, `lexicon_tools/enrich.py:36,46` reicht den Wert als Schrittweite an `range` weiter. Bei negativer Größe entstehen falsche Ausschnitte. Paketgrößen in beiden CLI-Einstiegen vor der Auswahl auf positive Werte prüfen und den Fehlerfall testen.
+
+Hinweise:
+- K2: AC6 ist hinsichtlich der Sicherung bedingt erfüllt. Laut Task-Notizen blieb die private Ablage unverändert. README und SG-34 verlangen die Sicherung nach dem ersten echten Import.
+
+REVIEW-ERGEBNIS: BLOCKIERT
+
+K13 behoben. Beide CLIs weisen nichtpositive Paketgrößen ab. 219 Lexikon-Tests grün einschließlich Regressionstest für beide Befehle.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

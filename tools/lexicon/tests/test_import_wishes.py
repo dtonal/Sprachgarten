@@ -7,6 +7,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import enrich as single_cli
+import enrich_batch
 import import_wishes
 from lexicon_tools import batch, build, enrich, validate, wishes
 
@@ -81,3 +83,13 @@ class WishImportTest(unittest.TestCase):
 
     def test_normalization(self):
         self.assertEqual("café con leche", wishes.normalize("¡CAFE\u0301,  con—Leche!"))
+
+    def test_invalid_size(self):
+        for cli, command in [(single_cli, "next"), (enrich_batch, "prepare")]:
+            for size in ["0", "-1"]:
+                with self.subTest(command=command, size=size):
+                    errors = io.StringIO()
+                    with contextlib.redirect_stderr(errors), self.assertRaises(SystemExit) as failure:
+                        cli.main([command, "--language", "es", "--size", size])
+                    self.assertEqual(2, failure.exception.code)
+                    self.assertIn("--size must be positive", errors.getvalue())
