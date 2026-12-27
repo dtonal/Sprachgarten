@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-27T20:03:18Z'
-updated_date: '2026-12-27T22:39:02Z'
+updated_date: '2026-12-27T22:40:18Z'
 labels: []
 dependencies: []
 type: enhancement
@@ -166,6 +166,47 @@ Hinweise:
 REVIEW-ERGEBNIS: BESTANDEN
 
 Nach dem Rebase auf main (SG-95.2 mit Foto-Lektionen kam dazu): Die CI des PR scheiterte, weil ai/v2 die neuen Dateien photo-lesson.* aus ai/v1 fehlten (PhotoLessonServiceTest, IllegalStateException in AiPrompts). Die Dateien sind unverändert nach ai/v2 kopiert, PhotoLessonServiceTest liest das Schema jetzt aus ai/v<PROMPT_VERSION>, doc-13 nennt v2. Prüfung danach: assembleDebug, testDebugUnitTest (inkl. PhotoLessonServiceTest), spotlessCheck, lint grün (--no-daemon).
+
+### Review SG-105 (Projektmanager, 2026-12-27)
+
+Geprüft: Branch sg-105-ki-schnellmodus (PR #113), Stand fd7ac3d
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | Hinweis |
+| K3 Definition of Done | Hinweis |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | Hinweis |
+| K13 Code-Qualität und Korrektheit (nur lokal) | ok |
+
+Belege (Schwerpunkt Commit fd7ac3d nach dem Rebase, übrige Punkte unverändert gegenüber dem Review von 33c9075):
+- K1: Vier Commits `SG-105: …` ab Basis c35d6c3 (= origin/main), keine fremden Commits (`git log --oneline c35d6c3..HEAD`).
+- K4: `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` im Worktree: BUILD SUCCESSFUL (Kompilierung und testDebugUnitTest up-to-date auf diesem Stand, spotlessKotlin und lint ausgeführt). Keine Hook- oder tools-Dateien im Diff. Die Checks von PR #113 gehören noch zum alten Kopf 8c56ebe, der neue Stand ist nicht gepusht.
+- K6: `git diff --no-index --stat app/src/main/assets/ai/v1 app/src/main/assets/ai/v2` zeigt nur word-suggestion.md und word-suggestion.schema.json; photo-lesson.md, photo-lesson.es.md und photo-lesson.schema.json sind in v2 identisch mit v1, ebenso Lückensätze und Geschichten. PROMPT_VERSION wird nur im Anfrageprotokoll mitgeschrieben (PhotoLessonService Zeile 175, GapSentenceGenerator, StoryService, WordSuggestionService); keine gespeicherte Lektion hängt an der Version.
+- K5/K12: PhotoLessonServiceTest liest das Schema jetzt aus `ai/v${AiPrompts.PROMPT_VERSION}/` wie AiPromptsTest (Zeilen 64 und 153); die Prüfung bleibt gleich streng, kein Test gelöscht oder gelockert. Kein Test verweist mehr fest auf ai/v1 (Grep `assets/ai/` in app/src).
+- K7: doc-13 (Umsetzung SG-95.2, Arbeitsanweisung) nennt jetzt ai/v2 und begründet den Wechsel mit SG-105 und doc-3 E20.
+- K9: Status Done, Assignee @claude, Plan, Notizen mit Nachtrag zum Rebase, Final Summary; Task-Datei im Diff.
+- K11: Neuer Commit enthält nur Assets, Test, doc-13 und Task-Notizen, keine Pfade, Namen oder Keys; Autor-Adresse ist GitHub-noreply.
+- K12: PR #113 hat Label low-risk, Titel im Format, Beschreibung nach Vorlage. Der Diff berührt nichts von der Sperrliste (keine Lerner-DB-Entities, kein Manifest, keine Version, nichts unter .github oder .claude). Dieses Review deckt den letzten Code-Stand fd7ac3d ab.
+- K13: Einzige Code-Änderung ist der Pfad im Test (PhotoLessonServiceTest Zeile 150 bis 153, Import von AiPrompts vorhanden); die kopierten Assets sind byte-gleich. Keine neuen Funde.
+
+Blockierend:
+- keine
+
+Hinweise:
+- K2 (AC1): Unverändert: Der Vorher-Wert 26 steht als Konstante in QuickModeComparisonTest, beide Messungen beruhen auf gebauten Fake-Antworten; die Prüfung am echten Modell folgt mit SG-106.
+- K3 (DoD 4): Unverändert: Die UI ist über den instrumentierten Test QuickModeUiTest im Emulator geprüft, nicht über die laufende App mit Fake-Key. Nach dem Rebase ist dieser Test laut Notizen nicht erneut gelaufen; der neue Commit ändert keine UI.
+- K12: Die PR-Beschreibung nennt unter Änderungen nur „Lückensätze und Geschichten unverändert kopiert“; die Foto-Lektion (photo-lesson.*, PhotoLessonServiceTest, doc-13) aus dem neuen Commit fehlt dort (`gh pr view 113 --json body`).
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
