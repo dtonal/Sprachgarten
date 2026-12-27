@@ -6,6 +6,8 @@ Jeder Task, der auf dem Gerät etwas spürbar ändert, trägt das unter „Noch 
 
 ## Noch nicht ausgeliefert
 
+- Für KI-Vorschläge beim Eingeben eigener Wörter genügt eine Freigabe pro Gerät. Du kannst im Formular auswählen, ob Wortart und Bedeutung mitgesendet werden, und die Freigabe jederzeit widerrufen.
+
 - Im Satzpuzzle siehst du jetzt ausdrücklich, wenn auch deine Reihenfolge richtig ist. Namen wie Marta bleiben großgeschrieben und gleiche Kacheln kannst du vertauschen.
 
 - Tippe unter „Meine Wörter“ auf ein Wort. Du siehst, was noch bis „sitzt“ fehlt, wann du es wiederholst und wie deine bisherigen Antworten ausgefallen sind.

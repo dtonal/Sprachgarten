@@ -182,6 +182,7 @@ class MainActivity : ComponentActivity() {
                                     onNext = { assist.start("") },
                                     onSave = model::save,
                                     onAsk = assist::ask,
+                                    onRevoke = assist::revoke,
                                     onChoose = assist::choose,
                                     onDismiss = assist::dismiss,
                                     onSend = assist::send,

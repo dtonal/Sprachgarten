@@ -4,6 +4,7 @@ import de.dtonal.sprachgarten.R
 import de.dtonal.sprachgarten.core.ai.AiError
 import de.dtonal.sprachgarten.core.ai.AiProvider
 import de.dtonal.sprachgarten.core.ai.ApiKeyState
+import de.dtonal.sprachgarten.core.data.personal.ManualSharing
 import de.dtonal.sprachgarten.core.data.personal.WordSuggestionResult
 import de.dtonal.sprachgarten.core.data.personal.WordSuggestionSource
 import de.dtonal.sprachgarten.core.learner.WordSuggestionItem
@@ -23,8 +24,7 @@ import kotlinx.coroutines.launch
  *
  * @property preview what a request would send, shown for confirmation; null while no preview is open
  * @property provider who would get the request of [preview]
- * @property sendKind whether the confirmed request includes the part of speech of [preview]
- * @property sendMeaning whether it includes the meaning of [preview]
+ * @property sharing device consent and optional fields for explicit manual requests
  * @property suggestions checked suggestions of the last answer, each taken over on its own
  * @property accepted indexes of [suggestions] taken over
  * @property invalid the last try to save found a missing or unfitting field
@@ -36,8 +36,7 @@ internal data class AssistState(
     val correctionId: String? = null,
     val preview: WordSuggestionQuery? = null,
     val provider: AiProvider? = null,
-    val sendKind: Boolean = true,
-    val sendMeaning: Boolean = true,
+    val sharing: ManualSharing = ManualSharing(),
     val waiting: Boolean = false,
     val suggestions: List<WordSuggestionItem> = emptyList(),
     val accepted: Set<Int> = emptySet(),
@@ -57,6 +56,8 @@ internal class WordAssist(
     private val scope: CoroutineScope,
     private val source: WordSuggestionSource,
     private val quickEnabled: () -> Boolean = { false },
+    private val loadSharing: () -> ManualSharing = { ManualSharing() },
+    private val saveSharing: (ManualSharing) -> Unit = {},
     private val onComplete: (WordDraft) -> Unit = {},
 ) {
     private val mutable = MutableStateFlow(AssistState())
@@ -69,7 +70,8 @@ internal class WordAssist(
     /** Opens the form filled with [draft], e.g. from a lexicon wish (doc-13 P4.3). */
     fun start(draft: WordDraft) {
         stop()
-        mutable.value = AssistState(draft = draft, quick = quickEnabled(), provider = source.provider)
+        mutable.value =
+            AssistState(draft = draft, quick = quickEnabled(), provider = source.provider, sharing = loadSharing())
     }
 
     fun update(draft: WordDraft) {
@@ -129,7 +131,7 @@ internal class WordAssist(
         }
     }
 
-    /** Opens the preview, or says why nothing can be sent; sends nothing. */
+    /** Requires consent before the first manual request. */
     fun ask() {
         val current = mutable.value
         if (current.waiting) return
@@ -151,33 +153,54 @@ internal class WordAssist(
                 kind = draft.wordKind,
                 meaning = draft.meaning.trim().takeIf { it.isNotEmpty() },
             )
-        mutable.value =
-            current.copy(
-                preview = query,
-                provider = source.provider,
-                sendKind = true,
-                sendMeaning = true,
-                message = null,
-            )
+        if (current.sharing.allowed && current.sharing == loadSharing()) {
+            sendManual(query)
+        } else {
+            mutable.value = current.copy(preview = query, provider = source.provider, message = null)
+        }
     }
 
-    /** Leaves out or puts back the optional fields of the preview. */
     fun choose(
         kind: Boolean,
         meaning: Boolean,
-    ) = mutable.update { it.copy(sendKind = kind, sendMeaning = meaning) }
+    ) {
+        val current = mutable.value
+        val sharing = current.sharing.copy(kind = kind, meaning = meaning)
+        if (current.preview == null) {
+            val stored = loadSharing()
+            if (stored != current.sharing) {
+                mutable.value = current.copy(sharing = stored)
+                return
+            }
+            saveSharing(sharing)
+        }
+        mutable.value = current.copy(sharing = sharing)
+    }
 
-    fun dismiss() = mutable.update { it.copy(preview = null) }
+    fun revoke() {
+        val sharing = mutable.value.sharing.copy(allowed = false)
+        saveSharing(sharing)
+        mutable.update { it.copy(sharing = sharing, preview = null) }
+    }
 
-    /** Sends the confirmed preview once; no automatic retry. */
+    fun dismiss() = mutable.update { it.copy(preview = null, sharing = loadSharing()) }
+
     fun send() {
         val current = mutable.value
         val preview = current.preview ?: return
         if (current.waiting) return
+        val sharing = current.sharing.copy(allowed = true)
+        saveSharing(sharing)
+        mutable.value = current.copy(sharing = sharing)
+        sendManual(preview)
+    }
+
+    private fun sendManual(preview: WordSuggestionQuery) {
+        val sharing = mutable.value.sharing
         val query =
             preview.copy(
-                kind = preview.kind.takeIf { current.sendKind },
-                meaning = preview.meaning.takeIf { current.sendMeaning },
+                kind = preview.kind.takeIf { sharing.kind },
+                meaning = preview.meaning.takeIf { sharing.meaning },
             )
         request(query, quick = false)
     }
