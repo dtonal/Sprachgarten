@@ -3,9 +3,11 @@ id: SG-102
 title: >-
   Satzpuzzle: andere erlaubte Reihenfolge verständlich zurückmelden und Kacheln
   richtig schreiben
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@codex'
 created_date: '2026-12-27T16:36:42Z'
+updated_date: '2026-12-27T17:59:49Z'
 labels: []
 dependencies: []
 documentation:
@@ -53,3 +55,9 @@ Nicht Teil dieses Tasks: die Prüfung der `altOrders` in den Lexikon-Daten auf s
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Erlaubte Abweichungen anhand der gelegten Kacheln in GrammarScreen kennzeichnen. 2. Kachelschreibung für Namen und mehrere Satzanfänge vereinheitlichen und G9.1 ergänzen. 3. Gemeldete Beispiele mit JVM- und Compose-Tests, Emulatorbildern und Projektprüfungen absichern.
+<!-- SECTION:PLAN:END -->
