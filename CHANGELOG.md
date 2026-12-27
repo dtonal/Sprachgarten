@@ -6,6 +6,8 @@ Jeder Task, der auf dem Gerät etwas spürbar ändert, trägt das unter „Noch 
 
 ## Noch nicht ausgeliefert
 
+- Im KI-Schnellmodus speichert die App ein neues Wort jetzt viel häufiger direkt: Mehrere Übersetzungen mit gleicher Bedeutung führen nicht mehr zur Handeingabe. Hat ein Wort wirklich verschiedene Bedeutungen, tippst du die gemeinte an. Fehlt etwas, trägt die App alles andere schon ein und sagt dir, welches Feld du noch ergänzen musst (SG-105).
+
 - Auf dem Startbildschirm wählst du unter „Erscheinungsbild“, ob die App hell oder dunkel aussieht, unabhängig von der Einstellung des Geräts. Voreingestellt ist „System“: Die App folgt wie bisher dem Gerät. Die Wahl wirkt sofort und bleibt gespeichert (SG-104).
 
 - Auch der Startbildschirm beim Öffnen der App zeigt jetzt das gewählte Erscheinungsbild, statt kurz in der Einstellung des Geräts aufzublitzen (SG-104.1).

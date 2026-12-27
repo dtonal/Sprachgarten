@@ -9,6 +9,27 @@ import de.dtonal.sprachgarten.core.model.Gender
 import de.dtonal.sprachgarten.core.model.Marking
 import de.dtonal.sprachgarten.core.model.PartOfSpeech
 import de.dtonal.sprachgarten.core.model.PersonalWord
+import de.dtonal.sprachgarten.core.model.comparisonKey
+import de.dtonal.sprachgarten.core.model.hasGermanArticle
+import de.dtonal.sprachgarten.core.model.validNounArticle
+
+/** A field of the input form the user still has to fill or fix before saving (SG-105). */
+internal enum class DraftField {
+    KIND,
+
+    /** Gender and Spanish article of a noun. */
+    ARTICLE,
+    MEANING,
+
+    /** The German main meaning of a noun lacks its article. */
+    GERMAN_ARTICLE,
+
+    /** Another own word has the same German main meaning (doc-3 E20). */
+    HINT,
+
+    /** Something else does not fit, e.g. a line of the forms. */
+    OTHER,
+}
 
 /**
  * The input form of an own word as typed, before it is checked and saved (doc-3 E20).
@@ -64,6 +85,59 @@ internal data class WordDraft(
             germanArticleApplicable = !noun || !noGermanArticle,
         ).validated()
     }
+
+    /** The required fields that are still missing or do not fit; empty if the draft can be saved. */
+    fun missing(): Set<DraftField> {
+        val fields = mutableSetOf<DraftField>()
+        if (kind < 0) fields += DraftField.KIND
+        if (noun && !validNounArticle(lemma, gender, article)) fields += DraftField.ARTICLE
+        if (meaning.isBlank()) {
+            fields += DraftField.MEANING
+        } else if (noun && !noGermanArticle && !hasGermanArticle(meaning)) {
+            fields += DraftField.GERMAN_ARTICLE
+        }
+        if (fields.isEmpty()) {
+            try {
+                toWord()
+            } catch (_: IllegalArgumentException) {
+                fields += DraftField.OTHER
+            }
+        }
+        return fields
+    }
+
+    /**
+     * Takes over one suggestion only where the form has nothing yet (SG-105): what the user typed
+     * stays, and a further meaning that repeats the main meaning is left out.
+     */
+    fun fill(item: WordSuggestionItem): WordDraft =
+        when (item) {
+            is WordSuggestionItem.Kind -> {
+                if (kind < 0) accept(item) else this
+            }
+
+            is WordSuggestionItem.Article -> {
+                if (gender == null && article.isBlank()) accept(item) else this
+            }
+
+            is WordSuggestionItem.MainMeaning -> {
+                if (meaning.isBlank()) accept(item) else this
+            }
+
+            is WordSuggestionItem.FurtherMeaning -> {
+                val known = (listOf(meaning) + meanings.entries()).map { it.comparisonKey() }
+                if (item.meaning.comparisonKey() in known) this else accept(item)
+            }
+
+            is WordSuggestionItem.Form -> {
+                val cells = forms.entries().map { it.substringBefore('=').trim() }
+                if (item.cell.cell in cells) this else accept(item)
+            }
+
+            is WordSuggestionItem.Example -> {
+                accept(item)
+            }
+        }
 
     /** Takes over one suggestion; the other fields stay as they are. */
     fun accept(item: WordSuggestionItem): WordDraft =

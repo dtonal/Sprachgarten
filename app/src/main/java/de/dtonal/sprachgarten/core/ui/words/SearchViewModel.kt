@@ -83,8 +83,9 @@ internal class SearchViewModel
                         assist.existingLemma()
                     }
 
+                    // Nothing is saved; the form keeps the answer and names the open field (SG-105).
                     SaveResult.NeedsHint -> {
-                        mutable.value = mutable.value.copy(message = R.string.v_hint_needed)
+                        assist.needsHint()
                     }
                 }
             }

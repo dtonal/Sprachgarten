@@ -307,7 +307,7 @@ class AiPrompts(
 
     companion object {
         /** `aiPromptVersion` (doc-12 I13), logged with every request (I11.3). */
-        const val PROMPT_VERSION = 1
+        const val PROMPT_VERSION = 2
 
         /** A word with forms and two sentences needs far less than a story. */
         const val WORD_SUGGESTION_MAX_OUTPUT_TOKENS = 4_000

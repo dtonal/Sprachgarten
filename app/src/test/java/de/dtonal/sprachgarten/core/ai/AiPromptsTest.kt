@@ -60,7 +60,10 @@ class AiPromptsTest {
         assertEquals(AiRequestKind.GAP_SENTENCES, request.kind)
         assertTrue(request.instructions.startsWith("You write short example sentences"))
         assertTrue(request.instructions.contains("Language notes for Spanish"))
-        assertEquals(File("src/main/assets/ai/v1/gap-sentences.schema.json").readText(), request.jsonSchema)
+        assertEquals(
+            File("src/main/assets/ai/v${AiPrompts.PROMPT_VERSION}/gap-sentences.schema.json").readText(),
+            request.jsonSchema,
+        )
     }
 
     @Test
@@ -146,7 +149,10 @@ class AiPromptsTest {
         assertEquals(AiRequestKind.STORY, request.kind)
         assertTrue(request.instructions.startsWith("You write a short story"))
         assertTrue(request.instructions.contains("Language notes for Spanish"))
-        assertEquals(File("src/main/assets/ai/v1/story.schema.json").readText(), request.jsonSchema)
+        assertEquals(
+            File("src/main/assets/ai/v${AiPrompts.PROMPT_VERSION}/story.schema.json").readText(),
+            request.jsonSchema,
+        )
     }
 
     @Test
@@ -253,7 +259,7 @@ class AiPromptsTest {
         assertTrue(request.instructions.contains("Language notes for Spanish"))
         val schema = Json.parseToJsonElement(request.jsonSchema!!).jsonObject
         assertEquals(
-            setOf("formatVersion", "partOfSpeech", "gender", "article", "meanings", "forms", "examples"),
+            setOf("formatVersion", "partOfSpeech", "gender", "article", "senses", "forms"),
             schema
                 .getValue("required")
                 .jsonArray

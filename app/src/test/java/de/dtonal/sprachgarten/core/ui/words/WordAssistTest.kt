@@ -10,6 +10,8 @@ import de.dtonal.sprachgarten.core.data.personal.WordSuggestionSource
 import de.dtonal.sprachgarten.core.learner.WordKind
 import de.dtonal.sprachgarten.core.learner.WordSuggestionItem
 import de.dtonal.sprachgarten.core.learner.WordSuggestionQuery
+import de.dtonal.sprachgarten.core.learner.WordSuggestionSense
+import de.dtonal.sprachgarten.core.model.FormCell
 import de.dtonal.sprachgarten.core.model.Gender
 import de.dtonal.sprachgarten.core.model.PartOfSpeech
 import kotlinx.coroutines.CompletableDeferred
@@ -38,12 +40,20 @@ class WordAssistTest {
     }
 
     private val source = FakeSource()
-    private val complete =
+    private val common =
         listOf(
             WordSuggestionItem.Kind(WordKind(PartOfSpeech.NOUN)),
             WordSuggestionItem.Article(Gender.FEMININE, "la"),
-            WordSuggestionItem.MainMeaning("der Tisch"),
         )
+    private val complete = common + WordSuggestionItem.MainMeaning("der Tisch")
+
+    /** A quick answer as the service gives it: fields of the lemma and its readings (SG-105). */
+    private fun quick(
+        vararg senses: WordSuggestionSense,
+        common: List<WordSuggestionItem> = this.common,
+    ) = WordSuggestionResult.Suggested(common + senses.flatMap { it.items }, common, senses.toList())
+
+    private val table = WordSuggestionSense("der Tisch")
 
     @Test
     fun duplicateWarningBelongsOnlyToTheSubmittedLemma() =
@@ -69,7 +79,7 @@ class WordAssistTest {
             assertTrue(source.queries.isEmpty())
             assist.submit()
             assist.submit()
-            source.answer.complete(WordSuggestionResult.Suggested(complete, true))
+            source.answer.complete(quick(table))
             assertEquals(listOf(WordSuggestionQuery("mesa")), source.queries)
             assertEquals(
                 "der Tisch",
@@ -92,11 +102,11 @@ class WordAssistTest {
             assist.start("mesa")
             assist.submit()
             assist.cancel()
-            source.answer.complete(WordSuggestionResult.Suggested(complete, true))
+            source.answer.complete(quick(table))
             source.answer = CompletableDeferred()
             assist.submit()
             assist.update(typed)
-            source.answer.complete(WordSuggestionResult.Suggested(complete, true))
+            source.answer.complete(quick(table))
             assist.submit()
             assertEquals(typed, assist.state.value.draft)
             assertEquals(2, source.queries.size)
@@ -113,12 +123,10 @@ class WordAssistTest {
             assertTrue(source.queries.isEmpty())
             source.keyState = ApiKeyState.SET
             listOf(
-                WordSuggestionResult.Suggested(complete, false) to R.string.v_quick_manual,
-                WordSuggestionResult.Suggested(complete.dropLast(1), true) to R.string.v_quick_manual,
-                WordSuggestionResult.Suggested(complete.filterNot { it is WordSuggestionItem.Article }, true) to
-                    R.string.v_quick_manual,
                 WordSuggestionResult.Failed(AiError.DAILY_LIMIT_REACHED) to R.string.v_ai_limit,
                 WordSuggestionResult.Failed(AiError.NO_NETWORK) to R.string.v_ai_offline,
+                WordSuggestionResult.Failed(AiError.INVALID_RESPONSE) to R.string.v_ai_nothing,
+                WordSuggestionResult.Failed(AiError.SERVICE_ERROR) to R.string.v_ai_failed,
             ).forEach { (answer, message) ->
                 assist.start("mesa")
                 source.answer = CompletableDeferred(answer)
@@ -127,6 +135,172 @@ class WordAssistTest {
                 assertEquals(WordDraft("mesa"), assist.state.value.draft)
                 assertFalse(assist.state.value.waiting)
             }
+        }
+
+    @Test
+    fun `translations that mean the same are saved together without a question`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val saved = mutableListOf<WordDraft>()
+            val assist = WordAssist(backgroundScope, source, { true }) { saved.add(it) }
+            assist.start("mesa")
+            assist.submit()
+            source.answer.complete(quick(WordSuggestionSense("der Tisch", listOf("die Tafel"))))
+
+            assertEquals(listOf("der Tisch", "die Tafel"), saved.single().toWord().meanings)
+            assertTrue(
+                assist.state.value.senses
+                    .isEmpty(),
+            )
+        }
+
+    @Test
+    fun `different readings wait for a choice by their German meaning`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val saved = mutableListOf<WordDraft>()
+            val assist = WordAssist(backgroundScope, source, { true }) { saved.add(it) }
+            val money = WordSuggestionSense("die Bank", listOf("das Geldinstitut"))
+            val seat = WordSuggestionSense("die Sitzbank")
+            val masculine = listOf(common.first(), WordSuggestionItem.Article(Gender.MASCULINE, "el"))
+            assist.start("banco")
+            assist.submit()
+            source.answer.complete(quick(money, seat, common = masculine))
+
+            // Nothing with an unclear meaning is saved; the fields of the lemma are in the form already.
+            assertTrue(saved.isEmpty())
+            assertEquals(listOf(money, seat), assist.state.value.senses)
+            assertEquals("el", assist.state.value.draft.article)
+            assertEquals("", assist.state.value.draft.meaning)
+            assertFalse(assist.state.value.canSubmit)
+
+            assist.chooseSense(1)
+
+            assertEquals("die Sitzbank", saved.single().meaning)
+            assertTrue(
+                assist.state.value.senses
+                    .isEmpty(),
+            )
+        }
+
+    @Test
+    fun `a single reading left after the check still waits for a choice`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val assist = WordAssist(backgroundScope, source, { true }) { error("Unexpected save") }
+            assist.start("tiempo")
+            assist.submit()
+            val time = WordSuggestionSense("die Zeit")
+            source.answer.complete(
+                WordSuggestionResult.Suggested(common + time.items, common, listOf(time), readings = 2),
+            )
+
+            assertEquals(listOf(time), assist.state.value.senses)
+        }
+
+    @Test
+    fun `without a fitting reading the user types the meaning`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val assist = WordAssist(backgroundScope, source, { true }) { error("Unexpected save") }
+            assist.start("banco")
+            assist.submit()
+            source.answer.complete(quick(WordSuggestionSense("die Bank"), WordSuggestionSense("die Sitzbank")))
+
+            assist.skipSenses()
+
+            assertEquals(setOf(DraftField.MEANING), assist.state.value.missing)
+            assertTrue(
+                assist.state.value.senses
+                    .isEmpty(),
+            )
+        }
+
+    @Test
+    fun `a chosen reading does not overwrite what the user typed meanwhile`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val assist = WordAssist(backgroundScope, source, { true }) { error("Unexpected save") }
+            assist.start("banco")
+            assist.submit()
+            source.answer.complete(quick(WordSuggestionSense("die Bank"), WordSuggestionSense("die Sitzbank")))
+            assist.update(
+                assist.state.value.draft
+                    .copy(gender = Gender.MASCULINE, article = "los", meaning = "Bänkchen"),
+            )
+
+            assist.chooseSense(0)
+
+            val draft = assist.state.value.draft
+            assertEquals("los", draft.article)
+            assertEquals("Bänkchen", draft.meaning)
+            assertEquals(setOf(DraftField.GERMAN_ARTICLE), assist.state.value.missing)
+        }
+
+    @Test
+    fun `an incomplete answer fills the rest and names the open fields`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val saved = mutableListOf<WordDraft>()
+            val assist = WordAssist(backgroundScope, source, { true }) { saved.add(it) }
+            assist.start("mesa")
+            assist.submit()
+            val form = WordSuggestionItem.Form(FormCell("pl", "mesas", emptySet()))
+            source.answer.complete(quick(table, common = listOf(common.first(), form)))
+
+            assertTrue(saved.isEmpty())
+            val state = assist.state.value
+            assertEquals(setOf(DraftField.ARTICLE), state.missing)
+            assertEquals("der Tisch", state.draft.meaning)
+            assertEquals("pl = mesas", state.draft.forms)
+            assertNull(state.message)
+
+            assist.update(state.draft.copy(gender = Gender.FEMININE, article = "la"))
+
+            assertTrue(
+                assist.state.value.missing
+                    .isEmpty(),
+            )
+            // Saving is the user's step now, as for any typed word.
+            assertTrue(saved.isEmpty())
+        }
+
+    @Test
+    fun `an answer without any reading names the meaning and the missing fields`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val assist = WordAssist(backgroundScope, source, { true }) { error("Unexpected save") }
+            assist.start("mesa")
+            assist.submit()
+            source.answer.complete(quick(common = emptyList()))
+
+            assertEquals(setOf(DraftField.KIND, DraftField.MEANING), assist.state.value.missing)
+            assertEquals(WordDraft("mesa"), assist.state.value.draft)
+        }
+
+    @Test
+    fun `a meaning that needs a hint or an existing lemma keeps the answer in the form`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val saved = mutableListOf<WordDraft>()
+            val assist = WordAssist(backgroundScope, source, { true }) { saved.add(it) }
+            assist.start("mesa")
+            assist.submit()
+            source.answer.complete(quick(table))
+            assist.needsHint()
+
+            assertEquals(setOf(DraftField.HINT), assist.state.value.missing)
+            assertEquals("der Tisch", assist.state.value.draft.meaning)
+            assist.update(
+                assist.state.value.draft
+                    .copy(hint = "Möbel"),
+            )
+            assertTrue(
+                assist.state.value.missing
+                    .isEmpty(),
+            )
+
+            source.answer = CompletableDeferred(quick(table))
+            assist.start("mesa")
+            assist.submit()
+            assist.existingLemma()
+
+            assertEquals(R.string.v_quick_existing, assist.state.value.message)
+            assertEquals("der Tisch", assist.state.value.draft.meaning)
+            assertFalse(assist.state.value.canSubmit)
+            assertEquals(2, saved.size)
         }
 
     private val typed =
@@ -156,7 +330,7 @@ class WordAssistTest {
             assist.send()
             assist.ask()
             assertEquals(listOf(WordSuggestionQuery("mesa")), source.queries)
-            source.answer.complete(WordSuggestionResult.Suggested(items, true))
+            source.answer.complete(WordSuggestionResult.Suggested(items))
             assertEquals(typed, assist.state.value.draft)
             assist.start(typed.copy(lemma = "casa"))
             assist.ask()
