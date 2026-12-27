@@ -178,6 +178,12 @@ internal fun GrammarScreen(
                 }
             } else {
                 val result = feedback.grade.result
+                val alternative =
+                    result == AnswerResult.CORRECT && item.puzzle != null &&
+                        feedback.input !=
+                        item.puzzle.orders
+                            .first()
+                            .joinToString(" ")
                 val label =
                     when (result) {
                         AnswerResult.CORRECT -> R.string.training_result_correct
@@ -185,7 +191,7 @@ internal fun GrammarScreen(
                         else -> R.string.training_result_wrong
                     }
                 Text(
-                    stringResource(label),
+                    stringResource(if (alternative) R.string.puzzle_also_correct else label),
                     style = MaterialTheme.typography.titleLarge,
                     color =
                         if (result == AnswerResult.WRONG) {
@@ -195,7 +201,8 @@ internal fun GrammarScreen(
                         },
                 )
                 Text(feedback.input)
-                Text(stringResource(R.string.training_solution, item.sentence?.plainText ?: item.form.expectedForm))
+                val solution = if (alternative) R.string.puzzle_other_order else R.string.training_solution
+                Text(stringResource(solution, item.sentence?.plainText ?: item.form.expectedForm))
                 if (feedback.ai) SentenceReport(state.locale, actions)
                 feedback.grade.categories.forEach { Text(stringResource(categoryHint(it))) }
                 if (state.checking && item.stage == state.checkSize &&

@@ -148,6 +148,8 @@
     <string name="training_result_near_miss">Fast richtig</string>
     <string name="training_result_wrong">Falsch</string>
     <string name="training_result_other_matching_word">Auch richtig, gesucht war: %1$s</string>
+    <string name="puzzle_also_correct">Auch diese Reihenfolge ist richtig.</string>
+    <string name="puzzle_other_order">Weitere Möglichkeit: %1$s</string>
     <string name="training_solution">Lösung: %1$s</string>
     <string name="training_word_meaning">%1$s – %2$s</string>
     <string name="training_word_meaning_hint">%1$s – %2$s (%3$s)</string>

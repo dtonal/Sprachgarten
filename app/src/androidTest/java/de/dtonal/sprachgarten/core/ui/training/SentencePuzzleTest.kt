@@ -27,11 +27,56 @@ class SentencePuzzleTest {
     @get:Rule val compose = createComposeRule()
 
     @Test
+    fun alternativeOrderShowsAnotherPossibility() {
+        showMartaPuzzle("es Marta de Bilbao")
+        compose.onNodeWithText("Auch diese Reihenfolge ist richtig.").assertExists()
+        compose.onNodeWithText("Weitere Möglichkeit: ¿Marta es de Bilbao?").assertExists()
+        compose.onNodeWithText("Lösung: ¿Marta es de Bilbao?").assertDoesNotExist()
+    }
+
+    @Test
+    fun mainOrderStillShowsSolution() {
+        showMartaPuzzle("Marta es de Bilbao")
+        compose.onNodeWithText("Richtig").assertExists()
+        compose.onNodeWithText("Lösung: ¿Marta es de Bilbao?").assertExists()
+    }
+
+    private fun showMartaPuzzle(input: String) {
+        val sentence = UnitSentence("¿Marta es de Bilbao?", "Ist Marta aus Bilbao?", setOf("u"))
+        val orders = listOf("Marta es de Bilbao", "es Marta de Bilbao").map { it.split(' ') }
+        showPuzzle(sentence, SentencePuzzle(listOf("Bilbao", "es", "de", "Marta"), orders))
+        input.split(' ').forEach { compose.onNodeWithText(it).performClick() }
+        compose.onNodeWithText("Prüfen").performClick()
+    }
+
+    @Test
     fun partialAnswerShowsOriginalSentenceAndAllTilesCanBeSelected() {
-        val unit = GrammarUnit("u", "es", "Fragen", UnitType.SYNTAX, UnitLadder.SYNTAX, "A1", 1)
-        val sentence = UnitSentence("¿Vas hoy a casa de Ana?", "Gehst du heute zu Ana?", setOf(unit.id))
+        val sentence = UnitSentence("¿Vas hoy a casa de Ana?", "Gehst du heute zu Ana?", setOf("u"))
         val order = listOf("vas", "hoy", "a", "casa", "de", "Ana")
         val puzzle = SentencePuzzle(listOf("Ana", "hoy", "vas", "a", "de", "casa", "no"), listOf(order))
+        showPuzzle(sentence, puzzle)
+        val check = compose.onNodeWithText("Prüfen")
+        check.assertIsNotEnabled()
+        compose.onNodeWithText("Dein Satz · Zum Entfernen antippen").assertExists()
+        order.forEach {
+            compose.onNodeWithText(it).performClick()
+            check.assertIsEnabled()
+        }
+        compose.onNodeWithText("no").assertIsEnabled().performClick()
+        (order.drop(3) + "no").forEach {
+            compose.onNode(hasText(it) and isEnabled()).performClick()
+        }
+        check.performClick()
+        compose.onNodeWithText("Falsch").assertExists()
+        compose.onNodeWithText("vas hoy a").assertExists()
+        compose.onNodeWithText("Lösung: ¿Vas hoy a casa de Ana?").assertExists()
+    }
+
+    private fun showPuzzle(
+        sentence: UnitSentence,
+        puzzle: SentencePuzzle,
+    ) {
+        val unit = GrammarUnit("u", "es", "Fragen", UnitType.SYNTAX, UnitLadder.SYNTAX, "A1", 1)
         val item = UnitExercise(3, FormTask(sentence.plainText), sentence = sentence, puzzle = puzzle)
         val feedback = mutableStateOf<Feedback?>(null)
         val submit = { input: String ->
@@ -54,20 +99,5 @@ class SentencePuzzleTest {
                 )
             }
         }
-        val check = compose.onNodeWithText("Prüfen")
-        check.assertIsNotEnabled()
-        compose.onNodeWithText("Dein Satz · Zum Entfernen antippen").assertExists()
-        order.forEach {
-            compose.onNodeWithText(it).performClick()
-            check.assertIsEnabled()
-        }
-        compose.onNodeWithText("no").assertIsEnabled().performClick()
-        (order.drop(3) + "no").forEach {
-            compose.onNode(hasText(it) and isEnabled()).performClick()
-        }
-        check.performClick()
-        compose.onNodeWithText("Falsch").assertExists()
-        compose.onNodeWithText("vas hoy a").assertExists()
-        compose.onNodeWithText("Lösung: ¿Vas hoy a casa de Ana?").assertExists()
     }
 }

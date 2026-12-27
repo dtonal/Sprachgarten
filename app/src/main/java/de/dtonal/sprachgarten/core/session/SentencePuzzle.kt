@@ -16,15 +16,19 @@ internal fun UnitSentence.puzzle(
     withExtras: Boolean,
     random: Random,
 ): SentencePuzzle? {
-    val target = language.sentenceTiles(plainText)
-    if (target.size !in 4..8) return null
+    val words = language.sentenceTiles(plainText)
+    if (words.size !in 4..8) return null
+    val alternatives = alternativeOrders.map(language::sentenceTiles)
+    // A name unknown to the module may appear mid-sentence in another order.
+    val capitals = (words + alternatives.flatten()).filter { it.first().isUpperCase() }.associateBy(language::tileWord)
+    val target = words.map { capitals[language.tileWord(it)] ?: it }
     // Express alternative sentences using the actual tiles offered to the learner.
     val orders =
         listOf(target) +
-            alternativeOrders.mapNotNull { sentence ->
+            alternatives.mapNotNull { tiles ->
                 val remaining = target.toMutableList()
                 val order =
-                    language.sentenceTiles(sentence).map { word ->
+                    tiles.map { word ->
                         val index = remaining.indexOfFirst { language.tileWord(it) == language.tileWord(word) }
                         if (index < 0) return@mapNotNull null
                         remaining.removeAt(index)
@@ -37,7 +41,8 @@ internal fun UnitSentence.puzzle(
                 .flatMap { variant ->
                     val remaining = target.map(language::tileWord).toMutableList()
                     language.sentenceTiles(variant).filterNot { remaining.remove(language.tileWord(it)) }
-                }.distinct()
+                }.map { capitals[language.tileWord(it)] ?: it }
+                .distinct()
                 .shuffled(random)
                 .take(2)
                 .ifEmpty { return null }

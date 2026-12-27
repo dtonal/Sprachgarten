@@ -31,6 +31,36 @@ object SpanishLanguageModule : LanguageModule {
 
     override fun cellLabel(cell: String): String = cell.split('.').asReversed().joinToString(" · ") { cells[it] ?: it }
 
+    // Puzzle sentences have no proper-name annotations. Include names that occur only at the start.
+    private val puzzleNames =
+        setOf(
+            "Ana",
+            "Barcelona",
+            "Bilbao",
+            "Cádiz",
+            "Carlos",
+            "Elena",
+            "España",
+            "Granada",
+            "Italia",
+            "Juan",
+            "Lucía",
+            "Luis",
+            "Madrid",
+            "Málaga",
+            "Marta",
+            "María",
+            "Pablo",
+            "Pedro",
+            "Salamanca",
+            "Sara",
+            "Sevilla",
+            "Toledo",
+            "Valencia",
+        )
+
+    override fun keepsCapital(word: String): Boolean = word in puzzleNames || super.keepsCapital(word)
+
     override val languageTag = "es-ES"
 
     /** Mirrors `STRICT_UNITS` and `STRICT_PREFIXES` of `tools/lexicon/lexicon_tools/es_unitcheck.py`. */

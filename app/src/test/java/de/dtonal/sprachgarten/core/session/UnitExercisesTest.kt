@@ -4,7 +4,10 @@ import de.dtonal.sprachgarten.core.learner.AiTarget
 import de.dtonal.sprachgarten.core.learner.AiTargetKind
 import de.dtonal.sprachgarten.core.learner.CheckedGapSentence
 import de.dtonal.sprachgarten.core.learner.GapSentenceDraft
+import de.dtonal.sprachgarten.core.learner.LadderRules
+import de.dtonal.sprachgarten.core.learner.UnitAnswerGrader
 import de.dtonal.sprachgarten.core.model.AiSentenceRef
+import de.dtonal.sprachgarten.core.model.AnswerResult
 import de.dtonal.sprachgarten.core.model.EntryKind
 import de.dtonal.sprachgarten.core.model.ExampleSentence
 import de.dtonal.sprachgarten.core.model.FormCell
@@ -41,9 +44,35 @@ class UnitExercisesTest {
         )
 
     @Test
+    fun `puzzles accept moved names and ordinary sentence starts and interchangeable articles`() {
+        val grader = UnitAnswerGrader(LadderRules.DEFAULT)
+
+        fun checkOrder(
+            original: String,
+            alternative: String,
+            expected: String,
+            given: String,
+        ) {
+            val example = sentence(original).copy(alternativeOrders = listOf(alternative))
+            val puzzle = checkNotNull(example.puzzle(SpanishLanguageModule, false, Random(1)))
+            assertEquals(expected.split(' '), puzzle.orders.first())
+            assertEquals(AnswerResult.CORRECT, grader.gradePuzzle(puzzle.orders, given.split(' ')).result)
+        }
+
+        checkOrder("¿Marta es de Bilbao?", "¿Es Marta de Bilbao?", "Marta es de Bilbao", "es Marta de Bilbao")
+        checkOrder("¿Inés es de Bilbao?", "¿Es Inés de Bilbao?", "Inés es de Bilbao", "es Inés de Bilbao")
+        checkOrder("Nadie habla en clase.", "En clase nadie habla.", "nadie habla en clase", "en clase nadie habla")
+        val door = checkNotNull(sentence("¿La puerta? La abro yo.").puzzle(SpanishLanguageModule, false, Random(1)))
+        assertEquals(2, door.tiles.count { it == "la" })
+        val swapped = door.orders.first().toMutableList()
+        java.util.Collections.swap(swapped, 0, 2)
+        assertEquals(AnswerResult.CORRECT, grader.gradePuzzle(door.orders, swapped).result)
+    }
+
+    @Test
     fun `tiles hide sentence boundaries and preserve accents and repeated words`() {
         assertEquals(
-            listOf("ana", "pregunta", "Vienes", "a", "casa"),
+            listOf("Ana", "pregunta", "vienes", "a", "casa"),
             SpanishLanguageModule.sentenceTiles("Ana pregunta: «¿Vienes a casa?»"),
         )
         assertEquals(listOf("cómo", "está", "Ana"), SpanishLanguageModule.sentenceTiles("¿Cómo está Ana ?"))
