@@ -1,9 +1,11 @@
 ---
 id: SG-73
 title: Kostengünstigeres Modell für die Lexikon-Werkzeuge auswählen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-21T15:47:25Z'
+updated_date: '2026-12-27T17:08:28Z'
 labels:
   - lexikon
 dependencies: []
@@ -46,3 +48,14 @@ Ergebnis ist eine Entscheidung des Entwicklers (Modell und effort je Werkzeug un
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Einstellungen: Modell und effort je Werkzeug und Schritt (Anreicherung: enrich, review, label; Einheiten: make, review) statt fest MODEL/EFFORT in batch.py; Preise je Modell (Opus 5.5, Sonnet 5.5, Haiku 5.5) für die Kostenschätzung; Modell und effort stehen in Batch-Protokoll und notes.md.
+2. Protokoll: Ein- und Ausgabe-Tokens (inkl. Cache) und geschätzte Kosten je Einheit bzw. je Paket im Batch-Protokoll; status zeigt Summen je Schritt und Modell.
+3. Unit-Tests für Einstellungen, Preise und Protokoll (Fake-Client, keine API).
+4. Vergleich (Entwickler führt submit/collect aus, höchstens ca. 3 USD): Schwerpunkt Wortschatz, da die Erweiterung fast nur dort anfällt. Stichprobe: die nächsten 2 Pakete nach Rang (100 Wörter) und 2-3 Einheiten aus SG-60, in getrenntem Arbeitsverzeichnis ohne Übernahme ins Lexikon. Varianten: A Opus 5.5 medium, B Sonnet 5.5 medium, C Haiku 5.5 medium, Prüfrunde jeweils Opus 5.5 medium. Bewertung: automatische Prüfungen (enrich check, unitmake.check_item, P11), Korrekturen der Prüfrunde, Durchsicht mit Blick auf Grammatik-Kennzeichnungen, Kosten je Wort bzw. Einheit; Vergleich mit SG-60 und SG-10.7.
+5. Ergebnis in den Notizen, Entscheidung des Entwicklers je Werkzeug und Schritt, doc-3 E15 und tools/lexicon/README.md anpassen, Standardwerte setzen.
+Andere Anbieter geprüft und verworfen (nicht deutlich günstiger, Aufwand für zweites SDK und Secret); Prüfrunde durch ein Modell eines anderen Anbieters als mögliche spätere Option.
+<!-- SECTION:PLAN:END -->
