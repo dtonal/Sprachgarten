@@ -111,4 +111,10 @@ enum class AiRejectReason {
 
     /** Input aid for own words (SG-86): a Spanish field is not Spanish or a German one not German. */
     WRONG_LANGUAGE,
+
+    /**
+     * Reading texts (doc-15 T3): the phrase of an explanation does not occur in its sentence, or the
+     * form of a glossary word nowhere in the text, after normalization (doc-4 R6.1 steps 1 to 3).
+     */
+    NOT_IN_TEXT,
 }
