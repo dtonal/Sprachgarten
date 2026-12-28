@@ -1,9 +1,11 @@
 ---
 id: SG-119
 title: Version 1.5 auf das Gerät von Person A bringen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-28T18:49:06Z'
+updated_date: '2026-12-28T19:43:26Z'
 labels:
   - release
 milestone: m-2
@@ -45,3 +47,16 @@ Den PR merged der Entwickler, weil er app/build.gradle.kts ändert (doc-10 A1). 
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Worktree sg-119-release-1-5 anlegen, local.properties und CLAUDE.local.md mitkopieren
+2. Prüfliste doc-10 A4 (D1–D5) seit v1.4 anwenden, Ergebnisse in die Notizen
+3. Lexikon: prüfen, ob seit Version 6 ein neuer Bau nötig ist (private Ablage, Quelle gegen Version 6)
+4. versionCode 6, versionName 1.5 in app/build.gradle.kts
+5. CHANGELOG.md: Abschnitt 1.5 (Build 6) mit Datum, darüber leerer Abschnitt
+6. Release-APK bauen, im Emulator als Update über sprachgarten-1.4.apk installieren: Lernstand, Über die App, Was ist neu?, Sitzung; apksigner verify, aapt dump permissions; neue Berechtigung von SG-81.1 in doc-10 A5 Schritt 6 nachtragen
+7. Build, Tests, spotlessCheck, lint; Task abschließen, Review projektmanager, PR (kein low-risk)
+8. Nach dem Merge: SG-120 (Tag v1.5, Ablage, Installation)
+<!-- SECTION:PLAN:END -->
