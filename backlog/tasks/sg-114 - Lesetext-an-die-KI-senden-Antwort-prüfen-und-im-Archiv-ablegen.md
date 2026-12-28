@@ -1,9 +1,11 @@
 ---
 id: SG-114
 title: Lesetext an die KI senden, Antwort prüfen und im Archiv ablegen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-28T10:23:35Z'
+updated_date: '2026-12-28T12:31:41Z'
 labels:
   - ki
   - daten
@@ -50,3 +52,16 @@ Anfrage, Prüfung und Ablage für den Modus „Text lesen“ ohne UI (doc-15 T2,
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. core.ai: AiRequestKind TEXT_READING, Anfrage mit Bild oder Text, Zeitgrenze 90 s, Ausgabegrenze 8000, Konfiguration ReadingLimits (T11)
+2. Assets text-reading.md, text-reading.es.md, text-reading.schema.json im aktuellen Prompt-Ordner
+3. FakeAiClient: Beispiel-Lesetext, Keys für nothing_found, unsuitable, abgeschnittene Antwort
+4. Service in core.data: Anfrage über AiService, Prüfung mit SG-112-Logik, ein automatischer Neuversuch, Anfrageprotokoll mit Zählwerten (SG-113)
+5. content.db: Tabelle für Lesetexte, Obergrenze 20, Reihenfolge nach letztem Öffnen, Löschen; neue DB-Version
+6. Bildaufbereitung mit 2048 Pixeln, Löschen nach Verarbeitung
+7. Lexikon-Wünsche: Herkunft text, Exportschema und Werkzeug-Tests
+8. Tests, Build, Lint, Review
+<!-- SECTION:PLAN:END -->
