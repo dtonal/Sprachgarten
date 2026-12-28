@@ -30,8 +30,8 @@ class PhotoLessonChecker(
     /**
      * Checks [json] in the format of P2.3.
      *
-     * @param choices the entry the learner picked for an ambiguous word, by [PhotoLessonWord.number];
-     *   a pick that no longer fits is ignored
+     * @param choices the entry the learner picked for an ambiguous word, by [PhotoLessonWord.number],
+     *   or the own word taken over from a word not found (P4.3); a pick that no longer fits is ignored
      */
     fun check(
         json: String,
@@ -113,7 +113,7 @@ class PhotoLessonChecker(
     ): PhotoWordMatch {
         val byForm = word.form?.let { entriesFor(it, word.partOfSpeech, lemmaOnly = false) }.orEmpty()
         val candidates = withoutShadowed(byForm.ifEmpty { entriesFor(word.lemma, word.partOfSpeech, lemmaOnly = true) })
-        if (candidates.isEmpty()) return PhotoWordMatch.NotFound
+        if (candidates.isEmpty()) return ownWordChoice(word, choice) ?: PhotoWordMatch.NotFound
         if (candidates.size == 1) return PhotoWordMatch.Found(candidates.single().id)
         if (choice != null && candidates.any { it.id == choice }) return PhotoWordMatch.Found(choice)
         val meaning = meaningKeys(word.meaning)
@@ -122,6 +122,25 @@ class PhotoLessonChecker(
             1 -> PhotoWordMatch.Found(fitting.single().id)
             0 -> PhotoWordMatch.Ambiguous(candidates.map { it.id })
             else -> PhotoWordMatch.Ambiguous(fitting.map { it.id })
+        }
+    }
+
+    /**
+     * The own word Person A took over from this word (P4.3), also if its lemma was changed in the
+     * form, as long as it exists with the part of speech of the service.
+     */
+    private fun ownWordChoice(
+        word: PhotoWordDraft,
+        choice: String?,
+    ): PhotoWordMatch? {
+        if (choice == null || !choice.startsWith(PERSONAL_PREFIX)) return null
+        val entry = index.entries[choice] ?: return null
+        return if (entry.kind == EntryKind.WORD &&
+            entry.partOfSpeech == word.partOfSpeech
+        ) {
+            PhotoWordMatch.Found(choice)
+        } else {
+            null
         }
     }
 
@@ -254,6 +273,7 @@ class PhotoLessonChecker(
         TextNormalizer.basic(text.replace("[[", "").replace("]]", ""), index.language)
 
     private companion object {
+        const val PERSONAL_PREFIX = "personal:"
         val GERMAN_ARTICLE = Regex("""^(der|die|das) """)
 
         /** A German meaning and its parts split at commas, lowercase and without a leading article. */

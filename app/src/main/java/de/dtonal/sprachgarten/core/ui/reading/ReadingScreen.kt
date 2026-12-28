@@ -396,9 +396,9 @@ private fun Question(
     }
 }
 
-/** The data of a tapped word (doc-12 I3.3). */
+/** The data of a tapped word (doc-12 I3.3), also of a word in a text from a photo (doc-13 P6.2). */
 @Composable
-private fun WordCard(
+internal fun WordCard(
     info: WordInfo?,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,

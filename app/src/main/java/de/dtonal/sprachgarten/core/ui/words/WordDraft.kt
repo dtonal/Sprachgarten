@@ -1,6 +1,7 @@
 package de.dtonal.sprachgarten.core.ui.words
 
 import de.dtonal.sprachgarten.core.learner.LexiconWish
+import de.dtonal.sprachgarten.core.learner.WishExample
 import de.dtonal.sprachgarten.core.learner.WordKind
 import de.dtonal.sprachgarten.core.learner.WordSuggestionItem
 import de.dtonal.sprachgarten.core.model.ExampleSentence
@@ -183,21 +184,34 @@ internal data class WordDraft(
          * usual article and meaning, for Person A to confirm. The example only when its target is
          * marked, as every example of an own word needs (E20); text from a photo is not.
          */
-        fun fromWish(wish: LexiconWish): WordDraft {
-            val noun = wish.partOfSpeech == PartOfSpeech.NOUN
-            val gender = wish.gender.takeIf { noun }
-            val example = wish.example?.takeIf { runCatching { Marking.find(it.text) }.getOrNull() != null }
+        fun fromWish(wish: LexiconWish): WordDraft =
+            fromFinding(wish.lemma, wish.partOfSpeech, wish.gender, wish.meaning, wish.example)
+
+        /**
+         * The form filled from a word of a photo lesson that is not in the lexicon (doc-13 P4.3), by
+         * the same rules as [fromWish]: the sentence of the lesson comes along with its marked target.
+         */
+        fun fromFinding(
+            lemma: String,
+            partOfSpeech: PartOfSpeech,
+            gender: Gender?,
+            meaning: String,
+            sentence: WishExample?,
+        ): WordDraft {
+            val noun = partOfSpeech == PartOfSpeech.NOUN
+            val nounGender = gender.takeIf { noun }
+            val example = sentence?.takeIf { runCatching { Marking.find(it.text) }.getOrNull() != null }
             return WordDraft(
-                lemma = wish.lemma,
-                kind = wish.partOfSpeech.ordinal,
-                gender = gender,
+                lemma = lemma,
+                kind = partOfSpeech.ordinal,
+                gender = nounGender,
                 article =
-                    when (gender) {
+                    when (nounGender) {
                         Gender.MASCULINE -> "el"
                         Gender.FEMININE -> "la"
                         else -> ""
                     },
-                meaning = wish.meaning,
+                meaning = meaning,
                 examples = example?.let { "${it.text} = ${it.translation}" }.orEmpty(),
                 more = example != null,
             )

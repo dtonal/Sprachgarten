@@ -14,7 +14,11 @@ import de.dtonal.sprachgarten.core.data.learner.AiRequestLogRepository
 import de.dtonal.sprachgarten.core.data.learner.AiRequestOccasion
 import de.dtonal.sprachgarten.core.data.learner.AiRequestOutcome
 import de.dtonal.sprachgarten.core.data.learner.AiRequestRecord
+import de.dtonal.sprachgarten.core.data.learner.EntryHoldRepository
 import de.dtonal.sprachgarten.core.data.learner.LearningProgressRepository
+import de.dtonal.sprachgarten.core.data.learner.PhotoLessonLogRepository
+import de.dtonal.sprachgarten.core.data.learner.PhotoLessonTake
+import de.dtonal.sprachgarten.core.data.learner.PhotoWordDecision
 import de.dtonal.sprachgarten.core.data.learner.UnitProgressRepository
 import de.dtonal.sprachgarten.core.data.lexicon.LexiconRepository
 import de.dtonal.sprachgarten.core.data.personal.TrainingVocabulary
@@ -22,12 +26,26 @@ import de.dtonal.sprachgarten.core.learner.AiContentRules
 import de.dtonal.sprachgarten.core.learner.AiLearnerState
 import de.dtonal.sprachgarten.core.learner.CheckedPhotoLesson
 import de.dtonal.sprachgarten.core.learner.FormIndex
+import de.dtonal.sprachgarten.core.learner.GlossaryEntry
 import de.dtonal.sprachgarten.core.learner.PhotoCheckOutcome
+import de.dtonal.sprachgarten.core.learner.PhotoEntryInfo
 import de.dtonal.sprachgarten.core.learner.PhotoLessonCheck
 import de.dtonal.sprachgarten.core.learner.PhotoLessonChecker
+import de.dtonal.sprachgarten.core.learner.PhotoLessonReview
+import de.dtonal.sprachgarten.core.learner.PhotoLessonWord
+import de.dtonal.sprachgarten.core.learner.PhotoPreviousTake
+import de.dtonal.sprachgarten.core.learner.PhotoSelection
+import de.dtonal.sprachgarten.core.learner.PhotoWordGroup
 import de.dtonal.sprachgarten.core.learner.PhotoWordMatch
+import de.dtonal.sprachgarten.core.learner.StorySentenceWords
+import de.dtonal.sprachgarten.core.learner.StoryWords
+import de.dtonal.sprachgarten.core.learner.WishExample
+import de.dtonal.sprachgarten.core.learner.WishFinding
 import de.dtonal.sprachgarten.core.learner.trainingEntry
+import de.dtonal.sprachgarten.core.model.EntryHold
 import de.dtonal.sprachgarten.core.model.GrammarUnit
+import de.dtonal.sprachgarten.core.model.HoldKind
+import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.session.AiGenerationRules
 import de.dtonal.sprachgarten.core.session.GapSentenceCandidates
 import de.dtonal.sprachgarten.core.session.PhotoLessonRules
@@ -37,6 +55,7 @@ import de.dtonal.sprachgarten.lang.api.LanguageModules
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import java.time.Clock
+import java.time.Instant
 import javax.inject.Inject
 
 /** Why "Foto aufnehmen" and "Aus der Galerie" are disabled (doc-13 P8). */
@@ -84,11 +103,19 @@ sealed interface PhotoLessonResult {
  * A lesson of the archive as it is shown now: matched with the current lexicon and own words.
  *
  * @property lesson the checked content; words in the order of the answer
+ * @property review the result to check before practising (P1 step 6), with the current learning
+ *   state of the entries and the latest taking over
+ * @property texts the texts of the photo split into words to tap (P6.2), in the order of [lesson]
  */
 data class OpenedPhotoLesson(
     val archived: ArchivedPhotoLesson,
     val lesson: CheckedPhotoLesson,
-)
+    val review: PhotoLessonReview = PhotoLessonReview(lesson, emptyMap(), null),
+    val texts: List<StorySentenceWords> = emptyList(),
+) {
+    /** The ticks shown when the result opens: from the archive and the latest taking over. */
+    fun initialSelection(): PhotoSelection = review.initialSelection(archived.excluded, archived.choices)
+}
 
 /**
  * The way from a prepared photo to a stored photo lesson, without UI (doc-13 P1 steps 4 and 5, P2,
@@ -110,6 +137,9 @@ class PhotoLessonService
         private val unitProgress: UnitProgressRepository,
         private val archive: PhotoLessonArchiveRepository,
         private val requestLog: AiRequestLogRepository,
+        private val lessonLog: PhotoLessonLogRepository,
+        private val holds: EntryHoldRepository,
+        private val wordLists: PhotoWordLists,
         private val languages: LanguageModules,
         private val sessionRules: SessionRules,
         private val rules: PhotoLessonRules,
@@ -260,18 +290,134 @@ class PhotoLessonService
         /**
          * Opens a lesson of the archive, also without network: it moves to the top (P11) and its words
          * are matched with the current lexicon and own words, so an entry added meanwhile is found
-         * (P3.2). Null if the lesson is gone or no longer passes the check.
+         * (P3.2). Null if the lesson is gone. A lesson that no longer passes the check is removed
+         * from the archive, so the list does not offer it again.
          */
         suspend fun open(
             languageTag: String,
             id: String,
         ): OpenedPhotoLesson? {
             val archived = archive.lesson(id)?.takeIf { it.language == languageTag.language() } ?: return null
-            val check = snapshot(languageTag).checker().check(archived.answer, archived.choices)
-            val lesson = check.lesson ?: return null
+            val snapshot = snapshot(languageTag)
+            val lesson = snapshot.checker().check(archived.answer, archived.choices).lesson
+            if (lesson == null) {
+                archive.delete(id)
+                return null
+            }
             archive.markOpened(id, clock.instant())
-            return OpenedPhotoLesson(archive.lesson(id) ?: return null, lesson)
+            val opened = archive.lesson(id) ?: return null
+            return OpenedPhotoLesson(
+                archived = opened,
+                lesson = lesson,
+                review =
+                    PhotoLessonReview(
+                        lesson = lesson,
+                        entries = snapshot.entryInfos(lesson, holds.active(clock.instant())),
+                        previous = lessonLog.latestTake(id)?.previous(),
+                        ownWords = opened.ownWords,
+                    ),
+                texts = snapshot.texts(lesson),
+            )
         }
+
+        /**
+         * Takes over the result with [selection] ("Übungen starten", "Später üben" or catching up in
+         * the list, P1 step 6, P7.3): stores the ticks with the lesson, reserves the ticked words in
+         * the order of the lesson behind the reservations there are (P3.3), collects the ticked words
+         * not in the lexicon with the sentence of the lesson as example (P4.2) and logs the decisions
+         * (P10.4). Changes no learning progress. Runs to the end even if the caller stops waiting.
+         */
+        suspend fun take(
+            opened: OpenedPhotoLesson,
+            selection: PhotoSelection,
+        ) = withContext(NonCancellable) {
+            val review = opened.review
+            val lesson = opened.lesson
+            val excluded =
+                lesson.words
+                    .map { it.number }
+                    .filterNot { it in selection.practised }
+                    .toSet()
+            // Read again: an own word saved while the result was open must keep its id (P4.3).
+            val current = archive.lesson(opened.archived.id) ?: opened.archived
+            val ownWords = current.ownWords
+            val choices = selection.choices + current.choices.filterKeys { it in ownWords }
+            archive.updateSelection(opened.archived.id, choices, excluded)
+            val reserved = review.toReserve(selection)
+            reserved.forEach { wordLists.reserve(it) }
+            val collected = review.toCollect(selection)
+            val now = clock.instant()
+            collected.forEach { word ->
+                wordLists.collect(word.finding(opened.archived.language, lesson, now))
+                // Taken over as an own word before it was collected: the new wish points to it (P4.2).
+                val ownId = choices[word.number]?.takeIf { word.number in ownWords }
+                if (ownId != null) {
+                    wordLists.linkOwnWord(opened.archived.language, word.draft.lemma, word.draft.partOfSpeech, ownId)
+                }
+            }
+            val collectedNumbers = collected.mapTo(mutableSetOf()) { it.number }
+            lessonLog.recordTake(
+                PhotoLessonTake(
+                    lessonId = opened.archived.id,
+                    requestId = opened.archived.requestId,
+                    takenAt = now,
+                    words =
+                        lesson.words.map { word ->
+                            val entry = review.entryOf(word, selection)
+                            PhotoWordDecision(
+                                number = word.number,
+                                entryId = entry?.entryId,
+                                practised = word.number in selection.practised,
+                                reserved = entry != null && (entry.reserved || entry.entryId in reserved),
+                                known = review.group(word, selection) == PhotoWordGroup.KNOWN,
+                                collected = word.number in collectedNumbers || review.alreadyCollected(word.number),
+                                ownWord = word.number in ownWords,
+                            )
+                        },
+                ),
+            )
+        }
+
+        /**
+         * Word [number] of lesson [lessonId] was saved as the own word [personalId] (P4.3): the
+         * lesson refers to it from now on, and a wish of the same word points to it (P4.2).
+         */
+        suspend fun linkOwnWord(
+            languageTag: String,
+            lessonId: String,
+            number: Int,
+            personalId: String,
+        ) = withContext(NonCancellable) {
+            val archived = archive.lesson(lessonId) ?: return@withContext
+            archive.markOwnWord(lessonId, number, personalId)
+            val draft =
+                snapshot(
+                    languageTag,
+                ).checker().check(archived.answer, archived.choices).lesson?.word(number)?.draft
+            if (draft != null) wordLists.linkOwnWord(archived.language, draft.lemma, draft.partOfSpeech, personalId)
+        }
+
+        private fun PhotoLessonTake.previous() =
+            PhotoPreviousTake(
+                practised = words.filter { it.practised }.mapTo(mutableSetOf()) { it.number },
+                reserved = words.filter { it.reserved }.mapTo(mutableSetOf()) { it.number },
+                collected = words.filter { it.collected }.mapTo(mutableSetOf()) { it.number },
+            )
+
+        /** A word not in the lexicon as a finding for the collection list, with the sentence of the lesson (P4.2). */
+        private fun PhotoLessonWord.finding(
+            language: String,
+            lesson: CheckedPhotoLesson,
+            at: Instant,
+        ) = WishFinding(
+            language = language,
+            lemma = draft.lemma,
+            partOfSpeech = draft.partOfSpeech,
+            gender = draft.gender,
+            meaning = draft.meaning,
+            example = lesson.sentenceOf(number)?.sentence?.let { WishExample(it.text, it.translation) },
+            at = at,
+        )
 
         /** Counts and reasons of P10.3 for the request log, without text from the photo. */
         private fun details(check: PhotoLessonCheck): AiPhotoRequestDetails {
@@ -307,8 +453,62 @@ class PhotoLessonService
             val learner: AiLearnerState,
             val knownLemmas: List<String>,
             val preferredOwnWords: Set<String>,
+            val statuses: Map<String, LearningStatus>,
+            val personalIds: Set<String>,
+            val reserved: Set<String>,
         ) {
             fun checker() = PhotoLessonChecker(index, catalog, learner, preferredOwnWords)
+
+            /** What the result shows of every entry a word is matched to or can be picked as (P1 step 6). */
+            fun entryInfos(
+                lesson: CheckedPhotoLesson,
+                holds: List<EntryHold>,
+            ): Map<String, PhotoEntryInfo> {
+                val held: Map<String, HoldKind> = holds.associate { it.entryId to it.kind }
+                val ids =
+                    lesson.words.flatMap {
+                        when (val match = it.match) {
+                            is PhotoWordMatch.Found -> listOf(match.entryId)
+                            is PhotoWordMatch.Ambiguous -> match.entryIds
+                            PhotoWordMatch.NotFound -> emptyList()
+                        }
+                    }
+                return ids.distinct().mapNotNull { id -> index.entries[id] }.associate { entry ->
+                    val status = statuses[entry.id] ?: LearningStatus.UNKNOWN
+                    entry.id to
+                        PhotoEntryInfo(
+                            entryId = entry.id,
+                            baseForm =
+                                module.displayForm(
+                                    entry.lemma,
+                                    entry.partOfSpeech,
+                                    entry.genders,
+                                    entry.articles,
+                                ),
+                            meaning = entry.mainMeaning,
+                            status = status,
+                            mark = PhotoLessonReview.mark(status, held[entry.id]),
+                            reserved = entry.id in reserved,
+                        )
+                }
+            }
+
+            /**
+             * The texts of the photo as words to tap (P6.2): data from the lexicon and own words, for
+             * a word not found from the lesson ("Erklärung von der KI").
+             */
+            fun texts(lesson: CheckedPhotoLesson): List<StorySentenceWords> {
+                val words = StoryWords(index, catalog, learner, personalIds)
+                val glossary =
+                    lesson.words
+                        .filter { it.match == PhotoWordMatch.NotFound }
+                        .flatMap { word ->
+                            listOfNotNull(word.draft.form, word.draft.lemma)
+                                .distinct()
+                                .map { GlossaryEntry(it, word.draft.lemma, word.draft.meaning) }
+                        }
+                return lesson.texts.map { words.split(it.text, emptyList(), glossary, emptySet()) }
+            }
         }
 
         private suspend fun snapshot(languageTag: String): Snapshot {
@@ -347,6 +547,9 @@ class PhotoLessonService
                     (entries.filter { it.id in learner.knownEntries } + own.filter { it.id in learner.knownEntries })
                         .map { it.lemma },
                 preferredOwnWords = personal.keys.filterTo(mutableSetOf()) { it in learned || it in reserved },
+                statuses = progress.associate { it.entryId to it.status },
+                personalIds = personal.keys,
+                reserved = reserved,
             )
         }
 

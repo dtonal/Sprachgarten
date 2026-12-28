@@ -27,7 +27,12 @@ import de.dtonal.sprachgarten.core.ui.licenses.LicensesViewModel
 import de.dtonal.sprachgarten.core.ui.licenses.UpdateNotice
 import de.dtonal.sprachgarten.core.ui.licenses.UpdateNoticeViewModel
 import de.dtonal.sprachgarten.core.ui.photo.PhotoActions
+import de.dtonal.sprachgarten.core.ui.photo.PhotoLessonList
+import de.dtonal.sprachgarten.core.ui.photo.PhotoLessonsActions
+import de.dtonal.sprachgarten.core.ui.photo.PhotoLessonsViewModel
+import de.dtonal.sprachgarten.core.ui.photo.PhotoReviewScreen
 import de.dtonal.sprachgarten.core.ui.photo.PhotoScreen
+import de.dtonal.sprachgarten.core.ui.photo.PhotoStep
 import de.dtonal.sprachgarten.core.ui.photo.PhotoViewModel
 import de.dtonal.sprachgarten.core.ui.reading.ReadingActions
 import de.dtonal.sprachgarten.core.ui.reading.ReadingScreen
@@ -44,6 +49,7 @@ import de.dtonal.sprachgarten.core.ui.words.LexiconWishesScreen
 import de.dtonal.sprachgarten.core.ui.words.LexiconWishesViewModel
 import de.dtonal.sprachgarten.core.ui.words.SearchScreen
 import de.dtonal.sprachgarten.core.ui.words.SearchViewModel
+import de.dtonal.sprachgarten.core.ui.words.WordDraft
 import de.dtonal.sprachgarten.core.ui.words.WordEditorActions
 import de.dtonal.sprachgarten.core.ui.words.WordsScreen
 import de.dtonal.sprachgarten.core.ui.words.WordsViewModel
@@ -61,6 +67,7 @@ class MainActivity : ComponentActivity() {
     private val aiSettingsViewModel: AiSettingsViewModel by viewModels()
     private val readingViewModel: ReadingViewModel by viewModels()
     private val photoViewModel: PhotoViewModel by viewModels()
+    private val photoLessonsViewModel: PhotoLessonsViewModel by viewModels()
     private val appearanceViewModel: AppearanceViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -182,33 +189,90 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
-                    showPhoto -> {
+                    // The form for own words opens above the result of a photo lesson (doc-13 P4.3).
+                    showPhoto && !showSearch -> {
                         val model = photoViewModel
+                        val lessonsModel = photoLessonsViewModel
                         val state by model.state.collectAsState()
-                        // Asked each time the area is shown: key, daily limit and network may have changed (doc-13 P8).
-                        LaunchedEffect(Unit) { model.refresh() }
+                        val lessonsState by lessonsModel.state.collectAsState()
+                        // Asked each time the area is shown: key, daily limit and network may have changed (doc-13 P8),
+                        // and an own word may have been saved for the open result.
+                        LaunchedEffect(Unit) {
+                            model.refresh()
+                            lessonsModel.refresh()
+                        }
+                        // A new lesson opens with its result (doc-13 P1 step 6).
+                        LaunchedEffect(state.step) {
+                            (state.step as? PhotoStep.Done)?.let {
+                                lessonsModel.open(it.lesson.id)
+                                model.again()
+                            }
+                        }
+                        LaunchedEffect(lessonsState.ownWord) {
+                            val request = lessonsState.ownWord ?: return@LaunchedEffect
+                            lessonsModel.ownWordShown()
+                            val draft =
+                                WordDraft.fromFinding(
+                                    request.lemma,
+                                    request.partOfSpeech,
+                                    request.gender,
+                                    request.meaning,
+                                    request.sentence,
+                                )
+                            searchViewModel.takeOverPhotoWord(draft) { id ->
+                                lessonsModel.ownWordSaved(request.lessonId, request.number, id)
+                            }
+                            showSearch = true
+                        }
                         // Leaving the area deletes a photo still kept (doc-13 P9.2).
                         val back = {
                             model.leave()
                             showPhoto = false
                         }
-                        BackHandler(onBack = back)
-                        PhotoScreen(
-                            state = state,
-                            actions =
-                                PhotoActions(
-                                    onChoose = model::choose,
-                                    onAcknowledgeNotice = model::acknowledgeNotice,
-                                    onDismissNotice = model::dismissNotice,
-                                    onLaunched = model::launched,
-                                    onCaptured = model::captured,
-                                    onPicked = model::picked,
-                                    onSend = model::send,
-                                    onCancel = model::cancel,
-                                    onAgain = model::again,
-                                    onBack = back,
-                                ),
-                        )
+                        val lessonActions =
+                            remember(lessonsModel) {
+                                PhotoLessonsActions(
+                                    onOpen = lessonsModel::open,
+                                    onClose = lessonsModel::close,
+                                    onDismissMessage = lessonsModel::dismissMessage,
+                                    onPractised = lessonsModel::setPractised,
+                                    onReserve = lessonsModel::setReserve,
+                                    onCollect = lessonsModel::setCollect,
+                                    onChoose = lessonsModel::choose,
+                                    onOwnWord = lessonsModel::takeOverOwnWord,
+                                    onStartPractice = lessonsModel::startPractice,
+                                    onLater = lessonsModel::later,
+                                    onToggleTranslation = lessonsModel::toggleTranslation,
+                                    onReadAloud = lessonsModel::readAloud,
+                                    onTapWord = lessonsModel::tapWord,
+                                    onDismissWord = lessonsModel::dismissWord,
+                                )
+                            }
+                        val open = lessonsState.open
+                        if (open != null) {
+                            BackHandler(onBack = lessonsModel::close)
+                            PhotoReviewScreen(open = open, actions = lessonActions)
+                        } else {
+                            BackHandler(onBack = back)
+                            PhotoScreen(
+                                state = state,
+                                actions =
+                                    PhotoActions(
+                                        onChoose = model::choose,
+                                        onAcknowledgeNotice = model::acknowledgeNotice,
+                                        onDismissNotice = model::dismissNotice,
+                                        onLaunched = model::launched,
+                                        onCaptured = model::captured,
+                                        onPicked = model::picked,
+                                        onSend = model::send,
+                                        onCancel = model::cancel,
+                                        onAgain = model::again,
+                                        onBack = back,
+                                    ),
+                            ) {
+                                PhotoLessonList(state = lessonsState, actions = lessonActions)
+                            }
+                        }
                     }
 
                     showSearch -> {

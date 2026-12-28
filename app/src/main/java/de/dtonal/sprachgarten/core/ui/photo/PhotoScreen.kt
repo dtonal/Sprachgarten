@@ -65,7 +65,8 @@ data class PhotoActions(
  * The area "Foto" (doc-13 P1 steps 1 to 5): taking a photo with the camera app of the system or
  * choosing one with the photo picker of Android, neither needing a permission of the app (P1 step
  * 3); the preview with "Senden" and the line that the photo goes to Anthropic (step 4); waiting with
- * "Abbrechen" (step 5) and the problems of P8. The list of lessons and the result follow in SG-95.4.
+ * "Abbrechen" (step 5) and the problems of P8. Below the choice [lessons] shows the list of lessons
+ * (SG-95.4, P11).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -73,6 +74,7 @@ fun PhotoScreen(
     state: PhotoUiState,
     actions: PhotoActions,
     modifier: Modifier = Modifier,
+    lessons: @Composable () -> Unit = {},
 ) {
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture(), actions.onCaptured)
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia(), actions.onPicked)
@@ -118,12 +120,30 @@ fun PhotoScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             when (val step = state.step) {
-                PhotoStep.Choose -> Choose(state, actions)
-                PhotoStep.Preparing -> Busy(stringResource(R.string.photo_preparing))
-                is PhotoStep.Preview -> PhotoPreview(step.photo, state.block, actions)
-                PhotoStep.Waiting -> Waiting(actions.onCancel)
-                is PhotoStep.Problem -> Problem(step, state.block, actions)
-                is PhotoStep.Done -> Done(step, actions.onAgain)
+                PhotoStep.Choose -> {
+                    Choose(state, actions)
+                    lessons()
+                }
+
+                PhotoStep.Preparing -> {
+                    Busy(stringResource(R.string.photo_preparing))
+                }
+
+                is PhotoStep.Preview -> {
+                    PhotoPreview(step.photo, state.block, actions)
+                }
+
+                PhotoStep.Waiting -> {
+                    Waiting(actions.onCancel)
+                }
+
+                is PhotoStep.Problem -> {
+                    Problem(step, state.block, actions)
+                }
+
+                is PhotoStep.Done -> {
+                    Done(step, actions.onAgain)
+                }
             }
         }
         if (state.notice) Notice(actions.onAcknowledgeNotice, actions.onDismissNotice)

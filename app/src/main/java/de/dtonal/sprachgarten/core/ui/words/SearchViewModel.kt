@@ -93,6 +93,9 @@ internal class SearchViewModel
         /** The lexicon wish the open form was filled from (doc-13 P4.3), null otherwise. */
         private var wishId: String? = null
 
+        /** Told the id of the own word saved from a word of a photo lesson (doc-13 P4.3), null otherwise. */
+        private var photoLink: (suspend (String) -> Unit)? = null
+
         private var bundled: List<SearchWord>? = null
         private var words = emptyList<SearchWord>()
         private var searchJob: Job? = null
@@ -156,12 +159,31 @@ internal class SearchViewModel
             searchJob?.cancel()
             assist.start(WordDraft.fromWish(wish))
             wishId = wish.id
+            photoLink = null
             mutable.value = mutable.value.copy(query = wish.lemma, editing = true, message = null)
+        }
+
+        /**
+         * Opens the form filled from a word of a photo lesson (doc-13 P4.3), without a request to the
+         * AI. Saving follows E20 as always; [onSaved] gets the id of the own word, also of an existing
+         * one the app offers instead of a copy.
+         */
+        fun takeOverPhotoWord(
+            draft: WordDraft,
+            onSaved: suspend (String) -> Unit,
+        ) {
+            if (mutable.value.busy) return
+            searchJob?.cancel()
+            assist.start(draft)
+            wishId = null
+            photoLink = onSaved
+            mutable.value = mutable.value.copy(query = draft.lemma, editing = true, message = null)
         }
 
         fun edit(open: Boolean) {
             if (!mutable.value.busy) {
                 wishId = null
+                photoLink = null
                 searchJob?.cancel()
                 if (open) assist.start(mutable.value.query) else assist.stop()
                 mutable.value = mutable.value.copy(editing = open, message = null)
@@ -217,7 +239,9 @@ internal class SearchViewModel
                             SaveResult.NeedsHint -> null
                         }
                     wishId?.let { if (savedId?.startsWith("personal:") == true) wishes.link(it, savedId) }
+                    photoLink?.let { if (savedId?.startsWith("personal:") == true) it(savedId) }
                     wishId = null
+                    photoLink = null
                     assist.stop()
                     mutable.value =
                         mutable.value.copy(

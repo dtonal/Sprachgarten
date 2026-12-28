@@ -83,6 +83,9 @@ interface PhotoLessonLogRepository {
     /** All takings over, oldest first, for checks and later evaluation. */
     suspend fun takes(): List<PhotoLessonTake>
 
+    /** The latest taking over of lesson [lessonId], which counts (P7.3); null before the first one. */
+    suspend fun latestTake(lessonId: String): PhotoLessonTake?
+
     /** The answers given in lesson [lessonId], oldest first. */
     suspend fun answers(lessonId: String): List<PhotoLessonAnswer>
 }
@@ -181,6 +184,19 @@ internal interface PhotoLessonLogDao {
 
     @Query("SELECT * FROM photo_lesson_answer WHERE lesson_id = :lessonId ORDER BY id")
     suspend fun answers(lessonId: String): List<PhotoLessonAnswerEntity>
+
+    @Query("SELECT * FROM photo_lesson_take WHERE lesson_id = :lessonId ORDER BY id DESC LIMIT 1")
+    suspend fun latestTake(lessonId: String): PhotoLessonTakeEntity?
+
+    @Query("SELECT * FROM photo_lesson_word WHERE take_id = :takeId ORDER BY word_number")
+    suspend fun words(takeId: Long): List<PhotoLessonWordEntity>
+
+    /** The latest taking over of a lesson with its words, read together (indexed by `lesson_id`). */
+    @Transaction
+    suspend fun latestTakeWithWords(lessonId: String): PhotoLessonTakeRows? {
+        val take = latestTake(lessonId) ?: return null
+        return PhotoLessonTakeRows(listOf(take), words(take.id))
+    }
 }
 
 internal class RoomPhotoLessonLogRepository
@@ -224,8 +240,13 @@ internal class RoomPhotoLessonLogRepository
                 ),
             )
 
-        override suspend fun takes(): List<PhotoLessonTake> {
-            val rows = dao.takesWithWords()
+        override suspend fun takes(): List<PhotoLessonTake> = dao.takesWithWords().takes()
+
+        override suspend fun latestTake(lessonId: String): PhotoLessonTake? =
+            dao.latestTakeWithWords(lessonId)?.takes()?.single()
+
+        private fun PhotoLessonTakeRows.takes(): List<PhotoLessonTake> {
+            val rows = this
             val words = rows.words.groupBy { it.takeId }
             return rows.takes.map { take ->
                 PhotoLessonTake(

@@ -149,6 +149,23 @@ class WordDraftTest {
     }
 
     @Test
+    fun `a word of a photo lesson fills the form with the sentence of the lesson`() {
+        val filled =
+            WordDraft.fromFinding(
+                "mesa",
+                PartOfSpeech.NOUN,
+                Gender.FEMININE,
+                "der Tisch",
+                WishExample("La [[mesa]] es roja.", "Der Tisch ist rot."),
+            )
+
+        assertEquals("la", filled.article)
+        assertEquals("La [[mesa]] es roja. = Der Tisch ist rot.", filled.examples)
+        assertEquals(Gender.FEMININE, filled.toWord().gender)
+        assertEquals("", WordDraft.fromFinding("mesa", PartOfSpeech.NOUN, null, "der Tisch", null).examples)
+    }
+
+    @Test
     fun `filling keeps what the user typed`() {
         val typed =
             WordDraft(

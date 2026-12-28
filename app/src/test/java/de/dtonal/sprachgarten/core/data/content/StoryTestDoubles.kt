@@ -11,6 +11,9 @@ import de.dtonal.sprachgarten.core.ai.MutableClock
 import de.dtonal.sprachgarten.core.data.learner.AiReport
 import de.dtonal.sprachgarten.core.data.learner.AiRequestLogRepository
 import de.dtonal.sprachgarten.core.data.learner.AiRequestRecord
+import de.dtonal.sprachgarten.core.data.learner.PhotoLessonAnswer
+import de.dtonal.sprachgarten.core.data.learner.PhotoLessonLogRepository
+import de.dtonal.sprachgarten.core.data.learner.PhotoLessonTake
 import de.dtonal.sprachgarten.core.data.learner.ReadingLogRepository
 import de.dtonal.sprachgarten.core.data.learner.StoryQuestionAnswer
 import de.dtonal.sprachgarten.core.data.learner.StoryReading
@@ -18,8 +21,10 @@ import de.dtonal.sprachgarten.core.data.learner.StoryWordTap
 import de.dtonal.sprachgarten.core.data.personal.TrainingWords
 import de.dtonal.sprachgarten.core.learner.AiEs
 import de.dtonal.sprachgarten.core.learner.CheckedStory
+import de.dtonal.sprachgarten.core.learner.WishFinding
 import de.dtonal.sprachgarten.core.model.EntryProgress
 import de.dtonal.sprachgarten.core.model.LearningStatus
+import de.dtonal.sprachgarten.core.model.PartOfSpeech
 import de.dtonal.sprachgarten.core.model.UnitProgress
 import de.dtonal.sprachgarten.core.session.FakeLexicon
 import de.dtonal.sprachgarten.core.session.FakeProgress
@@ -117,6 +122,12 @@ internal class InMemoryPhotoLessonArchive(
         excluded: Set<Int>,
     ) = update(id) { it.copy(choices = choices, excluded = excluded) }
 
+    override suspend fun markOwnWord(
+        id: String,
+        number: Int,
+        entryId: String,
+    ) = update(id) { it.copy(choices = it.choices + (number to entryId), ownWords = it.ownWords + number) }
+
     override suspend fun delete(id: String) {
         stored.removeAll { it.id == id }
     }
@@ -131,6 +142,50 @@ internal class InMemoryPhotoLessonArchive(
 }
 
 /** Reading data, unlocking and reports in memory. */
+internal class InMemoryPhotoLessonLog : PhotoLessonLogRepository {
+    val stored = mutableListOf<PhotoLessonTake>()
+    val given = mutableListOf<PhotoLessonAnswer>()
+
+    override suspend fun recordTake(take: PhotoLessonTake) = take.copy(id = stored.size + 1L).also { stored += it }
+
+    override suspend fun recordAnswer(answer: PhotoLessonAnswer) {
+        given += answer
+    }
+
+    override suspend fun takes() = stored.toList()
+
+    override suspend fun latestTake(lessonId: String) = stored.lastOrNull { it.lessonId == lessonId }
+
+    override suspend fun answers(lessonId: String) = given.filter { it.lessonId == lessonId }
+}
+
+/** Reservations and collection list in memory; [reserved] is shared with the training words of a test. */
+internal class FakePhotoWordLists(
+    val reserved: MutableList<String> = mutableListOf(),
+) : PhotoWordLists {
+    val collected = mutableListOf<WishFinding>()
+    val links = mutableListOf<Triple<String, PartOfSpeech, String>>()
+
+    override suspend fun reserved() = reserved.toList()
+
+    override suspend fun reserve(entryId: String) {
+        if (entryId !in reserved) reserved += entryId
+    }
+
+    override suspend fun collect(finding: WishFinding) {
+        collected += finding
+    }
+
+    override suspend fun linkOwnWord(
+        language: String,
+        lemma: String,
+        partOfSpeech: PartOfSpeech,
+        personalId: String,
+    ) {
+        links += Triple(lemma, partOfSpeech, personalId)
+    }
+}
+
 internal class InMemoryReadingLog : ReadingLogRepository {
     val unlocked = mutableMapOf<String, Instant>()
     val stored = mutableListOf<StoryReading>()

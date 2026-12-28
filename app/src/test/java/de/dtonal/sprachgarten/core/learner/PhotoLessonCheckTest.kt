@@ -275,6 +275,26 @@ class PhotoLessonCheckTest {
     }
 
     @Test
+    fun `an own word taken over with another lemma is found through the choice of the lesson`() {
+        val own =
+            word(
+                "personal:es:2",
+                "mesita",
+                PartOfSpeech.NOUN,
+                listOf("der kleine Tisch"),
+                genders = listOf(Gender.FEMININE),
+            )
+        val checker = Photo.checker(index(own))
+        val mesa = photoWord("mesa", gender = "f", meaning = "der Tisch")
+        assertEquals(PhotoWordMatch.NotFound, match(mesa, checker))
+        assertEquals(PhotoWordMatch.Found(own.id), match(mesa, checker, mapOf(0 to own.id)))
+        // Another part of speech, a lexicon id or an own word that is gone does not count.
+        assertEquals(PhotoWordMatch.NotFound, match(photoWord("mesa", pos = "verb"), checker, mapOf(0 to own.id)))
+        assertEquals(PhotoWordMatch.NotFound, match(mesa, checker, mapOf(0 to AiEs.casa.id)))
+        assertEquals(PhotoWordMatch.NotFound, match(mesa, checker, mapOf(0 to "personal:es:gone")))
+    }
+
+    @Test
     fun `a deprecated entry counts as not found`() {
         val tomate = word("es-220", "tomate", PartOfSpeech.NOUN, listOf("die Tomate"), deprecated = true)
         assertEquals(
