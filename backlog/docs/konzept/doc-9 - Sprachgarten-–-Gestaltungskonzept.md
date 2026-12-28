@@ -3,7 +3,7 @@ id: doc-9
 title: Sprachgarten – Gestaltungskonzept
 type: specification
 created_date: '2026-12-06T07:08:29Z'
-updated_date: '2026-12-28T10:30:00Z'
+updated_date: '2026-12-28T12:30:00Z'
 tags:
   - konzept
   - ui
@@ -66,6 +66,7 @@ Alle Bilder sind eigene Zeichnungen, im Code gezeichnet (`core/ui/garden/GardenA
 - **Blüte:** Wörter, die sitzen. Steht auch bei „Sitzung beendet“.
 - **Zusammenfassung einer Sitzung** (doc-8 S6, SG-49): Die Gruppen stehen auf Blattkarten. „Neu gesät“ trägt den Spross auf Erdgrund, „Sitzt jetzt“ die Blüte auf Moosgrund, „Braucht noch Übung“ steht auf Sonnengrund statt in Tonrot, weil ein Fehler hier kein Urteil ist, „Schon gekannt“ auf Papiergrund.
 - **Beet:** Fortschritt auf dem Startbildschirm (Abschnitt 6).
+- **Cottage-Garten:** der ganze Wortschatz in der Gartenansicht (Abschnitt 7, `core/ui/garden/GardenScene.kt`).
 
 ## 6. Fortschritt als Beet
 
@@ -77,6 +78,35 @@ Die Karte „Dein Garten“ zeigt dieselben zwei Zahlen wie vorher („Wörter i
 
 Das Beet hat keinen eigenen Zustand und belohnt nichts. Es ist nur ein Bild der beiden Zahlen.
 
-## 7. App-Icon
+## 7. Gartenansicht
+
+Neben dem Startbildschirm liegt eine zweite Seite: Ein seitliches Wischen oder „Zum Garten“ in der Karte „Dein Garten“ führt hin, Wischen, „Zurück zum Start“ oder die Zurück-Geste wieder zurück (SG-109). Der Startbildschirm bleibt der Einstieg. Die Gartenansicht zeigt den ganzen Wortschatz als Cottage-Garten: Rasen, Obstwiese, Rosen und ab 1000 Wörtern eine Steinmauer mit Efeu. Sie zeigt nur Mengen. Eine Pflanze steht nicht für ein bestimmtes Wort, und die Ansicht zeigt keine Wortinhalte.
+
+**Stufen** (`gardenCounts` in `core/ui/garden/GardenPlan.kt`, mit Unit-Tests): Jedes Wort im Training ist eine geschlossene Knospe. Die Wörter, die sitzen, werden wie Münzen zerlegt, die großen Pflanzen zuerst:
+
+| Wörter | Pflanze | Arten |
+|---|---|---|
+| 200 | großer Baum | Eiche, Kastanie, Blutbuche, Linde, Birke, Trauerweide, Tanne |
+| 50 | Obstbaum | Apfel, Quitte, Birne, Mirabelle, Kirsche, Pflaume |
+| 20 | Busch | Rose, Hortensie, Pfingstrose, Johannisbeere, Buchskugel, Flieder, Lavendel |
+| Rest | je eine offene Blume | sechs Farben |
+
+Beispiel: 137 Wörter ergeben 2 Obstbäume, 1 Busch und 17 Blumen.
+
+**Feste Plätze:** Jede Installation bekommt einmal einen zufälligen Startwert. Aus ihm, der Stufe und der laufenden Nummer folgen Art, Platz, leichte Unterschiede in der Größe und die Ausrichtung jeder Pflanze. Jede Stufe hat ihr Raster in einem Band des Gartens: große Bäume hinten, Blumen und Knospen auf der Wiese vorn. Kommt eine Pflanze dazu, bleiben alle anderen stehen. Nur beim Umschlag einer Stufe wachsen kleinere Pflanzen zur größeren zusammen. Startwert und Zahlen des letzten Besuchs liegen in den Einstellungen der App, nicht im Backup; nach einer Neuinstallation wächst ein neuer Garten.
+
+**Meilensteine** kommen bei Wörtern, die sitzen, einmalig dazu und bleiben: Teich mit Frosch (100), Rosenbogen mit Bank (250), Steinbrunnen (400), Gewächshaus (600), Steinmauer mit Efeu (1000). Ihre Plätze bleiben von Anfang an frei, damit beim Erreichen nichts verrückt.
+
+**Seit dem letzten Besuch:** Die App merkt sich beim Öffnen nur die beiden Zahlen. Beim nächsten Öffnen wachsen die neuen Pflanzen nacheinander heraus, und ein Satz nennt, was neu ist.
+
+**Tageszeit und Jahreszeit** folgen der Uhr des Geräts: Morgen (5 bis 10 Uhr), Tag, Abend (ab 17 Uhr) und Nacht (ab 21 Uhr) mit Mond, Sternen und Glühwürmchen. Im Frühling blühen die Obstbäume, im Sommer tragen sie Früchte, im Herbst verfärbt sich das Laub je Art, Tanne, Buchs und Lavendel bleiben grün. Im Winter liegt Reif auf dem Rasen; nichts verliert sein Laub, damit nichts welk aussieht.
+
+**Leben ohne Wertung:** Schmetterlinge und Bienen fliegen nur an einem Lerntag, an dem schon trainiert wurde. Selten zeigt sich ein Gast, an etwa einem von sechs Tagen, per Zufall und unabhängig vom Training: ein Igel, ab der Mauer auch eine Katze.
+
+**Abgrenzung zu Streaks:** Kein Element reagiert auf eine Serie von Trainingstagen (doc-2, Nicht-Ziele). Die Skizze hatte dafür einen Vogel im Baum; er gehört nicht dazu. Nichts welkt, nichts geht verloren, und es gibt keine Punkte.
+
+**Text und Zugänglichkeit:** Unter dem Bild stehen „Wörter, die sitzen“ und „Wörter im Training“, die Zusammensetzung (z. B. „2 Obstbäume · 1 Busch · 17 Blumen · 24 Knospen“) und das nächste Ziel mit der verbleibenden Wortzahl. Bildschirmleser überspringen die Grafik. Mit abgeschalteten Gartenanimationen oder abgeschalteten Animationen des Systems steht der Garten fertig und ohne Bewegung da. Der Garten hat eigene Farben für Himmel, Rasen und Pflanzen; im dunklen Erscheinungsbild wird er leicht abgedunkelt.
+
+## 8. App-Icon
 
 Adaptives Icon (`res/drawable/ic_launcher_*.xml`): ein Spross mit zwei Blättern auf einem Erdhügel vor einer blassen Sonnenscheibe auf Papiergrund, innerhalb der Schutzzone. Die Monochrom-Ebene für themenbasierte Icons (Android 13+) zeigt denselben Spross. Fenster- und Splash-Hintergrund nutzen die Papierfarbe (hell und dunkel), damit beim Start nichts weiß aufblitzt.

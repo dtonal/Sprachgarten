@@ -58,6 +58,7 @@ data class StartActions(
     val onShowReading: () -> Unit = {},
     val onShowPhoto: () -> Unit = {},
     val onSelectThemeMode: (ThemeMode) -> Unit = {},
+    val onShowGarden: () -> Unit = {},
 )
 
 /**
@@ -101,7 +102,11 @@ fun StartScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            ProgressCard(progress = state.progress, onShowWords = actions.onShowWords)
+            ProgressCard(
+                progress = state.progress,
+                onShowWords = actions.onShowWords,
+                onShowGarden = actions.onShowGarden,
+            )
             TextButton(onClick = actions.onSearch) { Text(stringResource(R.string.v_title)) }
             TextButton(onClick = actions.onRules) { Text(stringResource(R.string.grammar)) }
             TextButton(onClick = actions.onShowReading) { Text(stringResource(R.string.reading_title)) }
@@ -146,13 +151,14 @@ fun StartScreen(
 
 /**
  * The progress as a garden bed (doc-9): the same two counts as numbers, with a bed that pictures
- * them, and the way to the words behind them (SG-50). No streaks, points or rankings (doc-2,
- * non-goals).
+ * them, and the ways to the words behind them (SG-50) and to the garden view (SG-109). No
+ * streaks, points or rankings (doc-2, non-goals).
  */
 @Composable
 private fun ProgressCard(
     progress: LearningProgress?,
     onShowWords: () -> Unit,
+    onShowGarden: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Card(
@@ -185,8 +191,10 @@ private fun ProgressCard(
                     modifier = Modifier.weight(1f),
                 )
             }
-            TextButton(onClick = onShowWords, modifier = Modifier.align(Alignment.End)) {
-                Text(stringResource(R.string.start_show_words))
+            // The garden view is also reached by swiping sideways (SG-109).
+            Row(modifier = Modifier.align(Alignment.End)) {
+                TextButton(onClick = onShowGarden) { Text(stringResource(R.string.garden_open)) }
+                TextButton(onClick = onShowWords) { Text(stringResource(R.string.start_show_words)) }
             }
         }
     }

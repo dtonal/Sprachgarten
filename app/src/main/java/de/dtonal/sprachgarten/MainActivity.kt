@@ -9,12 +9,15 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import dagger.hilt.android.AndroidEntryPoint
@@ -23,6 +26,8 @@ import de.dtonal.sprachgarten.core.ui.ai.AiSettingsActions
 import de.dtonal.sprachgarten.core.ui.ai.AiSettingsScreen
 import de.dtonal.sprachgarten.core.ui.ai.AiSettingsViewModel
 import de.dtonal.sprachgarten.core.ui.appearance.AppearanceViewModel
+import de.dtonal.sprachgarten.core.ui.garden.GardenScreen
+import de.dtonal.sprachgarten.core.ui.garden.GardenViewModel
 import de.dtonal.sprachgarten.core.ui.licenses.LicensesScreen
 import de.dtonal.sprachgarten.core.ui.licenses.LicensesViewModel
 import de.dtonal.sprachgarten.core.ui.licenses.UpdateNotice
@@ -59,6 +64,7 @@ import de.dtonal.sprachgarten.core.ui.words.WordEditorActions
 import de.dtonal.sprachgarten.core.ui.words.WordsScreen
 import de.dtonal.sprachgarten.core.ui.words.WordsViewModel
 import de.dtonal.sprachgarten.ui.theme.SprachgartenTheme
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -76,9 +82,12 @@ class MainActivity : ComponentActivity() {
     private val photoPracticeViewModel: PhotoPracticeViewModel by viewModels()
     private val effectsViewModel: EffectsViewModel by viewModels()
     private val appearanceViewModel: AppearanceViewModel by viewModels()
+    private val gardenViewModel: GardenViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Created now, so the garden is loaded before the first swipe (SG-109).
+        gardenViewModel.state
         setContent {
             val storedEffects by effectsViewModel.effects.collectAsState()
             val soundsAvailable by effectsViewModel.soundsAvailable.collectAsState()
@@ -102,6 +111,9 @@ class MainActivity : ComponentActivity() {
                 var showReading by rememberSaveable { mutableStateOf(false) }
                 var showPhoto by rememberSaveable { mutableStateOf(false) }
                 val training by trainingViewModel.state.collectAsState()
+                // Start screen and garden view side by side (SG-109); kept while other screens are open.
+                val pages = rememberPagerState(pageCount = { HOME_PAGES })
+                val scope = rememberCoroutineScope()
                 when {
                     training != TrainingUiState.Idle -> {
                         val viewModel = trainingViewModel
@@ -384,29 +396,51 @@ class MainActivity : ComponentActivity() {
                     }
 
                     else -> {
-                        val state by startViewModel.state.collectAsState()
-                        StartScreen(
-                            state = state,
-                            themeMode = themeMode,
-                            effects = effects,
-                            soundsAvailable = soundsAvailable,
-                            effectsLoaded = storedEffects != null,
-                            onEffectsChange = effectsViewModel::select,
-                            actions =
-                                StartActions(
-                                    onSelectBudget = startViewModel::selectBudget,
-                                    onSetSoundOff = startViewModel::setSoundOff,
-                                    onStartSession = { trainingViewModel.start(state.selectedBudgetMinutes) },
-                                    onShowWords = { showWords = true },
-                                    onSearch = { showSearch = true },
-                                    onRules = trainingViewModel::showRules,
-                                    onShowLicenses = { showLicenses = true },
-                                    onShowAiSettings = { showAiSettings = true },
-                                    onShowReading = { showReading = true },
-                                    onShowPhoto = { showPhoto = true },
-                                    onSelectThemeMode = appearanceViewModel::select,
-                                ),
-                        )
+                        val toPage: (Int) -> Unit = { page -> scope.launch { pages.animateScrollToPage(page) } }
+                        BackHandler(enabled = pages.currentPage == GARDEN_PAGE) { toPage(START_PAGE) }
+                        // Counted each time the garden comes into view, so it shows what has grown since.
+                        LaunchedEffect(pages.settledPage) {
+                            if (pages.settledPage ==
+                                GARDEN_PAGE
+                            ) {
+                                gardenViewModel.open()
+                            }
+                        }
+                        HorizontalPager(state = pages) { page ->
+                            if (page == GARDEN_PAGE) {
+                                val garden by gardenViewModel.state.collectAsState()
+                                GardenScreen(
+                                    state = garden,
+                                    animations = effects.animations,
+                                    onBack = { toPage(START_PAGE) },
+                                )
+                            } else {
+                                val state by startViewModel.state.collectAsState()
+                                StartScreen(
+                                    state = state,
+                                    themeMode = themeMode,
+                                    effects = effects,
+                                    soundsAvailable = soundsAvailable,
+                                    effectsLoaded = storedEffects != null,
+                                    onEffectsChange = effectsViewModel::select,
+                                    actions =
+                                        StartActions(
+                                            onSelectBudget = startViewModel::selectBudget,
+                                            onSetSoundOff = startViewModel::setSoundOff,
+                                            onStartSession = { trainingViewModel.start(state.selectedBudgetMinutes) },
+                                            onShowWords = { showWords = true },
+                                            onSearch = { showSearch = true },
+                                            onRules = trainingViewModel::showRules,
+                                            onShowLicenses = { showLicenses = true },
+                                            onShowAiSettings = { showAiSettings = true },
+                                            onShowReading = { showReading = true },
+                                            onShowPhoto = { showPhoto = true },
+                                            onSelectThemeMode = appearanceViewModel::select,
+                                            onShowGarden = { toPage(GARDEN_PAGE) },
+                                        ),
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -429,3 +463,7 @@ class MainActivity : ComponentActivity() {
         super.onStop()
     }
 }
+
+private const val START_PAGE = 0
+private const val GARDEN_PAGE = 1
+private const val HOME_PAGES = 2
