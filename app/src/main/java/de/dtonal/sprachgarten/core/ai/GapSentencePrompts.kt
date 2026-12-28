@@ -111,6 +111,7 @@ data class WordSuggestionInput(
     val lemma: String,
     val partOfSpeech: String?,
     val meaning: String?,
+    val fromGerman: Boolean = false,
 )
 
 /**
@@ -170,19 +171,21 @@ class AiPrompts(
     fun wordSuggestion(input: WordSuggestionInput): AiRequest {
         val language = input.languageTag.substringBefore('-')
         val instructions =
-            listOfNotNull(require("word-suggestion.md"), assets.read(path("word-suggestion.$language.md")))
-                .joinToString("\n\n") { it.trim() }
+            listOfNotNull(
+                require(if (input.fromGerman) "translate.md" else "word-suggestion.md"),
+                assets.read(path("word-suggestion.$language.md")),
+            ).joinToString("\n\n") { it.trim() }
         return AiRequest(
             kind = AiRequestKind.WORD_SUGGESTION,
             instructions = instructions,
             input =
                 buildJsonObject {
                     put("language", input.languageTag)
-                    put("lemma", input.lemma)
+                    put(if (input.fromGerman) "german" else "lemma", input.lemma)
                     input.partOfSpeech?.let { put("partOfSpeech", it) }
                     input.meaning?.let { put("meaning", it) }
                 }.toString(),
-            jsonSchema = require("word-suggestion.schema.json"),
+            jsonSchema = require(if (input.fromGerman) "translate.schema.json" else "word-suggestion.schema.json"),
             maxOutputTokens = WORD_SUGGESTION_MAX_OUTPUT_TOKENS,
         )
     }
@@ -307,7 +310,7 @@ class AiPrompts(
 
     companion object {
         /** `aiPromptVersion` (doc-12 I13), logged with every request (I11.3). */
-        const val PROMPT_VERSION = 2
+        const val PROMPT_VERSION = 3
 
         /** A word with forms and two sentences needs far less than a story. */
         const val WORD_SUGGESTION_MAX_OUTPUT_TOKENS = 4_000

@@ -43,7 +43,8 @@ class QuickModeUiTest {
             private val checker = WordSuggestionChecker(null, emptyList())
 
             override suspend fun suggest(query: WordSuggestionQuery): WordSuggestionResult {
-                val json = FakeAiClient.echoWordSuggestion("""{"language":"es-ES","lemma":"${query.lemma}"}""")!!
+                val field = if (query.fromGerman) "german" else "lemma"
+                val json = FakeAiClient.echoWordSuggestion("""{"language":"es-ES","$field":"${query.lemma}"}""")!!
                 val check = checker.check(query, json) ?: return WordSuggestionResult.Failed(AiError.INVALID_RESPONSE)
                 return WordSuggestionResult.Suggested(check.items, check.common, check.senses, check.readings)
             }
@@ -114,6 +115,28 @@ class QuickModeUiTest {
             assertEquals("la", assist.state.value.draft.article)
         }
         screenshot("03-offene-felder")
+        compose.runOnIdle { assist.start(WordDraft(meaning = "Bank")) }
+        node(R.string.v_translate_save).performScrollTo().performClick()
+        node(R.string.v_ai_send).performClick()
+        node(R.string.v_translate_choose).assertExists()
+        compose.runOnIdle { assertEquals(1, saved.size) }
+        screenshot("05-bank")
+        compose.onNodeWithText("das Geldinstitut").performScrollTo().performClick()
+        compose.runOnIdle {
+            assertEquals("banco", saved.last().lemma)
+            assertEquals("das Geldinstitut", saved.last().meaning)
+        }
+
+        compose.runOnIdle { assist.start(WordDraft(meaning = "Haus")) }
+        node(R.string.v_translate_save).performScrollTo().performClick()
+        screenshot("06-freigabe")
+        node(R.string.v_ai_send).performClick()
+        node(R.string.v_quick_saved).assertExists()
+        compose.runOnIdle {
+            assertEquals("casa", saved.last().lemma)
+            assertEquals("das Haus", saved.last().meaning)
+        }
+        screenshot("07-haus")
         scope.cancel()
     }
 }

@@ -92,7 +92,7 @@ class WordSuggestionService
             if (!network.isOnline()) return WordSuggestionResult.Failed(AiError.NO_NETWORK)
             val request =
                 prompts.wordSuggestion(
-                    WordSuggestionInput(LANGUAGE_TAG, query.lemma, query.kind?.json, query.meaning),
+                    WordSuggestionInput(LANGUAGE_TAG, query.lemma, query.kind?.json, query.meaning, query.fromGerman),
                 )
             val record =
                 AiRequestRecord(

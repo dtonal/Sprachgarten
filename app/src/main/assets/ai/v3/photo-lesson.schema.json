@@ -1,0 +1,71 @@
+{
+  "type": "object",
+  "properties": {
+    "formatVersion": { "type": "integer", "enum": [1] },
+    "status": { "type": "string", "enum": ["ok", "nothing_found", "unsuitable"] },
+    "scene": { "type": "string" },
+    "words": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "form": { "type": "string" },
+          "lemma": { "type": "string" },
+          "pos": {
+            "type": "string",
+            "enum": [
+              "noun",
+              "verb",
+              "adjective",
+              "adverb",
+              "pronoun",
+              "determiner",
+              "preposition",
+              "conjunction",
+              "interjection",
+              "numeral",
+              "particle"
+            ]
+          },
+          "gender": { "type": ["string", "null"] },
+          "meaning": { "type": "string" },
+          "alternatives": { "type": "array", "items": { "type": "string" } },
+          "source": { "type": "string", "enum": ["text", "image"] }
+        },
+        "required": ["form", "lemma", "pos", "gender", "meaning", "alternatives", "source"],
+        "additionalProperties": false
+      }
+    },
+    "texts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "text": { "type": "string" },
+          "translation": { "type": "string" }
+        },
+        "required": ["text", "translation"],
+        "additionalProperties": false
+      }
+    },
+    "sentences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "target": { "type": "string" },
+          "text": { "type": "string" },
+          "translation": { "type": "string" },
+          "otherForms": { "type": "array", "items": { "type": "string" } },
+          "units": { "type": "array", "items": { "type": "string" } },
+          "names": { "type": "array", "items": { "type": "string" } },
+          "fromPhoto": { "type": "boolean" }
+        },
+        "required": ["target", "text", "translation", "otherForms", "units", "names", "fromPhoto"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["formatVersion", "status", "scene", "words", "texts", "sentences"],
+  "additionalProperties": false
+}

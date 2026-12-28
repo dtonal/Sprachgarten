@@ -121,6 +121,47 @@ class FakeAiClient(
          */
         fun echoWordSuggestion(input: String): String? {
             val root = runCatching { Json.parseToJsonElement(input).jsonObject }.getOrNull() ?: return null
+            if ("german" in root) {
+                val words =
+                    when ((root["german"] as? JsonPrimitive)?.content?.lowercase()) {
+                        "haus", "das haus" -> listOf("casa" to "das Haus")
+                        "bank", "die bank" -> listOf("banco" to "die Sitzbank", "banco" to "das Geldinstitut")
+                        "teekanne", "die teekanne" -> listOf("tetera" to "die Teekanne")
+                        else -> emptyList()
+                    }
+                return buildJsonObject {
+                    put(
+                        "entries",
+                        buildJsonArray {
+                            for ((word, german) in words) {
+                                val feminine = word.endsWith("a")
+                                add(
+                                    buildJsonObject {
+                                        put("formatVersion", 2)
+                                        put("lemma", word)
+                                        put("partOfSpeech", "noun")
+                                        put("gender", if (feminine) "feminine" else "masculine")
+                                        put("article", if (feminine) "la" else "el")
+                                        put("forms", JsonArray(emptyList()))
+                                        put(
+                                            "senses",
+                                            buildJsonArray {
+                                                add(
+                                                    buildJsonObject {
+                                                        put("meaning", german)
+                                                        put("synonyms", JsonArray(emptyList()))
+                                                        put("examples", JsonArray(emptyList()))
+                                                    },
+                                                )
+                                            },
+                                        )
+                                    },
+                                )
+                            }
+                        },
+                    )
+                }.toString()
+            }
             val lemma = (root["lemma"] as? JsonPrimitive)?.content ?: return null
             val meaning = (root["meaning"] as? JsonPrimitive)?.content
             val kind = (root["partOfSpeech"] as? JsonPrimitive)?.content ?: "noun"

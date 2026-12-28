@@ -79,6 +79,7 @@ internal fun WordEditor(
             Button(onClick = actions.onNext, enabled = !state.busy) { Text(stringResource(R.string.v_next)) }
         }
         Field(draft.lemma, R.string.v_lemma, { change(draft.copy(lemma = it)) }, enabled = !correcting)
+        Field(draft.meaning, R.string.v_meaning, { change(draft.copy(meaning = it)) }, enabled = !correcting)
         if (!correcting) QuickMode(state, assist, actions)
         state.message?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
         Column {
@@ -118,7 +119,6 @@ internal fun WordEditor(
             Text(stringResource(R.string.v_noun))
             Check(draft.noGermanArticle, R.string.v_no_article, { change(draft.copy(noGermanArticle = it)) })
         }
-        Field(draft.meaning, R.string.v_meaning, { change(draft.copy(meaning = it)) }, enabled = !correcting)
         Field(draft.hint, R.string.v_hint, { change(draft.copy(hint = it)) })
         if (!correcting && !(assist.quick && assist.waiting)) AiAid(state, assist, actions)
         TextButton(onClick = { change(draft.copy(more = !draft.more)) }) { Text(stringResource(R.string.v_more)) }
@@ -145,6 +145,7 @@ internal fun WordEditor(
     assist.preview?.let { preview ->
         AiPreview(
             lemma = preview.lemma,
+            german = preview.fromGerman,
             kind = preview.kind?.let { kindName(it, parts) },
             meaning = preview.meaning,
             provider = assist.provider,
@@ -196,8 +197,12 @@ private fun QuickMode(
             )
         }
         if (assist.canSubmit && !assist.waiting) {
-            Button(onClick = actions.onSubmit, enabled = !state.busy && assist.draft.lemma.isNotBlank()) {
-                Text(stringResource(R.string.v_submit))
+            Button(
+                onClick = actions.onSubmit,
+                enabled =
+                    !state.busy && (assist.fromGerman || assist.draft.lemma.isNotBlank()),
+            ) {
+                Text(stringResource(if (assist.fromGerman) R.string.v_translate_save else R.string.v_submit))
             }
         }
         if (assist.quick && assist.waiting) {
@@ -235,10 +240,14 @@ private fun SenseChoice(
 ) {
     Card(modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(R.string.v_quick_choose), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(if (assist.fromGerman) R.string.v_translate_choose else R.string.v_quick_choose),
+                style = MaterialTheme.typography.titleMedium,
+            )
             assist.senses.forEachIndexed { index, sense ->
                 OutlinedButton(onClick = { actions.onChooseSense(index) }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.fillMaxWidth()) {
+                        sense.translation?.let { Text(it) }
                         Text(sense.meaning)
                         if (sense.synonyms.isNotEmpty()) {
                             Text(sense.synonyms.joinToString(", "), style = MaterialTheme.typography.bodySmall)
@@ -268,14 +277,14 @@ private fun AiAid(
                 TextButton(onClick = actions.onCancel) { Text(stringResource(R.string.v_ai_cancel)) }
             }
         } else {
-            if (assist.sharing.allowed) {
+            if (assist.sharing.allowed && !assist.fromGerman) {
                 Text(stringResource(R.string.v_ai_scope), style = MaterialTheme.typography.bodySmall)
                 Check(assist.sharing.kind, R.string.v_ai_kind, { actions.onChoose(it, assist.sharing.meaning) })
                 Check(assist.sharing.meaning, R.string.v_ai_meaning, { actions.onChoose(assist.sharing.kind, it) })
                 TextButton(onClick = actions.onRevoke) { Text(stringResource(R.string.v_ai_revoke)) }
             }
             OutlinedButton(onClick = actions.onAsk, enabled = !state.busy) {
-                Text(stringResource(R.string.v_ai_ask))
+                Text(stringResource(if (assist.fromGerman) R.string.v_translate else R.string.v_ai_ask))
             }
         }
         if (!assist.quick) assist.message?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium) }
@@ -304,6 +313,7 @@ private fun AiAid(
 @Composable
 private fun AiPreview(
     lemma: String,
+    german: Boolean,
     kind: String?,
     meaning: String?,
     provider: AiProvider?,
@@ -325,7 +335,7 @@ private fun AiPreview(
                     }
                 Text(stringResource(R.string.v_ai_provider, stringResource(name)))
                 Text(stringResource(R.string.v_ai_preview_fields), style = MaterialTheme.typography.titleSmall)
-                Text(stringResource(R.string.v_ai_field_lemma, lemma))
+                Text(stringResource(if (german) R.string.v_ai_field_meaning else R.string.v_ai_field_lemma, lemma))
                 kind?.let { name ->
                     Check(sendKind, R.string.v_ai_field_kind, { actions.onChoose(it, sendMeaning) }, argument = name)
                 }
@@ -333,7 +343,10 @@ private fun AiPreview(
                     Check(sendMeaning, R.string.v_ai_field_meaning, { actions.onChoose(sendKind, it) }, argument = text)
                 }
                 Text(
-                    stringResource(R.string.v_ai_preview_hint, actions.dailyLimit),
+                    stringResource(
+                        if (german) R.string.v_translate_hint else R.string.v_ai_preview_hint,
+                        actions.dailyLimit,
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
