@@ -33,7 +33,7 @@ Grundprinzip aus doc-1: Der Lernende wählt nur die Dauer, die App entscheidet, 
 
 ## S1 – Zeitbudget und Länge der Sitzung
 
-- Beim Start wählt der Lernende eine Dauer: **5, 10 oder 20 Minuten** (`sessionBudgetsMinutes`).
+- Beim Start wählt der Lernende eine Dauer: **5, 10, 20 oder 30 Minuten** (`sessionBudgetsMinutes`).
 - Die App **plant** die Sitzung vorab mit geschätzten Dauern je Übung, Feedback eingeschlossen:
   - Stufe 1 und 2: 8 Sekunden (`estimatedSecondsChoice`)
   - Stufe 3 und 4: 15 Sekunden (`estimatedSecondsTyping`)
@@ -223,8 +223,8 @@ Alle Schwellwerte liegen an **einer** Stelle als benannte Konfiguration in `core
 
 | Name | Startwert | Regel |
 |---|---|---|
-| `sessionRulesVersion` | 4 | S8, S9 (2 für Grammatik, 3 für die Rücknahme gemeldeter KI-Sätze, SG-79, 4 für pausierte und gesperrte Wörter, SG-75) |
-| `sessionBudgetsMinutes` | 5, 10, 20 | S1 |
+| `sessionRulesVersion` | 5 | S8, S9 (2 für Grammatik, 3 für die Rücknahme gemeldeter KI-Sätze, SG-79, 4 für pausierte und gesperrte Wörter, SG-75, 5 für 30 Minuten, SG-118) |
+| `sessionBudgetsMinutes` | 5, 10, 20, 30 | S1 |
 | `estimatedSecondsChoice` | 8 | S1 (Stufe 1 und 2) |
 | `estimatedSecondsTyping` | 15 | S1 (Stufe 3 und 4) |
 | `plannedReserveShare` | 0,15 | S1 |

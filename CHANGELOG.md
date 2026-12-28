@@ -6,6 +6,8 @@ Jeder Task, der auf dem Gerät etwas spürbar ändert, trägt das unter „Noch 
 
 ## Noch nicht ausgeliefert
 
+- Du kannst jetzt auch 30 Minuten am Stück trainieren.
+
 - Du kannst beim Hinzufügen eines Wortes die spanische Grundform leer lassen und die deutsche Bedeutung von der KI ins Spanische übersetzen lassen. Bei mehreren Bedeutungen wählst du die passende aus.
 
 - Neu: dein Garten. Wische auf dem Startbildschirm nach links oder tippe in der Karte „Dein Garten“ auf „Zum Garten“. Dort wächst dein ganzer Wortschatz als Cottage-Garten: Jedes Wort im Training ist eine Knospe, jedes Wort, das sitzt, eine Blume; je 20 Wörter werden ein Busch, je 50 ein Obstbaum und je 200 ein großer Baum, in vielen Arten. Bei 100, 250, 400, 600 und 1000 Wörtern kommen Teich, Rosenbogen, Brunnen, Gewächshaus und Mauer dazu. Was seit deinem letzten Besuch neu ist, wächst beim Öffnen heraus. Tageszeit und Jahreszeit folgen deiner Uhr, und an Tagen mit Training fliegen Schmetterlinge und Bienen. Nichts welkt. Ohne Gartenanimationen steht der Garten still (SG-109).
