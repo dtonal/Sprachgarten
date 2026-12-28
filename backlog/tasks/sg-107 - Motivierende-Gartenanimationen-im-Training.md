@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@codex'
 created_date: '2026-12-28T05:46:39Z'
-updated_date: '2026-12-28T06:58:29Z'
+updated_date: '2026-12-28T06:59:31Z'
 labels: []
 dependencies: []
 ordinal: 103000
@@ -87,6 +87,36 @@ Hinweise:
 REVIEW-ERGEBNIS: BLOCKIERT
 
 Nachbesserung K7 und K13: doc-9 Abschnitt 1 beschreibt die vom Entwickler gewünschte, nur in der Lektion geltende Ausnahme. Sie motiviert im Praxistest ohne dauerhafte Rangfolge oder Eingriff ins Lernen. Einstellungen und optionale Samples laden über Dispatchers.IO. Die Oberfläche beobachtet die Freigabe nach fünf bestätigten Dekodierungen. Die erneute Prüfung mit assembleDebug, assembleDebugAndroidTest, testDebugUnitTest, spotlessCheck und lint war erfolgreich (recheck.log). Alle drei Emulatortests bestanden erneut, Startseite ohne Klangschalter und Animationen an, aus, an erneut geprüft.
+
+### Review SG-107 (Projektmanager, 2026-12-28)
+
+Geprüft: sg-107-gartenklang, Stand f47997b
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok – zwei SG-107-Commits ab Merge-Basis f148820, Worktree sauber |
+| K2 Akzeptanzkriterien erfüllt | ok – alle acht Kriterien erfüllt. Die fünf visuellen Effekte sind eingebunden, die Serie bleibt auf eine Lektion begrenzt. Ohne vollständigen Klangsatz bleibt die Wiedergabe inaktiv. |
+| K3 Definition of Done | ok – alle sechs Punkte abgehakt, Emulatornachweise 01 bis 09 unter `captures/sg-107/` dokumentiert |
+| K4 Build, Tests, Stil | ok – `assembleDebug`, `assembleDebugAndroidTest`, `testDebugUnitTest`, `spotlessCheck` und `lint` im belegten Lauf erfolgreich (`recheck.log`, Zeilen 87–155). Lint meldet 0 Fehler und 20 Warnungen. Alle drei Emulatortests bestanden erneut. |
+| K5 Tests für Fachlogik | entfällt – keine Änderung an den Fachpaketen. `LessonStreakTest` und `TrainingSoundsTest` prüfen die neue Serien- und Warteschlangenlogik. |
+| K6 Architekturregeln | ok – Hilt, StateFlow, lokale Einstellungen, Sprachausgabe in `core.audio` und Texte in Ressourcen |
+| K7 Konsistenz mit Konzept-Dokumenten | ok – `doc-9`, Abschnitt 1, und die Nachbesserungsnotiz begründen die begrenzte Ausnahme für das Training. Die Serie verändert weder Lernbewertung noch dauerhaften Fortschritt. |
+| K8 Kein Scope Creep | ok – die vorbereitete Klangwiedergabe ist durch Kriterium 7 abgedeckt |
+| K9 Task-Dokumentation | ok – Done, @codex, Plan, Notizen zur Aufteilung und Nachbesserung sowie Abschlusszusammenfassung vorhanden |
+| K10 Folge-Tasks | ok – SG-108 für Klangdateien und Hörprüfung auf `main` in 921eba0 angelegt |
+| K11 Datenschutz, Secrets, Sicherheit | ok – keine privaten Daten, Secrets, Fremdassets oder APKs im Diff |
+| K12 PR-Beschreibung und Label | entfällt – noch kein PR. Keine Sperrlistentreffer und keine gelockerten Tests. `low-risk` nach Ablage dieses Reviews möglich. |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis – beide bisherigen Blocker behoben. Einstellungen und Assets laden auf `Dispatchers.IO`. Erst nach fünf erfolgreichen Dekodierungen meldet der StateFlow die Klangverfügbarkeit. Fehlgeschlagene Ladeversuche geben den SoundPool frei. |
+
+Blockierend:
+
+keine
+
+Hinweise:
+
+- K13: `GardenFeedbackTest.kt:45–66,149–166` begrenzt den Bildvergleich jetzt auf die Compose-Wurzel. Die fünf Effekte werden weiterhin zusammen verglichen. Eine einzelne funktionierende Animation kann den Vergleich bestehen lassen, während eine andere ausfällt. Getrennte Bildbereiche würden die Fehlererkennung verbessern. Die dokumentierten Emulatoraufnahmen ergänzen den Test.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
