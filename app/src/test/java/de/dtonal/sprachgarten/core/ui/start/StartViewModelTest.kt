@@ -61,7 +61,7 @@ internal class StartViewModelTest {
             val state = viewModel().state.value
 
             assertEquals(spanish, state.locale)
-            assertEquals(listOf(5, 10, 20), state.budgetsMinutes)
+            assertEquals(listOf(5, 10, 20, 30), state.budgetsMinutes)
             assertEquals(10, state.selectedBudgetMinutes)
         }
 

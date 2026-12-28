@@ -306,7 +306,7 @@ private fun StartScreenPreview() {
             state =
                 StartUiState(
                     locale = Locale.forLanguageTag("es-ES"),
-                    budgetsMinutes = listOf(5, 10, 20),
+                    budgetsMinutes = listOf(5, 10, 20, 30),
                     selectedBudgetMinutes = 10,
                     progress = LearningProgress(inTraining = 42, mastered = 17),
                     speech = SpeechAvailability.MISSING_DATA,

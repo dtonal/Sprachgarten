@@ -194,6 +194,18 @@ class SessionStarterTest {
     ).also { progress.stored[it.entryId] = it }
 
     @Test
+    fun `a 30 minute session accepts the last answer and stops at the time limit`() =
+        runTest {
+            val session = starter().start("es", budgetMinutes = 30, random = Random(1))
+            val budgetMillis = 30 * 60_000L
+
+            assertEquals(30, sessions.stored.single().budgetMinutes)
+            assertTrue(session.next(budgetMillis - 1) != null)
+            session.onAnswer(AnswerResult.CORRECT)
+            assertNull(session.next(budgetMillis))
+        }
+
+    @Test
     fun `first session plans the most frequent active words and records the session`() =
         runTest {
             val session = starter().start("es", budgetMinutes = 5, random = Random(1))

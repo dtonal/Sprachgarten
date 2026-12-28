@@ -7,7 +7,7 @@ package de.dtonal.sprachgarten.core.session
  * every session (doc-8 S8).
  */
 data class SessionRules(
-    val sessionRulesVersion: Int = 4,
+    val sessionRulesVersion: Int = 5,
     val maxUnitChecksPerSession: Int = 3,
     val unitMinKnownWords: Int = 3,
     val unitKnownWordMinStage: Int = 2,
@@ -22,7 +22,7 @@ data class SessionRules(
     val estimatedSecondsIntroCard: Int = 60,
     val estimatedSecondsPuzzle: Int = 20,
     // S1: budget and length
-    val sessionBudgetsMinutes: List<Int> = listOf(5, 10, 20),
+    val sessionBudgetsMinutes: List<Int> = listOf(5, 10, 20, 30),
     val estimatedSecondsChoice: Int = 8,
     val estimatedSecondsTyping: Int = 15,
     val plannedReserveShare: Double = 0.15,
