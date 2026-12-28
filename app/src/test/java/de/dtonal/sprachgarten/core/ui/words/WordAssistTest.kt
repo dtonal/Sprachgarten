@@ -1,13 +1,18 @@
 package de.dtonal.sprachgarten.core.ui.words
 
 import de.dtonal.sprachgarten.R
+import de.dtonal.sprachgarten.core.ai.AiAssets
 import de.dtonal.sprachgarten.core.ai.AiError
+import de.dtonal.sprachgarten.core.ai.AiPrompts
 import de.dtonal.sprachgarten.core.ai.AiProvider
 import de.dtonal.sprachgarten.core.ai.ApiKeyState
+import de.dtonal.sprachgarten.core.ai.FakeAiClient
+import de.dtonal.sprachgarten.core.ai.WordSuggestionInput
 import de.dtonal.sprachgarten.core.data.personal.ManualSharing
 import de.dtonal.sprachgarten.core.data.personal.WordSuggestionResult
 import de.dtonal.sprachgarten.core.data.personal.WordSuggestionSource
 import de.dtonal.sprachgarten.core.learner.WordKind
+import de.dtonal.sprachgarten.core.learner.WordSuggestionChecker
 import de.dtonal.sprachgarten.core.learner.WordSuggestionItem
 import de.dtonal.sprachgarten.core.learner.WordSuggestionQuery
 import de.dtonal.sprachgarten.core.learner.WordSuggestionSense
@@ -23,6 +28,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 /** The AI aid of the input form: preview, confirmation and errors that keep the input (SG-86). */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -40,6 +46,74 @@ class WordAssistTest {
     }
 
     private val source = FakeSource()
+
+    private fun translated(word: String): WordSuggestionResult.Suggested {
+        val prompts = AiPrompts(AiAssets { File("src/main/assets/$it").readText() })
+        val request = prompts.wordSuggestion(WordSuggestionInput("es-ES", word, null, null, fromGerman = true))
+        assertEquals("""{"language":"es-ES","german":"$word"}""", request.input)
+        assertTrue(requireNotNull(request.jsonSchema).contains("entries"))
+        val json = requireNotNull(FakeAiClient.echoWordSuggestion(request.input))
+        val checker = WordSuggestionChecker(null, emptyList())
+        val query = WordSuggestionQuery(word, fromGerman = true)
+        assertNull(checker.check(query, json.replaceFirst("banco", "123").replaceFirst("casa", "123")))
+        val checked = requireNotNull(checker.check(query, json))
+        return WordSuggestionResult.Suggested(checked.items, checked.common, checked.senses, checked.readings)
+    }
+
+    @Test
+    fun germanQuickModeChecksTheTranslationBeforeSaving() =
+        runTest(UnconfinedTestDispatcher()) {
+            val saved = mutableListOf<WordDraft>()
+            val assist = WordAssist(this, source, quickEnabled = { true }, onComplete = { saved.add(it) })
+            assist.start(WordDraft(meaning = "Haus"))
+            source.answer.complete(translated("Haus"))
+            assist.submit()
+            assertTrue(source.queries.isEmpty())
+            assist.send()
+            assertEquals(WordSuggestionQuery("Haus", fromGerman = true), source.queries.single())
+            assertEquals("casa", saved.single().lemma)
+            assertEquals("la", saved.single().article)
+            assertEquals("das Haus", saved.single().meaning)
+            source.answer = CompletableDeferred()
+            source.answer.complete(translated("Bank"))
+            assist.start(WordDraft(meaning = "Bank"))
+            assist.submit()
+            assist.send()
+            assertEquals(1, saved.size)
+            assertEquals(2, assist.state.value.senses.size)
+            assist.ask()
+            assertNull(assist.state.value.preview)
+            assist.dismiss()
+            assist.chooseSense(1)
+            assertEquals(2, saved.size)
+            assertEquals("das Geldinstitut", saved.last().meaning)
+            assertEquals("banco", saved.last().lemma)
+        }
+
+    @Test
+    fun germanManualRequestHasSeparateConsentAndKeepsInputOnFailure() =
+        runTest(UnconfinedTestDispatcher()) {
+            val assist = WordAssist(this, source, loadSharing = { ManualSharing(allowed = true, meaning = false) })
+            val draft = WordDraft(meaning = "Haus", hint = "private")
+            assist.start(draft)
+            source.answer.complete(WordSuggestionResult.Failed(AiError.NO_NETWORK))
+            assist.ask()
+            assertTrue(source.queries.isEmpty())
+            assist.send()
+            assertEquals(draft, assist.state.value.draft)
+            assertEquals(R.string.v_ai_offline, assist.state.value.message)
+            source.answer = CompletableDeferred()
+            source.answer.complete(translated("Haus"))
+            assist.ask()
+            assist.send()
+            assist.chooseSense(0)
+            assertEquals(draft.copy(lemma = "casa"), assist.state.value.draft)
+            assertTrue(
+                assist.state.value.suggestions
+                    .contains(WordSuggestionItem.MainMeaning("das Haus")),
+            )
+        }
+
     private val common =
         listOf(
             WordSuggestionItem.Kind(WordKind(PartOfSpeech.NOUN)),

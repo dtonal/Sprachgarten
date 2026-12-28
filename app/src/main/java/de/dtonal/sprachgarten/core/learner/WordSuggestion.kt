@@ -40,15 +40,17 @@ data class WordKind(
 }
 
 /**
- * What the input aid sends with device consent (doc-3 E20): the Spanish lemma and,
+ * What the input aid sends with device consent (doc-3 E20): the German input alone or the Spanish lemma and,
  * if the user leaves them in, the part of speech and one German meaning. Nothing else.
  */
 data class WordSuggestionQuery(
     val lemma: String,
     val kind: WordKind? = null,
     val meaning: String? = null,
+    val fromGerman: Boolean = false,
 ) {
     init {
+        require(!fromGerman || (kind == null && meaning == null))
         require(lemma.isNotBlank()) { "The lemma is required." }
         require(meaning == null || meaning.isNotBlank()) { "Leave out a blank meaning." }
     }
@@ -92,6 +94,8 @@ data class WordSuggestionSense(
     val meaning: String,
     val synonyms: List<String> = emptyList(),
     val examples: List<WordSuggestionItem.Example> = emptyList(),
+    val translation: String? = null,
+    val fields: List<WordSuggestionItem> = emptyList(),
 ) {
     /** The fields of this reading for the form: main meaning, further meanings, sentences. */
     val items: List<WordSuggestionItem>
@@ -144,6 +148,7 @@ class WordSuggestionChecker internal constructor(
         query: WordSuggestionQuery,
         json: String,
     ): WordSuggestionCheck? {
+        if (query.fromGerman) return translations(json)
         val answer = parse(json) ?: return null
         val common = mutableListOf<WordSuggestionItem>()
         val rejections = mutableListOf<AiRejectReason>()
@@ -327,6 +332,41 @@ class WordSuggestionChecker internal constructor(
         val senses: List<Sense>,
         val forms: List<Pair<String, String>>,
     )
+
+    // Reject the whole answer if any entry is unclear. Dropping one could silently
+    // turn an ambiguous translation into an automatic save.
+    private fun translations(json: String): WordSuggestionCheck? {
+        val root =
+            try {
+                Json.parseToJsonElement(json) as? JsonObject
+            } catch (_: SerializationException) {
+                null
+            } ?: return null
+        val entries = root["entries"] as? JsonArray ?: return null
+        if (entries.size !in 1..3) return null
+        val checks =
+            entries.map { element ->
+                val entry = element as? JsonObject ?: return null
+                val lemma = entry.text("lemma")?.trim() ?: return null
+                if (!isSpanish(lemma) || lemma.none(Char::isLetter) ||
+                    lemma.any { !it.isLetter() && it !in " -¿?¡!" }
+                ) {
+                    return null
+                }
+                val checked = check(WordSuggestionQuery(lemma), entry.toString()) ?: return null
+                if (checked.readings != 1) return null
+                val sense = checked.senses.singleOrNull() ?: return null
+                checked.copy(senses = listOf(sense.copy(translation = lemma, fields = checked.common)))
+            }
+        return WordSuggestionCheck(
+            items = checks.flatMap { it.items },
+            common = emptyList(),
+            senses = checks.flatMap { it.senses },
+            readings = checks.size,
+            delivered = checks.sumOf { it.delivered },
+            rejections = checks.flatMap { it.rejections },
+        )
+    }
 
     private fun parse(json: String): Answer? {
         val root =

@@ -48,10 +48,18 @@ internal data class AssistState(
     val missing: Set<DraftField> = emptySet(),
     val message: Int? = null,
 ) {
+    val fromGerman get() = draft.lemma.isBlank() && draft.meaning.isNotBlank()
     val canSubmit: Boolean
         get() =
             quick && correctionId == null && preview == null && suggestions.isEmpty() &&
-                draft == WordDraft(lemma = draft.lemma, reserve = draft.reserve, more = draft.more)
+                senses.isEmpty() &&
+                draft ==
+                WordDraft(
+                    lemma = draft.lemma,
+                    meaning = if (fromGerman) draft.meaning else "",
+                    reserve = draft.reserve,
+                    more = draft.more,
+                )
 }
 
 /**
@@ -67,6 +75,7 @@ internal class WordAssist(
 ) {
     private val mutable = MutableStateFlow(AssistState())
     val state: StateFlow<AssistState> = mutable.asStateFlow()
+    private var quickTranslation = false
     private var job: Job? = null
 
     /** Opens an empty form with [lemma] typed in, e.g. the search query. */
@@ -82,9 +91,10 @@ internal class WordAssist(
     fun update(draft: WordDraft) {
         cancel()
         mutable.update {
-            if (draft.lemma != it.draft.lemma) {
+            if (draft.lemma != it.draft.lemma || (it.fromGerman && draft.meaning != it.draft.meaning)) {
                 it.copy(
                     draft = draft,
+                    preview = null,
                     invalid = false,
                     message = null,
                     suggestions = emptyList(),
@@ -120,7 +130,7 @@ internal class WordAssist(
 
     fun setQuick(enabled: Boolean) {
         cancel()
-        mutable.update { it.copy(quick = enabled) }
+        mutable.update { it.copy(quick = enabled, preview = null, senses = emptyList()) }
     }
 
     fun saved(
@@ -135,6 +145,10 @@ internal class WordAssist(
         if (!current.canSubmit || current.waiting) return
         val lemma = current.draft.lemma.trim()
         when {
+            current.fromGerman -> {
+                askGerman(current, quick = true)
+            }
+
             lemma.isEmpty() -> {
                 mutable.value = current.copy(message = R.string.v_ai_lemma_needed)
             }
@@ -154,10 +168,35 @@ internal class WordAssist(
         }
     }
 
+    private fun askGerman(
+        current: AssistState,
+        quick: Boolean,
+    ) {
+        quickTranslation = quick
+        mutable.value =
+            when (source.keyState) {
+                ApiKeyState.MISSING -> {
+                    current.copy(message = R.string.v_ai_no_key)
+                }
+
+                ApiKeyState.REJECTED -> {
+                    current.copy(message = R.string.v_ai_key_rejected)
+                }
+
+                ApiKeyState.SET -> {
+                    current.copy(
+                        preview = WordSuggestionQuery(current.draft.meaning.trim(), fromGerman = true),
+                        message = null,
+                    )
+                }
+            }
+    }
+
     /** Requires consent before the first manual request. */
     fun ask() {
         val current = mutable.value
-        if (current.waiting) return
+        if (current.waiting || current.senses.isNotEmpty() || current.preview != null) return
+        if (current.fromGerman) return askGerman(current, quick = false)
         val draft = current.draft
         val message =
             when {
@@ -212,6 +251,7 @@ internal class WordAssist(
         val current = mutable.value
         val preview = current.preview ?: return
         if (current.waiting) return
+        if (preview.fromGerman) return request(preview, quickTranslation)
         val sharing = current.sharing.copy(allowed = true)
         saveSharing(sharing)
         mutable.value = current.copy(sharing = sharing)
@@ -233,7 +273,8 @@ internal class WordAssist(
         quick: Boolean,
     ) {
         val current = mutable.value
-        mutable.value = current.copy(preview = null, waiting = true, message = null, invalid = false)
+        mutable.value =
+            current.copy(senses = emptyList(), preview = null, waiting = true, message = null, invalid = false)
         job =
             scope.launch {
                 val result =
@@ -245,6 +286,21 @@ internal class WordAssist(
                         WordSuggestionResult.Failed(AiError.SERVICE_ERROR)
                     }
                 ensureActive()
+                if (query.fromGerman && result is WordSuggestionResult.Suggested) {
+                    val single = result.senses.singleOrNull()
+                    val original = query.lemma
+                    if (quick && !result.unclear && single?.translation != null &&
+                        (
+                            single.meaning.equals(original, true) ||
+                                single.meaning.matches(Regex("(?i)(der|die|das) " + Regex.escape(original)))
+                        )
+                    ) {
+                        takeTranslation(single)
+                    } else {
+                        mutable.update { it.copy(waiting = false, senses = result.senses) }
+                    }
+                    return@launch
+                }
                 if (quick && result is WordSuggestionResult.Suggested) {
                     // Everything that passed goes into the form at once, without a field by field
                     // confirmation; only an unclear meaning waits for a choice (SG-105).
@@ -297,7 +353,20 @@ internal class WordAssist(
     fun chooseSense(index: Int) {
         val state = mutable.value
         val sense = state.senses.getOrNull(index) ?: return
+        if (sense.translation != null) return takeTranslation(sense)
         finish(sense.items.fold(state.draft, WordDraft::fill))
+    }
+
+    private fun takeTranslation(sense: WordSuggestionSense) {
+        val draft = mutable.value.draft.copy(lemma = requireNotNull(sense.translation))
+        val items = sense.fields + sense.items
+        if (quickTranslation) {
+            finish(items.fold(draft.copy(meaning = sense.meaning), WordDraft::fill))
+        } else {
+            mutable.update {
+                it.copy(draft = draft, senses = emptyList(), suggestions = items, accepted = emptySet())
+            }
+        }
     }
 
     /** None of the readings fits: the user types the meaning. */

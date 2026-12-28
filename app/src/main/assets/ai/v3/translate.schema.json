@@ -1,0 +1,126 @@
+{
+  "type": "object",
+  "properties": {
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "formatVersion": {
+            "type": "integer",
+            "enum": [
+              2
+            ]
+          },
+          "partOfSpeech": {
+            "type": "string",
+            "enum": [
+              "noun",
+              "verb",
+              "adjective",
+              "adverb",
+              "pronoun",
+              "determiner",
+              "preposition",
+              "conjunction",
+              "interjection",
+              "numeral",
+              "particle",
+              "phrase"
+            ]
+          },
+          "gender": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "article": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "senses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "meaning": {
+                  "type": "string"
+                },
+                "synonyms": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "examples": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "text": {
+                        "type": "string"
+                      },
+                      "translation": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "text",
+                      "translation"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "meaning",
+                "synonyms",
+                "examples"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "forms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cell": {
+                  "type": "string"
+                },
+                "form": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "cell",
+                "form"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "lemma": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "formatVersion",
+          "partOfSpeech",
+          "gender",
+          "article",
+          "senses",
+          "forms",
+          "lemma"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "entries"
+  ],
+  "additionalProperties": false
+}

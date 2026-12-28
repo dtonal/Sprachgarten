@@ -246,8 +246,12 @@
     <string name="v_marked">Vorgemerkt</string>
     <string name="v_quick">KI-Schnellmodus</string>
     <string name="v_enable">Aktivieren</string>
+    <string name="v_translate">Deutsch → Spanisch übersetzen</string>
+    <string name="v_translate_save">Deutsch → Spanisch übersetzen und speichern</string>
+    <string name="v_translate_choose">Welche Übersetzung möchtest du übernehmen?</string>
+    <string name="v_translate_hint">Du erlaubst nur diese eine Übersetzung ins Spanische. Sie kann Kosten verursachen und zählt zum Limit von %1$d Wortanfragen pro Lerntag. Sende keine privaten Angaben.</string>
     <string name="v_submit">Grundform senden und speichern</string>
-    <string name="v_quick_info">Beim Abschicken erhält %1$s nur die spanische Grundform. Sende keine privaten Angaben. Jede Anfrage kann Kosten verursachen und zählt zum Limit von %2$d Anfragen für eigene Wortvorschläge je Lerntag. Die App speichert vollständige, geprüfte Vorschläge automatisch und merkt sie wie unten ausgewählt zum Training vor. Hat ein Wort mehrere Bedeutungen, wählst du vorher eine aus. Die KI kann sich irren. Du kannst den Schnellmodus hier jederzeit ausschalten.</string>
+    <string name="v_quick_info">Beim Abschicken erhält %1$s nur die spanische Grundform oder nach gesonderter Bestätigung das deutsche Wort. Sende keine privaten Angaben. Jede Anfrage kann Kosten verursachen und zählt zum Limit von %2$d Anfragen für eigene Wortvorschläge je Lerntag. Die App speichert vollständige, geprüfte Vorschläge automatisch und merkt sie wie unten ausgewählt zum Training vor. Hat ein Wort mehrere Bedeutungen, wählst du vorher eine aus. Die KI kann sich irren. Du kannst den Schnellmodus hier jederzeit ausschalten.</string>
     <string name="v_quick_choose">Das Wort hat mehrere Bedeutungen. Welche meinst du?</string>
     <string name="v_quick_choose_self">Keine davon, selbst eintragen</string>
     <string name="v_quick_missing">Die Vorschläge sind übernommen. Ergänze noch: %1$s</string>
@@ -262,7 +266,7 @@
     <string name="v_correct">Korrekturen speichern</string>
     <string name="v_next">Nächstes Wort</string>
     <string name="v_ai_ask">Vorschläge von der KI holen</string>
-    <string name="v_ai_lemma_needed">Gib zuerst die spanische Grundform ein.</string>
+    <string name="v_ai_lemma_needed">Gib eine spanische Grundform oder eine deutsche Bedeutung ein.</string>
     <string name="v_ai_no_key">Für Vorschläge fehlt ein Key unter „KI-Funktionen“. Du kannst das Wort von Hand ergänzen.</string>
     <string name="v_ai_key_rejected">Der Key wurde abgelehnt. Prüfe ihn unter „KI-Funktionen“. Du kannst das Wort von Hand ergänzen.</string>
     <string name="v_ai_limit">Das Tageslimit für eigene Wortvorschläge ist erreicht. Deine Eingaben bleiben erhalten.</string>
