@@ -251,7 +251,7 @@
     <string name="v_translate_choose">Welche Übersetzung möchtest du übernehmen?</string>
     <string name="v_translate_hint">Du erlaubst nur diese eine Übersetzung ins Spanische. Sie kann Kosten verursachen und zählt zum Limit von %1$d Wortanfragen pro Lerntag. Sende keine privaten Angaben.</string>
     <string name="v_submit">Grundform senden und speichern</string>
-    <string name="v_quick_info">Beim Abschicken erhält %1$s nur die spanische Grundform. Sende keine privaten Angaben. Jede Anfrage kann Kosten verursachen und zählt zum Limit von %2$d Anfragen für eigene Wortvorschläge je Lerntag. Die App speichert vollständige, geprüfte Vorschläge automatisch und merkt sie wie unten ausgewählt zum Training vor. Hat ein Wort mehrere Bedeutungen, wählst du vorher eine aus. Die KI kann sich irren. Du kannst den Schnellmodus hier jederzeit ausschalten.</string>
+    <string name="v_quick_info">Beim Abschicken erhält %1$s nur die spanische Grundform oder nach gesonderter Bestätigung das deutsche Wort. Sende keine privaten Angaben. Jede Anfrage kann Kosten verursachen und zählt zum Limit von %2$d Anfragen für eigene Wortvorschläge je Lerntag. Die App speichert vollständige, geprüfte Vorschläge automatisch und merkt sie wie unten ausgewählt zum Training vor. Hat ein Wort mehrere Bedeutungen, wählst du vorher eine aus. Die KI kann sich irren. Du kannst den Schnellmodus hier jederzeit ausschalten.</string>
     <string name="v_quick_choose">Das Wort hat mehrere Bedeutungen. Welche meinst du?</string>
     <string name="v_quick_choose_self">Keine davon, selbst eintragen</string>
     <string name="v_quick_missing">Die Vorschläge sind übernommen. Ergänze noch: %1$s</string>

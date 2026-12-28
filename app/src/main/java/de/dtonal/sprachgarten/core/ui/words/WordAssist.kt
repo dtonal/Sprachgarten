@@ -195,7 +195,7 @@ internal class WordAssist(
     /** Requires consent before the first manual request. */
     fun ask() {
         val current = mutable.value
-        if (current.waiting) return
+        if (current.waiting || current.senses.isNotEmpty() || current.preview != null) return
         if (current.fromGerman) return askGerman(current, quick = false)
         val draft = current.draft
         val message =

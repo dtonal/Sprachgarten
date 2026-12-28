@@ -81,7 +81,11 @@ class WordAssistTest {
             assist.send()
             assertEquals(1, saved.size)
             assertEquals(2, assist.state.value.senses.size)
+            assist.ask()
+            assertNull(assist.state.value.preview)
+            assist.dismiss()
             assist.chooseSense(1)
+            assertEquals(2, saved.size)
             assertEquals("das Geldinstitut", saved.last().meaning)
             assertEquals("banco", saved.last().lemma)
         }

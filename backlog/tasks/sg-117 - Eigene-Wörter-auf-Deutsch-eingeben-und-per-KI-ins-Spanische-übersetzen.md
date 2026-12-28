@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@codex'
 created_date: '2026-12-28T12:30:34Z'
-updated_date: '2026-12-28T12:47:22Z'
+updated_date: '2026-12-28T12:53:44Z'
 labels: []
 dependencies: []
 type: enhancement
@@ -47,6 +47,36 @@ Bei leerer Grundform die deutsche Hauptbedeutung nach einmaliger Bestätigung pr
 
 <!-- SECTION:NOTES:BEGIN -->
 Die bisherigen Freigaben beziehen sich auf spanische Grundformen. Daher eigene Vorschau pro deutscher Anfrage ohne Zusatzfelder. Prompt v3 mit separaten Einträgen je Lesart. Fehlerhafte Einträge verwerfen die Übersetzungsantwort, damit keine vermeintlich eindeutige Lesart übrig bleibt. Debug mit Testlexikon, assembleDebug, testDebugUnitTest, spotlessCheck, lint (0 Fehler, 21 Warnungen), Hook-Tests (5 und 7), 219 Lexikontests mit jsonschema und UTF-8 erfolgreich. Emulator mit fehlendem Key und QuickModeUiTest mit Fake für banco, agua, Bank und Haus bestanden. Nachweise unter captures/sg-117/03-deutsch.png bis 07-haus.png. Keine echte API verwendet.
+
+### Review SG-117 (Projektmanager, 2026-12-28)
+
+Geprüft: sg-117-deutsch, Stand c7c21c0
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok – ein Commit ab 5f23278 für SG-117 |
+| K2 Akzeptanzkriterien erfüllt | ok – alle fünf abgehakt, beide Richtungen und Fehlerfälle mit Fake geprüft |
+| K3 Definition of Done | ok – alle sechs Punkte abgehakt, Emulatorbilder 03 bis 07 vorhanden |
+| K4 Build, Tests, Stil | ok – assembleDebug, testDebugUnitTest, spotlessCheck und lint laut Prüflauf erfolgreich, 0 Fehler und 21 Warnungen |
+| K5 Tests für Fachlogik | ok – WordAssistTest prüft auch den Checker mit ungültiger Grundform und mehrdeutiger Antwort |
+| K6 Architekturregeln | ok – Anfrage über core.ai, Prüflogik in core.learner, UI-Texte in Ressourcen |
+| K7 Konsistenz mit Konzept-Dokumenten | ok – doc-3 E20 für Einzelfreigabe ergänzt |
+| K8 Kein Scope Creep | ok – die übrigen Prompt-Dateien in v3 entsprechen v2 |
+| K9 Task-Dokumentation | ok – Done, @codex, Plan, Notizen und Zusammenfassung vorhanden |
+| K10 Folge-Tasks | entfällt |
+| K11 Datenschutz, Secrets, Sicherheit | ok – nur bestätigte deutsche Eingabe als Wortfeld, keine privaten Angaben im Diff |
+| K12 PR-Beschreibung und Label | entfällt – vor PR, keine Sperrlistentreffer, low-risk erst nach bestandenem Review |
+| K13 Code-Qualität und Korrektheit (nur lokal) | blockiert |
+
+Blockierend:
+- K13: Nach einer Schnellmodus-Anfrage für „Bank“ bleibt während der Auswahl die manuelle Schaltfläche „Deutsch → Spanisch übersetzen“ verfügbar. Öffnet der Nutzer diese zweite Vorschau und bricht sie ab, setzt `askGerman` bereits `quickTranslation` auf `false`. `dismiss` lässt die bisherige Auswahl stehen. Die Wahl von „die Sitzbank“ behandelt `takeTranslation` jetzt als manuelle Antwort. Damit bleibt „Bank“ als Hauptbedeutung stehen und die vollständige Schnellmodus-Antwort gelangt nicht zur Speicherprüfung. Die abgebrochene Vorschau hat den Modus der vorigen Antwort geändert (`WordEditor.kt` 280–288, `WordAssist.kt` 175, 199, 248 und 360–369). Den Modus an die tatsächlich gesendete Anfrage bzw. deren Auswahl binden oder den zweiten Abruf während der Auswahl sperren. Den Ablauf mit einem Regressionstest absichern.
+
+Hinweise:
+- K13: Der Aktivierungstext `v_quick_info` spricht weiterhin ausschließlich von der spanischen Grundform. Ein kurzer Hinweis auf die separate Einzelfreigabe bei deutscher Eingabe würde den Ablauf verständlicher machen (`strings.xml` 254).
+
+REVIEW-ERGEBNIS: BLOCKIERT
+
+K13 behoben. Während der Auswahl ist ein zweiter Abruf im Formular und in WordAssist gesperrt. Regressionstest für die Auswahl nach versuchtem zweitem Abruf ergänzt. Schnellmodus-Hinweis nennt die separate Freigabe. assembleDebug, testDebugUnitTest, spotlessCheck, lint, assembleDebugAndroidTest und QuickModeUiTest erneut erfolgreich.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

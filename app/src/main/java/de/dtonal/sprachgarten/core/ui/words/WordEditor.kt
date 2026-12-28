@@ -283,7 +283,7 @@ private fun AiAid(
                 Check(assist.sharing.meaning, R.string.v_ai_meaning, { actions.onChoose(assist.sharing.kind, it) })
                 TextButton(onClick = actions.onRevoke) { Text(stringResource(R.string.v_ai_revoke)) }
             }
-            OutlinedButton(onClick = actions.onAsk, enabled = !state.busy) {
+            OutlinedButton(onClick = actions.onAsk, enabled = !state.busy && assist.senses.isEmpty()) {
                 Text(stringResource(if (assist.fromGerman) R.string.v_translate else R.string.v_ai_ask))
             }
         }
