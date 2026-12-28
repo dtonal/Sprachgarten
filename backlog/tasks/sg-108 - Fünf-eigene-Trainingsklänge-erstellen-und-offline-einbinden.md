@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-28T06:38:24Z'
-updated_date: '2026-12-28T13:11:25Z'
+updated_date: '2026-12-28T13:13:22Z'
 labels: []
 dependencies: []
 ordinal: 104000
@@ -63,6 +63,41 @@ TrainingSoundsAssetTest (4 Tests, grün im Emulator): alle fünf Dateien vorhand
 Grenze: Im Emulator ist keine spanische Stimme installiert, die echte Sprachausgabe war deshalb nicht hörbar. Den Vorrang der Sprache belegen TrainingSoundsTest (CueQueue) und der Gerätetest. Die Klänge selbst hat niemand angehört; Probehören auf dem Gerät durch den Entwickler steht aus.
 
 Prüfungen: assembleDebug, testDebugUnitTest, spotlessCheck, lint und connectedDebugAndroidTest grün. ClaudeAiClientTest lief einmal unter Emulatorlast in den Timeout von 1 min und war bei der Wiederholung grün; der Test hängt nicht mit dieser Änderung zusammen. Keine privaten Informationen oder Secrets im Diff.
+
+### Review SG-108 (Projektmanager, 2026-12-28)
+
+Geprüft: Branch sg-108-trainingsklaenge, Stand 1735e48
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | Hinweis |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | Hinweis |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K2 (Kriterium 8): Wörtlich nur teilweise erfüllt, das Abhaken ist mit der Begründung in den Notizen vertretbar. Richtig, fünfmal richtig, falsch und Abschluss sind in der App-Sitzung mit SoundPool-Stream belegt (captures/sg-108/04 bis 08), beide Schalter ebenfalls (09 bis 12, 02 zeigt den Schalter Trainingsklänge). Fast richtig ist in der App nur als Anzeige belegt (13), der Klang glow nur über TrainingSoundsAssetTest.everyCueStartsPlaying, der aber im Emulator lief. Die echte Sprachausgabe war mangels spanischer Stimme nicht prüfbar (Hinweis in 02 und 13 sichtbar); der Vorrang der Sprache ist über CueQueue-Unit-Tests und TrainingSoundsAssetTest.noCueStartsDuringSpeech belegt, die Verdrahtung mit den TTS-Rückmeldungen stammt aus SG-107 und ist hier nicht geändert. Der Entwickler entscheidet beim Merge, ob ihm das reicht.
+- K2 (Kriterien 1 bis 5): Der Klangcharakter ist nur aus der Synthese belegt (tools/sounds/make_training_sounds.py, sprout E6 nach H6 mit Glockenteiltönen, bloom C-Dur-Dreiklang, finish Melodie G5 C6 E6 D6 auf C-Dur, shake A3 sinkend, glow A5 mit weichem Einsatz). Laut Notizen hat niemand die Klänge angehört; ob sie hell, sanft oder weich wirken, ist damit nicht geprüft.
+- K10: Das ausstehende Probehören durch den Entwickler steht in Notizen und Final Summary ohne Folge-Task (backlog search Trainingsklänge findet nur SG-108). Optional einen Task auf main anlegen oder im PR unter Hinweise für das Review nennen.
+- K13: tools/sounds/make_training_sounds.py hat keine Tests. Für einen PR mit Label low-risk verlangt K12 sinngemäß Tests für Tool-Code; das Skript ist ein einmaliger Generator ohne Laufzeitwirkung, die Ausgabe prüft TrainingSoundsAssetTest auf dem Gerät. Vor dem Setzen des Labels bewusst entscheiden, ob der Claude-Review das als ausreichend ansieht.
+- K13: TrainingSoundsAssetTest legt je Test eine eigene TrainingSounds-Instanz mit SoundPool an, @After ruft nur reset() auf; der Pool wird nie freigegeben (TrainingSoundsAssetTest.kt Zeile 25 und 39 bis 42). Bei vier Tests unkritisch, TrainingSounds bietet auch kein release(). Nur Testcode.
+- K13: Der Kommentar zu LOAD_TIMEOUT_MILLIS (TrainingSounds.kt Zeile 180 bis 185) begründet den Wert nachvollziehbar. Während des Wartens hält prepare() den Mutex bis zu 30 s; ein zweiter Aufruf wartet dann nur, kein Fehler. Kein konkretes Fehlerszenario gefunden.
+
+Prüfungen: ./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain selbst ausgeführt, BUILD SUCCESSFUL (Aufgaben up-to-date aus dem Lauf der umsetzenden Sitzung). connectedDebugAndroidTest nicht selbst ausgeführt (vom Hook nicht freigegeben), Ergebnis laut Notizen grün. Kein PR vorhanden (gh pr list leer), daher K12 entfällt; der Diff berührt keine Datei der Sperrliste. Keine nicht committeten Änderungen. Die WAVs sind laut Skript selbst berechnet, keine Fremddaten.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
