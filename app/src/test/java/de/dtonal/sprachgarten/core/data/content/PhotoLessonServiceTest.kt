@@ -11,6 +11,8 @@ import de.dtonal.sprachgarten.core.ai.FakeAiClient
 import de.dtonal.sprachgarten.core.ai.InMemoryApiKeyStore
 import de.dtonal.sprachgarten.core.ai.InMemoryQuotaStore
 import de.dtonal.sprachgarten.core.ai.MutableClock
+import de.dtonal.sprachgarten.core.data.learner.AiReportKind
+import de.dtonal.sprachgarten.core.data.learner.AiReportReason
 import de.dtonal.sprachgarten.core.data.learner.AiRequestOccasion
 import de.dtonal.sprachgarten.core.data.learner.AiRequestOutcome
 import de.dtonal.sprachgarten.core.data.personal.TrainingVocabulary
@@ -27,6 +29,7 @@ import de.dtonal.sprachgarten.core.learner.PhotoWordMark
 import de.dtonal.sprachgarten.core.learner.PhotoWordMatch
 import de.dtonal.sprachgarten.core.learner.WordInfo
 import de.dtonal.sprachgarten.core.learner.word
+import de.dtonal.sprachgarten.core.model.AnswerResult
 import de.dtonal.sprachgarten.core.model.EntryHold
 import de.dtonal.sprachgarten.core.model.EntryProgress
 import de.dtonal.sprachgarten.core.model.Gender
@@ -39,7 +42,9 @@ import de.dtonal.sprachgarten.core.session.FakeHolds
 import de.dtonal.sprachgarten.core.session.FakeLexicon
 import de.dtonal.sprachgarten.core.session.FakeProgress
 import de.dtonal.sprachgarten.core.session.FakeUnitProgress
+import de.dtonal.sprachgarten.core.session.PhotoExerciseKind
 import de.dtonal.sprachgarten.core.session.PhotoLessonRules
+import de.dtonal.sprachgarten.core.session.PhotoLessonSession
 import de.dtonal.sprachgarten.core.session.SessionRules
 import de.dtonal.sprachgarten.core.srs.FsrsCard
 import de.dtonal.sprachgarten.lang.api.LanguageModules
@@ -79,6 +84,7 @@ class PhotoLessonServiceTest {
     private val lessonLog = InMemoryPhotoLessonLog()
     private val holds = FakeHolds()
     private val wordLists = FakePhotoWordLists(reserved)
+    private val reports = InMemoryReadingLog()
     private var online = true
     private val image = AiImage(byteArrayOf(1, 2, 3))
 
@@ -125,6 +131,7 @@ class PhotoLessonServiceTest {
             lessonLog = lessonLog,
             holds = holds,
             wordLists = wordLists,
+            reports = reports,
             languages = LanguageModules(setOf(SpanishLanguageModule)),
             sessionRules = SessionRules.DEFAULT,
             rules = rules,
@@ -596,6 +603,152 @@ class PhotoLessonServiceTest {
             assertEquals("The wish collected now points to the own word too", 2, wordLists.links.size)
             assertEquals(OWN_MESA, archive.lesson(opened.archived.id)!!.choices[2])
         }
+
+    /** The cafe lesson, opened and taken over with its first ticks: waiter reserved, table collected. */
+    private suspend fun takenCafe(): OpenedPhotoLesson {
+        val opened = openCafe()
+        service().take(opened, opened.initialSelection())
+        return opened
+    }
+
+    @Test
+    fun `a practice runs offline over the words practised and logs answers apart from the training`() =
+        runTest {
+            val opened = openCafe()
+            service().take(opened, opened.review.withPractised(opened.initialSelection(), 1, false))
+            online = false
+
+            val practice = service().practice("es-ES", opened.archived.id)!!
+            val words = mutableSetOf<Int>()
+            while (true) {
+                val task = practice.session.task() ?: break
+                words += task.exercise.word
+                practice.session.answer(AnswerResult.CORRECT)
+                service().recordAnswer(practice, task.exercise.word, task.exercise.kind, AnswerResult.CORRECT, 1200)
+            }
+
+            assertEquals("The deselected house is left out", setOf(0, 2), words)
+            val answers = lessonLog.answers(opened.archived.id)
+            assertEquals(practice.session.practisedWords.size, answers.map { it.number }.toSet().size)
+            assertEquals(AiEs.camarero.id, answers.first { it.number == 0 }.entryId)
+            assertNull("A word not in the lexicon has no entry", answers.first { it.number == 2 }.entryId)
+            assertTrue(answers.any { it.kind == PhotoExerciseKind.SENTENCE })
+            assertTrue("Nothing in the answer log of the training", progress.log.isEmpty())
+            assertNull("No learning progress", progress.stored[AiEs.camarero.id])
+            assertEquals(PhotoPracticeSummary(2, 1, 1), service().summary(opened.archived.id, 2))
+            assertEquals(0, client.requests.size - 1)
+        }
+
+    @Test
+    fun `reporting a word takes it out with its sentence, its finding and its reservation`() =
+        runTest {
+            val opened = takenCafe()
+            assertEquals(listOf(AiEs.camarero.id), reserved)
+
+            service().reportWord("es-ES", opened.archived.id, 2, AiReportReason.WORD_MISRECOGNIZED)
+            service().reportWord("es-ES", opened.archived.id, 0, null)
+
+            assertEquals(listOf("mesa" to PartOfSpeech.NOUN), wordLists.withdrawn)
+            assertTrue("The reservation of the lesson is taken back", reserved.isEmpty())
+            val again = service().open("es-ES", opened.archived.id)!!
+            assertEquals(listOf(1), again.lesson.words.map { it.number })
+            assertTrue(again.lesson.sentences.isEmpty())
+            assertEquals(listOf(1), service().practice("es-ES", opened.archived.id)!!.session.all())
+            assertEquals(PhotoPracticeSummary(1, 0, 0), service().summary(opened.archived.id, 1))
+
+            val report = reports.reportList.first()
+            assertEquals(AiReportKind.PHOTO_WORD, report.kind)
+            assertEquals(opened.archived.id, report.contentId)
+            assertEquals(opened.archived.requestId, report.requestId)
+            assertEquals("photo_word", report.targetKind)
+            assertEquals("2", report.targetId)
+            assertEquals(AiReportReason.WORD_MISRECOGNIZED, report.reason)
+            val content = Json.parseToJsonElement(report.content).jsonObject
+            assertEquals(
+                "mesa",
+                content
+                    .getValue("word")
+                    .jsonObject
+                    .getValue("lemma")
+                    .jsonPrimitive.content,
+            )
+            assertEquals(
+                "La [[mesa]] es roja.",
+                content
+                    .getValue("sentence")
+                    .jsonObject
+                    .getValue("text")
+                    .jsonPrimitive.content,
+            )
+            assertEquals(setOf("scene", "word", "sentence"), content.keys)
+        }
+
+    @Test
+    fun `a reservation from before the lesson or of a word being learned stays`() =
+        runTest {
+            reserved += AiEs.camarero.id
+            val before = takenCafe()
+            service().reportWord("es-ES", before.archived.id, 0, null)
+            assertEquals(listOf(AiEs.camarero.id), reserved)
+
+            reserved.clear()
+            val learning = takenCafe()
+            progress.stored[AiEs.camarero.id] =
+                EntryProgress(AiEs.camarero.id, 1, LearningStatus.IN_TRAINING, FsrsCard.new(now))
+            service().reportWord("es-ES", learning.archived.id, 0, null)
+            assertEquals(listOf(AiEs.camarero.id), reserved)
+        }
+
+    @Test
+    fun `reporting a sentence takes out the sentence alone`() =
+        runTest {
+            val opened = takenCafe()
+
+            service().reportSentence("es-ES", opened.archived.id, 2, AiReportReason.TRANSLATION_WRONG)
+
+            val again = service().open("es-ES", opened.archived.id)!!
+            assertEquals(listOf(0, 1, 2), again.lesson.words.map { it.number })
+            assertTrue(again.lesson.sentences.isEmpty())
+            assertTrue(wordLists.withdrawn.isEmpty())
+            assertEquals(listOf(AiEs.camarero.id), reserved)
+            assertEquals(AiReportKind.PHOTO_SENTENCE, reports.reportList.single().kind)
+        }
+
+    @Test
+    fun `reporting the lesson deletes it with the same consequences and keeps the answer without photo`() =
+        runTest {
+            val opened = takenCafe()
+
+            service().reportLesson("es-ES", opened.archived.id, AiReportReason.OTHER)
+
+            assertNull(archive.lesson(opened.archived.id))
+            assertEquals(listOf("mesa" to PartOfSpeech.NOUN), wordLists.withdrawn)
+            assertTrue(reserved.isEmpty())
+            val report = reports.reportList.single()
+            assertEquals(AiReportKind.PHOTO_LESSON, report.kind)
+            assertEquals(opened.archived.answer, report.content)
+            assertNull(report.targetId)
+            assertNull(service().practice("es-ES", opened.archived.id))
+        }
+
+    @Test
+    fun `a lesson without words left is removed`() =
+        runTest {
+            val opened = takenCafe()
+            listOf(0, 1, 2).forEach { service().reportWord("es-ES", opened.archived.id, it, null) }
+
+            assertNull(archive.lesson(opened.archived.id))
+            assertEquals(3, reports.reportList.size)
+        }
+
+    private fun PhotoLessonSession.all(): List<Int> {
+        val words = mutableListOf<Int>()
+        while (true) {
+            val task = task() ?: return words.distinct()
+            words += task.exercise.word
+            answer(AnswerResult.CORRECT)
+        }
+    }
 
     @Test
     fun `an own word saved while the result is open keeps its id when taking over`() =

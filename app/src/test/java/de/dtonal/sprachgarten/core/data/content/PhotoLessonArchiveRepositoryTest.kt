@@ -88,4 +88,21 @@ internal class PhotoLessonArchiveRepositoryTest {
             archive.markOwnWord("missing", 0, "personal:es:x")
             assertNull(archive.lesson("missing"))
         }
+
+    @Test
+    fun `reservations and reports of a lesson are kept`() =
+        runBlocking {
+            val archive = archive()
+            val added = archive.add("es", "Ein Markt", "{}", 1, t0)
+
+            archive.markReserved(added.id, setOf(2, 0))
+            archive.markReserved(added.id, setOf(3))
+            archive.markWordReported(added.id, 1)
+            archive.markSentenceReported(added.id, 3)
+
+            val stored = archive.lesson(added.id)!!
+            assertEquals(setOf(0, 2, 3), stored.reserved)
+            assertEquals(setOf(1), stored.reportedWords)
+            assertEquals(setOf(3), stored.reportedSentences)
+        }
 }

@@ -454,16 +454,26 @@ internal fun ReportDialog(
     onReport: (AiReportReason?) -> Unit,
     onCancel: () -> Unit,
     sentence: Boolean = false,
+    reasons: List<AiReportReason> = AiReportReason.CONTENT,
+    title: String? = null,
+    explanation: String? = null,
 ) {
     var reason by rememberSaveable { mutableStateOf<AiReportReason?>(null) }
     val language = remember(locale) { locale.getDisplayLanguage(Locale.GERMAN) }
     AlertDialog(
         onDismissRequest = onCancel,
-        title = { Text(stringResource(if (sentence) R.string.training_report else R.string.reading_report_title)) },
+        title = {
+            Text(title ?: stringResource(if (sentence) R.string.training_report else R.string.reading_report_title))
+        },
         text = {
             Column(modifier = Modifier.selectableGroup()) {
-                Text(stringResource(if (sentence) R.string.training_report_text else R.string.reading_report_text))
-                AiReportReason.entries.forEach { option ->
+                Text(
+                    explanation
+                        ?: stringResource(
+                            if (sentence) R.string.training_report_text else R.string.reading_report_text,
+                        ),
+                )
+                reasons.forEach { option ->
                     Row(
                         modifier =
                             Modifier
@@ -499,6 +509,7 @@ private fun reasonText(
         AiReportReason.SOLUTION_WRONG -> stringResource(R.string.report_reason_solution)
         AiReportReason.UNKNOWN_GRAMMAR -> stringResource(R.string.report_reason_grammar)
         AiReportReason.OTHER -> stringResource(R.string.report_reason_other)
+        AiReportReason.WORD_MISRECOGNIZED -> stringResource(R.string.report_reason_word)
     }
 
 private val previewActions =

@@ -26,6 +26,11 @@ import javax.inject.Inject
  * @property excluded numbers of the words Person A deselected ("Nicht üben", P1 step 6, P7.3)
  * @property ownWords numbers of the words Person A took over as an own word (P4.3); [choices]
  *   holds the id of the own word for them
+ * @property reserved numbers of the words this lesson put on the waiting list (P3.3); a report takes
+ *   their reservation back if they have no learning progress yet (P7.4)
+ * @property reportedWords numbers of the words reported in an exercise; they are gone with their
+ *   sentence from the lesson (P7.4)
+ * @property reportedSentences numbers of the words whose sentence alone was reported (P7.4)
  * @property requestId the request it comes from (P10.3)
  * @property openedAt when the lesson was shown last; null while it was never opened (P1 step 5)
  */
@@ -40,6 +45,9 @@ data class ArchivedPhotoLesson(
     val createdAt: Instant,
     val openedAt: Instant?,
     val ownWords: Set<Int> = emptySet(),
+    val reserved: Set<Int> = emptySet(),
+    val reportedWords: Set<Int> = emptySet(),
+    val reportedSentences: Set<Int> = emptySet(),
 )
 
 /** The archive of photo lessons in the content database (doc-13 P11, doc-12 I12). */
@@ -81,6 +89,24 @@ interface PhotoLessonArchiveRepository {
         entryId: String,
     )
 
+    /** The words [numbers] of the lesson were put on the waiting list by it (P3.3). */
+    suspend fun markReserved(
+        id: String,
+        numbers: Set<Int>,
+    )
+
+    /** Word [number] was reported; it is gone with its sentence from the lesson (P7.4). */
+    suspend fun markWordReported(
+        id: String,
+        number: Int,
+    )
+
+    /** The sentence of word [number] was reported; it is gone alone (P7.4). */
+    suspend fun markSentenceReported(
+        id: String,
+        number: Int,
+    )
+
     /** Removes a lesson, e.g. after it was reported (P7.4). */
     suspend fun delete(id: String)
 }
@@ -101,6 +127,9 @@ internal data class PhotoLessonRow(
     val choices: String,
     val excluded: String,
     @ColumnInfo(name = "own_words") val ownWords: String,
+    val reserved: String,
+    @ColumnInfo(name = "reported_words") val reportedWords: String,
+    @ColumnInfo(name = "reported_sentences") val reportedSentences: String,
     @ColumnInfo(name = "request_id") val requestId: Long,
     @ColumnInfo(name = "created_at") val createdAt: Long,
     @ColumnInfo(name = "opened_at") val openedAt: Long?,
@@ -136,6 +165,19 @@ internal interface PhotoLessonDao {
         id: String,
         choices: String,
         ownWords: String,
+    )
+
+    @Query("UPDATE photo_lesson SET reserved = :reserved WHERE id = :id")
+    suspend fun updateReserved(
+        id: String,
+        reserved: String,
+    )
+
+    @Query("UPDATE photo_lesson SET reported_words = :words, reported_sentences = :sentences WHERE id = :id")
+    suspend fun updateReported(
+        id: String,
+        words: String,
+        sentences: String,
     )
 
     @Query("DELETE FROM photo_lesson WHERE id = :id")
@@ -202,6 +244,9 @@ internal class RoomPhotoLessonArchiveRepository
                     choices = choicesJson(lesson.choices),
                     excluded = numbersJson(lesson.excluded),
                     ownWords = numbersJson(emptySet()),
+                    reserved = numbersJson(emptySet()),
+                    reportedWords = numbersJson(emptySet()),
+                    reportedSentences = numbersJson(emptySet()),
                     requestId = requestId,
                     createdAt = now.toEpochMilli(),
                     openedAt = null,
@@ -236,6 +281,30 @@ internal class RoomPhotoLessonArchiveRepository
             )
         }
 
+        override suspend fun markReserved(
+            id: String,
+            numbers: Set<Int>,
+        ) {
+            val lesson = lesson(id) ?: return
+            dao.updateReserved(id, numbersJson(lesson.reserved + numbers))
+        }
+
+        override suspend fun markWordReported(
+            id: String,
+            number: Int,
+        ) {
+            val lesson = lesson(id) ?: return
+            dao.updateReported(id, numbersJson(lesson.reportedWords + number), numbersJson(lesson.reportedSentences))
+        }
+
+        override suspend fun markSentenceReported(
+            id: String,
+            number: Int,
+        ) {
+            val lesson = lesson(id) ?: return
+            dao.updateReported(id, numbersJson(lesson.reportedWords), numbersJson(lesson.reportedSentences + number))
+        }
+
         override suspend fun delete(id: String) = dao.delete(id)
 
         private fun PhotoLessonRow.toModel() =
@@ -255,12 +324,17 @@ internal class RoomPhotoLessonArchiveRepository
                 requestId = requestId,
                 createdAt = Instant.ofEpochMilli(createdAt),
                 openedAt = openedAt?.let(Instant::ofEpochMilli),
-                ownWords = ownWords.jsonStrings().mapTo(mutableSetOf()) { it.toInt() },
+                ownWords = ownWords.numbers(),
+                reserved = reserved.numbers(),
+                reportedWords = reportedWords.numbers(),
+                reportedSentences = reportedSentences.numbers(),
             )
+
+        private fun String.numbers(): Set<Int> = jsonStrings().mapTo(mutableSetOf()) { it.toInt() }
 
         private fun choicesJson(choices: Map<Int, String>): String =
             JSONObject(choices.toSortedMap().mapKeys { it.key.toString() }).toString()
 
-        /** A set of word numbers as JSON: deselected words and own words. */
+        /** A set of word numbers as JSON: deselected, own, reserved and reported words. */
         private fun numbersJson(numbers: Set<Int>): String = numbers.sorted().map { it.toString() }.toJson()
     }

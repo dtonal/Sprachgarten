@@ -374,7 +374,6 @@
     <string name="photo_lesson_untitled">Foto-Lektion</string>
     <string name="photo_lessons_removed">Diese Lektion passt nicht mehr zum Wortschatz und ist aus der Liste entfernt.</string>
     <string name="photo_lessons_taken">Gespeichert: %1$s, %2$s. Du kannst die Lektion jederzeit wieder öffnen.</string>
-    <string name="photo_lessons_practice_later">Gespeichert: %1$s, %2$s. Die Übungen zur Lektion folgen mit einem späteren Update.</string>
     <plurals name="photo_reserved_count">
         <item quantity="one">%d Wort zum Training vorgemerkt</item>
         <item quantity="other">%d Wörter zum Training vorgemerkt</item>
@@ -408,12 +407,33 @@
     <string name="photo_text_read">Vorlesen</string>
     <string name="photo_text_tap_hint">Tippe auf ein Wort, um es nachzuschlagen.</string>
     <string name="photo_start_practice">Übungen starten</string>
+    <!-- Practice and reports of photo lessons (SG-95.5, doc-13 P7, P1 step 8) -->
+    <string name="photo_practice_loading">Lektion wird vorbereitet …</string>
+    <string name="photo_practice_end">Beenden</string>
+    <string name="photo_practice_ai">Erklärung von der KI</string>
+    <string name="photo_practice_report">Melden</string>
+    <string name="photo_practice_report_title">Übung melden</string>
+    <string name="photo_practice_report_text">Ein falsch erkanntes Wort verschwindet samt Satz aus der Lektion, sonst der Satz allein. Vormerkung und Sammelliste werden zurückgenommen, solange du das Wort noch nicht lernst. Du kannst einen Grund angeben.</string>
+    <string name="photo_practice_reported">Gemeldet. Es kommt in dieser Lektion nicht wieder.</string>
+    <string name="photo_practice_finished">Lektion geschafft</string>
+    <string name="photo_practice_summary">%1$s · %2$s · %3$s</string>
+    <plurals name="photo_practised_count">
+        <item quantity="one">%d Wort geübt</item>
+        <item quantity="other">%d Wörter geübt</item>
+    </plurals>
+    <string name="photo_practice_summary_hint">Dein Lernstand bleibt, wie er ist. Vorgemerkte Wörter kommen nach und nach ins Training.</string>
+    <string name="photo_practice_back">Zurück zu den Foto-Lektionen</string>
+    <string name="photo_practice_gone">Diese Lektion gibt es nicht mehr oder sie hat nichts mehr zum Üben.</string>
+    <string name="photo_lesson_report">Lektion melden</string>
+    <string name="photo_lesson_report_text">Die ganze Lektion wird gelöscht. Vormerkungen und Funde aus ihr werden zurückgenommen, solange du die Wörter noch nicht lernst. Du kannst einen Grund angeben.</string>
+    <string name="photo_lessons_reported">Die Lektion ist gemeldet und gelöscht.</string>
     <string name="photo_later">Später üben</string>
     <string name="report_reason_language">%1$s falsch</string>
     <string name="report_reason_translation">Übersetzung falsch</string>
     <string name="report_reason_solution">Lösung falsch</string>
     <string name="report_reason_grammar">unbekannte Grammatik</string>
     <string name="report_reason_other">Sonstiges</string>
+    <string name="report_reason_word">Wort falsch erkannt</string>
     <string-array name="v_parts">
         <item>Nomen</item>
         <item>Verb</item>

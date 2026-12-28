@@ -10,15 +10,20 @@ import de.dtonal.sprachgarten.core.ai.ApiKeyState
 import de.dtonal.sprachgarten.core.ai.NetworkStatus
 import de.dtonal.sprachgarten.core.ai.PhotoLessonInput
 import de.dtonal.sprachgarten.core.data.learner.AiPhotoRequestDetails
+import de.dtonal.sprachgarten.core.data.learner.AiReport
+import de.dtonal.sprachgarten.core.data.learner.AiReportKind
+import de.dtonal.sprachgarten.core.data.learner.AiReportReason
 import de.dtonal.sprachgarten.core.data.learner.AiRequestLogRepository
 import de.dtonal.sprachgarten.core.data.learner.AiRequestOccasion
 import de.dtonal.sprachgarten.core.data.learner.AiRequestOutcome
 import de.dtonal.sprachgarten.core.data.learner.AiRequestRecord
 import de.dtonal.sprachgarten.core.data.learner.EntryHoldRepository
 import de.dtonal.sprachgarten.core.data.learner.LearningProgressRepository
+import de.dtonal.sprachgarten.core.data.learner.PhotoLessonAnswer
 import de.dtonal.sprachgarten.core.data.learner.PhotoLessonLogRepository
 import de.dtonal.sprachgarten.core.data.learner.PhotoLessonTake
 import de.dtonal.sprachgarten.core.data.learner.PhotoWordDecision
+import de.dtonal.sprachgarten.core.data.learner.ReadingLogRepository
 import de.dtonal.sprachgarten.core.data.learner.UnitProgressRepository
 import de.dtonal.sprachgarten.core.data.lexicon.LexiconRepository
 import de.dtonal.sprachgarten.core.data.personal.TrainingVocabulary
@@ -31,6 +36,7 @@ import de.dtonal.sprachgarten.core.learner.PhotoCheckOutcome
 import de.dtonal.sprachgarten.core.learner.PhotoEntryInfo
 import de.dtonal.sprachgarten.core.learner.PhotoLessonCheck
 import de.dtonal.sprachgarten.core.learner.PhotoLessonChecker
+import de.dtonal.sprachgarten.core.learner.PhotoLessonPractice
 import de.dtonal.sprachgarten.core.learner.PhotoLessonReview
 import de.dtonal.sprachgarten.core.learner.PhotoLessonWord
 import de.dtonal.sprachgarten.core.learner.PhotoPreviousTake
@@ -42,18 +48,26 @@ import de.dtonal.sprachgarten.core.learner.StoryWords
 import de.dtonal.sprachgarten.core.learner.WishExample
 import de.dtonal.sprachgarten.core.learner.WishFinding
 import de.dtonal.sprachgarten.core.learner.trainingEntry
+import de.dtonal.sprachgarten.core.model.AnswerResult
 import de.dtonal.sprachgarten.core.model.EntryHold
 import de.dtonal.sprachgarten.core.model.GrammarUnit
 import de.dtonal.sprachgarten.core.model.HoldKind
 import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.session.AiGenerationRules
 import de.dtonal.sprachgarten.core.session.GapSentenceCandidates
+import de.dtonal.sprachgarten.core.session.PhotoExerciseKind
 import de.dtonal.sprachgarten.core.session.PhotoLessonRules
+import de.dtonal.sprachgarten.core.session.PhotoLessonSession
 import de.dtonal.sprachgarten.core.session.SessionRules
 import de.dtonal.sprachgarten.lang.api.LanguageModule
 import de.dtonal.sprachgarten.lang.api.LanguageModules
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import java.time.Clock
 import java.time.Instant
 import javax.inject.Inject
@@ -118,6 +132,23 @@ data class OpenedPhotoLesson(
 }
 
 /**
+ * A practice of a photo lesson (doc-13 P7), started from "Übungen starten".
+ *
+ * @property session the exercises of the words practised, without deselected and reported ones
+ */
+class PhotoPractice(
+    val archived: ArchivedPhotoLesson,
+    val session: PhotoLessonSession,
+)
+
+/** The line at the end of a practice (doc-13 P1 step 8), without points. */
+data class PhotoPracticeSummary(
+    val practised: Int,
+    val reserved: Int,
+    val collected: Int,
+)
+
+/**
  * The way from a prepared photo to a stored photo lesson, without UI (doc-13 P1 steps 4 and 5, P2,
  * P3, P8, P11). The photo goes with the known lemmas and unlocked units through [AiService], so key,
  * daily limit and the time limit of the request apply (doc-3 E16). The answer is checked and matched
@@ -140,6 +171,7 @@ class PhotoLessonService
         private val lessonLog: PhotoLessonLogRepository,
         private val holds: EntryHoldRepository,
         private val wordLists: PhotoWordLists,
+        private val reports: ReadingLogRepository,
         private val languages: LanguageModules,
         private val sessionRules: SessionRules,
         private val rules: PhotoLessonRules,
@@ -299,7 +331,7 @@ class PhotoLessonService
         ): OpenedPhotoLesson? {
             val archived = archive.lesson(id)?.takeIf { it.language == languageTag.language() } ?: return null
             val snapshot = snapshot(languageTag)
-            val lesson = snapshot.checker().check(archived.answer, archived.choices).lesson
+            val lesson = snapshot.lesson(archived)
             if (lesson == null) {
                 archive.delete(id)
                 return null
@@ -345,6 +377,17 @@ class PhotoLessonService
             archive.updateSelection(opened.archived.id, choices, excluded)
             val reserved = review.toReserve(selection)
             reserved.forEach { wordLists.reserve(it) }
+            // Only what this lesson reserved is taken back after a report (P7.4).
+            val reservedNumbers =
+                lesson.words
+                    .filter {
+                        review
+                            .entryOf(
+                                it,
+                                selection,
+                            )?.entryId in reserved
+                    }.mapTo(mutableSetOf()) { it.number }
+            if (reservedNumbers.isNotEmpty()) archive.markReserved(opened.archived.id, reservedNumbers)
             val collected = review.toCollect(selection)
             val now = clock.instant()
             collected.forEach { word ->
@@ -395,6 +438,200 @@ class PhotoLessonService
                     languageTag,
                 ).checker().check(archived.answer, archived.choices).lesson?.word(number)?.draft
             if (draft != null) wordLists.linkOwnWord(archived.language, draft.lemma, draft.partOfSpeech, personalId)
+        }
+
+        /**
+         * The practice of lesson [id] (P7): its words matched again, without deselected and reported
+         * ones, offline from the archive (P7.3, P8). Null if the lesson is gone; a lesson that no
+         * longer passes the check is removed like in [open].
+         */
+        suspend fun practice(
+            languageTag: String,
+            id: String,
+        ): PhotoPractice? {
+            val archived = archive.lesson(id)?.takeIf { it.language == languageTag.language() } ?: return null
+            val snapshot = snapshot(languageTag)
+            val lesson = snapshot.lesson(archived)
+            if (lesson == null) {
+                archive.delete(id)
+                return null
+            }
+            val words = lesson.words.map { it.number }.filterNot { it in archived.excluded }
+            val practice = PhotoLessonPractice(lesson, snapshot.index)
+            return PhotoPractice(archived, PhotoLessonSession(practice, snapshot.module, words, rules))
+        }
+
+        /**
+         * Logs one answer of a practice apart from the training (P10.4): no learning progress, no
+         * entry in the answer log of the training, no change to the planning of sessions.
+         */
+        suspend fun recordAnswer(
+            practice: PhotoPractice,
+            number: Int,
+            kind: PhotoExerciseKind,
+            result: AnswerResult,
+            responseMillis: Long,
+        ) = withContext(NonCancellable) {
+            val practising = practice.session.practice
+            lessonLog.recordAnswer(
+                PhotoLessonAnswer(
+                    lessonId = practice.archived.id,
+                    number = number,
+                    entryId = practising.entry(number).id.takeUnless { practising.isExplainedByAi(number) },
+                    kind = kind,
+                    result = result,
+                    responseMillis = responseMillis.coerceAtLeast(0),
+                    answeredAt = clock.instant(),
+                ),
+            )
+        }
+
+        /**
+         * The line at the end (P1 step 8): words practised, and of the words still in the lesson
+         * those on the waiting list and on the collection list after the latest taking over.
+         */
+        suspend fun summary(
+            lessonId: String,
+            practised: Int,
+        ): PhotoPracticeSummary {
+            val reported = archive.lesson(lessonId)?.reportedWords.orEmpty()
+            val words =
+                lessonLog
+                    .latestTake(lessonId)
+                    ?.words
+                    .orEmpty()
+                    .filter { it.number !in reported }
+            return PhotoPracticeSummary(practised, words.count { it.reserved }, words.count { it.collected })
+        }
+
+        /**
+         * "Melden" on word [number] (P7.4): the word goes with its sentence from the lesson, its
+         * finding leaves the collection list and a reservation of this lesson is taken back if the
+         * word has no learning progress yet. The report is stored without photo. A lesson without
+         * words left is removed.
+         */
+        suspend fun reportWord(
+            languageTag: String,
+            lessonId: String,
+            number: Int,
+            reason: AiReportReason?,
+        ) = withContext(NonCancellable) {
+            val archived = archive.lesson(lessonId) ?: return@withContext
+            val lesson = snapshot(languageTag).lesson(archived) ?: return@withContext
+            val word = lesson.word(number) ?: return@withContext
+            // Remove from the disposable cache first, so a failed report never leaves the word in.
+            archive.markWordReported(lessonId, number)
+            if (lesson.words.size == 1) archive.delete(lessonId)
+            takeBack(archived, word)
+            report(archived, AiReportKind.PHOTO_WORD, wordReport(lesson, word, withSentence = true), number, reason)
+        }
+
+        /** "Melden" on the sentence of word [number] (P7.4): the sentence alone goes from the lesson. */
+        suspend fun reportSentence(
+            languageTag: String,
+            lessonId: String,
+            number: Int,
+            reason: AiReportReason?,
+        ) = withContext(NonCancellable) {
+            val archived = archive.lesson(lessonId) ?: return@withContext
+            val lesson = snapshot(languageTag).lesson(archived) ?: return@withContext
+            val word = lesson.word(number)?.takeIf { lesson.sentenceOf(number) != null } ?: return@withContext
+            archive.markSentenceReported(lessonId, number)
+            report(archived, AiReportKind.PHOTO_SENTENCE, wordReport(lesson, word, withSentence = true), number, reason)
+        }
+
+        /**
+         * "Lektion melden" in the list (P7.4): the lesson is deleted, with the same consequences for
+         * its words as a report of each; one report holds the whole answer, without photo.
+         */
+        suspend fun reportLesson(
+            languageTag: String,
+            lessonId: String,
+            reason: AiReportReason?,
+        ) = withContext(NonCancellable) {
+            val archived = archive.lesson(lessonId) ?: return@withContext
+            val lesson = snapshot(languageTag).lesson(archived)
+            archive.delete(lessonId)
+            lesson?.words?.forEach { takeBack(archived, it) }
+            report(archived, AiReportKind.PHOTO_LESSON, archived.answer, null, reason)
+        }
+
+        /** Takes back what the lesson did with [word]: its finding and its reservation (P7.4). */
+        private suspend fun takeBack(
+            archived: ArchivedPhotoLesson,
+            word: PhotoLessonWord,
+        ) {
+            val decision = lessonLog.latestTake(archived.id)?.words?.find { it.number == word.number }
+            if (decision?.collected == true) {
+                wordLists.withdraw(archived.language, word.draft.lemma, word.draft.partOfSpeech)
+            }
+            val entryId = word.entryId ?: return
+            if (word.number in archived.reserved && entryProgress.progress(entryId) == null) {
+                wordLists.cancelReservation(entryId)
+            }
+        }
+
+        private suspend fun report(
+            archived: ArchivedPhotoLesson,
+            kind: AiReportKind,
+            content: String,
+            number: Int?,
+            reason: AiReportReason?,
+        ) {
+            reports.report(
+                AiReport(
+                    reportedAt = clock.instant(),
+                    kind = kind,
+                    contentId = archived.id,
+                    requestId = archived.requestId,
+                    content = content,
+                    targetKind = number?.let { PHOTO_WORD_TARGET },
+                    targetId = number?.toString(),
+                    reason = reason,
+                ),
+            )
+        }
+
+        /** Word [word] of [lesson] as JSON for a report, with its sentence if [withSentence]; no photo. */
+        private fun wordReport(
+            lesson: CheckedPhotoLesson,
+            word: PhotoLessonWord,
+            withSentence: Boolean,
+        ): String {
+            val draft = word.draft
+            val sentence = lesson.sentenceOf(word.number)?.sentence?.takeIf { withSentence }
+            return buildJsonObject {
+                put("scene", lesson.scene)
+                put(
+                    "word",
+                    buildJsonObject {
+                        put("number", word.number)
+                        put("form", draft.form?.let(::JsonPrimitive) ?: JsonNull)
+                        put("lemma", draft.lemma)
+                        put("partOfSpeech", draft.partOfSpeech.name.lowercase())
+                        put(
+                            "gender",
+                            draft.gender
+                                ?.name
+                                ?.lowercase()
+                                ?.let(::JsonPrimitive) ?: JsonNull,
+                        )
+                        put("meaning", draft.meaning)
+                        put("alternatives", JsonArray(draft.alternatives.map(::JsonPrimitive)))
+                        put("source", draft.source.json)
+                        put("entryId", word.entryId?.let(::JsonPrimitive) ?: JsonNull)
+                    },
+                )
+                put(
+                    "sentence",
+                    sentence?.let {
+                        buildJsonObject {
+                            put("text", it.text)
+                            put("translation", it.translation)
+                        }
+                    } ?: JsonNull,
+                )
+            }.toString()
         }
 
         private fun PhotoLessonTake.previous() =
@@ -458,6 +695,21 @@ class PhotoLessonService
             val reserved: Set<String>,
         ) {
             fun checker() = PhotoLessonChecker(index, catalog, learner, preferredOwnWords)
+
+            /**
+             * The lesson of [archived] matched now, without its reported words and sentences (P7.4);
+             * null if it no longer passes the check or no word is left.
+             */
+            fun lesson(archived: ArchivedPhotoLesson): CheckedPhotoLesson? {
+                val checked = checker().check(archived.answer, archived.choices).lesson ?: return null
+                val words = checked.words.filterNot { it.number in archived.reportedWords }
+                if (words.isEmpty()) return null
+                val kept = words.mapTo(mutableSetOf()) { it.number }
+                return checked.copy(
+                    words = words,
+                    sentences = checked.sentences.filter { it.word in kept && it.word !in archived.reportedSentences },
+                )
+            }
 
             /** What the result shows of every entry a word is matched to or can be picked as (P1 step 6). */
             fun entryInfos(
@@ -557,5 +809,8 @@ class PhotoLessonService
 
         private companion object {
             const val PERSONAL_PREFIX = "personal:"
+
+            /** [AiReport.targetKind] of a report on a word of a photo lesson; the target id is its number. */
+            const val PHOTO_WORD_TARGET = "photo_word"
         }
     }

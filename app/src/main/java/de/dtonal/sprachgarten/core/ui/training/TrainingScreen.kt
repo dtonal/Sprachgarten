@@ -512,7 +512,7 @@ internal fun PromptTitle(text: String) {
 }
 
 @Composable
-private fun ReadAloudButton(
+internal fun ReadAloudButton(
     label: Int,
     enabled: Boolean,
     onClick: () -> Unit,
@@ -520,10 +520,10 @@ private fun ReadAloudButton(
     OutlinedButton(onClick = onClick, enabled = enabled) { Text(stringResource(label)) }
 }
 
-private enum class OptionHighlight { CORRECT, WRONG }
+internal enum class OptionHighlight { CORRECT, WRONG }
 
 @Composable
-private fun OptionButton(
+internal fun OptionButton(
     option: String,
     highlight: OptionHighlight?,
     enabled: Boolean,
@@ -762,7 +762,7 @@ private fun SummarySection(
 }
 
 /** The sentence with a gap, or after the answer with the form in bold. */
-private fun gapSentence(
+internal fun gapSentence(
     sentence: ExampleSentence,
     filled: Boolean,
     hint: String?,

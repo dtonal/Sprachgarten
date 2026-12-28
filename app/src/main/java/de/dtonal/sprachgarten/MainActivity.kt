@@ -31,6 +31,9 @@ import de.dtonal.sprachgarten.core.ui.photo.PhotoActions
 import de.dtonal.sprachgarten.core.ui.photo.PhotoLessonList
 import de.dtonal.sprachgarten.core.ui.photo.PhotoLessonsActions
 import de.dtonal.sprachgarten.core.ui.photo.PhotoLessonsViewModel
+import de.dtonal.sprachgarten.core.ui.photo.PhotoPracticeActions
+import de.dtonal.sprachgarten.core.ui.photo.PhotoPracticeScreen
+import de.dtonal.sprachgarten.core.ui.photo.PhotoPracticeViewModel
 import de.dtonal.sprachgarten.core.ui.photo.PhotoReviewScreen
 import de.dtonal.sprachgarten.core.ui.photo.PhotoScreen
 import de.dtonal.sprachgarten.core.ui.photo.PhotoStep
@@ -70,6 +73,7 @@ class MainActivity : ComponentActivity() {
     private val readingViewModel: ReadingViewModel by viewModels()
     private val photoViewModel: PhotoViewModel by viewModels()
     private val photoLessonsViewModel: PhotoLessonsViewModel by viewModels()
+    private val photoPracticeViewModel: PhotoPracticeViewModel by viewModels()
     private val effectsViewModel: EffectsViewModel by viewModels()
     private val appearanceViewModel: AppearanceViewModel by viewModels()
 
@@ -202,6 +206,8 @@ class MainActivity : ComponentActivity() {
                         val lessonsModel = photoLessonsViewModel
                         val state by model.state.collectAsState()
                         val lessonsState by lessonsModel.state.collectAsState()
+                        val practiceModel = photoPracticeViewModel
+                        val practiceState by practiceModel.state.collectAsState()
                         // Asked each time the area is shown: key, daily limit and network may have changed (doc-13 P8),
                         // and an own word may have been saved for the open result.
                         LaunchedEffect(Unit) {
@@ -231,6 +237,12 @@ class MainActivity : ComponentActivity() {
                             }
                             showSearch = true
                         }
+                        // "Übungen starten" begins the practice from the beginning (doc-13 P7.3).
+                        LaunchedEffect(lessonsState.practice) {
+                            val lessonId = lessonsState.practice ?: return@LaunchedEffect
+                            lessonsModel.practiceShown()
+                            practiceModel.start(lessonId)
+                        }
                         // Leaving the area deletes a photo still kept (doc-13 P9.2).
                         val back = {
                             model.leave()
@@ -253,10 +265,30 @@ class MainActivity : ComponentActivity() {
                                     onReadAloud = lessonsModel::readAloud,
                                     onTapWord = lessonsModel::tapWord,
                                     onDismissWord = lessonsModel::dismissWord,
+                                    onReportLesson = lessonsModel::reportLesson,
+                                )
+                            }
+                        val practiceActions =
+                            remember(practiceModel, model, lessonsModel) {
+                                PhotoPracticeActions(
+                                    onChoose = practiceModel::choose,
+                                    onSubmit = practiceModel::submit,
+                                    onNext = practiceModel::next,
+                                    onReadAloud = practiceModel::readAloud,
+                                    onReport = practiceModel::report,
+                                    // Key, daily limit and network may have changed meanwhile (doc-13 P8).
+                                    onClose = {
+                                        practiceModel.close()
+                                        model.refresh()
+                                        lessonsModel.refresh()
+                                    },
                                 )
                             }
                         val open = lessonsState.open
-                        if (open != null) {
+                        if (practiceState.lessonId != null) {
+                            BackHandler(onBack = practiceActions.onClose)
+                            PhotoPracticeScreen(state = practiceState, actions = practiceActions)
+                        } else if (open != null) {
                             BackHandler(onBack = lessonsModel::close)
                             PhotoReviewScreen(open = open, actions = lessonActions)
                         } else {
