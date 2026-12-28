@@ -1,9 +1,11 @@
 ---
 id: SG-120
 title: Version 1.5 nach dem Merge taggen und auf das Gerät von Person A installieren
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-28T18:49:41Z'
+updated_date: '2026-12-28T20:21:34Z'
 labels:
   - release
 milestone: m-2
@@ -37,3 +39,13 @@ Abschluss der Auslieferung 1.5 nach doc-10 A5 Schritte 8 und 9, erst nach dem Me
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Release-APK im Hauptordner vom gemergten main bauen (assembleRelease mit echtem Lexikon), apksigner verify und aapt prüfen
+2. Tag v1.5 auf den Merge-Commit von SG-119 setzen und pushen
+3. APK als sprachgarten-1.5.apk in Sprachgarten-releases ablegen
+4. Per adb install -r auf das Gerät von Person A, ohne Deinstallation; Version, Wortschatz, Lernstand und KI-Key auf dem Gerät ablesen
+5. AnkiDroid-Version auf dem Gerät festhalten (offener Punkt aus SG-81.1), Task als Backlog-Pflege auf main abschließen
+<!-- SECTION:PLAN:END -->
