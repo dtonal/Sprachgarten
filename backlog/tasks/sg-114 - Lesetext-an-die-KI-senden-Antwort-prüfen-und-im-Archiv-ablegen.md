@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-28T10:23:35Z'
-updated_date: '2026-12-28T13:06:30Z'
+updated_date: '2026-12-28T13:09:25Z'
 labels:
   - ki
   - daten
@@ -82,6 +82,40 @@ Umsetzung (SG-114):
 
 DoD #4 entfällt: keine UI-Änderung, die Oberfläche folgt mit SG-115.
 Prüfungen: assembleDebug, testDebugUnitTest, spotlessCheck, lint grün; Lexikon-Werkzeuge 220 Tests OK.
+
+### Review SG-114 (Projektmanager, 2026-12-28)
+
+Geprüft: Branch sg-114-lesetext-anfrage, Stand 32a9531
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt (noch kein PR), Hinweis zum Label |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K12: Kein Label `low-risk` setzen. Die Sperrliste in doc-5 K12 nennt `core/data/learner/AiRequestLog.kt` ausdrücklich; der Diff ändert diese Datei (Z. 402-404, neue require-Prüfung im Repository). Das ist kein Schema- und kein Migrationseingriff, berührt aber eine gelistete Datei, also merged der Entwickler. `LearnerDatabaseMigrationTest.kt` (nur Testdaten, Z. 172) und `content.db` Version 6 (Cache ohne Backup, nicht in der Sperrliste) wären für sich unkritisch. Gespeicherte Altdaten sind nicht betroffen: Vor SG-114 schrieb kein Code Lese-Details ins Anfrageprotokoll, und `kind` liegt als Enum-Name in der Spalte, der neue Wert TEXT_READING braucht keine Migration.
+- K4: Eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain`: BUILD SUCCESSFUL. Eigener Lauf `python -m unittest discover -s tools/lexicon` scheitert hier nur an `ModuleNotFoundError: No module named jsonschema` (System-Python ohne requirements.txt), nicht am Diff. Grundlage dafür ist der in den Notizen genannte grüne Lauf in einer venv (220 Tests); die CI prüft die Werkzeug-Tests beim PR erneut.
+- K13: Bedeutung des Index in `ReadingNoteRef` ist mehrdeutig. Der KDoc (TextReadingArchive.kt Z. 19) sagt „position among the notes shown“, `open()` filtert aber über den Index unter den geprüften Erklärungen vor dem Ausblenden (TextReadingService.kt Z. 259). Szenario für SG-115: Satz mit Erklärungen [A, B], A wird gemeldet und ausgeblendet; meldet die UI danach B mit seinem sichtbaren Index 0, wird erneut (Satz, 0) gespeichert und B bleibt sichtbar. KDoc präzisieren (Index unter den geprüften Erklärungen), damit SG-115 den richtigen Index übergibt.
+- K13: `markOwnWord`, `markSentenceReported` und `markNoteReported` lesen den Eintrag und schreiben die ganze JSON-Menge zurück, ohne Transaktion (TextReadingArchive.kt Z. 270, 278, 286). Zwei schnell nacheinander gestartete Meldungen in parallelen Coroutines können eine Änderung verlieren. Ohne Aufrufer in diesem Task kein konkretes Szenario; in SG-115 entweder seriell aufrufen oder als `@Transaction` im DAO lösen.
+- K13: `open()` löscht einen Lesetext, der die Prüfung nicht mehr besteht (TextReadingService.kt Z. 245). Wird später eine Grenze in `ReadingRules` verschärft (z. B. `readingMaxSentences`), verschwinden betroffene Texte still beim Öffnen. Das entspricht dem Vorgehen der Foto-Lektion (PhotoLessonService.kt Z. 336) und dem Cache-Charakter von content.db, sollte bei einer Regeländerung aber bewusst sein.
+- K13: Der Test `the archive keeps only the latest texts` (TextReadingServiceTest.kt Z. 518-527) prüft nur den In-Memory-Doppelgänger, nicht Produktionscode; die echte Obergrenze deckt ReadingTextArchiveRepositoryTest ab. Der Test ist verzichtbar.
+- K13: `pastedReplacements` zählt alle `[E-Mail]`/`[Telefon]` im bereinigten Text (TextReadingService.kt Z. 225), also auch solche, die schon wörtlich im Ausgangstext standen. Für das Protokoll vernachlässigbar, im Kommentar so beabsichtigt.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
