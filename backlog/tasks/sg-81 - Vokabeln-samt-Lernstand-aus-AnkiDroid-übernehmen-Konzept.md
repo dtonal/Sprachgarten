@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-22T05:28:27Z'
-updated_date: '2026-12-28T12:57:25Z'
+updated_date: '2026-12-28T12:59:19Z'
 labels: []
 dependencies:
   - SG-76
@@ -97,6 +97,41 @@ Ergebnis (28.12.2026):
 DoD:
 - #1 bis #3 entfallen: Der Task ändert nur Konzept-Dokumente und die Task-Datei, keinen Code und keine Build-Dateien. Die CI baut und prüft den PR trotzdem.
 - #4 entfällt: keine UI-Änderung.
+
+### Review SG-81 (Projektmanager, 2026-12-28)
+
+Geprüft: Branch sg-81-anki-anbindung-konzept, Stand df01c64
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | Hinweis |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | entfällt |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | Hinweis |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | entfällt |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K2: AC #1 (echter Export prüfen) und AC #2 (um „bzw. Zugriffswege“ ergänzt) wurden umformuliert, weil der Entwickler den direkten Zugriff über FlashCardsContract statt eines Dateiexports gewählt hat. Die Begründung steht in den Notizen (Abschnitt „Akzeptanzkriterium 1 angepasst“), die Prüfung am Gerät ist als SG-81.1 AC #5 auf main angelegt. Für den Zweck gleichwertig; der Entwickler entscheidet beim Merge.
+- K7: doc-3 E21, Abschnitt Ablauf, sagt zuerst „Betrachtet werden Notizen mit genau zwei Feldern“ und gleich danach, andere Notiztypen „bleiben unberührt und erscheinen in der Prüfliste als nicht unterstützt“. Ob andere Notiztypen gelesen und gelistet werden oder gar nicht betrachtet werden, ist dadurch mehrdeutig; SG-81.2/SG-81.3 sollten das klären.
+- K7: doc-4 R2.1 Begründung nennt für Stufe 3 „dieselbe Schwelle wie für sitzt (masteredMinStabilityDays)“, führt in R11 aber eine eigene Konstante `ankiRecallMinIntervalDays` = 21 ein, die zudem das Anki-Intervall misst, nicht die FSRS-Stabilität. Zwei Konstanten mit gleichem Wert können auseinanderlaufen; entweder auf masteredMinStabilityDays verweisen oder die Begründung als „gleicher Wert“ formulieren.
+- K12 (Vorausblick): Der Diff berührt nur doc-3, doc-4, doc-8 und die Task-Datei, nichts von der Sperrliste; der PR darf das Label low-risk bekommen. Die Folge-Tasks SG-81.1 (Manifest) und SG-81.2 (Schema der Lerner-DB) nennen selbst, dass sie die Sperrliste berühren.
+
+Belege: `git diff eaaf6e6..HEAD --stat` zeigt nur die vier Markdown-Dateien, ein Commit „SG-81: Vokabeln samt Lernstand aus AnkiDroid übernehmen (Konzept)“; `git ls-files --with-tree=main backlog/tasks` enthält sg-81.1 bis sg-81.3; `gh pr list --head sg-81-anki-anbindung-konzept` ohne Ergebnis (noch kein PR); Arbeitsverzeichnis sauber. Querverweise geprüft: doc-3 E18 und E20, doc-4 R4, R5 (masteredMinStabilityDays 21) und Endstufe mindestens 3, doc-8 S2.3, S3, S4.3 (Warteliste, Lerntag) passen zu den neuen Abschnitten. Keine Klarnamen, Pfade oder Secrets im Diff; Anki-Daten bleiben nach E21 außerhalb des Repos.
+
+REVIEW-ERGEBNIS: BESTANDEN
+
+Nach dem Review (28.12.2026): Beide K7-Hinweise behoben, nur in Konzepttexten. doc-3 E21 sagt jetzt eindeutig, dass alle Notizen der gewählten Stapel betrachtet, nur zweifeldrige abgeglichen und andere als „nicht unterstützt“ gelistet werden (nur überspringen). doc-4 R2.1 begründet ankiRecallMinIntervalDays als eigenen Wert mit gleichem Startwert wie masteredMinStabilityDays.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

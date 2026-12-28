@@ -86,7 +86,7 @@ Welche Karte welche ist, folgt aus der erkannten Seite (doc-3 E21): Steht Spanis
 - **Vorhandener Lernstand gewinnt:** Hat das Wort im Sprachgarten schon einen Lernstand, bleiben Stufe, FSRS-Stand, Status sowie Pause und Sperre (R5.1) unverändert. Die App legt nur die Zuordnung an und setzt die Karten in Anki aus. Treffen zwei Notizen denselben Eintrag, gilt das ebenso für die später angelegte Notiz.
 - Die Endstufe bestimmt sich wie bei jedem Eintrag. Weil sie mindestens 3 ist, passt jede Stufe aus der Tabelle.
 
-**Begründung:** Die beiden Kartenrichtungen trennen Erkennen und Abrufen so, wie es die Leiter tut. Deshalb lässt sich die Stufe ablesen statt raten. Stufe 3 bekommt nur ein Wort, dessen Abrufkarte schon länger sitzt; die Schwelle ist dieselbe wie für „sitzt“ (`masteredMinStabilityDays`). Der FSRS-Stand kommt von der schwereren Richtung, damit die Fälligkeit nicht zu spät liegt. Wer sich in Anki überschätzt, fällt bei der ersten Tipp-Übung nach R2 um eine Stufe zurück, wie nach „kenne ich schon“ (R4) (Entscheidung des Entwicklers vom 28.12.2026).
+**Begründung:** Die beiden Kartenrichtungen trennen Erkennen und Abrufen so, wie es die Leiter tut. Deshalb lässt sich die Stufe ablesen statt raten. Stufe 3 bekommt nur ein Wort, dessen Abrufkarte schon länger sitzt; die Schwelle hat denselben Wert wie die Stabilität für „sitzt“ (`masteredMinStabilityDays`), misst aber das Intervall in Anki und ist deshalb ein eigener Wert. Der FSRS-Stand kommt von der schwereren Richtung, damit die Fälligkeit nicht zu spät liegt. Wer sich in Anki überschätzt, fällt bei der ersten Tipp-Übung nach R2 um eine Stufe zurück, wie nach „kenne ich schon“ (R4) (Entscheidung des Entwicklers vom 28.12.2026).
 
 ## R3 – Abbildung auf die FSRS-Bewertung
 
