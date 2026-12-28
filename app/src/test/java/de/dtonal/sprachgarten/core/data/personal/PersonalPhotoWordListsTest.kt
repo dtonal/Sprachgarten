@@ -85,4 +85,32 @@ internal class PersonalPhotoWordListsTest {
             assertEquals("La [[mesa]] es roja.", stored.getValue("mesa").example?.text)
             assertNull("Another part of speech is another word", stored.getValue("silla").personalWordId)
         }
+
+    @Test
+    fun aWithdrawnFindingCountsDownAndTheLastOneDeletesTheWish() =
+        runBlocking {
+            val mesa = WishFinding("es", "mesa", PartOfSpeech.NOUN, Gender.FEMININE, "der Tisch", null, now)
+            lists.collect(mesa)
+            lists.collect(mesa)
+            lists.collect(mesa.copy(lemma = "silla", meaning = "der Stuhl"))
+
+            lists.withdraw("es", "Mesa", PartOfSpeech.NOUN)
+            assertEquals(1, wishes.wishes().single { it.lemma == "mesa" }.finds)
+            lists.withdraw("es", "mesa", PartOfSpeech.NOUN)
+            lists.withdraw("es", "silla", PartOfSpeech.VERB)
+            lists.withdraw("es", "nada", PartOfSpeech.NOUN)
+
+            assertEquals(listOf("silla"), wishes.wishes().map { it.lemma })
+        }
+
+    @Test
+    fun aCancelledReservationLeavesTheOthersInTheirOrder() =
+        runBlocking {
+            lists.reserve("es-1")
+            lists.reserve("es-2")
+
+            lists.cancelReservation("es-1")
+
+            assertEquals(listOf("es-2"), lists.reserved())
+        }
 }

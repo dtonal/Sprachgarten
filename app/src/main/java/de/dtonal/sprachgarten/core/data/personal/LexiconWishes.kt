@@ -172,6 +172,21 @@ internal class LexiconWishRepository
             }
 
         /**
+         * Takes one finding of the word [key] back, e.g. after the word was reported in a photo lesson
+         * (doc-13 P7.4): a wish with only this finding is deleted, otherwise its count goes down.
+         * Nothing happens without a wish of the word.
+         */
+        suspend fun withdraw(key: WishKey) =
+            personal.withTransaction {
+                val existing = dao.find(key.language, key.lemma, key.partOfSpeech ?: return@withTransaction)?.wish()
+                when {
+                    existing == null -> Unit
+                    existing.finds <= 1 -> dao.delete(listOf(existing.id))
+                    else -> dao.update(existing.copy(finds = existing.finds - 1).row())
+                }
+            }
+
+        /**
          * The wishes of [language], last seen first. Wishes the lexicon now contains are deleted
          * first (P5.1).
          */

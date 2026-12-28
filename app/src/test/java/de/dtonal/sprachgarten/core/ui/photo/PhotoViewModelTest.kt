@@ -14,6 +14,7 @@ import de.dtonal.sprachgarten.core.data.content.FakePhotoWordLists
 import de.dtonal.sprachgarten.core.data.content.InMemoryAiRequestLog
 import de.dtonal.sprachgarten.core.data.content.InMemoryPhotoLessonArchive
 import de.dtonal.sprachgarten.core.data.content.InMemoryPhotoLessonLog
+import de.dtonal.sprachgarten.core.data.content.InMemoryReadingLog
 import de.dtonal.sprachgarten.core.data.content.PhotoLessonBlock
 import de.dtonal.sprachgarten.core.data.content.PhotoLessonService
 import de.dtonal.sprachgarten.core.data.personal.TrainingVocabulary
@@ -123,6 +124,7 @@ internal class PhotoViewModelTest {
                 lessonLog = InMemoryPhotoLessonLog(),
                 holds = FakeHolds(),
                 wordLists = FakePhotoWordLists(),
+                reports = InMemoryReadingLog(),
                 languages = LanguageModules(setOf(SpanishLanguageModule)),
                 sessionRules = SessionRules.DEFAULT,
                 rules = PhotoLessonRules.DEFAULT,

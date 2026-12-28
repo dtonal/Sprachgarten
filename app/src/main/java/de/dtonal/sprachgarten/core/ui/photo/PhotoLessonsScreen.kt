@@ -29,7 +29,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -43,12 +48,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import de.dtonal.sprachgarten.R
 import de.dtonal.sprachgarten.core.data.content.ArchivedPhotoLesson
+import de.dtonal.sprachgarten.core.data.learner.AiReportReason
 import de.dtonal.sprachgarten.core.learner.PhotoEntryInfo
 import de.dtonal.sprachgarten.core.learner.PhotoLessonWord
 import de.dtonal.sprachgarten.core.learner.PhotoWordGroup
 import de.dtonal.sprachgarten.core.learner.PhotoWordMark
 import de.dtonal.sprachgarten.core.learner.PhotoWordMatch
 import de.dtonal.sprachgarten.core.learner.StorySentenceWords
+import de.dtonal.sprachgarten.core.ui.reading.ReportDialog
 import de.dtonal.sprachgarten.core.ui.reading.WordCard
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -71,6 +78,7 @@ data class PhotoLessonsActions(
     val onReadAloud: (Int) -> Unit,
     val onTapWord: (Int, Int) -> Unit,
     val onDismissWord: () -> Unit,
+    val onReportLesson: (String, AiReportReason?) -> Unit,
 )
 
 /** The list of photo lessons below the choice of a photo (doc-13 P1 step 1, P11), also without network. */
@@ -92,7 +100,18 @@ fun PhotoLessonList(
             )
         }
         val dates = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(Locale.GERMAN) }
-        lessons.forEach { lesson -> LessonCard(lesson, dates, onOpen = { actions.onOpen(lesson.id) }) }
+        lessons.forEach { lesson ->
+            // Keeps an open report dialog with its lesson when the order of the list changes.
+            key(lesson.id) {
+                LessonCard(
+                    lesson = lesson,
+                    dates = dates,
+                    locale = state.locale,
+                    onOpen = { actions.onOpen(lesson.id) },
+                    onReport = { reason -> actions.onReportLesson(lesson.id, reason) },
+                )
+            }
+        }
     }
 }
 
@@ -100,9 +119,25 @@ fun PhotoLessonList(
 private fun LessonCard(
     lesson: ArchivedPhotoLesson,
     dates: DateTimeFormatter,
+    locale: Locale,
     onOpen: () -> Unit,
+    onReport: (AiReportReason?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var reporting by rememberSaveable { mutableStateOf(false) }
+    if (reporting) {
+        ReportDialog(
+            locale = locale,
+            onReport = { reason ->
+                reporting = false
+                onReport(reason)
+            },
+            onCancel = { reporting = false },
+            reasons = AiReportReason.PHOTO,
+            title = stringResource(R.string.photo_lesson_report),
+            explanation = stringResource(R.string.photo_lesson_report_text),
+        )
+    }
     Card(
         onClick = onOpen,
         modifier = modifier.fillMaxWidth(),
@@ -123,6 +158,7 @@ private fun LessonCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            TextButton(onClick = { reporting = true }) { Text(stringResource(R.string.photo_lesson_report)) }
         }
     }
 }
@@ -147,12 +183,8 @@ private fun Message(
                 )
             }
 
-            is PhotoLessonsMessage.PracticeLater -> {
-                stringResource(
-                    R.string.photo_lessons_practice_later,
-                    pluralStringResource(R.plurals.photo_reserved_count, message.reserved, message.reserved),
-                    pluralStringResource(R.plurals.photo_collected_count, message.collected, message.collected),
-                )
+            PhotoLessonsMessage.Reported -> {
+                stringResource(R.string.photo_lessons_reported)
             }
         }
     Card(

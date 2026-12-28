@@ -8,6 +8,7 @@ import de.dtonal.sprachgarten.core.audio.SpeechOutput
 import de.dtonal.sprachgarten.core.data.content.ArchivedPhotoLesson
 import de.dtonal.sprachgarten.core.data.content.OpenedPhotoLesson
 import de.dtonal.sprachgarten.core.data.content.PhotoLessonService
+import de.dtonal.sprachgarten.core.data.learner.AiReportReason
 import de.dtonal.sprachgarten.core.learner.PhotoLessonReview
 import de.dtonal.sprachgarten.core.learner.PhotoSelection
 import de.dtonal.sprachgarten.core.learner.WishExample
@@ -68,14 +69,11 @@ sealed interface PhotoLessonsMessage {
         val collected: Int,
     ) : PhotoLessonsMessage
 
-    /** "Übungen starten" before the exercises exist (SG-95.5); the choice is taken over. */
-    data class PracticeLater(
-        val reserved: Int,
-        val collected: Int,
-    ) : PhotoLessonsMessage
-
     /** The lesson no longer passes the check with the current lexicon and was removed. */
     data object Removed : PhotoLessonsMessage
+
+    /** "Lektion melden": the lesson was reported and deleted (P7.4). */
+    data object Reported : PhotoLessonsMessage
 }
 
 /**
@@ -83,6 +81,8 @@ sealed interface PhotoLessonsMessage {
  *
  * @property lessons the archive, opened last first; null until loaded
  * @property open the result being checked, null on the list
+ * @property practice lesson whose practice is to start now ("Übungen starten"); the screen reports
+ *   back with [PhotoLessonsViewModel.practiceShown]
  */
 data class PhotoLessonsUiState(
     val locale: Locale,
@@ -91,6 +91,7 @@ data class PhotoLessonsUiState(
     val message: PhotoLessonsMessage? = null,
     val ownWord: PhotoOwnWordRequest? = null,
     val speech: SpeechAvailability? = null,
+    val practice: String? = null,
 )
 
 /**
@@ -240,11 +241,25 @@ class PhotoLessonsViewModel
         /** "Später üben": takes the ticks over, the lesson stays in the list (P1 step 6). */
         fun later() = take(practice = false)
 
-        /**
-         * "Übungen starten": takes the ticks over like [later]. The exercises follow with SG-95.5;
-         * until then the list says the choice is kept.
-         */
+        /** "Übungen starten": takes the ticks over like [later], then the practice starts (P7). */
         fun startPractice() = take(practice = true)
+
+        /** The practice of [PhotoLessonsUiState.practice] was started. */
+        fun practiceShown() {
+            mutableState.update { it.copy(practice = null) }
+        }
+
+        /** "Lektion melden" in the list (P7.4): the lesson is deleted with its consequences. */
+        fun reportLesson(
+            id: String,
+            reason: AiReportReason?,
+        ) {
+            viewModelScope.launch {
+                lessons.reportLesson(LearningLanguage.TAG, id, reason)
+                mutableState.update { it.copy(message = PhotoLessonsMessage.Reported) }
+                loadList()
+            }
+        }
 
         private fun take(practice: Boolean) {
             val open = mutableState.value.open?.takeUnless { it.busy } ?: return
@@ -258,15 +273,11 @@ class PhotoLessonsViewModel
                 } finally {
                     speech.stop()
                     mutableState.update {
-                        it.copy(
-                            open = null,
-                            message =
-                                if (practice) {
-                                    PhotoLessonsMessage.PracticeLater(reserved, collected)
-                                } else {
-                                    PhotoLessonsMessage.Taken(reserved, collected)
-                                },
-                        )
+                        if (practice) {
+                            it.copy(open = null, message = null, practice = open.opened.archived.id)
+                        } else {
+                            it.copy(open = null, message = PhotoLessonsMessage.Taken(reserved, collected))
+                        }
                     }
                     loadList()
                 }

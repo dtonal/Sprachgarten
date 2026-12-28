@@ -128,6 +128,21 @@ internal class InMemoryPhotoLessonArchive(
         entryId: String,
     ) = update(id) { it.copy(choices = it.choices + (number to entryId), ownWords = it.ownWords + number) }
 
+    override suspend fun markReserved(
+        id: String,
+        numbers: Set<Int>,
+    ) = update(id) { it.copy(reserved = it.reserved + numbers) }
+
+    override suspend fun markWordReported(
+        id: String,
+        number: Int,
+    ) = update(id) { it.copy(reportedWords = it.reportedWords + number) }
+
+    override suspend fun markSentenceReported(
+        id: String,
+        number: Int,
+    ) = update(id) { it.copy(reportedSentences = it.reportedSentences + number) }
+
     override suspend fun delete(id: String) {
         stored.removeAll { it.id == id }
     }
@@ -174,6 +189,20 @@ internal class FakePhotoWordLists(
 
     override suspend fun collect(finding: WishFinding) {
         collected += finding
+    }
+
+    val withdrawn = mutableListOf<Pair<String, PartOfSpeech>>()
+
+    override suspend fun cancelReservation(entryId: String) {
+        reserved -= entryId
+    }
+
+    override suspend fun withdraw(
+        language: String,
+        lemma: String,
+        partOfSpeech: PartOfSpeech,
+    ) {
+        withdrawn += lemma to partOfSpeech
     }
 
     override suspend fun linkOwnWord(

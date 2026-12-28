@@ -21,6 +21,16 @@ internal class PersonalPhotoWordLists
             wishes.add(finding)
         }
 
+        override suspend fun cancelReservation(entryId: String) {
+            vocabulary.cancel(entryId)
+        }
+
+        override suspend fun withdraw(
+            language: String,
+            lemma: String,
+            partOfSpeech: PartOfSpeech,
+        ) = wishes.withdraw(WishKey.of(language, lemma, partOfSpeech))
+
         override suspend fun linkOwnWord(
             language: String,
             lemma: String,

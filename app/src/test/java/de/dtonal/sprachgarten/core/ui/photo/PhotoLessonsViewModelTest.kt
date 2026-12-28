@@ -13,6 +13,7 @@ import de.dtonal.sprachgarten.core.data.content.FakePhotoWordLists
 import de.dtonal.sprachgarten.core.data.content.InMemoryAiRequestLog
 import de.dtonal.sprachgarten.core.data.content.InMemoryPhotoLessonArchive
 import de.dtonal.sprachgarten.core.data.content.InMemoryPhotoLessonLog
+import de.dtonal.sprachgarten.core.data.content.InMemoryReadingLog
 import de.dtonal.sprachgarten.core.data.content.PhotoLessonResult
 import de.dtonal.sprachgarten.core.data.content.PhotoLessonService
 import de.dtonal.sprachgarten.core.data.personal.TrainingVocabulary
@@ -121,6 +122,7 @@ internal class PhotoLessonsViewModelTest {
             lessonLog = lessonLog,
             holds = FakeHolds(),
             wordLists = wordLists,
+            reports = InMemoryReadingLog(),
             languages = LanguageModules(setOf(SpanishLanguageModule)),
             sessionRules = SessionRules.DEFAULT,
             rules = PhotoLessonRules.DEFAULT,
@@ -199,7 +201,7 @@ internal class PhotoLessonsViewModelTest {
         }
 
     @Test
-    fun `starting the exercises takes over the same way until they exist`() =
+    fun `starting the exercises takes over the same way and asks for the practice`() =
         runTest {
             val id = sendCafe()
             val model = viewModel()
@@ -207,12 +209,13 @@ internal class PhotoLessonsViewModelTest {
 
             model.startPractice()
 
-            assertEquals(PhotoLessonsMessage.PracticeLater(reserved = 1, collected = 1), model.state.value.message)
+            assertNull(model.state.value.message)
+            assertEquals(id, model.state.value.practice)
+            model.practiceShown()
+            assertNull(model.state.value.practice)
             val finding = wordLists.collected.single()
             assertEquals("mesa", finding.lemma)
             assertEquals("The sentence of the lesson goes along", "La [[mesa]] es roja.", finding.example?.text)
-            model.dismissMessage()
-            assertNull(model.state.value.message)
         }
 
     @Test

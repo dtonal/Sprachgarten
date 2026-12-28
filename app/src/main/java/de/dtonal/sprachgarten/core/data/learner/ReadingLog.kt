@@ -12,13 +12,25 @@ import androidx.room.Query
 import java.time.Instant
 import javax.inject.Inject
 
-/** What a report is about (doc-12 I11.1). */
+/** What a report is about (doc-12 I11.1, doc-13 P7.4). */
 enum class AiReportKind {
     GAP_SENTENCE,
     STORY,
+
+    /** A word of a photo lesson, with its sentence (doc-13 P7.4). */
+    PHOTO_WORD,
+
+    /** The sentence of a word of a photo lesson alone. */
+    PHOTO_SENTENCE,
+
+    /** A whole photo lesson, "Lektion melden" in the list. */
+    PHOTO_LESSON,
 }
 
-/** Optional reason of a report (doc-12 I8.1, I8.3); the same for sentences and stories. */
+/**
+ * Optional reason of a report (doc-12 I8.1, I8.3); the same for sentences and stories. Photo lessons
+ * add [WORD_MISRECOGNIZED] (doc-13 P7.4).
+ */
 enum class AiReportReason {
     /** "Spanisch falsch": the text in the language learned is wrong. */
     LANGUAGE_WRONG,
@@ -28,6 +40,18 @@ enum class AiReportReason {
     SOLUTION_WRONG,
     UNKNOWN_GRAMMAR,
     OTHER,
+
+    /** "Wort falsch erkannt": the service read or named a word of the photo wrongly (doc-13 P7.4). */
+    WORD_MISRECOGNIZED,
+    ;
+
+    companion object {
+        /** The reasons offered for gap sentences and stories (doc-12 I8.1). */
+        val CONTENT = listOf(LANGUAGE_WRONG, TRANSLATION_WRONG, SOLUTION_WRONG, UNKNOWN_GRAMMAR, OTHER)
+
+        /** The reasons offered in a photo lesson (doc-13 P7.4). */
+        val PHOTO = listOf(WORD_MISRECOGNIZED, LANGUAGE_WRONG, TRANSLATION_WRONG, SOLUTION_WRONG, OTHER)
+    }
 }
 
 /**
