@@ -739,6 +739,13 @@ class PhotoLessonServiceTest {
 
             assertNull(archive.lesson(opened.archived.id))
             assertEquals(3, reports.reportList.size)
+            assertTrue(reserved.isEmpty())
+            assertEquals(listOf("mesa" to PartOfSpeech.NOUN), wordLists.withdrawn)
+            assertEquals(
+                "Nothing reserved or collected is left to count",
+                PhotoPracticeSummary(3, 0, 0),
+                service().summary(opened.archived.id, 3),
+            )
         }
 
     private fun PhotoLessonSession.all(): List<Int> {

@@ -30,6 +30,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -100,13 +101,16 @@ fun PhotoLessonList(
         }
         val dates = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(Locale.GERMAN) }
         lessons.forEach { lesson ->
-            LessonCard(
-                lesson = lesson,
-                dates = dates,
-                locale = state.locale,
-                onOpen = { actions.onOpen(lesson.id) },
-                onReport = { reason -> actions.onReportLesson(lesson.id, reason) },
-            )
+            // Keeps an open report dialog with its lesson when the order of the list changes.
+            key(lesson.id) {
+                LessonCard(
+                    lesson = lesson,
+                    dates = dates,
+                    locale = state.locale,
+                    onOpen = { actions.onOpen(lesson.id) },
+                    onReport = { reason -> actions.onReportLesson(lesson.id, reason) },
+                )
+            }
         }
     }
 }

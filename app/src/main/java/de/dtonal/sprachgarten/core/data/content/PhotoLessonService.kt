@@ -378,15 +378,11 @@ class PhotoLessonService
             val reserved = review.toReserve(selection)
             reserved.forEach { wordLists.reserve(it) }
             // Only what this lesson reserved is taken back after a report (P7.4).
-            val reservedNumbers =
-                lesson.words
-                    .filter {
-                        review
-                            .entryOf(
-                                it,
-                                selection,
-                            )?.entryId in reserved
-                    }.mapTo(mutableSetOf()) { it.number }
+            val reservedNumbers = mutableSetOf<Int>()
+            lesson.words.forEach { word ->
+                val entryId = review.entryOf(word, selection)?.entryId
+                if (entryId in reserved) reservedNumbers += word.number
+            }
             if (reservedNumbers.isNotEmpty()) archive.markReserved(opened.archived.id, reservedNumbers)
             val collected = review.toCollect(selection)
             val now = clock.instant()
@@ -494,7 +490,8 @@ class PhotoLessonService
             lessonId: String,
             practised: Int,
         ): PhotoPracticeSummary {
-            val reported = archive.lesson(lessonId)?.reportedWords.orEmpty()
+            // A lesson removed after its last word was reported took everything back.
+            val reported = archive.lesson(lessonId)?.reportedWords ?: return PhotoPracticeSummary(practised, 0, 0)
             val words =
                 lessonLog
                     .latestTake(lessonId)
