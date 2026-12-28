@@ -12,7 +12,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  * Learner database (doc-3 E7): learning progress, answer log, session data, the request log of the
  * AI functions (doc-12 I11.3), reading data and reports of AI content (I11.1, I11.2), when
  * "Lesen" was unlocked (I3.6), paused or blocked entries (doc-4 R5.1) and the log of photo lessons
- * (doc-13 P10.4) and the reading data of reading texts (doc-15 T9).
+ * (doc-13 P10.4), the reading data of reading texts (doc-15 T9) and the links of Anki notes
+ * (doc-3 E21).
  *
  * It is only ever changed with real migrations, never destructively: losing it would lose all
  * learning progress. To change the schema, raise [VERSION], add a migration from the previous
@@ -47,6 +48,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         TextReadingEntity::class,
         TextReadingTapEntity::class,
         TextReadingActionEntity::class,
+        AnkiNoteLinkEntity::class,
     ],
     version = LearnerDatabase.VERSION,
     exportSchema = true,
@@ -75,8 +77,10 @@ internal abstract class LearnerDatabase : RoomDatabase() {
 
     abstract fun textReadingLogDao(): TextReadingLogDao
 
+    abstract fun ankiNoteLinkDao(): AnkiNoteLinkDao
+
     companion object {
-        const val VERSION = 11
+        const val VERSION = 12
 
         /** File name in the app's database folder; the backup rules refer to it. */
         const val FILE_NAME = "learner.db"
@@ -94,6 +98,7 @@ internal abstract class LearnerDatabase : RoomDatabase() {
                 Migration8To9,
                 Migration9To10,
                 Migration10To11,
+                Migration11To12,
             )
 
         /** Opens the learner database file. No destructive fallback (doc-3 E7). */
@@ -317,3 +322,15 @@ private val MIGRATION_10_TO_11_SQL =
             "(`reading_text_id`)",
         "CREATE INDEX IF NOT EXISTS `index_text_reading_action_entry_id` ON `text_reading_action` (`entry_id`)",
     )
+
+/** Version 12 (SG-81.2, doc-3 E21): links of Anki notes to entries. Only adds a table. */
+internal object Migration11To12 : Migration(11, 12) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `anki_note_link` (`guid` TEXT NOT NULL, `entry_id` TEXT, " +
+                "`kind` TEXT NOT NULL, `linked_at` INTEGER NOT NULL, `rules_version` INTEGER NOT NULL, " +
+                "`stage` INTEGER, `stability` REAL, `difficulty` REAL, `interval_days` INTEGER, " +
+                "`lapses` INTEGER, `suspend_confirmed` INTEGER NOT NULL, PRIMARY KEY(`guid`))",
+        )
+    }
+}

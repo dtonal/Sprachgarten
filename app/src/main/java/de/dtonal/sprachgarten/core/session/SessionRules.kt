@@ -32,6 +32,8 @@ data class SessionRules(
     val newWordsSpreadShare: Double = 0.67,
     // S3: overload
     val newWordsBlockedDueShare: Double = 0.8,
+    // S4.5: words taken over from AnkiDroid that become due per learning day
+    val ankiImportDuePerDay: Int = 20,
     // S4.1: accuracy
     val accuracyWindowAnswers: Int = 100,
     val accuracyMinAnswers: Int = 20,

@@ -110,6 +110,47 @@ class FsrsScheduler(
             .sortedBy { it.reviewedAt }
             .fold(FsrsCard.new(card.due)) { current, review -> review(current, review.rating, review.reviewedAt) }
 
+    /**
+     * A card in review whose memory state comes from another app (SG-81.2, doc-4 R2.1): due one
+     * interval after [lastReview], without fuzzing, or at [dueAt] if given.
+     */
+    fun takenOver(
+        stability: Double,
+        difficulty: Double,
+        lastReview: Instant,
+        dueAt: Instant? = null,
+    ): FsrsCard {
+        val clamped = clampStability(stability)
+        return FsrsCard(
+            state = FsrsState.REVIEW,
+            step = null,
+            stability = clamped,
+            difficulty = clampDifficulty(difficulty),
+            due = dueAt ?: lastReview.plus(Duration.ofDays(nextIntervalDays(clamped).toLong())),
+            lastReview = lastReview,
+        )
+    }
+
+    /**
+     * Estimated memory state of a card scheduled with SM-2 (doc-4 R2.1), as `memory_state_from_sm2`
+     * in the FSRS reference implementation fsrs-rs: the stability follows from the interval at which
+     * SM-2 expects [sm2Retention], the difficulty from the ease factor. Lapses are not counted on
+     * their own, because SM-2 already lowered the ease with each of them.
+     *
+     * @param easeFactor SM-2 ease as a factor, e.g. 2.5 for 250 %
+     * @return stability in days and difficulty between 1 and 10
+     */
+    fun memoryStateFromSm2(
+        easeFactor: Double,
+        intervalDays: Double,
+        sm2Retention: Double = SM2_RETENTION,
+    ): Pair<Double, Double> {
+        val stability = max(intervalDays, FsrsParameters.STABILITY_MIN) * factor / (sm2Retention.pow(1 / decay) - 1)
+        val difficulty =
+            11 - (easeFactor - 1) / (exp(w[8]) * stability.pow(-w[9]) * (exp((1 - sm2Retention) * w[10]) - 1))
+        return stability to clampDifficulty(difficulty)
+    }
+
     private data class Transition(
         val state: FsrsState,
         val step: Int?,
@@ -284,6 +325,9 @@ class FsrsScheduler(
     )
 
     companion object {
+        /** Retention SM-2 is assumed to reach at the end of an interval (fsrs-rs, `memory_state_from_sm2`). */
+        const val SM2_RETENTION = 0.9
+
         const val MIN_DIFFICULTY = 1.0
         const val MAX_DIFFICULTY = 10.0
 

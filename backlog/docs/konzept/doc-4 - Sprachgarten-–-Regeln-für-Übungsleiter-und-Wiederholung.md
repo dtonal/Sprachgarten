@@ -80,7 +80,13 @@ Welche Karte welche ist, folgt aus der erkannten Seite (doc-3 E21): Steht Spanis
 | nur die Erkennkarte gelernt | 2 | Erkennkarte |
 | keine Karte gelernt (neu oder in den Lernschritten) | kein Lernstand, das Wort wird vorgemerkt (doc-8 S4.5) | – |
 
-- **FSRS-Stand:** Liefert Anki `fsrs_stability` und `fsrs_difficulty`, übernimmt die App beide. Sonst schätzt sie den Stand aus den SM-2-Werten: Die Stabilität ergibt sich aus dem Intervall, die Schwierigkeit aus dem Ease-Faktor (`sm2_factor`) und den Fehlern (`lapses`), nach dem Vorbild der Umrechnung in der FSRS-Referenzimplementierung (fsrs-rs, `memory_state_from_sm2`). Die genaue Formel legt der Folge-Task mit Unit-Tests fest. Letzte Wiederholung ist `last_review_time_secs`; daraus berechnet `core.srs` die Fälligkeit. Fehlt der Zeitpunkt, ist das Wort ab der Übernahme fällig.
+- **FSRS-Stand:** Liefert Anki `fsrs_stability` und `fsrs_difficulty`, übernimmt die App beide. Sonst schätzt sie den Stand aus den SM-2-Werten: Die Stabilität ergibt sich aus dem Intervall, die Schwierigkeit aus dem Ease-Faktor (`sm2_factor`) und den Fehlern (`lapses`), nach der Umrechnung in der FSRS-Referenzimplementierung (fsrs-rs, `memory_state_from_sm2`, SG-81.2). Mit Ease `e = sm2_factor / 1000` (fehlt der Wert, 2,5), Intervall `I` in Tagen, angenommener Behaltensquote `r = 0,9` von SM-2 sowie `decay` und den Gewichten `w` aus `FsrsParameters`:
+  - Stabilität `S = max(I, S_min) · factor / (r^(1/decay) − 1)` mit `factor = 0,9^(1/decay) − 1`; bei `r = 0,9` ist das genau das Intervall.
+  - Schwierigkeit `D = 11 − (e − 1) / (exp(w8) · S^(−w9) · (exp((1 − r) · w10) − 1))`, begrenzt auf 1 bis 10.
+  - Fehler (`lapses`) gehen nicht gesondert ein: Jeder Fehler hat in SM-2 den Ease-Faktor schon gesenkt, sie stehen nur in der Tabelle der Zuordnungen.
+  - Festgelegt in `FsrsScheduler.memoryStateFromSm2`, geprüft in `FsrsSm2ConversionTest`.
+
+  Letzte Wiederholung ist `last_review_time_secs`; daraus berechnet `core.srs` die Fälligkeit. Fehlt der Zeitpunkt, ist das Wort ab der Übernahme fällig.
 - **Status:** immer „im Training“, auch wenn Stufe und Stabilität schon für „sitzt“ reichen würden. „Sitzt“ kann ein übernommenes Wort erst nach der ersten Antwort im Sprachgarten erreichen (R5). Die Selbsteinschätzung in Anki ersetzt keine getippte Antwort.
 - **Kein Antwortprotokoll:** Die Übernahme ist keine Antwort. Sie steht nicht im Antwortprotokoll (R12) und zählt nicht für die Trefferquote (doc-8 S4.1). Die übernommenen Werte stehen für spätere Auswertungen in der Tabelle der Zuordnungen (doc-3 E21).
 - **Vorhandener Lernstand gewinnt:** Hat das Wort im Sprachgarten schon einen Lernstand, bleiben Stufe, FSRS-Stand, Status sowie Pause und Sperre (R5.1) unverändert. Die App legt nur die Zuordnung an und setzt die Karten in Anki aus. Treffen zwei Notizen denselben Eintrag, gilt das ebenso für die später angelegte Notiz.
