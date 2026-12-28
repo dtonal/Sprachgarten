@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@codex'
 created_date: '2026-12-28T12:30:34Z'
-updated_date: '2026-12-28T12:53:44Z'
+updated_date: '2026-12-28T12:54:45Z'
 labels: []
 dependencies: []
 type: enhancement
@@ -77,6 +77,36 @@ Hinweise:
 REVIEW-ERGEBNIS: BLOCKIERT
 
 K13 behoben. Während der Auswahl ist ein zweiter Abruf im Formular und in WordAssist gesperrt. Regressionstest für die Auswahl nach versuchtem zweitem Abruf ergänzt. Schnellmodus-Hinweis nennt die separate Freigabe. assembleDebug, testDebugUnitTest, spotlessCheck, lint, assembleDebugAndroidTest und QuickModeUiTest erneut erfolgreich.
+
+### Review SG-117 (Projektmanager, 2026-12-28)
+
+Geprüft: sg-117-deutsch, Stand 3fbc209
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok – zwei Commits für SG-117 ab 5f23278 |
+| K2 Akzeptanzkriterien erfüllt | ok – alle fünf Kriterien abgehakt, beide Richtungen, Bedeutungsauswahl und Fehlerfälle belegt |
+| K3 Definition of Done | ok – alle sechs Punkte abgehakt, Emulatorbilder 03 bis 07 vorhanden |
+| K4 Build, Tests, Stil | ok – assembleDebug, testDebugUnitTest, spotlessCheck, lint, assembleDebugAndroidTest und QuickModeUiTest erfolgreich, Lint mit 0 Fehlern und 21 Warnungen |
+| K5 Tests für Fachlogik | ok – WordAssistTest mit 23 erfolgreichen Tests einschließlich Übersetzungsprüfung und Regressionstest |
+| K6 Architekturregeln | ok – Anfrage über core.ai, Prüflogik in core.learner, UI-Texte in Ressourcen |
+| K7 Konsistenz mit Konzept-Dokumenten | ok – doc-3 E20 für Einzelfreigabe und Übernahme ergänzt |
+| K8 Kein Scope Creep | ok – ausschließlich Aufgabenbezug und erforderliche Prompt-Versionierung |
+| K9 Task-Dokumentation | ok – Done, @codex, Plan, Notizen, Korrektur und Zusammenfassung vorhanden |
+| K10 Folge-Tasks | entfällt |
+| K11 Datenschutz, Secrets, Sicherheit | ok – deutsche Eingabe nur nach separater Bestätigung, keine privaten Angaben oder Secrets im Diff |
+| K12 PR-Beschreibung und Label | entfällt – vor PR, keine Sperrlistentreffer, Tests erweitert, low-risk nach Ablage dieses Reviews zulässig |
+| K13 Code-Qualität und Korrektheit (nur lokal) | ok – zweiter Abruf während der Auswahl in WordEditor und WordAssist gesperrt, Regressionstest bestätigt die richtige Speicherung, Freigabehinweis korrigiert |
+
+Blockierend:
+
+keine
+
+Hinweise:
+
+keine
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
