@@ -446,6 +446,7 @@ Die Abhängigkeitsregel bleibt (CLAUDE.md): `core` kennt nur `lang.api`.
 - **Melden von Lexikon-Sätzen** und **Einspruch** „Doch richtig“ (doc-4 R14): eigene Tasks, falls gewünscht.
 - **Ansicht der Meldungen in der App** (I8.4).
 - **Foto als Quelle** (SG-53): geregelt in doc-13. Die Foto-Lektion liegt wie „Lesen“ außerhalb der Sitzung, nutzt Formabgleich, Satzprüfung, Melden, Anfrageprotokoll und Inhalts-DB aus diesem Dokument und ändert keinen Lernstand.
+- **Echte Texte lesen** (SG-97): geregelt in doc-15. Lesetexte aus Foto, Screenshot oder geteiltem Text nutzen Antippen und Vorlesen wie in I3.3, die Inhalts-DB (I12), Anfrageprotokoll, Lesedaten und Melden aus diesem Dokument, liegen außerhalb der Sitzung und ändern keinen Lernstand.
 
 ## I16 – Umsetzungs-Tasks (Meilenstein m-2)
 

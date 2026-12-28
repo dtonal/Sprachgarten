@@ -18,6 +18,8 @@ Was doc-12 regelt, gilt weiter, soweit hier nichts anderes steht: Grundsatz aus 
 
 Zunächst nur Spanisch. Alle Zahlen sind Startwerte und stehen als benannte Konfiguration in P12.
 
+**Text lesen (SG-97):** Der Bereich „Foto“ bekommt einen zweiten Modus „Text lesen“ für echte Texte aus Foto, Screenshot oder geteiltem Text, mit Übersetzung, Erklärungen und einzeln gewählten Wörtern. Er nutzt Aufnahme, Aufbereitung des Bilds (P9.1), Sperren (P8), Vormerkungen (P3.3), eigene Wörter (P4.3) und Sammelliste (P5) aus diesem Dokument; seine Regeln und die Abgrenzung zur Foto-Lektion stehen in doc-15 (T1.1).
+
 **Begriffe:**
 
 - **Foto-Lektion:** die Wörter, Texte und Sätze, die die App aus einer Antwort der KI zu einem Foto geprüft übernommen hat, samt ihrer Übungen. Sie liegt außerhalb der Sitzung.
@@ -405,6 +407,7 @@ Die Abhängigkeitsregel bleibt (CLAUDE.md): `core` kennt nur `lang.api`.
 - **Lernstand aus der Foto-Lektion:** verworfen (P3.3); Wiederaufnahme nur nach Auswertung des Lektionsprotokolls.
 - **Ausschnitt wählen, mehrere Fotos zu einer Lektion:** erst, wenn Fotos mit zu viel Inhalt häufig sind.
 - **Grammatik-Einheiten aus Fotos** vormerken oder üben (P6.4).
+- **Längere Texte vom Foto verstehen:** geregelt im Modus „Text lesen“ (doc-15); die Foto-Lektion bleibt bei höchstens 6 kurzen Texten.
 - **Texte vom Foto als Satzvorrat** für das Training (doc-12 I2.4) oder als Beispielsätze des Lexikons (P5.4).
 - **Automatische Übermittlung der Sammelliste** an den Entwickler (P5.3): bräuchte ein Backend (doc-3 E16).
 - **Schwedisch:** folgt mit dem Ausbau für Schwedisch.

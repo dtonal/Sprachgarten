@@ -19,7 +19,7 @@ Grundprinzip aus doc-1: Der Lernende wählt nur die Dauer, die App entscheidet, 
 
 **KI-Inhalte:** KI-Lückensätze sind nur eine weitere Quelle für Sätze einer Übung und ändern Auswahl, Reihenfolge, Dosierung und Zeitschätzung nicht. Mini-Geschichten liegen im Bereich „Lesen“ außerhalb der Sitzung und brauchen kein Budget. Eine zurückgenommene Bewertung (doc-12 I8.1) zählt nicht für Trefferquote (S4.1) und Zusammenfassung (S6). Einzelheiten in doc-12 I10.
 
-**Foto-Lektionen:** Sie liegen wie „Lesen“ außerhalb der Sitzung, brauchen kein Budget und ändern keinen Lernstand. Neue Wörter aus einem Foto kommen nur über die Vormerkungen (S4.3) in die Sitzung und folgen damit der Dosierung. Einzelheiten in doc-13 P10.
+**Foto-Lektionen:** Sie liegen wie „Lesen“ außerhalb der Sitzung, brauchen kein Budget und ändern keinen Lernstand. Neue Wörter aus einem Foto kommen nur über die Vormerkungen (S4.3) in die Sitzung und folgen damit der Dosierung. Einzelheiten in doc-13 P10. Für Lesetexte aus Fotos, Screenshots und geteiltem Text gilt dasselbe; dort merkt Person A Wörter einzeln vor (doc-15 T5, T9.4).
 
 **Begriffe:**
 
