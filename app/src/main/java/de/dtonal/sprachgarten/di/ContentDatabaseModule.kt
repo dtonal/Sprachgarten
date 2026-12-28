@@ -11,7 +11,9 @@ import de.dtonal.sprachgarten.core.data.content.AiContentTrigger
 import de.dtonal.sprachgarten.core.data.content.ContentDatabase
 import de.dtonal.sprachgarten.core.data.content.GapSentenceScheduler
 import de.dtonal.sprachgarten.core.data.content.PhotoLessonArchiveRepository
+import de.dtonal.sprachgarten.core.data.content.ReadingTextArchiveRepository
 import de.dtonal.sprachgarten.core.data.content.RoomPhotoLessonArchiveRepository
+import de.dtonal.sprachgarten.core.data.content.RoomReadingTextArchiveRepository
 import de.dtonal.sprachgarten.core.data.content.RoomSentencePoolRepository
 import de.dtonal.sprachgarten.core.data.content.RoomStoryArchiveRepository
 import de.dtonal.sprachgarten.core.data.content.SentencePoolRepository
@@ -20,7 +22,10 @@ import de.dtonal.sprachgarten.core.session.PhotoLessonRules
 import de.dtonal.sprachgarten.core.session.StoryRules
 import javax.inject.Singleton
 
-/** Provides the content database (doc-12 I12), binds the sentence pool, the archives of stories and photo lessons and the background generation. */
+/**
+ * Provides the content database (doc-12 I12), binds the sentence pool, the archives of stories, photo
+ * lessons and reading texts and the background generation.
+ */
 @Module
 @InstallIn(SingletonComponent::class)
 internal abstract class ContentDatabaseModule {
@@ -32,6 +37,9 @@ internal abstract class ContentDatabaseModule {
 
     @Binds
     abstract fun photoLessonArchive(impl: RoomPhotoLessonArchiveRepository): PhotoLessonArchiveRepository
+
+    @Binds
+    abstract fun readingTextArchive(impl: RoomReadingTextArchiveRepository): ReadingTextArchiveRepository
 
     @Binds
     abstract fun aiContentTrigger(impl: GapSentenceScheduler): AiContentTrigger

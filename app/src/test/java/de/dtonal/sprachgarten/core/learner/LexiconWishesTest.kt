@@ -138,6 +138,7 @@ internal class LexiconWishesTest {
                     "der Churro",
                     WishExample("Churros con chocolate", "Churros mit Schokolade"),
                     monday,
+                    WishOrigin.TEXT,
                 ),
             )
         val porraFinding = WishFinding("es", "porra", PartOfSpeech.NOUN, Gender.FEMININE, "die Porra", null, monday)

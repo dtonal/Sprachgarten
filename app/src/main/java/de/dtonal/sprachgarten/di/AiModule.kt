@@ -21,9 +21,11 @@ import de.dtonal.sprachgarten.core.data.ai.AssetAiAssets
 import de.dtonal.sprachgarten.core.data.ai.EncryptedApiKeyStore
 import de.dtonal.sprachgarten.core.data.ai.KeyCipher
 import de.dtonal.sprachgarten.core.data.ai.PreferencesAiQuotaStore
+import de.dtonal.sprachgarten.core.learner.ReadingRules
 import de.dtonal.sprachgarten.core.session.SessionRules
 import kotlinx.coroutines.Dispatchers
 import java.time.Clock
+import java.time.Duration
 import javax.inject.Singleton
 
 /**
@@ -53,8 +55,13 @@ internal abstract class AiModule {
         @Provides
         fun aiLimits(): AiLimits = AiLimits()
 
+        /** The start values of "Text lesen" (doc-15 T11). */
         @Provides
-        fun claudeSettings(): ClaudeSettings = ClaudeSettings()
+        fun readingRules(): ReadingRules = ReadingRules.DEFAULT
+
+        @Provides
+        fun claudeSettings(reading: ReadingRules): ClaudeSettings =
+            ClaudeSettings(readingRequestTimeout = Duration.ofSeconds(reading.readingRequestTimeoutSeconds.toLong()))
 
         @Provides
         fun aiPrompts(assets: AiAssets): AiPrompts = AiPrompts(assets)

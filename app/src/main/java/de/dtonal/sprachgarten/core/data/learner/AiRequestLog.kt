@@ -399,6 +399,9 @@ internal class RoomAiRequestLogRepository
             require(request.photo == null || request.kind == AiRequestKind.PHOTO_LESSON) {
                 "Photo details belong to photo requests only"
             }
+            require(request.reading == null || request.kind == AiRequestKind.TEXT_READING) {
+                "Reading details belong to requests for reading texts only"
+            }
             require(request.photo == null || request.reading == null) {
                 "A request is either a photo lesson or a reading text"
             }

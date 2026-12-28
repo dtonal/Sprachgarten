@@ -7,12 +7,17 @@ package de.dtonal.sprachgarten.core.data.photo
  * @property jpegQuality quality of the new JPEG, 0 to 100 (`photoJpegQuality`)
  */
 data class PhotoImageSettings(
-    val maxEdgePx: Int = 1568,
+    val maxEdgePx: Int = PHOTO_MAX_EDGE_PX,
     val jpegQuality: Int = 85,
 ) {
     init {
         require(maxEdgePx > 0) { "maxEdgePx must be positive." }
         require(jpegQuality in 0..100) { "jpegQuality must be between 0 and 100." }
+    }
+
+    companion object {
+        /** `photoMaxImageEdgePx` of a photo lesson (doc-13 P12). */
+        const val PHOTO_MAX_EDGE_PX = 1568
     }
 }
 

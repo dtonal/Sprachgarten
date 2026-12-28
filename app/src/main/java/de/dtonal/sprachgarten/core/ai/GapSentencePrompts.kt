@@ -130,6 +130,43 @@ data class PhotoLessonInput(
 )
 
 /**
+ * What a reading text sends besides the instructions (doc-15 T2.1): a prepared image of a photo or
+ * screenshot, or pasted or shared text after the replacement of doc-15 T6.2.
+ */
+sealed interface TextReadingContent {
+    /** A photo or screenshot, prepared without metadata (doc-13 P9.1, doc-15 T2.1). */
+    class Image(
+        val image: AiImage,
+    ) : TextReadingContent
+
+    /** Pasted or shared text; no image goes to the service. */
+    data class Text(
+        val text: String,
+    ) : TextReadingContent {
+        init {
+            require(text.isNotBlank()) { "A text to read must not be blank." }
+        }
+    }
+}
+
+/**
+ * Everything one reading text request sends besides image or text (doc-15 T2.1): the limits of the
+ * answer (T2.3) and the unlocked units, so the explanations pick up forms Person A has not learned
+ * yet. No known words, stages, FSRS data, answers, wishes or names.
+ *
+ * @property maxOutputTokens upper bound of the answer (`readingMaxOutputTokens`)
+ */
+data class TextReadingInput(
+    val languageTag: String,
+    val maxSentences: Int,
+    val maxNotesPerSentence: Int,
+    val maxNoteChars: Int,
+    val maxGlossaryWords: Int,
+    val maxOutputTokens: Int,
+    val unlockedUnits: List<UnlockedUnitInput>,
+)
+
+/**
  * The working instructions and the answer schema for AI content (doc-12 I5, I6), versioned as assets
  * under `ai/v<aiPromptVersion>/`. The instructions are language independent; the notes of a language
  * come from `gap-sentences.<language>.md` next to them, so the core knows no language (doc-2
@@ -216,6 +253,45 @@ class AiPrompts(
                 }.toString(),
             jsonSchema = require("photo-lesson.schema.json"),
             image = image,
+        )
+    }
+
+    /**
+     * Builds the request for a reading text (doc-15 T2) with an image or a text; fails if an asset of
+     * this version is missing. The text goes in the field `text` of the request data, an image as the
+     * image of the request.
+     */
+    fun textReading(
+        input: TextReadingInput,
+        content: TextReadingContent,
+    ): AiRequest {
+        val language = input.languageTag.substringBefore('-')
+        val instructions =
+            listOfNotNull(require("text-reading.md"), assets.read(path("text-reading.$language.md")))
+                .joinToString("\n\n") { it.trim() }
+        return AiRequest(
+            kind = AiRequestKind.TEXT_READING,
+            instructions = instructions,
+            input =
+                buildJsonObject {
+                    put("language", input.languageTag)
+                    put(
+                        "source",
+                        when (content) {
+                            is TextReadingContent.Image -> "image"
+                            is TextReadingContent.Text -> "text"
+                        },
+                    )
+                    put("maxSentences", input.maxSentences)
+                    put("maxNotesPerSentence", input.maxNotesPerSentence)
+                    put("maxNoteChars", input.maxNoteChars)
+                    put("maxGlossaryWords", input.maxGlossaryWords)
+                    put("unlockedUnits", unitsJson(input.unlockedUnits))
+                    if (content is TextReadingContent.Text) put("text", content.text)
+                }.toString(),
+            jsonSchema = require("text-reading.schema.json"),
+            maxOutputTokens = input.maxOutputTokens,
+            image = (content as? TextReadingContent.Image)?.image,
         )
     }
 

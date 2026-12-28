@@ -167,9 +167,9 @@ internal class AiRequestLogRepositoryTest : LearnerDatabaseTest() {
     @Test
     fun `a reading request keeps its counts and rejections without text`() =
         runTest {
-            // The kind TEXT_READING comes with the request itself (SG-114); the log stores details for any kind.
             val reading =
                 request().copy(
+                    kind = AiRequestKind.TEXT_READING,
                     occasion = AiRequestOccasion.ON_DEMAND,
                     reading =
                         AiReadingRequestDetails(
@@ -204,6 +204,7 @@ internal class AiRequestLogRepositoryTest : LearnerDatabaseTest() {
         runTest {
             val retry =
                 request(outcome = AiRequestOutcome.INVALID_FORMAT).copy(
+                    kind = AiRequestKind.TEXT_READING,
                     occasion = AiRequestOccasion.AUTO_RETRY,
                     reading = AiReadingRequestDetails(source = ReadingSource.IMAGE, status = null),
                 )
@@ -212,6 +213,17 @@ internal class AiRequestLogRepositoryTest : LearnerDatabaseTest() {
 
             assertEquals(listOf(stored), log.since(t0))
             assertNull(stored.reading?.pastedChars)
+        }
+
+    @Test
+    fun `reading details are refused for any other kind`() =
+        runTest {
+            val story = request().copy(reading = AiReadingRequestDetails(source = ReadingSource.TEXT, status = null))
+
+            val refused = runCatching { log.record(story) }.exceptionOrNull()
+
+            assertTrue(refused is IllegalArgumentException)
+            assertEquals(emptyList<AiRequestRecord>(), log.since(t0))
         }
 
     @Test

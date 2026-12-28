@@ -1,0 +1,76 @@
+{
+  "type": "object",
+  "properties": {
+    "formatVersion": { "type": "integer", "enum": [1] },
+    "status": { "type": "string", "enum": ["ok", "nothing_found", "unsuitable"] },
+    "title": { "type": "string" },
+    "truncated": { "type": "boolean" },
+    "paragraphs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "sentences": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": { "type": "string" },
+                "translation": { "type": "string" },
+                "notes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "phrase": { "type": "string" },
+                      "explanation": { "type": "string" }
+                    },
+                    "required": ["phrase", "explanation"],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": ["text", "translation", "notes"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["sentences"],
+        "additionalProperties": false
+      }
+    },
+    "glossary": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "form": { "type": "string" },
+          "lemma": { "type": "string" },
+          "pos": {
+            "type": "string",
+            "enum": [
+              "noun",
+              "verb",
+              "adjective",
+              "adverb",
+              "pronoun",
+              "determiner",
+              "preposition",
+              "conjunction",
+              "interjection",
+              "numeral",
+              "particle"
+            ]
+          },
+          "gender": { "type": ["string", "null"] },
+          "meaning": { "type": "string" },
+          "alternatives": { "type": "array", "items": { "type": "string" } }
+        },
+        "required": ["form", "lemma", "pos", "gender", "meaning", "alternatives"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["formatVersion", "status", "title", "truncated", "paragraphs", "glossary"],
+  "additionalProperties": false
+}

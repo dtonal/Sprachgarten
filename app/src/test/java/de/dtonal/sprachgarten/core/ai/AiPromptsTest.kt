@@ -1,5 +1,6 @@
 package de.dtonal.sprachgarten.core.ai
 
+import de.dtonal.sprachgarten.core.learner.ReadingPlaceholders
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -266,5 +267,91 @@ class AiPromptsTest {
                 .map { it.jsonPrimitive.content }
                 .toSet(),
         )
+    }
+
+    private val readingInput =
+        TextReadingInput(
+            languageTag = "es-ES",
+            maxSentences = 40,
+            maxNotesPerSentence = 2,
+            maxNoteChars = 200,
+            maxGlossaryWords = 30,
+            maxOutputTokens = 8_000,
+            unlockedUnits = listOf(UnlockedUnitInput("es.verb.ser", "ser")),
+        )
+
+    @Test
+    fun `the reading text sends the image or the text with the limits and units of doc-15 T2_1`() {
+        val image = AiImage(byteArrayOf(1, 2, 3))
+        val fromImage = prompts.textReading(readingInput, TextReadingContent.Image(image))
+        val fromText = prompts.textReading(readingInput, TextReadingContent.Text("Hola, [E-Mail]."))
+
+        assertEquals(AiRequestKind.TEXT_READING, fromImage.kind)
+        assertEquals(image, fromImage.image)
+        assertNull(fromText.image)
+        assertEquals(8_000, fromImage.maxOutputTokens)
+        val limits = setOf("maxSentences", "maxNotesPerSentence", "maxNoteChars", "maxGlossaryWords")
+        val imageInput = Json.parseToJsonElement(fromImage.input).jsonObject
+        assertEquals(setOf("language", "source", "unlockedUnits") + limits, imageInput.keys)
+        assertEquals("image", imageInput.getValue("source").jsonPrimitive.content)
+        assertEquals("40", imageInput.getValue("maxSentences").jsonPrimitive.content)
+        val textInput = Json.parseToJsonElement(fromText.input).jsonObject
+        assertEquals(imageInput.keys + "text", textInput.keys)
+        assertEquals("text", textInput.getValue("source").jsonPrimitive.content)
+        assertEquals("Hola, [E-Mail].", textInput.getValue("text").jsonPrimitive.content)
+        // No known words, unlike the other kinds: the app matches the words itself (T2.1).
+        assertFalse(fromText.input.contains("knownWords"))
+        assertEquals(
+            File("src/main/assets/ai/v${AiPrompts.PROMPT_VERSION}/text-reading.schema.json").readText(),
+            fromImage.jsonSchema,
+        )
+        assertTrue(fromImage.instructions.contains("Language notes for Spanish"))
+    }
+
+    @Test
+    fun `the reading schema follows the rules of structured outputs`() {
+        val schema =
+            Json
+                .parseToJsonElement(
+                    prompts.textReading(readingInput, TextReadingContent.Text("Hola.")).jsonSchema!!,
+                ).jsonObject
+        val sentence = schema.path("properties", "paragraphs", "items", "properties", "sentences", "items")
+        val glossaryWord = schema.path("properties", "glossary", "items")
+
+        listOf(schema, sentence, glossaryWord).forEach { node ->
+            assertEquals(
+                node.getValue("properties").jsonObject.keys,
+                node
+                    .getValue("required")
+                    .jsonArray
+                    .map { it.jsonPrimitive.content }
+                    .toSet(),
+            )
+        }
+        assertNoOpenObjects(schema)
+    }
+
+    @Test
+    fun `the reading instructions name every field and demand the placeholders of doc-15 T6_2`() {
+        val instructions = prompts.textReading(readingInput, TextReadingContent.Text("Hola.")).instructions
+        listOf(
+            "formatVersion",
+            "status",
+            "title",
+            "truncated",
+            "paragraphs",
+            "sentences",
+            "translation",
+            "notes",
+            "phrase",
+            "explanation",
+            "glossary",
+            "form",
+            "lemma",
+            "alternatives",
+            "nothing_found",
+            "unsuitable",
+        ).forEach { assertTrue(it, instructions.contains("\"$it\"")) }
+        ReadingPlaceholders.ALL.forEach { assertTrue(it, instructions.contains("\"$it\"")) }
     }
 }

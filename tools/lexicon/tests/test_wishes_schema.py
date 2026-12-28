@@ -23,10 +23,21 @@ class WishesSchemaTest(unittest.TestCase):
     def test_app_output_is_valid(self) -> None:
         self.assertEqual([], schema_errors(self.document, WISHES_SCHEMA))
 
+    def test_both_origins_are_valid_in_version_1(self) -> None:
+        # Reading texts (doc-15 T10) added "text"; older files with only "photo" stay valid.
+        self.assertEqual({"photo", "text"}, {w["origin"] for w in self.document["wishes"]})
+        for origin in ("photo", "text"):
+            with self.subTest(origin):
+                document = copy.deepcopy(self.document)
+                for wish in document["wishes"]:
+                    wish["origin"] = origin
+                self.assertEqual([], schema_errors(document, WISHES_SCHEMA))
+
     def test_violations_are_reported(self) -> None:
         cases = {
             "unknown part of speech": (lambda d: d["wishes"][0].update(pos="phrase"), "wishes/0/pos"),
             "no finds": (lambda d: d["wishes"][0].update(finds=0), "wishes/0/finds"),
+            "unknown origin": (lambda d: d["wishes"][0].update(origin="story"), "wishes/0/origin"),
             "device id": (lambda d: d["wishes"][0].update(id="1234"), "wishes/0"),
             "own word id": (lambda d: d["wishes"][1].update(personalWordId="personal:es:x"), "wishes/1"),
             "example without translation": (lambda d: d["wishes"][1]["example"].pop("translation"), "wishes/1/example"),

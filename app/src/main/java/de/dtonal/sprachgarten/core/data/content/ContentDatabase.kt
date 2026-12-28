@@ -116,14 +116,14 @@ internal interface StoryDao {
 }
 
 /**
- * Content database (doc-12 I12): the sentence pool, the archive of stories (SG-80) and of photo
- * lessons (doc-13 P11, SG-95.2). A
+ * Content database (doc-12 I12): the sentence pool, the archive of stories (SG-80), of photo
+ * lessons (doc-13 P11, SG-95.2) and of reading texts (doc-15 T8, SG-114). A
  * cache, unlike lexicon, learner and personal database: not backed up (doc-3 E9) and rebuilt empty
  * when its schema changes, so it needs no migrations. Its content is generated again (doc-12 I4.3).
  * Raise the version with every schema change.
  */
 @Database(
-    entities = [GapSentenceRow::class, StoryRow::class, PhotoLessonRow::class],
+    entities = [GapSentenceRow::class, StoryRow::class, PhotoLessonRow::class, ReadingTextRow::class],
     version = ContentDatabase.VERSION,
     exportSchema = false,
 )
@@ -134,12 +134,15 @@ internal abstract class ContentDatabase : RoomDatabase() {
 
     abstract fun photoLessons(): PhotoLessonDao
 
+    abstract fun readingTexts(): ReadingTextDao
+
     companion object {
         /**
          * 2 (SG-80): archive of stories. 3 (SG-95.2): archive of photo lessons. 4 (SG-95.4): own
          * words taken over from a photo lesson. 5 (SG-95.5): reservations and reports of a photo lesson.
+         * 6 (SG-114): archive of reading texts.
          */
-        const val VERSION = 5
+        const val VERSION = 6
 
         /** File name in the app's database folder; the backup rules leave it out. */
         const val FILE_NAME = "content.db"

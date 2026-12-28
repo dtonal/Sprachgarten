@@ -24,7 +24,8 @@ data class PreparedPhoto(
 /**
  * Prepares a photo before it leaves the device (doc-13 P2.1, P9.1, doc-3 E16): decodes it, turns it
  * by the orientation in its metadata, scales it down to [PhotoImageSettings.maxEdgePx] at the long
- * side, encodes it again as JPEG and removes any metadata segment that is left ([JpegMetadata]).
+ * side (or to the edge the caller asks for, e.g. `readingMaxImageEdgePx` for a reading text, doc-15
+ * T2.1), encodes it again as JPEG and removes any metadata segment that is left ([JpegMetadata]).
  * Location, time and device from EXIF and XMP stay on the device.
  *
  * [ImageDecoder] applies the EXIF orientation itself and scales while decoding, so a large photo is
@@ -40,12 +41,19 @@ class PhotoPreparer(
         @ApplicationContext context: Context,
     ) : this(context, PhotoImageSettings())
 
-    /** The prepared photo at [uri], or null if it cannot be read or is no image. */
-    suspend fun prepare(uri: Uri): PreparedPhoto? =
+    /**
+     * The prepared photo at [uri], at most [maxEdgePx] at the long side, or null if it cannot be read
+     * or is no image.
+     */
+    suspend fun prepare(
+        uri: Uri,
+        maxEdgePx: Int = settings.maxEdgePx,
+    ): PreparedPhoto? =
         withContext(Dispatchers.IO) {
+            require(maxEdgePx > 0) { "maxEdgePx must be positive." }
             val bitmap =
                 try {
-                    decode(ImageDecoder.createSource(context.contentResolver, uri))
+                    decode(ImageDecoder.createSource(context.contentResolver, uri), maxEdgePx)
                 } catch (e: IOException) {
                     // Also ImageDecoder.DecodeException: no image or a broken file.
                     null
@@ -60,10 +68,13 @@ class PhotoPreparer(
             }
         }
 
-    private fun decode(source: ImageDecoder.Source): Bitmap =
+    private fun decode(
+        source: ImageDecoder.Source,
+        maxEdgePx: Int,
+    ): Bitmap =
         ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
             // The size of the header is already turned by the orientation.
-            val target = PixelSize(info.size.width, info.size.height).fitInto(settings.maxEdgePx)
+            val target = PixelSize(info.size.width, info.size.height).fitInto(maxEdgePx)
             decoder.setTargetSize(target.width, target.height)
             decoder.setTargetColorSpace(ColorSpace.get(ColorSpace.Named.SRGB))
             // A software bitmap, so it can be compressed and recycled at once.

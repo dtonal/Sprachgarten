@@ -76,11 +76,55 @@ internal class FakeAiClientTest {
         }
 
     @Test
+    fun `the reading text comes in the format of doc-15 T2_3, for an image and for a text`() =
+        runTest {
+            listOf(readingRequest(image = true), readingRequest(image = false)).forEach { request ->
+                val text = (client.send(request, "sk-test") as AiResult.Success).response.text
+                assertEquals(FakeAiClient.SAMPLE_TEXT_READING, text)
+                val answer = json.readTree(text)
+                assertEquals(1, answer["formatVersion"].asInt())
+                assertEquals("ok", answer["status"].asText())
+                assertEquals(false, answer["truncated"].asBoolean())
+                assertTrue(answer["title"].asText().isNotBlank())
+                val sentences = answer["paragraphs"].flatMap { it["sentences"] }
+                assertTrue(sentences.size >= 3)
+                sentences.forEach { sentence ->
+                    assertTrue(sentence["translation"].asText().isNotBlank())
+                    sentence["notes"].forEach { assertTrue(sentence["text"].asText().contains(it["phrase"].asText())) }
+                }
+                assertTrue("a placeholder", sentences.any { it["text"].asText().contains("[Name]") })
+                assertEquals(listOf("barra"), answer["glossary"].map { it["lemma"].asText() })
+            }
+        }
+
+    @Test
+    fun `reading keys bring nothing_found, unsuitable and a cut off text, only for reading texts`() =
+        runTest {
+            FakeAiClient.READING_STATUS_KEYS.forEach { (key, status) ->
+                val answer = json.readTree((client.send(readingRequest(), key) as AiResult.Success).response.text)
+                assertEquals(status, answer["status"].asText())
+                assertEquals(0, answer["paragraphs"].size())
+                assertEquals(0, answer["glossary"].size())
+                val photo = json.readTree((client.send(photoRequest(), key) as AiResult.Success).response.text)
+                assertEquals("ok", photo["status"].asText())
+            }
+            val truncated =
+                (client.send(readingRequest(), FakeAiClient.READING_TRUNCATED) as AiResult.Success).response.text
+            assertEquals(FakeAiClient.SAMPLE_TEXT_READING_TRUNCATED, truncated)
+            assertEquals(true, json.readTree(truncated)["truncated"].asBoolean())
+            assertEquals(
+                FakeAiClient.SAMPLE_PHOTO_LESSON,
+                (client.send(photoRequest(), FakeAiClient.READING_TRUNCATED) as AiResult.Success).response.text,
+            )
+        }
+
+    @Test
     fun `failure keys bring their error`() =
         runTest {
             FakeAiClient.FAILURE_KEYS.forEach { (key, error) ->
                 assertEquals(key, AiResult.Failure(error), client.send(request(), key))
                 assertEquals(key, AiResult.Failure(error), client.send(photoRequest(), key))
+                assertEquals(key, AiResult.Failure(error), client.send(readingRequest(), key))
             }
         }
 

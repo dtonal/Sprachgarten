@@ -454,6 +454,7 @@ internal class PhotoViewModelTest {
         override suspend fun prepare(
             source: Uri,
             target: CameraTarget?,
+            maxEdgePx: Int,
         ): PendingPhoto? {
             prepared += source to target
             gate?.await()
