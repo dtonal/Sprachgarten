@@ -1,9 +1,11 @@
 ---
 id: SG-112
 title: Lesetexte im Kern prüfen, Wörter zuordnen und Vorschläge bilden
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-28T10:22:53Z'
+updated_date: '2026-12-28T11:32:25Z'
 labels:
   - ki
   - lernlogik
@@ -45,3 +47,15 @@ Fachlogik für den Modus „Text lesen“ (doc-15, SG-97), ohne Android und ohne
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Bestehende Fachlogik der Foto-Lektion (PhotoLessonChecker, PhotoLessonReview, LexiconWishes, StoryWords, TextNormalizer) als Vorbild lesen.
+2. ReadingText-Modell und ReadingRules (T11) in core.learner anlegen.
+3. ReadingTextChecker (T3): Schema, Sätze, Erklärungen, Glossar einzeln verwerfen, Gründe ohne Text.
+4. PastedTextScrubber (T6.2): E-Mail und Telefon durch Platzhalter ersetzen, Zahl melden.
+5. ReadingWordActions (T5.2) und Zurücknehmen (T5.4).
+6. ReadingSuggestions (T5.5).
+7. JVM-Unit-Tests, Build, spotless, lint, Review, PR.
+<!-- SECTION:PLAN:END -->
