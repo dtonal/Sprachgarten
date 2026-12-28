@@ -41,6 +41,7 @@ data class StartUiState(
     val progress: LearningProgress? = null,
     val speech: SpeechAvailability? = null,
     val soundOff: Boolean = false,
+    val ankiPending: Int = 0,
 )
 
 /**
@@ -82,6 +83,10 @@ class StartViewModel
             aiContent.onOccasion(LearningLanguage.TAG, AiRequestOccasion.APP_START)
             // New notes from AnkiDroid, in the background and only if switched on (doc-3 E21).
             ankiImport.onAppStart()
+            // Notes from AnkiDroid waiting for the review list (SG-81.3).
+            viewModelScope.launch {
+                ankiImport.pending.collect { count -> mutableState.update { it.copy(ankiPending = count) } }
+            }
             // Also switched during a session, so the start screen follows the setting.
             viewModelScope.launch {
                 soundSetting.soundOff.collect { off -> mutableState.update { it.copy(soundOff = off) } }
