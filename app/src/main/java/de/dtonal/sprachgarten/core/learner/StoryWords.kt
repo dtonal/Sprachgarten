@@ -1,6 +1,7 @@
 package de.dtonal.sprachgarten.core.learner
 
 import de.dtonal.sprachgarten.core.model.GrammarUnit
+import de.dtonal.sprachgarten.core.model.LexiconEntry
 
 /** What tapping a word of a story shows (doc-12 I3.3). */
 sealed interface WordInfo {
@@ -129,6 +130,15 @@ class StoryWords(
             val explained = glossary[word.form] ?: return null
             return WordInfo.Glossary(explained.lemma, explained.meaning)
         }
+        return entryInfo(entry, readings, targetWords)
+    }
+
+    /** The data of [entry] with the cells of those [readings] that belong to it. */
+    internal fun entryInfo(
+        entry: LexiconEntry,
+        readings: Collection<Reading>,
+        targetWords: Set<String> = emptySet(),
+    ): WordInfo {
         val language = index.language
         val baseForm = language.displayForm(entry.lemma, entry.partOfSpeech, entry.genders, entry.articles)
         val cells =

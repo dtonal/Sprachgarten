@@ -161,6 +161,114 @@ internal class AiContentSchema(
         )
     }
 
+    /** A sentence of a reading answer: text, translation and its notes still one by one. */
+    data class ReadingSentenceDraft(
+        val text: String,
+        val translation: String,
+        val notes: List<Parsed<ReadingNote>>,
+    )
+
+    /** An answer to a reading text that fits as a whole; sentences and glossary words still one by one. */
+    data class ReadingAnswer(
+        val status: ReadingStatus,
+        val title: String,
+        val truncated: Boolean,
+        val paragraphs: List<List<Parsed<ReadingSentenceDraft>>>,
+        val glossary: List<Parsed<ReadingGlossaryWord>>,
+        val counts: ReadingAnswerCounts = ReadingAnswerCounts(),
+    )
+
+    /**
+     * Reads an answer to a reading text (doc-15 T2.3, T3); null if it does not fit as a whole: not
+     * valid JSON, unknown `formatVersion`, a required field missing, a paragraph without a list of
+     * sentences or a limit of T2.3 exceeded. For `nothing_found` and `unsuitable` only version and
+     * status count. Empty texts, missing fields of a sentence, a note or a glossary word drop only
+     * that part; what needs the text is up to [ReadingTextChecker].
+     */
+    fun readingText(
+        json: String,
+        reading: ReadingRules,
+        partsOfSpeech: Set<PartOfSpeech>,
+    ): ReadingAnswer? {
+        val root = answer(json) ?: return null
+        val status = ReadingStatus.entries.find { it.json == root.text("status") } ?: return null
+        if (status != ReadingStatus.OK) return ReadingAnswer(status, "", false, emptyList(), emptyList())
+        val title = root.text("title") ?: return null
+        val truncated = (root["truncated"] as? JsonPrimitive)?.takeUnless { it.isString }?.booleanOrNull ?: return null
+        val paragraphs =
+            (root["paragraphs"] as? JsonArray)?.map { paragraph ->
+                (paragraph as? JsonObject)?.get("sentences") as? JsonArray ?: return null
+            } ?: return null
+        val glossary = root["glossary"] as? JsonArray ?: return null
+        val sentences = paragraphs.flatten()
+        if (sentences.size > reading.readingMaxSentences || glossary.size > reading.readingMaxGlossaryWords) return null
+        val notes = sentences.map { ((it as? JsonObject)?.get("notes") as? JsonArray)?.size ?: 0 }
+        if (notes.any { it > reading.readingMaxNotesPerSentence }) return null
+        return ReadingAnswer(
+            status = status,
+            title = title,
+            truncated = truncated,
+            paragraphs =
+                paragraphs.map { paragraph ->
+                    paragraph.map { element ->
+                        val value = (element as? JsonObject)?.let { readingSentence(it, reading) }
+                        Parsed(value, if (value == null) AiRejectReason.SCHEMA else null)
+                    }
+                },
+            glossary = glossary.map { glossaryWord(it as? JsonObject, partsOfSpeech) },
+            counts = ReadingAnswerCounts(sentences.size, notes.sum(), glossary.size),
+        )
+    }
+
+    private fun readingSentence(
+        sentence: JsonObject,
+        reading: ReadingRules,
+    ): ReadingSentenceDraft? {
+        val notes = sentence["notes"] as? JsonArray ?: return null
+        return ReadingSentenceDraft(
+            text = sentence.text("text") ?: return null,
+            translation = sentence.text("translation") ?: return null,
+            notes =
+                notes.map { element ->
+                    val note = element as? JsonObject
+                    val value =
+                        note?.text("phrase")?.let { phrase ->
+                            note.text("explanation")?.let { ReadingNote(phrase, it) }
+                        }
+                    when {
+                        value == null -> Parsed(null, AiRejectReason.SCHEMA)
+                        value.explanation.length > reading.readingMaxNoteChars -> Parsed(null, AiRejectReason.SCHEMA)
+                        else -> Parsed(value)
+                    }
+                },
+        )
+    }
+
+    /**
+     * doc-15 T3 for the glossary, as doc-13 P3.1: form, lemma and meaning not empty, part of speech
+     * of the language, gender only for nouns. The number is set by the position in the answer.
+     */
+    private fun glossaryWord(
+        word: JsonObject?,
+        partsOfSpeech: Set<PartOfSpeech>,
+    ): Parsed<ReadingGlossaryWord> {
+        val schema = Parsed<ReadingGlossaryWord>(null, AiRejectReason.SCHEMA)
+        if (word == null) return schema
+        val form = word.text("form") ?: return schema
+        val lemma = word.text("lemma") ?: return schema
+        val pos = PartOfSpeech.entries.find { it.name.lowercase() == word.text("pos") } ?: return schema
+        if (pos !in partsOfSpeech) return schema
+        val meaning = word.text("meaning") ?: return schema
+        val alternatives = word.optionalTexts("alternatives") ?: return schema
+        val gender =
+            when (val value = word["gender"]) {
+                null, JsonNull -> null
+                else -> GENDERS[(value as? JsonPrimitive)?.contentOrNullIfNotString()?.trim()] ?: return schema
+            }
+        if (gender != null && pos != PartOfSpeech.NOUN) return Parsed(null, AiRejectReason.FIELD_MISMATCH)
+        return Parsed(ReadingGlossaryWord(0, form, lemma, pos, gender, meaning, alternatives))
+    }
+
     /** P3.1: lemma and meaning not empty, part of speech of the language, gender only for nouns. */
     private fun photoWord(
         word: JsonObject?,
@@ -304,7 +412,7 @@ internal class AiContentSchema(
         }
 
     private companion object {
-        /** Gender in a photo answer (doc-13 P2.3); photo lessons are Spanish only for now. */
+        /** Gender in a photo or reading answer (doc-13 P2.3, doc-15 T2.3); both are Spanish only for now. */
         val GENDERS = mapOf("m" to Gender.MASCULINE, "f" to Gender.FEMININE)
     }
 }
