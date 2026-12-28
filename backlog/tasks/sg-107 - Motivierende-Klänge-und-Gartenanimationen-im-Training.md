@@ -1,9 +1,11 @@
 ---
 id: SG-107
 title: Motivierende Klänge und Gartenanimationen im Training
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@codex'
 created_date: '2026-12-28T05:46:39Z'
+updated_date: '2026-12-28T06:03:00Z'
 labels: []
 dependencies: []
 ordinal: 103000
@@ -36,3 +38,9 @@ Für einen ersten Praxistest soll jede richtige Antwort ein kleines Wachstumserl
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Beide Antwortpfade und den Abschluss im TrainingViewModel erfassen. Serie je Lektion getrennt von der Bewertung zählen und mit JVM-Tests prüfen. 2. In TrainingScreen Blätter, Leuchten, Wackeln, Blüte und Blütenregen einmal je Ereignis animieren. Eigene Offline-Klänge in core.audio abspielen, bei Sprache zurückstellen und Weiterlernen jederzeit erlauben. 3. Klänge und Animationen unabhängig schaltbar machen und CHANGELOG ergänzen. 4. Build, Unit-Tests, Spotless und Lint ausführen. Emulator mit SG-95.4 koordinieren, fünf Situationen und beide Schalter prüfen und dokumentieren. Danach Review und PR.
+<!-- SECTION:PLAN:END -->
