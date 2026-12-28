@@ -3,7 +3,7 @@ id: doc-2
 title: Sprachgarten – Vision & MVP
 type: specification
 created_date: '2026-12-01T18:52:05Z'
-updated_date: '2026-12-05T20:00:00Z'
+updated_date: '2026-12-28T10:30:00Z'
 tags:
   - konzept
   - mvp
@@ -57,7 +57,7 @@ Die erste Version ist ein **adaptives Vokabeltraining für Spanisch**. Schwedisc
 - **Keine Konten, kein Cloud-Sync:** Daten bleiben auf dem Gerät.
 - **Kein Play Store:** Installation per APK auf den eigenen Geräten.
 - **Keine weiteren Sprachen und kein iOS:** nur Spanisch, nur Android. Schwedisch folgt später (Abschnitt 8).
-- **Keine Gamification:** keine Streaks, Punkte oder Ranglisten (für später vorgesehen).
+- **Keine Gamification mit Druck:** keine Tages-Streaks, Ranglisten oder Strafen. Ein Spiel ohne Druck ist seit 28.12.2026 erlaubt (Entscheidung des Entwicklers, doc-14).
 - **Kein Sprechen:** Antworten werden getippt, keine Spracherkennung.
 
 ## 5. Nach dem MVP (geplant)
@@ -73,7 +73,7 @@ Danach, Reihenfolge noch offen:
 - Gespräche und Mini-Rollenspiele mit dem LLM
 - Übungsleiter Stufe 5 (frei benutzen), Sprechen per Spracherkennung, Diktat, Minimalpaare
 - Interessenprofil und themenbasierte Wortauswahl
-- Gamification (z. B. Tages-Streak)
+- Spiel „La Finca“ nach doc-14 (entschieden am 28.12.2026): Gartenansicht (SG-109), Gärtner-Modus, begehbare Finca, später Welt und Abenteuer. Die Engine-Frage klärt der Spike SG-110. Tages-Streaks bleiben ausgeschlossen.
 - Schwedisch für Person B: Startpaket des Lexikons aufbereiten (doc-6 Q4), Stimme prüfen, Sprachwahl in der App (SG-33). Kommt erst, wenn die App für Spanisch ausgebaut ist (Abschnitt 8).
 
 ## 6. Folgen für andere Tasks

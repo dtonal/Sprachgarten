@@ -3,6 +3,7 @@ id: doc-14
 title: Sprachgarten – Spielkonzept La Finca
 type: specification
 created_date: '2026-12-28T09:58:21Z'
+updated_date: '2026-12-28T10:30:00Z'
 tags:
   - konzept
   - spiel
@@ -21,7 +22,7 @@ tags:
 - *doc-12: KI-Inhalte*
 - *SG-109: Gartenansicht*
 
-*Status: Entwurf. Die Richtung gefällt dem Entwickler, die Entscheidungen in Abschnitt 9 sind offen.*
+*Status: Entwurf. Die Richtung ist entschieden (28.12.2026): Das Spiel ist erlaubt, doc-2 und doc-9 sind angepasst. Die übrigen Punkte in Abschnitt 9 sind offen.*
 
 Der Lernerfolg soll langfristig motivieren, auch nach Monaten. Die Idee dafür ist ein kleines eigenständiges Spiel in der App. Es ist ein 2D-Farming-RPG in Pixelart und Draufsicht, das Genre ist als „Cozy Game“ bekannt. Der Spieler geht als Gärtner durch seine Finca, pflanzt und baut. Nebenbei erlebt er kleine Abenteuer. Den Treibstoff liefert der Lernerfolg aus dem Training.
 
@@ -100,7 +101,7 @@ Vorgabe des Entwicklers: Alles soll sich später mit Claude Code umsetzen lassen
 
 ## 9. Offene Entscheidungen
 
-- **Kursänderung:** Ab wann gilt Gamification nicht mehr als Nicht-Ziel (doc-2, Abschnitt 4)? doc-2 und doc-9 werden dann ausdrücklich angepasst.
+- **Kursänderung, entschieden am 28.12.2026:** Das Spiel ist ab sofort erlaubt (Option A). doc-2, Abschnitte 4 und 5, und doc-9, Abschnitt 1, sind angepasst. Tages-Streaks, Ranglisten und Strafen bleiben ausgeschlossen.
 - **Verhältnis zu SG-109:** Wird die Gartenansicht später zur Finca, oder bleiben es zwei Ansichten?
 - **Speicherort und Backup des Spielstands:** Lerner-DB, eigene Datenbank oder `personal.db`?
 - **Spielzeit:** Braucht das Spiel eine sanfte Grenze, damit es das Lernen nicht verdrängt?

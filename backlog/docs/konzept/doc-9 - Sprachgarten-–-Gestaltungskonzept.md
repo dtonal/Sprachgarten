@@ -3,7 +3,7 @@ id: doc-9
 title: Sprachgarten – Gestaltungskonzept
 type: specification
 created_date: '2026-12-06T07:08:29Z'
-updated_date: '2026-12-28T06:49:23Z'
+updated_date: '2026-12-28T10:30:00Z'
 tags:
   - konzept
   - ui
@@ -16,7 +16,15 @@ tags:
 
 ## 1. Leitidee
 
-Der Name verspricht ein Bild: Wortschatz, der wächst und gepflegt wird. Die App sieht deshalb aus wie ein ruhiger Garten auf Papier: warme Erdtöne, Moosgrün, Sprossen und Blüten. Die Gestaltung lädt zum täglichen Lernen ein, ohne es zu einem Spiel zu machen. Tages-Streaks, Punkte und Ranglisten bleiben ausgeschlossen (doc-2, Nicht-Ziele). Im Fortschrittsbeet zeigen die Gartenbilder nur, was die App ohnehin als Zahl zeigt.
+Der Name verspricht ein Bild: Wortschatz, der wächst und gepflegt wird. Die App sieht deshalb aus wie ein ruhiger Garten auf Papier: warme Erdtöne, Moosgrün, Sprossen und Blüten. Die Gestaltung lädt zum täglichen Lernen ein, ohne Druck. Tages-Streaks, Ranglisten und Strafen bleiben ausgeschlossen (doc-2, Nicht-Ziele). Im Fortschrittsbeet und in der Gartenansicht (SG-109) zeigen die Gartenbilder nur, was die App ohnehin als Zahl zeigt.
+
+Seit 28.12.2026 darf die App ein Spiel enthalten (Entscheidung des Entwicklers, doc-14 „La Finca“). Erlaubt sind:
+
+- Samen als Spielwährung, nur aus Wörtern, die sitzen
+- Freischaltungen nach Wortschatz und Grammatikstufe
+- eine begehbare Spielwelt
+
+Auch das Spiel bleibt ruhig: Nichts welkt, nichts geht verloren, und es gibt keine Vergleiche zwischen Personen. Den Grafikstil des Spiels legt die erste Spielstufe fest. Die Skizze zeigt Pixelart, die übrige App bleibt beim Garten auf Papier.
 
 Für den Praxistest im Training gilt eine begrenzte Ausnahme (SG-107). Bei einer richtigen Antwort sprießen zwei Blätter. Bei der fünften richtigen Antwort in Folge öffnet sich eine Blüte. Die Serie endet mit der Lektion, bleibt ungespeichert und ändert weder Bewertung noch Fortschritt. Bei fast richtigen Antworten leuchtet die Rückmeldung auf, bei falschen wackelt sie kurz. Zum regulären Abschluss fallen Blütenblätter. Alle Animationen lassen sich abschalten.
 
