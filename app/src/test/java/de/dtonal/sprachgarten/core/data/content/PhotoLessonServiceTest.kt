@@ -598,6 +598,29 @@ class PhotoLessonServiceTest {
         }
 
     @Test
+    fun `an own word saved while the result is open keeps its id when taking over`() =
+        runTest {
+            val opened = openCafe()
+            val own = "personal:es:mesita"
+            personal[own] =
+                PersonalWord("mesita", PartOfSpeech.NOUN, listOf("der kleine Tisch"), gender = Gender.FEMININE)
+
+            service().linkOwnWord("es-ES", opened.archived.id, 2, own)
+            // The result shown still is the one opened before saving.
+            service().take(opened, opened.initialSelection())
+
+            assertEquals(own, archive.lesson(opened.archived.id)!!.choices[2])
+            assertTrue(
+                lessonLog.stored
+                    .single()
+                    .words[2]
+                    .ownWord,
+            )
+            val again = service().open("es-ES", opened.archived.id)!!
+            assertEquals(PhotoWordMatch.Found(own), again.lesson.words[2].match)
+        }
+
+    @Test
     fun `a lesson that no longer passes the check is removed when opened`() =
         runTest {
             val broken = archive.add("es", "Kaputt", "{}", 1, now)

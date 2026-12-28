@@ -70,4 +70,22 @@ internal class PhotoLessonArchiveRepositoryTest {
 
             assertNull(archive.lesson(added.id))
         }
+
+    @Test
+    fun `an own word taken over is kept with its id and survives a new selection`() =
+        runBlocking {
+            val archive = archive()
+            val added = archive.add("es", "Ein Markt", "{}", 1, t0)
+            assertEquals(emptySet<Int>(), added.ownWords)
+
+            archive.updateSelection(added.id, mapOf(3 to "es-110"), setOf(1))
+            archive.markOwnWord(added.id, 2, "personal:es:mesa")
+
+            val stored = archive.lesson(added.id)!!
+            assertEquals(mapOf(2 to "personal:es:mesa", 3 to "es-110"), stored.choices)
+            assertEquals(setOf(2), stored.ownWords)
+            assertEquals(setOf(1), stored.excluded)
+            archive.markOwnWord("missing", 0, "personal:es:x")
+            assertNull(archive.lesson("missing"))
+        }
 }

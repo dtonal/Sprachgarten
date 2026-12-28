@@ -77,6 +77,19 @@ internal class PhotoLessonLogRepositoryTest : LearnerDatabaseTest() {
         }
 
     @Test
+    fun `the latest taking over of a lesson counts and comes with its words`() =
+        runTest {
+            assertEquals(null, log.latestTake("lesson-1"))
+            log.recordTake(take("lesson-1", t0, listOf(deselected)))
+            val other = log.recordTake(take("lesson-2", t0.plusSeconds(60), listOf(known), requestId = 8))
+            val later = log.recordTake(take("lesson-1", t0.plusSeconds(3600), listOf(reserved, collectedAndOwn)))
+
+            assertEquals(later, log.latestTake("lesson-1"))
+            assertEquals(other, log.latestTake("lesson-2"))
+            assertEquals(null, log.latestTake("lesson-3"))
+        }
+
+    @Test
     fun `answers belong to their lesson and stay out of the answer log of the training`() =
         runTest {
             val recognize =

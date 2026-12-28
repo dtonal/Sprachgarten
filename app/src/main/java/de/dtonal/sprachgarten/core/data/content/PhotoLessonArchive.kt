@@ -200,8 +200,8 @@ internal class RoomPhotoLessonArchiveRepository
                     scene = scene,
                     answer = answer,
                     choices = choicesJson(lesson.choices),
-                    excluded = excludedJson(lesson.excluded),
-                    ownWords = excludedJson(emptySet()),
+                    excluded = numbersJson(lesson.excluded),
+                    ownWords = numbersJson(emptySet()),
                     requestId = requestId,
                     createdAt = now.toEpochMilli(),
                     openedAt = null,
@@ -221,7 +221,7 @@ internal class RoomPhotoLessonArchiveRepository
             id: String,
             choices: Map<Int, String>,
             excluded: Set<Int>,
-        ) = dao.updateSelection(id, choicesJson(choices), excludedJson(excluded))
+        ) = dao.updateSelection(id, choicesJson(choices), numbersJson(excluded))
 
         override suspend fun markOwnWord(
             id: String,
@@ -232,7 +232,7 @@ internal class RoomPhotoLessonArchiveRepository
             dao.updateOwnWords(
                 id,
                 choicesJson(lesson.choices + (number to entryId)),
-                excludedJson(lesson.ownWords + number),
+                numbersJson(lesson.ownWords + number),
             )
         }
 
@@ -262,5 +262,5 @@ internal class RoomPhotoLessonArchiveRepository
             JSONObject(choices.toSortedMap().mapKeys { it.key.toString() }).toString()
 
         /** A set of word numbers as JSON: deselected words and own words. */
-        private fun excludedJson(excluded: Set<Int>): String = excluded.sorted().map { it.toString() }.toJson()
+        private fun numbersJson(numbers: Set<Int>): String = numbers.sorted().map { it.toString() }.toJson()
     }

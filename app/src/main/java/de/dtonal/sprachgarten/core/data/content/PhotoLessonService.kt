@@ -338,7 +338,10 @@ class PhotoLessonService
                     .map { it.number }
                     .filterNot { it in selection.practised }
                     .toSet()
-            val choices = selection.choices + opened.archived.choices.filterKeys { it in opened.archived.ownWords }
+            // Read again: an own word saved while the result was open must keep its id (P4.3).
+            val current = archive.lesson(opened.archived.id) ?: opened.archived
+            val ownWords = current.ownWords
+            val choices = selection.choices + current.choices.filterKeys { it in ownWords }
             archive.updateSelection(opened.archived.id, choices, excluded)
             val reserved = review.toReserve(selection)
             reserved.forEach { wordLists.reserve(it) }
@@ -347,7 +350,7 @@ class PhotoLessonService
             collected.forEach { word ->
                 wordLists.collect(word.finding(opened.archived.language, lesson, now))
                 // Taken over as an own word before it was collected: the new wish points to it (P4.2).
-                val ownId = choices[word.number]?.takeIf { review.ownWord(word.number) }
+                val ownId = choices[word.number]?.takeIf { word.number in ownWords }
                 if (ownId != null) {
                     wordLists.linkOwnWord(opened.archived.language, word.draft.lemma, word.draft.partOfSpeech, ownId)
                 }
@@ -368,7 +371,7 @@ class PhotoLessonService
                                 reserved = entry != null && (entry.reserved || entry.entryId in reserved),
                                 known = review.group(word, selection) == PhotoWordGroup.KNOWN,
                                 collected = word.number in collectedNumbers || review.alreadyCollected(word.number),
-                                ownWord = review.ownWord(word.number),
+                                ownWord = word.number in ownWords,
                             )
                         },
                 ),
