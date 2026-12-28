@@ -3,10 +3,11 @@ id: SG-109
 title: >-
   Gartenansicht neben dem Startscreen zeigt den Wortschatz als wachsenden
   Cottage-Garten
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-28T09:32:57Z'
-updated_date: '2026-12-28T10:11:20Z'
+updated_date: '2026-12-28T11:33:20Z'
 labels: []
 milestone: m-3
 dependencies: []
@@ -83,3 +84,9 @@ Abgrenzung nach doc-9, Abschnitt 1: Tages-Streaks bleiben ausgeschlossen (doc-2,
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Wird nach Recherche im Branch detailliert.
+<!-- SECTION:PLAN:END -->
