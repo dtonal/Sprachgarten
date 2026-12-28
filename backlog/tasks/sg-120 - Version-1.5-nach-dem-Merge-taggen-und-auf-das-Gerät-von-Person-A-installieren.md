@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-28T18:49:41Z'
-updated_date: '2026-12-28T20:21:34Z'
+updated_date: '2026-12-28T20:27:47Z'
 labels:
   - release
 milestone: m-2
@@ -24,9 +24,9 @@ Abschluss der Auslieferung 1.5 nach doc-10 A5 Schritte 8 und 9, erst nach dem Me
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Release-APK vom gemergten Stand auf main gebaut (assembleRelease mit echtem Lexikon) oder code-gleich aus SG-119 übernommen, apksigner verify bestanden
-- [ ] #2 Tag v1.5 auf den Merge-Commit von SG-119 gesetzt und gepusht
-- [ ] #3 APK als sprachgarten-1.5.apk im privaten Ordner Sprachgarten-releases neben dem Projekt abgelegt, nicht veröffentlicht
+- [x] #1 Release-APK vom gemergten Stand auf main gebaut (assembleRelease mit echtem Lexikon) oder code-gleich aus SG-119 übernommen, apksigner verify bestanden
+- [x] #2 Tag v1.5 auf den Merge-Commit von SG-119 gesetzt und gepusht
+- [x] #3 APK als sprachgarten-1.5.apk im privaten Ordner Sprachgarten-releases neben dem Projekt abgelegt, nicht veröffentlicht
 - [ ] #4 Auf dem Gerät von Person A per adb install -r ohne Deinstallation installiert; Über die App zeigt Version 1.5 (Build 6) und die erwartete Wortschatz-Version, der Lernstand ist erhalten, der KI-Key ist noch gesetzt
 <!-- AC:END -->
 
@@ -49,3 +49,18 @@ Abschluss der Auslieferung 1.5 nach doc-10 A5 Schritte 8 und 9, erst nach dem Me
 4. Per adb install -r auf das Gerät von Person A, ohne Deinstallation; Version, Wortschatz, Lernstand und KI-Key auf dem Gerät ablesen
 5. AnkiDroid-Version auf dem Gerät festhalten (offener Punkt aus SG-81.1), Task als Backlog-Pflege auf main abschließen
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-28 – Abschluss nach doc-10 A5 Schritte 8 und 9:
+
+- Release-APK im Hauptordner vom gemergten main gebaut (assembleRelease mit echtem Lexikon), Stand a18f1cf (PR #131); danach nur die Task-Datei von SG-120, die nicht in die APK geht. Neu gebaut statt aus SG-119 übernommen, weil SG-119 nach dem Emulator-Test noch zwei Sätze im CHANGELOG geändert hat, der als Asset in die APK geht.
+- apksigner verify gültig (v2), Zertifikats-Digest (SHA-256) gleich wie bei sprachgarten-1.4.apk. aapt dump badging: versionCode 6, versionName 1.5. aapt dump permissions wie in doc-10 A5 Schritt 6 (sieben uses-permission, darunter die für AnkiDroid). Asset assets/lexicon/lexicon.db mit 733184 Bytes, also Lexikon Version 6; assets/CHANGELOG.md mit den Korrekturen aus dem Review.
+- Tag v1.5 auf a18f1cf gesetzt und gepusht (einfaches Tag wie v1.4).
+- APK als sprachgarten-1.5.apk in der privaten Ablage Sprachgarten-releases neben dem Projekt abgelegt, nicht veröffentlicht; gleiche Prüfsumme wie die gebaute Datei.
+- Gerät von Person A (per USB, Auftrag des Entwicklers): vorher 1.4 (Build 5). adb install -r ohne Deinstallation erfolgreich: versionCode 6, versionName 1.5, firstInstallTime unverändert (06.12.2026), also Update mit erhaltenen Daten. Kalter Start ohne Absturz, Hinweis „Neu in Version 1.5“ erscheint; er bleibt für Person A stehen, nichts auf dem Gerät angetippt.
+- AnkiDroid auf dem Gerät: Version 2.25.3 (per adb gelesen), also 2.24.0 oder neuer; damit ist der offene Punkt aus SG-81.1 AC #5 erfüllt.
+- Offen bis zur Bestätigung durch den Entwickler (AC #4): Über die App zeigt Version 1.5 (Build 6) und Wortschatz Version 6, Lernstand erhalten, KI-Key gesetzt.
+- DoD 1 bis 4 entfallen: keine Code- oder UI-Änderung, nur Bau, Tag, Ablage und Installation; Build, Tests, spotlessCheck und lint liefen für denselben Code in SG-119 und in der CI von PR #131 grün. DoD 6: nur Task-Dateien geändert, ohne private Angaben.
+<!-- SECTION:NOTES:END -->
