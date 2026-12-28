@@ -279,7 +279,7 @@ Dazu die Zeile auf der Vorschau (T1 Schritt 4). Der Zustand „Hinweis bestätig
 | Hinweis bestätigt, zuletzt gewählter Modus | Einstellungen des Geräts | nicht im Backup |
 
 - Die Liste im Modus „Text lesen“ zeigt Titel, Quelle und Datum, zuletzt geöffnet zuerst, eine nie geöffnete nach ihrer Entstehung (wie doc-13 P11). Ältere als `readingArchiveSize` fallen beim Speichern weg.
-- „Löschen“ in der Liste oder in der Leseansicht entfernt den Lesetext sofort, ohne Folgen für Vormerkungen, Wünsche und eigene Wörter.
+- „Löschen“ in der Liste entfernt den Lesetext sofort. In der Leseansicht fragt die App vorher einmal nach, weil der Knopf am Textende liegt und ein Fehltipp sonst den gerade gelesenen Text samt Ansicht schließt (SG-115). Löschen hat keine Folgen für Vormerkungen, Wünsche und eigene Wörter.
 - Die Zuordnung der Wörter wird nicht gespeichert, sondern beim Öffnen neu berechnet (T4.3).
 - Lesetexte stehen nicht im Archiv von „Lesen“ (doc-12 I3.5), weil „Lesen“ erst ab 150 bekannten Wörtern Geschichten anbietet und Geschichten andere Regeln haben.
 
