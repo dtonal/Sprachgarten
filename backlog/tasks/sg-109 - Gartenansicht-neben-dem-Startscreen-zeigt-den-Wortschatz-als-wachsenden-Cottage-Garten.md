@@ -6,13 +6,16 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-28T09:32:57Z'
+updated_date: '2026-12-28T10:11:20Z'
 labels: []
+milestone: m-3
 dependencies: []
 references:
   - https://claude.ai/artifact/9dW6jrqvshcXZJJimMp16T
 documentation:
   - backlog/docs/konzept/doc-9 - Sprachgarten-–-Gestaltungskonzept.md
   - backlog/docs/konzept/doc-2 - Sprachgarten-–-Vision-MVP.md
+  - backlog/docs/konzept/doc-14 - Sprachgarten-–-Spielkonzept-La-Finca.md
 priority: medium
 type: feature
 ordinal: 105000

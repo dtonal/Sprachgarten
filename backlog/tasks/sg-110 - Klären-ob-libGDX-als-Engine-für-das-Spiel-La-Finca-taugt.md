@@ -4,7 +4,9 @@ title: Klären, ob libGDX als Engine für das Spiel La Finca taugt
 status: To Do
 assignee: []
 created_date: '2026-12-28T09:58:36Z'
+updated_date: '2026-12-28T10:11:21Z'
 labels: []
+milestone: m-3
 dependencies: []
 references:
   - https://claude.ai/artifact/VupQcHSAdsktrCGHCmPELS

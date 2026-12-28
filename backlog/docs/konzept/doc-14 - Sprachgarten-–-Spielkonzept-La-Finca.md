@@ -93,6 +93,8 @@ Vorgabe des Entwicklers: Alles soll sich später mit Claude Code umsetzen lassen
 
 ## 8. Stufenplan
 
+Alle Stufen laufen im Meilenstein m-3 „Spiel La Finca“.
+
 0. **SG-109:** Gartenansicht neben dem Startscreen, der Cottage-Garten als wachsendes Bild.
 1. **Gärtner-Modus:** Im Garten aus SG-109 platziert man mit verdienten Samen selbst Pflanzen und Dinge. Er klärt günstig, ob das Ausgeben im Alltag motiviert.
 2. **Begehbare Finca mit Compose-Canvas:** Gärtner, Beete, Brunnen, eine erste Bewohnerin mit Dialogen im eigenen Wortschatz, Spielstand.
