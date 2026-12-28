@@ -1,9 +1,11 @@
 ---
 id: SG-117
 title: Eigene Wörter auf Deutsch eingeben und per KI ins Spanische übersetzen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@codex'
 created_date: '2026-12-28T12:30:34Z'
+updated_date: '2026-12-28T12:33:01Z'
 labels: []
 dependencies: []
 type: enhancement
@@ -34,3 +36,9 @@ Wer nur das deutsche Wort kennt, muss die spanische Übersetzung bisher vor dem 
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Eingaberichtung im Formular und in WordAssist berücksichtigen, KI-Anfrage und Bedeutungsauswahl erweitern, beide Richtungen mit Fake und im Emulator prüfen.
+<!-- SECTION:PLAN:END -->
