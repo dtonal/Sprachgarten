@@ -510,6 +510,8 @@ private fun reasonText(
         AiReportReason.UNKNOWN_GRAMMAR -> stringResource(R.string.report_reason_grammar)
         AiReportReason.OTHER -> stringResource(R.string.report_reason_other)
         AiReportReason.WORD_MISRECOGNIZED -> stringResource(R.string.report_reason_word)
+        AiReportReason.TEXT_MISREAD -> stringResource(R.string.report_reason_text_misread)
+        AiReportReason.NOTE_WRONG -> stringResource(R.string.report_reason_note)
     }
 
 private val previewActions =

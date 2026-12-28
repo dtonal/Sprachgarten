@@ -190,10 +190,12 @@ internal data class WordDraft(
         /**
          * The form filled from a word of a photo lesson that is not in the lexicon (doc-13 P4.3), by
          * the same rules as [fromWish]: the sentence of the lesson comes along with its marked target.
+         * Also for a word of a reading text (doc-15 T5.3); without a glossary word [partOfSpeech] is
+         * null and only the lemma is filled.
          */
         fun fromFinding(
             lemma: String,
-            partOfSpeech: PartOfSpeech,
+            partOfSpeech: PartOfSpeech?,
             gender: Gender?,
             meaning: String,
             sentence: WishExample?,
@@ -203,7 +205,7 @@ internal data class WordDraft(
             val example = sentence?.takeIf { runCatching { Marking.find(it.text) }.getOrNull() != null }
             return WordDraft(
                 lemma = lemma,
-                kind = partOfSpeech.ordinal,
+                kind = partOfSpeech?.ordinal ?: -1,
                 gender = nounGender,
                 article =
                     when (nounGender) {

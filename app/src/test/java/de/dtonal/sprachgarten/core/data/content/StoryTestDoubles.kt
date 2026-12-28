@@ -1,5 +1,7 @@
 package de.dtonal.sprachgarten.core.data.content
 
+import android.net.Uri
+import de.dtonal.sprachgarten.core.ai.AiImage
 import de.dtonal.sprachgarten.core.ai.AiLimits
 import de.dtonal.sprachgarten.core.ai.AiPrompts
 import de.dtonal.sprachgarten.core.ai.AiRequestQuota
@@ -18,9 +20,20 @@ import de.dtonal.sprachgarten.core.data.learner.ReadingLogRepository
 import de.dtonal.sprachgarten.core.data.learner.StoryQuestionAnswer
 import de.dtonal.sprachgarten.core.data.learner.StoryReading
 import de.dtonal.sprachgarten.core.data.learner.StoryWordTap
+import de.dtonal.sprachgarten.core.data.learner.TextReading
+import de.dtonal.sprachgarten.core.data.learner.TextReadingAction
+import de.dtonal.sprachgarten.core.data.learner.TextReadingLogRepository
+import de.dtonal.sprachgarten.core.data.learner.TextReadingTap
 import de.dtonal.sprachgarten.core.data.personal.TrainingWords
+import de.dtonal.sprachgarten.core.data.photo.CameraTarget
+import de.dtonal.sprachgarten.core.data.photo.PendingPhoto
+import de.dtonal.sprachgarten.core.data.photo.PhotoStore
+import de.dtonal.sprachgarten.core.data.photo.PixelSize
 import de.dtonal.sprachgarten.core.learner.AiEs
 import de.dtonal.sprachgarten.core.learner.CheckedStory
+import de.dtonal.sprachgarten.core.learner.ReadingRules
+import de.dtonal.sprachgarten.core.learner.ReadingSource
+import de.dtonal.sprachgarten.core.learner.ReadingTakeovers
 import de.dtonal.sprachgarten.core.learner.WishFinding
 import de.dtonal.sprachgarten.core.model.EntryProgress
 import de.dtonal.sprachgarten.core.model.LearningStatus
@@ -317,4 +330,125 @@ internal class StoryFixture(
             rules = rules,
             clock = clock,
         )
+}
+
+/** Reading text archive in memory, opened last first; a text never opened counts from its creation. */
+internal class InMemoryReadingTextArchive(
+    private val size: Int = ReadingRules.DEFAULT.readingArchiveSize,
+) : ReadingTextArchiveRepository {
+    val stored = mutableListOf<ArchivedReadingText>()
+
+    override suspend fun latest(language: String) =
+        stored.filter { it.language == language }.sortedByDescending { it.openedAt ?: it.createdAt }
+
+    override suspend fun text(id: String) = stored.find { it.id == id }
+
+    override suspend fun add(
+        language: String,
+        title: String,
+        source: ReadingSource,
+        answer: String,
+        requestId: Long,
+        now: Instant,
+    ): ArchivedReadingText {
+        val text =
+            ArchivedReadingText("reading-${stored.size + 1}", language, title, source, answer, requestId, now, null)
+        stored += text
+        latest(language).drop(size).forEach { old -> stored.removeAll { it.id == old.id } }
+        return text
+    }
+
+    override suspend fun markOpened(
+        id: String,
+        now: Instant,
+    ) = update(id) { it.copy(openedAt = now) }
+
+    override suspend fun updateTakeovers(
+        id: String,
+        takeovers: ReadingTakeovers,
+    ) = update(id) { it.copy(reserved = takeovers.reserved, collected = takeovers.collected) }
+
+    override suspend fun markOwnWord(
+        id: String,
+        form: String,
+        entryId: String,
+    ) = update(id) { it.copy(ownWords = it.ownWords + (form to entryId)) }
+
+    override suspend fun markSentenceReported(
+        id: String,
+        number: Int,
+    ) = update(id) { it.copy(reportedSentences = it.reportedSentences + number) }
+
+    override suspend fun markNoteReported(
+        id: String,
+        note: ReadingNoteRef,
+    ) = update(id) { it.copy(reportedNotes = it.reportedNotes + note) }
+
+    override suspend fun delete(id: String) {
+        stored.removeAll { it.id == id }
+    }
+
+    private fun update(
+        id: String,
+        change: (ArchivedReadingText) -> ArchivedReadingText,
+    ) {
+        val index = stored.indexOfFirst { it.id == id }
+        if (index >= 0) stored[index] = change(stored[index])
+    }
+}
+
+/** Photos of reading texts in memory: the edge they were prepared with and which ones were deleted. */
+internal class FakeReadingPhotoStore : PhotoStore {
+    val edges = mutableListOf<Int>()
+    val targets = mutableListOf<CameraTarget?>()
+    private val deletedPhotos = mutableListOf<PendingPhoto>()
+
+    fun deleted(photo: PendingPhoto) = photo in deletedPhotos
+
+    override suspend fun newCameraTarget(): CameraTarget = error("not used")
+
+    override suspend fun prepare(
+        source: Uri,
+        target: CameraTarget?,
+        maxEdgePx: Int,
+    ): PendingPhoto {
+        edges += maxEdgePx
+        targets += target
+        return PendingPhoto(File("prepared-${edges.size}.jpg"), AiImage(byteArrayOf(9)), PixelSize(2, 1))
+    }
+
+    override suspend fun delete(photo: PendingPhoto) {
+        deletedPhotos += photo
+    }
+
+    override suspend fun discard(target: CameraTarget) = Unit
+
+    override suspend fun clear() = Unit
+}
+
+/** Reading data of reading texts in memory (doc-15 T9.2). */
+internal class InMemoryTextReadingLog : TextReadingLogRepository {
+    val stored = mutableListOf<TextReading>()
+    val tapList = mutableListOf<TextReadingTap>()
+    val actionList = mutableListOf<TextReadingAction>()
+
+    override suspend fun openReading(reading: TextReading) = reading.copy(id = stored.size + 1L).also { stored += it }
+
+    override suspend fun updateReading(reading: TextReading) {
+        stored[stored.indexOfFirst { it.id == reading.id }] = reading
+    }
+
+    override suspend fun recordTap(tap: TextReadingTap) {
+        tapList += tap
+    }
+
+    override suspend fun recordAction(action: TextReadingAction) {
+        actionList += action
+    }
+
+    override suspend fun readings() = stored.toList()
+
+    override suspend fun taps(readingId: Long) = tapList.filter { it.readingId == readingId }
+
+    override suspend fun actions(readingTextId: String) = actionList.filter { it.readingTextId == readingTextId }
 }

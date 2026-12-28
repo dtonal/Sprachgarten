@@ -11,6 +11,7 @@ import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -22,6 +23,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import dagger.hilt.android.AndroidEntryPoint
 import de.dtonal.sprachgarten.core.data.app.TrainingEffects
+import de.dtonal.sprachgarten.core.data.photo.PhotoMode
 import de.dtonal.sprachgarten.core.ui.ai.AiSettingsActions
 import de.dtonal.sprachgarten.core.ui.ai.AiSettingsScreen
 import de.dtonal.sprachgarten.core.ui.ai.AiSettingsViewModel
@@ -36,6 +38,7 @@ import de.dtonal.sprachgarten.core.ui.photo.PhotoActions
 import de.dtonal.sprachgarten.core.ui.photo.PhotoLessonList
 import de.dtonal.sprachgarten.core.ui.photo.PhotoLessonsActions
 import de.dtonal.sprachgarten.core.ui.photo.PhotoLessonsViewModel
+import de.dtonal.sprachgarten.core.ui.photo.PhotoModeSwitch
 import de.dtonal.sprachgarten.core.ui.photo.PhotoPracticeActions
 import de.dtonal.sprachgarten.core.ui.photo.PhotoPracticeScreen
 import de.dtonal.sprachgarten.core.ui.photo.PhotoPracticeViewModel
@@ -43,6 +46,12 @@ import de.dtonal.sprachgarten.core.ui.photo.PhotoReviewScreen
 import de.dtonal.sprachgarten.core.ui.photo.PhotoScreen
 import de.dtonal.sprachgarten.core.ui.photo.PhotoStep
 import de.dtonal.sprachgarten.core.ui.photo.PhotoViewModel
+import de.dtonal.sprachgarten.core.ui.photo.TextReaderActions
+import de.dtonal.sprachgarten.core.ui.photo.TextReaderScreen
+import de.dtonal.sprachgarten.core.ui.photo.TextReaderViewModel
+import de.dtonal.sprachgarten.core.ui.photo.TextReadingActions
+import de.dtonal.sprachgarten.core.ui.photo.TextReadingScreen
+import de.dtonal.sprachgarten.core.ui.photo.TextReadingViewModel
 import de.dtonal.sprachgarten.core.ui.reading.ReadingActions
 import de.dtonal.sprachgarten.core.ui.reading.ReadingScreen
 import de.dtonal.sprachgarten.core.ui.reading.ReadingViewModel
@@ -80,6 +89,8 @@ class MainActivity : ComponentActivity() {
     private val photoViewModel: PhotoViewModel by viewModels()
     private val photoLessonsViewModel: PhotoLessonsViewModel by viewModels()
     private val photoPracticeViewModel: PhotoPracticeViewModel by viewModels()
+    private val textReadingViewModel: TextReadingViewModel by viewModels()
+    private val textReaderViewModel: TextReaderViewModel by viewModels()
     private val effectsViewModel: EffectsViewModel by viewModels()
     private val appearanceViewModel: AppearanceViewModel by viewModels()
     private val gardenViewModel: GardenViewModel by viewModels()
@@ -220,11 +231,38 @@ class MainActivity : ComponentActivity() {
                         val lessonsState by lessonsModel.state.collectAsState()
                         val practiceModel = photoPracticeViewModel
                         val practiceState by practiceModel.state.collectAsState()
+                        val readingModel = textReadingViewModel
+                        val readingState by readingModel.state.collectAsState()
+                        val readerModel = textReaderViewModel
+                        val readerState by readerModel.state.collectAsState()
                         // Asked each time the area is shown: key, daily limit and network may have changed (doc-13 P8),
                         // and an own word may have been saved for the open result.
                         LaunchedEffect(Unit) {
                             model.refresh()
                             lessonsModel.refresh()
+                            readingModel.refresh()
+                        }
+                        // A new reading text opens in the reading view (doc-15 T1 step 6).
+                        LaunchedEffect(readingState.opening) {
+                            val id = readingState.opening ?: return@LaunchedEffect
+                            readingModel.openingShown()
+                            readerModel.open(id)
+                        }
+                        // "Als eigenes Wort übernehmen" opens the form, filled from the text (doc-15 T5.3).
+                        LaunchedEffect(readerState.ownWord) {
+                            val request = readerState.ownWord ?: return@LaunchedEffect
+                            readerModel.ownWordShown()
+                            val word = request.word
+                            val draft =
+                                WordDraft.fromFinding(
+                                    word.lemma,
+                                    word.partOfSpeech,
+                                    word.gender,
+                                    word.meaning,
+                                    word.example,
+                                )
+                            searchViewModel.takeOverPhotoWord(draft) { id -> readerModel.ownWordSaved(request, id) }
+                            showSearch = true
                         }
                         // A new lesson opens with its result (doc-13 P1 step 6).
                         LaunchedEffect(state.step) {
@@ -258,7 +296,18 @@ class MainActivity : ComponentActivity() {
                         // Leaving the area deletes a photo still kept (doc-13 P9.2).
                         val back = {
                             model.leave()
+                            readingModel.leave()
+                            readerModel.close()
+                            readerModel.goneShown()
                             showPhoto = false
+                        }
+                        // The switch of the mode; leaving one mode deletes a photo it still keeps (doc-15 T1).
+                        val modeSwitch: @Composable () -> Unit = {
+                            PhotoModeSwitch(readingState.mode, onSelect = { mode ->
+                                if (mode == PhotoMode.READING) model.leave() else readingModel.leave()
+                                readerModel.goneShown()
+                                readingModel.setMode(mode)
+                            })
                         }
                         val lessonActions =
                             remember(lessonsModel) {
@@ -297,7 +346,64 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
                         val open = lessonsState.open
-                        if (practiceState.lessonId != null) {
+                        val openText = readerState.open
+                        if (readingState.mode == PhotoMode.READING && openText != null) {
+                            val closeText = {
+                                readerModel.close()
+                                readingModel.refresh()
+                            }
+                            BackHandler(onBack = closeText)
+                            TextReaderScreen(
+                                open = openText,
+                                state = readerState,
+                                actions =
+                                    TextReaderActions(
+                                        onClose = closeText,
+                                        onToggleTranslation = readerModel::toggleTranslation,
+                                        onToggleAll = readerModel::toggleAll,
+                                        onTapWord = readerModel::tapWord,
+                                        onDismissWord = readerModel::dismissWord,
+                                        onAct = readerModel::act,
+                                        onOwnWord = readerModel::takeOverOwn,
+                                        onOwnWordSuggestion = readerModel::takeOverOwnSuggestion,
+                                        onReadAloud = readerModel::readAloud,
+                                        onScrolledToEnd = readerModel::scrolledToEnd,
+                                        onStartReport = readerModel::startReport,
+                                        onCancelReport = readerModel::cancelReport,
+                                        onReport = readerModel::report,
+                                        onStartDelete = readerModel::startDelete,
+                                        onCancelDelete = readerModel::cancelDelete,
+                                        onDelete = { readerModel.delete { readingModel.refresh() } },
+                                    ),
+                            )
+                        } else if (readingState.mode == PhotoMode.READING) {
+                            BackHandler(onBack = back)
+                            TextReadingScreen(
+                                state = readingState,
+                                actions =
+                                    TextReadingActions(
+                                        onChoose = readingModel::choose,
+                                        onAcknowledgeNotice = readingModel::acknowledgeNotice,
+                                        onDismissNotice = readingModel::dismissNotice,
+                                        onLaunched = readingModel::launched,
+                                        onCaptured = readingModel::captured,
+                                        onPicked = readingModel::picked,
+                                        onPasted = readingModel::pasted,
+                                        onEditText = readingModel::editText,
+                                        onSend = readingModel::send,
+                                        onCancel = readingModel::cancel,
+                                        onAgain = readingModel::again,
+                                        onOpen = { id ->
+                                            readerModel.goneShown()
+                                            readerModel.open(id)
+                                        },
+                                        onDelete = readingModel::delete,
+                                        onBack = back,
+                                    ),
+                                gone = readerState.gone,
+                                header = modeSwitch,
+                            )
+                        } else if (practiceState.lessonId != null) {
                             BackHandler(onBack = practiceActions.onClose)
                             PhotoPracticeScreen(state = practiceState, actions = practiceActions)
                         } else if (open != null) {
@@ -320,6 +426,7 @@ class MainActivity : ComponentActivity() {
                                         onAgain = model::again,
                                         onBack = back,
                                     ),
+                                header = modeSwitch,
                             ) {
                                 PhotoLessonList(state = lessonsState, actions = lessonActions)
                             }
@@ -455,11 +562,14 @@ class MainActivity : ComponentActivity() {
         trainingViewModel.onForeground()
         readingViewModel.onForeground()
         photoViewModel.onForeground()
+        textReadingViewModel.onForeground()
+        textReaderViewModel.onForeground()
     }
 
     override fun onStop() {
         trainingViewModel.onBackground()
         readingViewModel.onBackground()
+        textReaderViewModel.onBackground()
         super.onStop()
     }
 }

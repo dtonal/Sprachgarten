@@ -35,7 +35,8 @@ enum class AiReportKind {
 
 /**
  * Optional reason of a report (doc-12 I8.1, I8.3); the same for sentences and stories. Photo lessons
- * add [WORD_MISRECOGNIZED] (doc-13 P7.4).
+ * add [WORD_MISRECOGNIZED] (doc-13 P7.4), reading texts [TEXT_MISREAD] and [NOTE_WRONG] (doc-15 T9.3).
+ * Stored by name, never rename.
  */
 enum class AiReportReason {
     /** "Spanisch falsch": the text in the language learned is wrong. */
@@ -49,6 +50,12 @@ enum class AiReportReason {
 
     /** "Wort falsch erkannt": the service read or named a word of the photo wrongly (doc-13 P7.4). */
     WORD_MISRECOGNIZED,
+
+    /** "Text falsch gelesen": the service read the text of the photo wrongly (doc-15 T9.3). */
+    TEXT_MISREAD,
+
+    /** "Erklärung falsch": an explanation of a sentence is wrong; the explanations go (doc-15 T9.3). */
+    NOTE_WRONG,
     ;
 
     companion object {
@@ -57,6 +64,9 @@ enum class AiReportReason {
 
         /** The reasons offered in a photo lesson (doc-13 P7.4). */
         val PHOTO = listOf(WORD_MISRECOGNIZED, LANGUAGE_WRONG, TRANSLATION_WRONG, SOLUTION_WRONG, OTHER)
+
+        /** The reasons offered for a sentence of a reading text and for the text as a whole (doc-15 T9.3). */
+        val READING = listOf(TEXT_MISREAD, TRANSLATION_WRONG, NOTE_WRONG, OTHER)
     }
 }
 
