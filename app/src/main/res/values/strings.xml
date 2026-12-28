@@ -448,4 +448,6 @@
     <string name="detail_first">Einstieg auf Stufe %1$d</string>
     <string name="detail_after">Stabilität danach %1$s Tage</string>
     <string name="detail_retracted">Bewertung zurückgenommen · zählt nicht</string>
+    <string name="garden_sounds">Trainingsklänge</string>
+    <string name="garden_animations">Gartenanimationen</string>
 </resources>

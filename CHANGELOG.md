@@ -6,6 +6,8 @@ Jeder Task, der auf dem Gerät etwas spürbar ändert, trägt das unter „Noch 
 
 ## Noch nicht ausgeliefert
 
+- Im Training sprießen bei richtigen Antworten Blätter. Bei fünf richtigen Antworten in Folge öffnet sich eine Blüte. Zum Abschluss regnet es Blütenblätter. Die Gartenanimationen lassen sich auf der Startseite ausschalten (SG-107).
+
 - Neuer Bereich „Foto“ auf dem Startbildschirm: Fotografiere mit der Kamera-App ein Schild, eine Speisekarte oder einen Marktstand oder wähle ein Foto aus der Galerie. Die App braucht dafür keine Berechtigung, und eine Aufnahme landet nicht in deiner Galerie. Vor dem ersten Foto erklärt ein Hinweis, was an Anthropic geht. Erst „Senden“ schickt das verkleinerte Foto ohne Ort und Gerätedaten ab; danach löscht die App es wieder. Ohne Key, ohne Netz oder bei erreichtem Tageslimit sind die Knöpfe gesperrt. Die KI macht daraus eine kurze Lektion; Anzeige und Üben der Lektion folgen noch (SG-95.3).
 
 - Nach dem Senden zeigt „Foto“ das Ergebnis zum Prüfen: „Neu für dich“, „Kennst du schon“, „Nicht im Lexikon“ und die Texte vom Foto. Neue Wörter merkst du per Häkchen zum Training vor, fehlende sammelst du für das Lexikon oder übernimmst sie gleich als eigenes Wort; „Nicht üben“ lässt ein falsch erkanntes Wort weg. Pausierte, gesperrte und ignorierte Wörter bleiben, wie sie sind. Erst „Später üben“ oder „Übungen starten“ übernimmt deine Auswahl, ein schon vorgemerktes Wort behält seinen Platz. Die Texte vom Foto zeigen auf Wunsch die Übersetzung, lassen sich vorlesen, und ein angetipptes Wort zeigt Grundform und Bedeutung. Deine Foto-Lektionen stehen in einer Liste unter „Foto“, auch ohne Netz; dort kannst du Vormerken und Sammeln nachholen. Die Übungen zur Lektion folgen noch (SG-95.4).

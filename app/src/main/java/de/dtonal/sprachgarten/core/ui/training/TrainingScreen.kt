@@ -69,6 +69,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import de.dtonal.sprachgarten.R
 import de.dtonal.sprachgarten.core.audio.SpeechAvailability
+import de.dtonal.sprachgarten.core.data.app.TrainingEffects
 import de.dtonal.sprachgarten.core.data.learner.AiReportReason
 import de.dtonal.sprachgarten.core.learner.Grade
 import de.dtonal.sprachgarten.core.model.AnswerCategory
@@ -123,6 +124,7 @@ fun TrainingScreen(
     state: TrainingUiState,
     actions: TrainingActions,
     modifier: Modifier = Modifier,
+    effects: TrainingEffects = TrainingEffects(),
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -167,12 +169,30 @@ fun TrainingScreen(
                 .padding(innerPadding)
                 .imePadding()
         when (state) {
-            is TrainingUiState.Grammar -> GrammarScreen(state, actions, contentModifier)
-            is TrainingUiState.Rules -> RulesScreen(state, actions, contentModifier)
-            TrainingUiState.Idle -> Unit
-            TrainingUiState.Starting -> Starting(contentModifier)
-            is TrainingUiState.Question -> Question(state, actions, contentModifier)
-            is TrainingUiState.Finished -> Finished(state, actions.onClose, contentModifier)
+            is TrainingUiState.Grammar -> {
+                GrammarScreen(state, actions, contentModifier, effects.animations)
+            }
+
+            is TrainingUiState.Rules -> {
+                RulesScreen(state, actions, contentModifier)
+            }
+
+            TrainingUiState.Idle -> {
+                Unit
+            }
+
+            TrainingUiState.Starting -> {
+                Starting(contentModifier)
+            }
+
+            is TrainingUiState.Question -> {
+                Question(state, actions, contentModifier, effects.animations)
+            }
+
+            is TrainingUiState.Finished -> {
+                Finished(state, actions.onClose, contentModifier)
+                if (effects.animations && state.reason == SessionEndReason.COMPLETED) FallingPetals()
+            }
         }
     }
 }
@@ -266,6 +286,7 @@ private fun Question(
     state: TrainingUiState.Question,
     actions: TrainingActions,
     modifier: Modifier = Modifier,
+    animations: Boolean = true,
 ) {
     Column(
         modifier =
@@ -281,7 +302,7 @@ private fun Question(
             is ExerciseTask.Gap -> GapExercise(task, state, actions)
         }
         state.feedback?.let { feedback ->
-            FeedbackPanel(state.task, feedback)
+            FeedbackPanel(state.task, feedback, animations)
             if (feedback.ai) SentenceReport(state.locale, actions)
             Button(
                 onClick = actions.onNext,
@@ -547,6 +568,7 @@ private fun OptionButton(
 private fun FeedbackPanel(
     task: ExerciseTask,
     feedback: Feedback,
+    animations: Boolean,
 ) {
     val result = feedback.grade.result
     Surface(
@@ -560,35 +582,37 @@ private fun FeedbackPanel(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
-                text =
-                    when (result) {
-                        AnswerResult.CORRECT -> {
-                            stringResource(R.string.training_result_correct)
-                        }
+            GardenFeedback(feedback, animations) {
+                Text(
+                    text =
+                        when (result) {
+                            AnswerResult.CORRECT -> {
+                                stringResource(R.string.training_result_correct)
+                            }
 
-                        AnswerResult.NEAR_MISS -> {
-                            stringResource(R.string.training_result_near_miss)
-                        }
+                            AnswerResult.NEAR_MISS -> {
+                                stringResource(R.string.training_result_near_miss)
+                            }
 
-                        AnswerResult.WRONG -> {
-                            stringResource(R.string.training_result_wrong)
-                        }
+                            AnswerResult.WRONG -> {
+                                stringResource(R.string.training_result_wrong)
+                            }
 
-                        AnswerResult.OTHER_MATCHING_WORD -> {
-                            stringResource(
-                                R.string.training_result_other_matching_word,
-                                task.word,
-                            )
-                        }
+                            AnswerResult.OTHER_MATCHING_WORD -> {
+                                stringResource(
+                                    R.string.training_result_other_matching_word,
+                                    task.word,
+                                )
+                            }
 
-                        AnswerResult.KNOWN_ALREADY -> {
-                            ""
-                        }
-                    },
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-            )
+                            AnswerResult.KNOWN_ALREADY -> {
+                                ""
+                            }
+                        },
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
             if (result == AnswerResult.NEAR_MISS || result == AnswerResult.WRONG) {
                 if (task !is ExerciseTask.Choice) {
                     val input = feedback.input.ifBlank { stringResource(R.string.training_no_answer) }

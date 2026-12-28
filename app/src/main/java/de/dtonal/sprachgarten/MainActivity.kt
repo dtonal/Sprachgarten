@@ -40,6 +40,7 @@ import de.dtonal.sprachgarten.core.ui.reading.ReadingViewModel
 import de.dtonal.sprachgarten.core.ui.start.StartActions
 import de.dtonal.sprachgarten.core.ui.start.StartScreen
 import de.dtonal.sprachgarten.core.ui.start.StartViewModel
+import de.dtonal.sprachgarten.core.ui.training.EffectsViewModel
 import de.dtonal.sprachgarten.core.ui.training.TrainingActions
 import de.dtonal.sprachgarten.core.ui.training.TrainingScreen
 import de.dtonal.sprachgarten.core.ui.training.TrainingUiState
@@ -68,11 +69,13 @@ class MainActivity : ComponentActivity() {
     private val readingViewModel: ReadingViewModel by viewModels()
     private val photoViewModel: PhotoViewModel by viewModels()
     private val photoLessonsViewModel: PhotoLessonsViewModel by viewModels()
+    private val effectsViewModel: EffectsViewModel by viewModels()
     private val appearanceViewModel: AppearanceViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
+            val effects by effectsViewModel.effects.collectAsState()
             val themeMode by appearanceViewModel.mode.collectAsState()
             val darkTheme = themeMode.isDark(systemDark = isSystemInDarkTheme())
             // The bar icons follow the chosen appearance, not the device (SG-104).
@@ -111,6 +114,7 @@ class MainActivity : ComponentActivity() {
                         }
                         TrainingScreen(
                             state = training,
+                            effects = effects,
                             actions =
                                 TrainingActions(
                                     onChoose = viewModel::choose,
@@ -349,6 +353,9 @@ class MainActivity : ComponentActivity() {
                         StartScreen(
                             state = state,
                             themeMode = themeMode,
+                            effects = effects,
+                            soundsAvailable = effectsViewModel.soundsAvailable,
+                            onEffectsChange = effectsViewModel::select,
                             actions =
                                 StartActions(
                                     onSelectBudget = startViewModel::selectBudget,
