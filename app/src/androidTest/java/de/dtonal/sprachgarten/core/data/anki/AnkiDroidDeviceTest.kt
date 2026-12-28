@@ -13,13 +13,14 @@ import org.junit.runner.RunWith
 /**
  * Checks the link against a real AnkiDroid on the device (SG-81.1 AC #5): the learning-state
  * columns arrive and suspending works. Runs only if AnkiDroid 2.24.0+ is installed and has a deck
- * named [TEST_DECK] with made-up notes; otherwise it is skipped. It suspends one note of that deck
- * and never touches other decks.
+ * named [TEST_DECK] (or the instrumentation argument `ankiTestDeck`) with made-up notes; otherwise
+ * it is skipped. It suspends one note of that deck and never touches other decks.
  */
 @RunWith(AndroidJUnit4::class)
 class AnkiDroidDeviceTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val anki = ContentResolverAnkiDroid(instrumentation.targetContext)
+    private val testDeck = InstrumentationRegistry.getArguments().getString("ankiTestDeck") ?: TEST_DECK
 
     @Before
     fun grantAccess() {
@@ -36,20 +37,20 @@ class AnkiDroidDeviceTest {
     fun readsTheLearningStateAndSuspendsANote() =
         runBlocking {
             val decks = (anki.decks() as AnkiResult.Success).value
-            val deck = decks.firstOrNull { it.name == TEST_DECK }
-            assumeTrue("No deck named $TEST_DECK", deck != null)
+            val deck = decks.firstOrNull { it.name == testDeck }
+            assumeTrue("No deck named $testDeck", deck != null)
 
             val notes = anki.notes(setOf(deck!!.id))
             assertTrue("Reading failed: $notes", notes is AnkiResult.Success)
             val read = (notes as AnkiResult.Success).value
-            assertTrue("No notes in $TEST_DECK", read.isNotEmpty())
+            assertTrue("No notes in $testDeck", read.isNotEmpty())
             read.forEach { note ->
                 assertTrue(note.guid.isNotBlank())
                 assertTrue(note.cards.isNotEmpty())
             }
 
             val active = read.firstOrNull { note -> note.cards.none { it.suspended } }
-            assumeTrue("All notes in $TEST_DECK are suspended already", active != null)
+            assumeTrue("All notes in $testDeck are suspended already", active != null)
             assertEquals(AnkiResult.Success(Unit), anki.suspendNote(active!!.id))
 
             val after = (anki.notes(setOf(deck.id)) as AnkiResult.Success).value.single { it.id == active.id }
