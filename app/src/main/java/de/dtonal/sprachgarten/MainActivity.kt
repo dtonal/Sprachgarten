@@ -27,6 +27,9 @@ import de.dtonal.sprachgarten.core.data.photo.PhotoMode
 import de.dtonal.sprachgarten.core.ui.ai.AiSettingsActions
 import de.dtonal.sprachgarten.core.ui.ai.AiSettingsScreen
 import de.dtonal.sprachgarten.core.ui.ai.AiSettingsViewModel
+import de.dtonal.sprachgarten.core.ui.anki.AnkiSettingsActions
+import de.dtonal.sprachgarten.core.ui.anki.AnkiSettingsScreen
+import de.dtonal.sprachgarten.core.ui.anki.AnkiSettingsViewModel
 import de.dtonal.sprachgarten.core.ui.appearance.AppearanceViewModel
 import de.dtonal.sprachgarten.core.ui.garden.GardenScreen
 import de.dtonal.sprachgarten.core.ui.garden.GardenViewModel
@@ -85,6 +88,7 @@ class MainActivity : ComponentActivity() {
     private val wordsViewModel: WordsViewModel by viewModels()
     private val wishesViewModel: LexiconWishesViewModel by viewModels()
     private val aiSettingsViewModel: AiSettingsViewModel by viewModels()
+    private val ankiSettingsViewModel: AnkiSettingsViewModel by viewModels()
     private val readingViewModel: ReadingViewModel by viewModels()
     private val photoViewModel: PhotoViewModel by viewModels()
     private val photoLessonsViewModel: PhotoLessonsViewModel by viewModels()
@@ -119,6 +123,7 @@ class MainActivity : ComponentActivity() {
                 var showWords by rememberSaveable { mutableStateOf(false) }
                 var showWishes by rememberSaveable { mutableStateOf(false) }
                 var showAiSettings by rememberSaveable { mutableStateOf(false) }
+                var showAnkiSettings by rememberSaveable { mutableStateOf(false) }
                 var showReading by rememberSaveable { mutableStateOf(false) }
                 var showPhoto by rememberSaveable { mutableStateOf(false) }
                 val training by trainingViewModel.state.collectAsState()
@@ -187,6 +192,28 @@ class MainActivity : ComponentActivity() {
                                     onRemoveKey = aiSettingsViewModel::removeKey,
                                     onTestConnection = aiSettingsViewModel::testConnection,
                                     onBack = { showAiSettings = false },
+                                ),
+                        )
+                    }
+
+                    showAnkiSettings -> {
+                        val closeAnki = {
+                            ankiSettingsViewModel.close()
+                            showAnkiSettings = false
+                        }
+                        BackHandler(onBack = closeAnki)
+                        // Checked each time the settings open: AnkiDroid may have been installed or updated.
+                        LaunchedEffect(Unit) { ankiSettingsViewModel.open() }
+                        val state by ankiSettingsViewModel.state.collectAsState()
+                        AnkiSettingsScreen(
+                            state = state,
+                            actions =
+                                AnkiSettingsActions(
+                                    onSetEnabled = ankiSettingsViewModel::setEnabled,
+                                    onRequestPermission = ankiSettingsViewModel::requestPermission,
+                                    onPermissionAnswered = ankiSettingsViewModel::permissionAnswered,
+                                    onChooseDeck = ankiSettingsViewModel::setDeckChosen,
+                                    onBack = closeAnki,
                                 ),
                         )
                     }
@@ -540,6 +567,7 @@ class MainActivity : ComponentActivity() {
                                             onRules = trainingViewModel::showRules,
                                             onShowLicenses = { showLicenses = true },
                                             onShowAiSettings = { showAiSettings = true },
+                                            onShowAnkiSettings = { showAnkiSettings = true },
                                             onShowReading = { showReading = true },
                                             onShowPhoto = { showPhoto = true },
                                             onSelectThemeMode = appearanceViewModel::select,
@@ -564,6 +592,7 @@ class MainActivity : ComponentActivity() {
         photoViewModel.onForeground()
         textReadingViewModel.onForeground()
         textReaderViewModel.onForeground()
+        ankiSettingsViewModel.onForeground()
     }
 
     override fun onStop() {

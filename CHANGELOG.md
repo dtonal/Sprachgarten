@@ -6,6 +6,8 @@ Jeder Task, der auf dem Gerät etwas spürbar ändert, trägt das unter „Noch 
 
 ## Noch nicht ausgeliefert
 
+- Neu auf dem Startbildschirm: „AnkiDroid“. Dort verbindest du den Sprachgarten mit AnkiDroid auf demselben Gerät, erlaubst ihm den Zugriff und wählst die Stapel mit deinen spanischen Vokabeln. Die App merkt sich nur, welche Stapel gewählt sind. Ohne AnkiDroid, mit einer Version vor 2.24.0 oder ohne Zugriff sagt dir die Seite, woran es liegt; sonst ändert sich nichts. Die Übernahme der Vokabeln samt Lernstand folgt noch (SG-81.1).
+
 - Du kannst jetzt auch 30 Minuten am Stück trainieren.
 
 - Neu unter „Foto“: der Modus „Text lesen“. Oben wählst du zwischen „Übungen“ und „Text lesen“, die App merkt sich deine Wahl. Fotografiere einen spanischen Text, wähle ein Bild aus der Galerie oder füge einen Text ein (bis 3000 Zeichen; E-Mail-Adressen und Telefonnummern ersetzt die App vorher durch Platzhalter). Vor dem ersten Text erklärt ein Hinweis, was an Anthropic geht. Du liest den Text Satz für Satz, deckst die Übersetzung einzeln oder für alle Sätze auf, siehst kurze Erklärungen und lässt Sätze oder den ganzen Text vorlesen. Ein angetipptes Wort zeigt Grundform und Bedeutung; du merkst es zum Training vor, sammelst es für das Lexikon oder übernimmst es als eigenes Wort und kannst das jederzeit zurücknehmen. Unter dem Text stehen die Wörter, die neu für dich sind. Einen falschen Satz oder den ganzen Text meldest du mit „Melden“. Deine gelesenen Texte stehen in einer Liste, auch ohne Netz, und lassen sich löschen (SG-115).

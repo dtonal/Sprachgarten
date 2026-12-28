@@ -66,6 +66,21 @@
     <string name="show_licenses">Version, Quellen und Lizenzen</string>
     <string name="navigate_back">Zurück</string>
     <string name="show_ai_settings">KI-Funktionen</string>
+    <!-- Link to AnkiDroid (SG-81.1, doc-3 E21) -->
+    <string name="show_anki_settings">AnkiDroid</string>
+    <string name="anki_settings_title">AnkiDroid</string>
+    <string name="anki_settings_intro">Spanische Vokabeln, die du in AnkiDroid anlegst, kann der Sprachgarten samt Lernstand übernehmen. Übernommene Karten setzt er in AnkiDroid aus, damit jedes Wort nur in einer App geübt wird.</string>
+    <string name="anki_enabled">Mit AnkiDroid verbinden</string>
+    <string name="anki_hint_disabled">Die Verbindung ist aus. Der Sprachgarten liest AnkiDroid nicht und übernimmt nichts.</string>
+    <string name="anki_hint_not_installed">AnkiDroid ist auf diesem Gerät nicht installiert. Sobald es installiert ist, lassen sich hier Stapel wählen.</string>
+    <string name="anki_hint_too_old">Diese Version von AnkiDroid gibt den Lernstand nicht heraus. Für die Übernahme braucht es AnkiDroid 2.24.0 oder neuer.</string>
+    <string name="anki_hint_no_permission">Der Sprachgarten darf AnkiDroid noch nicht lesen. Ohne diesen Zugriff wird nichts übernommen. Wurde die Anfrage einmal abgelehnt, lässt sich der Zugriff auch in den Android-Einstellungen der App erlauben.</string>
+    <string name="anki_grant_permission">Zugriff erlauben</string>
+    <string name="anki_decks_heading">Stapel</string>
+    <string name="anki_hint_no_decks">In AnkiDroid gibt es keinen Stapel, der sich wählen lässt.</string>
+    <string name="anki_hint_choose_deck">Wähle mindestens einen Stapel. Übernommen werden nur Vokabeln aus den gewählten Stapeln.</string>
+    <string name="anki_hint_failed">AnkiDroid konnte gerade nicht gelesen werden. Öffne AnkiDroid einmal und versuch es dann noch mal.</string>
+    <string name="anki_settings_privacy">Der Sprachgarten merkt sich nur, welche Stapel gewählt sind, und nie den Inhalt deiner Karten. Training und Fortschritt laufen auch ohne AnkiDroid vollständig.</string>
     <!-- Appearance (SG-104) -->
     <string name="appearance_button">Erscheinungsbild: %1$s</string>
     <string name="appearance_title">Erscheinungsbild</string>
