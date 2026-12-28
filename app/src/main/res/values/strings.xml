@@ -470,4 +470,42 @@
     <string name="detail_retracted">Bewertung zurückgenommen · zählt nicht</string>
     <string name="garden_sounds">Trainingsklänge</string>
     <string name="garden_animations">Gartenanimationen</string>
+    <!-- Garden view next to the start screen (SG-109) -->
+    <string name="garden_open">Zum Garten</string>
+    <string name="garden_back">Zurück zum Start</string>
+    <string name="garden_empty">Noch ist der Garten leer. Jedes Wort im Training wird eine Knospe, jedes Wort, das sitzt, eine Blume.</string>
+    <string name="garden_rule">Je 20 Wörter, die sitzen, werden ein Busch, je 50 ein Obstbaum und je 200 ein großer Baum.</string>
+    <string name="garden_parts_separator">" · "</string>
+    <plurals name="garden_big_trees">
+        <item quantity="one">%1$d großer Baum</item>
+        <item quantity="other">%1$d große Bäume</item>
+    </plurals>
+    <plurals name="garden_fruit_trees">
+        <item quantity="one">%1$d Obstbaum</item>
+        <item quantity="other">%1$d Obstbäume</item>
+    </plurals>
+    <plurals name="garden_bushes">
+        <item quantity="one">%1$d Busch</item>
+        <item quantity="other">%1$d Büsche</item>
+    </plurals>
+    <plurals name="garden_flowers">
+        <item quantity="one">%1$d Blume</item>
+        <item quantity="other">%1$d Blumen</item>
+    </plurals>
+    <plurals name="garden_buds">
+        <item quantity="one">%1$d Knospe</item>
+        <item quantity="other">%1$d Knospen</item>
+    </plurals>
+    <string name="garden_milestone_pond">Teich mit Frosch</string>
+    <string name="garden_milestone_rose_arch">Rosenbogen mit Bank</string>
+    <string name="garden_milestone_fountain">Steinbrunnen</string>
+    <string name="garden_milestone_greenhouse">Gewächshaus</string>
+    <string name="garden_milestone_wall">Steinmauer mit Efeu</string>
+    <string name="garden_next_goal">Nächstes Ziel: %1$s – %2$s</string>
+    <plurals name="garden_next_remaining">
+        <item quantity="one">noch %1$d Wort, das sitzt</item>
+        <item quantity="other">noch %1$d Wörter, die sitzen</item>
+    </plurals>
+    <string name="garden_all_milestones">Alle Orte sind da. Der Garten wächst weiter.</string>
+    <string name="garden_news">Seit deinem letzten Besuch neu: %1$s</string>
 </resources>
