@@ -6,43 +6,27 @@ Jeder Task, der auf dem Gerät etwas spürbar ändert, trägt das unter „Noch 
 
 ## Noch nicht ausgeliefert
 
-- Neu auf dem Startbildschirm: „AnkiDroid“. Dort verbindest du den Sprachgarten mit AnkiDroid auf demselben Gerät, erlaubst ihm den Zugriff und wählst die Stapel mit deinen spanischen Vokabeln. Die App merkt sich nur, welche Stapel gewählt sind. Ohne AnkiDroid, mit einer Version vor 2.24.0 oder ohne Zugriff sagt dir die Seite, woran es liegt; sonst ändert sich nichts. Die Übernahme der Vokabeln samt Lernstand folgt noch (SG-81.1).
+## 1.5 (Build 6) – 28.12.2026
 
+- Neu auf dem Startbildschirm: „AnkiDroid“. Dort verbindest du den Sprachgarten mit AnkiDroid auf demselben Gerät, erlaubst ihm den Zugriff und wählst die Stapel mit deinen spanischen Vokabeln. Die App merkt sich nur, welche Stapel gewählt sind. Ohne AnkiDroid, mit einer Version vor 2.24.0 oder ohne Zugriff sagt dir die Seite, woran es liegt; sonst ändert sich nichts. (SG-81.1).
 - Ist AnkiDroid verbunden, übernimmt der Sprachgarten bei jedem Start die neuen Vokabeln aus deinen gewählten Stapeln, wenn er sie eindeutig einem Wort zuordnen kann. Was du in Anki schon gelernt hast, steigt mit seinem Lernstand ein (Stufe 2 oder 3), alles andere wird für später vorgemerkt. Die übernommenen Karten setzt der Sprachgarten in AnkiDroid aus, damit du sie nicht doppelt lernst. Werden auf einmal mehr als 20 übernommene Wörter fällig, verteilt er den Rest auf die nächsten Tage. Vokabeln, die er nicht eindeutig zuordnen kann, bleiben in Anki aktiv (SG-81.2).
-
 - Neu auf dem Startbildschirm: „Aus Anki: … bitte prüfen“, sobald Vokabeln aus AnkiDroid nicht eindeutig zuzuordnen waren. In der Liste siehst du beide Seiten der Karte, kannst die Seiten tauschen, das passende Wort wählen, die Vokabel als eigenes Wort anlegen (das Formular ist schon ausgefüllt) oder sie überspringen. Übersprungene Vokabeln bleiben in Anki aktiv und kommen nicht wieder (SG-81.3).
-
-- Du kannst jetzt auch 30 Minuten am Stück trainieren.
-
+- Du kannst jetzt auch 30 Minuten am Stück trainieren (SG-118).
 - Neu unter „Foto“: der Modus „Text lesen“. Oben wählst du zwischen „Übungen“ und „Text lesen“, die App merkt sich deine Wahl. Fotografiere einen spanischen Text, wähle ein Bild aus der Galerie oder füge einen Text ein (bis 3000 Zeichen; E-Mail-Adressen und Telefonnummern ersetzt die App vorher durch Platzhalter). Vor dem ersten Text erklärt ein Hinweis, was an Anthropic geht. Du liest den Text Satz für Satz, deckst die Übersetzung einzeln oder für alle Sätze auf, siehst kurze Erklärungen und lässt Sätze oder den ganzen Text vorlesen. Ein angetipptes Wort zeigt Grundform und Bedeutung; du merkst es zum Training vor, sammelst es für das Lexikon oder übernimmst es als eigenes Wort und kannst das jederzeit zurücknehmen. Unter dem Text stehen die Wörter, die neu für dich sind. Einen falschen Satz oder den ganzen Text meldest du mit „Melden“. Deine gelesenen Texte stehen in einer Liste, auch ohne Netz, und lassen sich löschen (SG-115).
-
-- Du kannst beim Hinzufügen eines Wortes die spanische Grundform leer lassen und die deutsche Bedeutung von der KI ins Spanische übersetzen lassen. Bei mehreren Bedeutungen wählst du die passende aus.
-
+- Du kannst beim Hinzufügen eines Wortes die spanische Grundform leer lassen und die deutsche Bedeutung von der KI ins Spanische übersetzen lassen. Bei mehreren Bedeutungen wählst du die passende aus (SG-117).
 - Neu: dein Garten. Wische auf dem Startbildschirm nach links oder tippe in der Karte „Dein Garten“ auf „Zum Garten“. Dort wächst dein ganzer Wortschatz als Cottage-Garten: Jedes Wort im Training ist eine Knospe, jedes Wort, das sitzt, eine Blume; je 20 Wörter werden ein Busch, je 50 ein Obstbaum und je 200 ein großer Baum, in vielen Arten. Bei 100, 250, 400, 600 und 1000 Wörtern kommen Teich, Rosenbogen, Brunnen, Gewächshaus und Mauer dazu. Was seit deinem letzten Besuch neu ist, wächst beim Öffnen heraus. Tageszeit und Jahreszeit folgen deiner Uhr, und an Tagen mit Training fliegen Schmetterlinge und Bienen. Nichts welkt. Ohne Gartenanimationen steht der Garten still (SG-109).
-
 - Im Training sprießen bei richtigen Antworten Blätter. Bei fünf richtigen Antworten in Folge öffnet sich eine Blüte. Zum Abschluss regnet es Blütenblätter. Die Gartenanimationen lassen sich auf der Startseite ausschalten (SG-107).
-
 - Das Training klingt jetzt mit: ein heller Glockenton bei richtigen Antworten, ein sanfter Ton bei „Fast richtig“, ein weicher tiefer Ton bei Fehlern, ein Dreiklang zur fünften richtigen Antwort in Folge und eine kurze Melodie zum Abschluss. Die Klänge warten, bis die Sprachausgabe fertig ist, und halten dich nicht auf. Auf der Startseite schaltest du sie unter „Trainingsklänge“ getrennt von den Gartenanimationen aus; „Ohne Ton“ macht sie ebenfalls stumm (SG-108).
-
-- Neuer Bereich „Foto“ auf dem Startbildschirm: Fotografiere mit der Kamera-App ein Schild, eine Speisekarte oder einen Marktstand oder wähle ein Foto aus der Galerie. Die App braucht dafür keine Berechtigung, und eine Aufnahme landet nicht in deiner Galerie. Vor dem ersten Foto erklärt ein Hinweis, was an Anthropic geht. Erst „Senden“ schickt das verkleinerte Foto ohne Ort und Gerätedaten ab; danach löscht die App es wieder. Ohne Key, ohne Netz oder bei erreichtem Tageslimit sind die Knöpfe gesperrt. Die KI macht daraus eine kurze Lektion; Anzeige und Üben der Lektion folgen noch (SG-95.3).
-
+- Neuer Bereich „Foto“ auf dem Startbildschirm: Fotografiere mit der Kamera-App ein Schild, eine Speisekarte oder einen Marktstand oder wähle ein Foto aus der Galerie. Die App braucht dafür keine Berechtigung, und eine Aufnahme landet nicht in deiner Galerie. Vor dem ersten Foto erklärt ein Hinweis, was an Anthropic geht. Erst „Senden“ schickt das verkleinerte Foto ohne Ort und Gerätedaten ab; danach löscht die App es wieder. Ohne Key, ohne Netz oder bei erreichtem Tageslimit sind die Knöpfe gesperrt. Die KI macht daraus eine kurze Lektion (SG-95.3).
 - Nach dem Senden zeigt „Foto“ das Ergebnis zum Prüfen: „Neu für dich“, „Kennst du schon“, „Nicht im Lexikon“ und die Texte vom Foto. Neue Wörter merkst du per Häkchen zum Training vor, fehlende sammelst du für das Lexikon oder übernimmst sie gleich als eigenes Wort; „Nicht üben“ lässt ein falsch erkanntes Wort weg. Pausierte, gesperrte und ignorierte Wörter bleiben, wie sie sind. Erst „Später üben“ oder „Übungen starten“ übernimmt deine Auswahl, ein schon vorgemerktes Wort behält seinen Platz. Die Texte vom Foto zeigen auf Wunsch die Übersetzung, lassen sich vorlesen, und ein angetipptes Wort zeigt Grundform und Bedeutung. Deine Foto-Lektionen stehen in einer Liste unter „Foto“, auch ohne Netz; dort kannst du Vormerken und Sammeln nachholen (SG-95.4).
-
 - „Übungen starten“ übt jetzt die Foto-Lektion: zuerst erkennst du jedes Wort, dann tippst du es und setzt es in einen Satz ein; ein falsch beantwortetes Wort kommt am Ende noch einmal. Nach der Antwort liest die App das Wort oder den Satz vor. Wörter, die nicht im Lexikon stehen, tragen den Hinweis „Erklärung von der KI“. Am Ende steht, wie viele Wörter du geübt, vorgemerkt und gesammelt hast, ohne Punkte. Die Lektion ändert deinen Lernstand nicht, du kannst sie jederzeit beenden und später aus der Liste von vorn üben, auch ohne Netz. Mit „Melden“ nimmst du ein falsch erkanntes Wort samt Satz oder einen falschen Satz aus der Lektion; „Lektion melden“ in der Liste löscht die ganze Lektion. Vormerkungen und Funde daraus werden zurückgenommen, solange du das Wort noch nicht lernst (SG-95.5).
-
 - Mit dem Update verwirft die App einmal die vorrätigen KI-Lückensätze und die gespeicherten Geschichten unter „Lesen“, weil sich ihr Zwischenspeicher geändert hat. Lernstand, eigene Wörter und Vormerkungen bleiben erhalten; neue Sätze und Geschichten entstehen wie gewohnt (SG-95.2).
-
 - Im KI-Schnellmodus speichert die App ein neues Wort jetzt viel häufiger direkt: Mehrere Übersetzungen mit gleicher Bedeutung führen nicht mehr zur Handeingabe. Hat ein Wort wirklich verschiedene Bedeutungen, tippst du die gemeinte an. Fehlt etwas, trägt die App alles andere schon ein und sagt dir, welches Feld du noch ergänzen musst (SG-105).
-
 - Auf dem Startbildschirm wählst du unter „Erscheinungsbild“, ob die App hell oder dunkel aussieht, unabhängig von der Einstellung des Geräts. Voreingestellt ist „System“: Die App folgt wie bisher dem Gerät. Die Wahl wirkt sofort und bleibt gespeichert (SG-104).
-
 - Auch der Startbildschirm beim Öffnen der App zeigt jetzt das gewählte Erscheinungsbild, statt kurz in der Einstellung des Geräts aufzublitzen (SG-104.1).
-
-- Für KI-Vorschläge beim Eingeben eigener Wörter genügt eine Freigabe pro Gerät. Du kannst im Formular auswählen, ob Wortart und Bedeutung mitgesendet werden, und die Freigabe jederzeit widerrufen.
-
-- Im Satzpuzzle siehst du jetzt ausdrücklich, wenn auch deine Reihenfolge richtig ist. Namen wie Marta bleiben großgeschrieben und gleiche Kacheln kannst du vertauschen.
-
-- Tippe unter „Meine Wörter“ auf ein Wort. Du siehst, was noch bis „sitzt“ fehlt, wann du es wiederholst und wie deine bisherigen Antworten ausgefallen sind.
+- Für KI-Vorschläge beim Eingeben eigener Wörter genügt eine Freigabe pro Gerät. Du kannst im Formular auswählen, ob Wortart und Bedeutung mitgesendet werden, und die Freigabe jederzeit widerrufen (SG-86.2).
+- Im Satzpuzzle siehst du jetzt ausdrücklich, wenn auch deine Reihenfolge richtig ist. Namen wie Marta bleiben großgeschrieben und gleiche Kacheln kannst du vertauschen (SG-102).
+- Tippe unter „Meine Wörter“ auf ein Wort. Du siehst, was noch bis „sitzt“ fehlt, wann du es wiederholst und wie deine bisherigen Antworten ausgefallen sind (SG-103).
 
 ## 1.4 (Build 5) – 23.12.2026
 
