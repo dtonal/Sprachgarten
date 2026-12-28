@@ -114,7 +114,7 @@ internal class RoomAnkiNoteLinkRepository
             now: Instant,
         ): AnkiNoteLink? =
             database.withTransaction {
-                val existing = progress.get(entryId) != null || entryId in reservations.ids()
+                val existing = progress.get(entryId) != null || reservations.contains(entryId)
                 val link =
                     when {
                         existing -> {

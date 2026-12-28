@@ -67,6 +67,21 @@ internal class AnkiNoteMatcherTest {
     }
 
     @Test
+    fun `an invalid character reference stays as typed`() {
+        assertEquals("a&#1114112;b", AnkiNoteMatcher.plainText("a&#1114112;b"))
+        assertEquals("&#x110000;", AnkiNoteMatcher.plainText("&#x110000;"))
+        assertEquals(AnkiMatch.NoMatch, matcher.match(listOf("&#99999999999;", "&#x110000;")))
+    }
+
+    @Test
+    fun `a lexicon meaning with a separator is found whole and by its parts`() {
+        val words = listOf(SearchWord("es-x", "vale", null, listOf("okay, einverstanden")))
+
+        assertEquals(unique("es-x", 0), AnkiNoteMatcher(words).match(listOf("vale", "einverstanden")))
+        assertEquals(unique("es-x", 0), AnkiNoteMatcher(words).match(listOf("vale", "okay, einverstanden")))
+    }
+
+    @Test
     fun `two entries that fit both sides are ambiguous`() {
         assertEquals(
             AnkiMatch.Ambiguous(listOf(AnkiCandidate("es-4", 0), AnkiCandidate("es-5", 0))),

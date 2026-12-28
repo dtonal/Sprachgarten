@@ -22,6 +22,9 @@ internal interface ReservationDao {
     @Query("SELECT entryId FROM reservation ORDER BY position")
     suspend fun ids(): List<String>
 
+    @Query("SELECT EXISTS(SELECT 1 FROM reservation WHERE entryId = :id)")
+    suspend fun contains(id: String): Boolean
+
     @Query("DELETE FROM reservation WHERE entryId = :id")
     suspend fun cancel(id: String)
 }

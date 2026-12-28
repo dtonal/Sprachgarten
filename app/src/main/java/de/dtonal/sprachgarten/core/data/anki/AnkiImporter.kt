@@ -104,9 +104,10 @@ class AnkiImporter
                 if (!running.tryLock()) return@launch
                 try {
                     run()
-                } catch (e: IllegalStateException) {
-                    // A failure of the learner database must not take down the start of the app;
-                    // the next start tries again, nothing is half written (one transaction per note).
+                } catch (e: RuntimeException) {
+                    // A failure of the learner database (SQLiteException) or of a note must not take
+                    // down the start of the app; the next start tries again, nothing is half written
+                    // (one transaction per note).
                     Log.w(TAG, "Takeover from AnkiDroid failed", e)
                 } finally {
                     running.unlock()

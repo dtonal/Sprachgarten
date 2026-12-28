@@ -58,7 +58,8 @@ class AnkiNoteMatcher internal constructor(
             terms.map { it.comparisonKey() }.filter { it.isNotEmpty() }.forEach {
                 spanish.getOrPut(it) { mutableSetOf() } += word.id
             }
-            word.meanings.map(::germanKey).filter { it.isNotEmpty() }.forEach {
+            // A meaning is found whole and by its parts, as the field of the note is split.
+            word.meanings.flatMap { germanMeanings(it) + germanKey(it) }.filter { it.isNotEmpty() }.forEach {
                 german.getOrPut(it) { mutableSetOf() } += word.id
             }
         }
@@ -102,7 +103,11 @@ class AnkiNoteMatcher internal constructor(
             text =
                 numericEntity.replace(text) { match ->
                     val radix = if (match.groupValues[1].isEmpty()) 10 else 16
-                    match.groupValues[2].toIntOrNull(radix)?.let { String(Character.toChars(it)) } ?: match.value
+                    // An invalid code point stays as typed instead of failing the whole takeover.
+                    match.groupValues[2]
+                        .toIntOrNull(radix)
+                        ?.takeIf { Character.isValidCodePoint(it) }
+                        ?.let { String(Character.toChars(it)) } ?: match.value
                 }
             namedEntities.forEach { (entity, character) -> text = text.replace(entity, character) }
             return text.trim()
