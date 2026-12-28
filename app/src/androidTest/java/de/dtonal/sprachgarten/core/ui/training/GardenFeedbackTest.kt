@@ -12,6 +12,7 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
@@ -148,7 +149,16 @@ class GardenFeedbackTest {
     private fun frame(name: String): Bitmap {
         compose.waitForIdle()
         val instrumentation = InstrumentationRegistry.getInstrumentation()
-        val bitmap = checkNotNull(instrumentation.uiAutomation.takeScreenshot())
+        val screen = checkNotNull(instrumentation.uiAutomation.takeScreenshot())
+        val bounds = compose.onRoot().fetchSemanticsNode().boundsInWindow
+        val bitmap =
+            Bitmap.createBitmap(
+                screen,
+                bounds.left.toInt(),
+                bounds.top.toInt(),
+                bounds.width.toInt(),
+                bounds.height.toInt(),
+            )
         if (InstrumentationRegistry.getArguments().getString("screenshots") != "true") return bitmap
         val context = instrumentation.targetContext
         File(context.cacheDir, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }

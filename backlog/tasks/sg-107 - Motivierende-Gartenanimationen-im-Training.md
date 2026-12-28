@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@codex'
 created_date: '2026-12-28T05:46:39Z'
-updated_date: '2026-12-28T06:46:22Z'
+updated_date: '2026-12-28T06:58:29Z'
 labels: []
 dependencies: []
 ordinal: 103000
@@ -55,6 +55,38 @@ Prüfstand: assembleDebug, assembleDebugAndroidTest, testDebugUnitTest (938 Test
 Auf Wunsch des Entwicklers sind die Erzeugung und Einbindung der fünf Audiodateien sowie die Hörprüfung in SG-108 ausgelagert. Diese Abgrenzung ersetzt den früheren Audiovorbehalt. SG-107 enthält die vorbereitete Schnittstelle. Ohne vollständige Samples bleibt die App bei der bisherigen Sprachausgabe und zeigt nur den Animationsschalter.
 
 Nach der Trennung von SG-108: assembleDebug, assembleDebugAndroidTest, testDebugUnitTest, spotlessCheck und lint erfolgreich. Alle drei GardenFeedbackTest-Tests im Emulator bestanden. 01 bis 05 zeigen die fünf visuellen Effekte und unabhängigen Optionen im Komponententest. 06-training und 07-finished belegen Weiter während des Aufblühens am Trainingsbildschirm mit Testzustand und anschließenden Blütenregen. In der installierten App war nur Gartenanimationen sichtbar, der Schalter wechselte von an nach aus und wieder zurück (08-start-settings, 09-toggled unter captures/sg-107). Ohne WAVs bleibt der Tonpfad inaktiv. Keine privaten Informationen oder Secrets im Diff.
+
+### Review SG-107 (Projektmanager, 2026-12-28)
+
+Geprüft: sg-107-gartenklang, Stand 07116d9
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok – ein SG-107-Commit ab Merge-Basis f148820, Worktree sauber |
+| K2 Akzeptanzkriterien erfüllt | ok – alle acht Kriterien im abgegrenzten Umfang erfüllt, Klangdateien und Hörprüfung in SG-108 |
+| K3 Definition of Done | ok – alle sechs Punkte abgehakt, neun Emulatoraufnahmen unter `captures/sg-107/` vorhanden |
+| K4 Build, Tests, Stil | ok – `assembleDebug`, `assembleDebugAndroidTest`, `testDebugUnitTest`, `spotlessCheck` und `lint` im belegten Lauf erfolgreich (`split.log`, 0 Lintfehler, 20 Warnungen), drei Emulatortests bestanden |
+| K5 Tests für Fachlogik | entfällt – keine Änderung an den Fachpaketen, zusätzliche JVM-Tests für Serie und Audiowarteschlange |
+| K6 Architekturregeln | ok – StateFlow, Hilt, lokale Einstellungen, Sprachausgabe in `core.audio`, UI-Texte in Ressourcen |
+| K7 Konsistenz mit Konzept-Dokumenten | blockiert |
+| K8 Kein Scope Creep | ok – Vorbereitung der Wiedergabe durch Kriterium 7 gedeckt |
+| K9 Task-Dokumentation | ok – Done, @codex, Plan, Notizen zur Aufteilung und Abschlusszusammenfassung vorhanden |
+| K10 Folge-Tasks | ok – SG-108 auf `main` in 921eba0 |
+| K11 Datenschutz, Secrets, Sicherheit | ok – keine privaten Daten, Secrets, Fremdassets oder APKs im Diff |
+| K12 PR-Beschreibung und Label | entfällt – noch kein PR, keine Sperrlistentreffer und keine gelockerten Tests. `low-risk` erst nach bestandenem Folgereview |
+| K13 Code-Qualität und Korrektheit (nur lokal) | blockiert |
+
+Blockierend:
+- K7: `doc-9`, Abschnitt 1, Zeile 18 schließt Streaks aus und beschränkt die Gartenbilder auf ohnehin numerisch dargestellte Größen. `LessonStreak.kt` und `GardenFeedback.kt` führen eine Blüte für fünf aufeinanderfolgende richtige Antworten ein, deren Anzahl nicht als Zahl erscheint. Die vom Entwickler gewünschte, auf eine Lektion begrenzte Ausnahme im Gestaltungskonzept festhalten und in den Task-Notizen begründen. Die bisherigen Ausschlüsse von Tages-Streaks und dauerhaften Vergleichen können bestehen bleiben.
+- K13: Beim Kaltstart erzeugt `MainActivity.kt:71` über `EffectsViewModel` auf dem Hauptthread die neuen Abhängigkeiten. `TrainingSounds.kt:88–99` öffnet synchron fünf Asset-Dateien, die in diesem Stand alle fehlen, und `TrainingEffectsRepository.kt:22–26` liest synchron die neu angelegten SharedPreferences. Der erste `getBoolean` kann bis zum Abschluss des Dateiladens warten. Damit hängen die erste Darstellung und die gesamte Sprachausgabe von der synchronen Initialisierung optionaler Effekte ab. Datei- und Asset-Zugriffe außerhalb des Hauptthreads initialisieren und die Verfügbarkeit über beobachtbaren Zustand bereitstellen.
+
+Hinweise:
+- K13: `TrainingSounds.kt:91–99` wertet eine positive ID von `SoundPool.load` als Erfolg. Für SG-108 sollte die Freigabe auf den erfolgreichen Abschluss aller fünf asynchronen Ladevorgänge warten, damit auch bei einem nicht dekodierbaren Sample kein wirkungsloser Schalter erscheint.
+- K13: `GardenFeedbackTest.kt:45–66,148–156` vergleicht jeweils den gesamten Gerätebildschirm. Schon eine Änderung der Systemleiste oder eines einzelnen Effekts genügt für einen erfolgreichen Vergleich. Die einzelnen Animationen möglichst getrennt und auf ihren jeweiligen Bildbereich begrenzt prüfen.
+
+REVIEW-ERGEBNIS: BLOCKIERT
+
+Nachbesserung K7 und K13: doc-9 Abschnitt 1 beschreibt die vom Entwickler gewünschte, nur in der Lektion geltende Ausnahme. Sie motiviert im Praxistest ohne dauerhafte Rangfolge oder Eingriff ins Lernen. Einstellungen und optionale Samples laden über Dispatchers.IO. Die Oberfläche beobachtet die Freigabe nach fünf bestätigten Dekodierungen. Die erneute Prüfung mit assembleDebug, assembleDebugAndroidTest, testDebugUnitTest, spotlessCheck und lint war erfolgreich (recheck.log). Alle drei Emulatortests bestanden erneut, Startseite ohne Klangschalter und Animationen an, aus, an erneut geprüft.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

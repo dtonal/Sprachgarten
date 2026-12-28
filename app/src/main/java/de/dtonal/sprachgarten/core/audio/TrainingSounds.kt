@@ -6,6 +6,14 @@ import android.media.SoundPool
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.dtonal.sprachgarten.core.data.app.TrainingEffectsRepository
 import de.dtonal.sprachgarten.core.model.AnswerResult
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -69,48 +77,83 @@ internal class CueQueue {
 class TrainingSounds
     @Inject
     constructor(
-        @ApplicationContext context: Context,
+        @param:ApplicationContext private val context: Context,
         private val setting: SoundSetting,
         private val effects: TrainingEffectsRepository,
     ) {
         private val queue = CueQueue()
-        private val pool =
-            SoundPool
-                .Builder()
-                .setMaxStreams(1)
-                .setAudioAttributes(
-                    AudioAttributes
-                        .Builder()
-                        .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build(),
-                ).build()
-        private val samples =
-            TrainingCue.entries.associateWith { cue ->
-                try {
-                    context.assets.openFd("training/${cue.name.lowercase()}.wav").use { pool.load(it, 1) }
-                } catch (_: IOException) {
-                    // A missing sample must never prevent training or speech.
-                    null
+        private val preparation = Mutex()
+        private val ready = MutableStateFlow(false)
+        val available = ready.asStateFlow()
+        private var pool: SoundPool? = null
+        private var samples = emptyMap<TrainingCue, Int>()
+
+        suspend fun prepare() =
+            withContext(Dispatchers.IO) {
+                preparation.withLock {
+                    if (ready.value) return@withLock
+                    try {
+                        val files =
+                            context.assets
+                                .list("training")
+                                .orEmpty()
+                                .toSet()
+                        if (TrainingCue.entries.all { it.fileName in files }) loadSamples()
+                    } catch (_: IOException) {
+                        // Optional samples must never prevent training or speech.
+                    }
                 }
             }
 
-        // The switch is only useful once the full set ships in the APK (SG-108).
-        val available = samples.values.all { it != null && it > 0 }
+        private val TrainingCue.fileName get() = "${name.lowercase()}.wav"
+
+        private suspend fun loadSamples() {
+            val candidate =
+                SoundPool
+                    .Builder()
+                    .setMaxStreams(1)
+                    .setAudioAttributes(
+                        AudioAttributes
+                            .Builder()
+                            .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                            .build(),
+                    ).build()
+            val decoded = Channel<Int>(TrainingCue.entries.size)
+            try {
+                candidate.setOnLoadCompleteListener { _, id, status ->
+                    decoded.trySend(if (status == 0) id else 0)
+                }
+                val ids =
+                    TrainingCue.entries.associateWith { cue ->
+                        context.assets.openFd("training/${cue.fileName}").use { candidate.load(it, 1) }
+                    }
+                if (0 in ids.values) return
+                val completed = withTimeoutOrNull(5000L) { List(ids.size) { decoded.receive() } }
+                if (completed?.toSet() != ids.values.toSet()) return
+                pool = candidate
+                samples = ids
+                ready.value = true
+            } finally {
+                candidate.setOnLoadCompleteListener(null)
+                if (pool !== candidate) candidate.release()
+            }
+        }
+
         private var stream = 0
 
         @Synchronized
         fun play(cue: TrainingCue) {
-            if (!available || setting.soundOff.value || !effects.effects.value.sounds) return
-            val ready = queue.request(cue) ?: return
-            val sample = samples[ready] ?: return
-            stream = pool.play(sample, 0.35f, 0.35f, 1, 0, 1f)
+            if (!ready.value || setting.soundOff.value || effects.effects.value?.sounds != true) return
+            val requested = queue.request(cue) ?: return
+            val sample = samples[requested] ?: return
+            stream = pool?.play(sample, 0.35f, 0.35f, 1, 0, 1f) ?: 0
         }
 
         @Synchronized
         fun stop() {
             queue.cancel()
-            if (stream != 0) pool.stop(stream)
+            if (stream != 0) pool?.stop(stream)
             stream = 0
         }
 

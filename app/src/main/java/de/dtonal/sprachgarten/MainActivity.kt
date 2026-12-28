@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import dagger.hilt.android.AndroidEntryPoint
+import de.dtonal.sprachgarten.core.data.app.TrainingEffects
 import de.dtonal.sprachgarten.core.ui.ai.AiSettingsActions
 import de.dtonal.sprachgarten.core.ui.ai.AiSettingsScreen
 import de.dtonal.sprachgarten.core.ui.ai.AiSettingsViewModel
@@ -75,7 +76,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            val effects by effectsViewModel.effects.collectAsState()
+            val storedEffects by effectsViewModel.effects.collectAsState()
+            val soundsAvailable by effectsViewModel.soundsAvailable.collectAsState()
+            val effects = storedEffects ?: TrainingEffects(animations = false, sounds = false)
             val themeMode by appearanceViewModel.mode.collectAsState()
             val darkTheme = themeMode.isDark(systemDark = isSystemInDarkTheme())
             // The bar icons follow the chosen appearance, not the device (SG-104).
@@ -354,7 +357,8 @@ class MainActivity : ComponentActivity() {
                             state = state,
                             themeMode = themeMode,
                             effects = effects,
-                            soundsAvailable = effectsViewModel.soundsAvailable,
+                            soundsAvailable = soundsAvailable,
+                            effectsLoaded = storedEffects != null,
                             onEffectsChange = effectsViewModel::select,
                             actions =
                                 StartActions(

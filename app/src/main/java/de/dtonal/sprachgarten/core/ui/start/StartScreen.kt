@@ -72,6 +72,7 @@ fun StartScreen(
     themeMode: ThemeMode = ThemeMode.DEFAULT,
     effects: TrainingEffects = TrainingEffects(),
     soundsAvailable: Boolean = false,
+    effectsLoaded: Boolean = true,
     onEffectsChange: (TrainingEffects) -> Unit = {},
 ) {
     // The texts of the app are German only, so is the name of the language.
@@ -124,13 +125,15 @@ fun StartScreen(
             TextButton(onClick = actions.onShowAiSettings) {
                 Text(stringResource(R.string.show_ai_settings))
             }
-            if (soundsAvailable) {
-                EffectSwitch(stringResource(R.string.garden_sounds), effects.sounds) {
-                    onEffectsChange(effects.copy(sounds = it))
+            if (effectsLoaded) {
+                if (soundsAvailable) {
+                    EffectSwitch(stringResource(R.string.garden_sounds), effects.sounds) {
+                        onEffectsChange(effects.copy(sounds = it))
+                    }
                 }
-            }
-            EffectSwitch(stringResource(R.string.garden_animations), effects.animations) {
-                onEffectsChange(effects.copy(animations = it))
+                EffectSwitch(stringResource(R.string.garden_animations), effects.animations) {
+                    onEffectsChange(effects.copy(animations = it))
+                }
             }
             AppearanceChoice(mode = themeMode, onSelect = actions.onSelectThemeMode)
             // The lexicon licenses require naming the sources (doc-6).
