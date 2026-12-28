@@ -1,9 +1,11 @@
 ---
 id: SG-81
 title: Vokabeln samt Lernstand aus AnkiDroid übernehmen (Konzept)
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-22T05:28:27Z'
+updated_date: '2026-12-28T12:51:14Z'
 labels: []
 dependencies:
   - SG-76
@@ -62,3 +64,18 @@ Nur Spanisch.
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Entscheidungen des Entwicklers vom 28.12.2026:
+- Der Sprachgarten liest AnkiDroid direkt über dessen Schnittstelle für andere Apps (FlashCardsContract), kein Dateiexport. Er holt bei jedem App-Start neue Karten aus gewählten Stapeln und setzt übernommene Karten in AnkiDroid aus.
+- Stapel des Entwicklers: Notiztyp „Einfach (und umgekehrte Richtung)“, nur Vorder- und Rückseite, Spanisch mal vorn, mal hinten, keine Schlagwörter, kein HTML.
+
+Plan:
+1. Akzeptanzkriterium 1 und Beschreibung an den direkten Zugriff anpassen; mit dem AnkiDroid des Entwicklers prüfen, welche Spalten seine Version liefert (ohne private Daten im Repo).
+2. doc-3 E21 schreiben: Zugriffsweg, Recht und Manifest, Zuständigkeit (übernommene Karte wird ausgesetzt, danach keine weitere Kopplung), Auslöser und Stapelwahl, Zuordnung (Seitenerkennung über Lexikonsuche und Zeichen, eindeutige Treffer automatisch, sonst Prüfliste, fehlende als eigenes Wort nach SG-84), Zuordnungstabelle Anki-Notiz-ID -> Eintrags-ID in der Lerner-DB, Datenschutz und Tests mit erzeugten Testdaten.
+3. doc-4 R2/R3 ergänzen: Stufe aus den beiden Karten (Abrufkarte sitzt -> Stufe 3, sonst Stufe 2), FSRS-Stand der Abrufkarte (FSRS-Werte direkt, sonst aus Intervall und Fehlern geschätzt), kein Antwortprotokoll übernehmen, vorhandener Lernstand gewinnt.
+4. doc-8 ergänzen: neue Anki-Karten als Vormerkungen, übernommene gelernte Wörter als Wiederholungen, Fälligkeit überfälliger Wörter über einige Tage verteilen.
+5. Folge-Tasks auf main anlegen: Anbindung (Recht, Einstellungen, Lesen und Aussetzen), Zuordnung und Übernahme mit Lernstand, Prüfliste in der UI.
+<!-- SECTION:PLAN:END -->
