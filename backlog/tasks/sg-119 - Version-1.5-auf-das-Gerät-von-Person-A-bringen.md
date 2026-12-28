@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-28T18:49:06Z'
-updated_date: '2026-12-28T20:11:44Z'
+updated_date: '2026-12-28T20:13:45Z'
 labels:
   - release
 milestone: m-2
@@ -85,6 +85,51 @@ Emulator-Test (Pixel_8_API_35, `-s emulator-5554`):
 - Offen aus SG-81.1 (AC #5): die AnkiDroid-Version auf dem Gerät des Entwicklers (2.24.0 oder neuer). Gehört zur Installation in SG-120.
 
 Nach dem Merge folgt SG-120 (Release-APK vom gemergten main, Tag v1.5, private Ablage als sprachgarten-1.5.apk, Installation auf dem Gerät von Person A).
+
+### Review SG-119 (Projektmanager, 2026-12-28)
+
+Geprüft: Branch sg-119-release-1-5, Stand fc6cccc
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | Hinweis |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | Hinweis |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | Hinweis |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | entfällt |
+
+Belege:
+- K1: Branch `sg-119-release-1-5`, ein Commit `fc6cccc SG-119: Version 1.5 auf das Gerät von Person A bringen` auf Basis `bd8fb4c` (Backlog-Start auf main). `git status` sauber.
+- K2: AC #3 belegt durch `app/build.gradle.kts` (versionCode 6, versionName "1.5"). AC #4 belegt durch `CHANGELOG.md` Z. 7-29 (leerer Abschnitt, darüber 1.5 (Build 6) – 28.12.2026, 19 Einträge); das Format passt zu `parseReleases` in `core/data/app/AppRelease.kt` (Überschrift-Regex, Zeilen mit `- `, Leerzeilen nicht nötig). AC #6 belegt durch doc-10 A5 Schritt 6 im Diff (neue AnkiDroid-Berechtigung mit Begründung, deckt sich mit `AndroidManifest.xml` Z. 10). AC #1, #5 durch Notizen mit Befehlen und Ergebnissen. D1 stichprobenartig nachvollzogen: `git diff --stat v1.4..HEAD -- app/schemas` zeigt nur neue `10.json`-`12.json`, `LadderRules.rulesVersion` = 5, `fallbackToDestructiveMigration` nur in `ContentDatabase.kt` (gewollt nach doc-12 I12).
+- K3: alle sechs DoD-Punkte abgehakt; Emulator-Nachweis mit Screenshots unter captures/sg-119/ in den Notizen.
+- K4: eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` -> BUILD SUCCESSFUL. assembleRelease laut Notizen fehlerfrei (nicht selbst ausgeführt, braucht private Signierdaten).
+- K5/K13: Diff enthält keinen Programmcode und keine Fachlogik (nur Versionszahlen in `app/build.gradle.kts`, CHANGELOG, doc-10, Task-Datei).
+- K6: keine Abhängigkeiten oder Versionen außerhalb von `libs.versions.toml` berührt; versionCode/versionName gehören nach doc-10 A2 in `app/build.gradle.kts`.
+- K8: doc-10-Nachtrag ist von AC #6 verlangt; ergänzte Task-Nummern und entfernte Leerzeilen im CHANGELOG sind kleine, in den Notizen genannte Nebenkorrekturen.
+- K9: Status Done, Assignee @claude, Plan, Notizen mit D1-D5 und Final Summary vorhanden, Task-Datei im Diff.
+- K11: keine Klarnamen, Pfade mit Benutzernamen, Secrets oder Signierdateien im Diff; APK und echtes Lexikon bleiben privat. Keine Anweisungen an den Reviewer im Prüfgegenstand.
+- K12: noch kein PR. Der spätere PR ändert versionCode/versionName (Sperrliste doc-5 K12) und bekommt richtigerweise kein `low-risk`; der Entwickler merged.
+
+Blockierend:
+- keine
+
+Hinweise:
+- K2: AC #2 verlangt, dass die Prüfung der Eintrags-IDs der ausgelieferten Lexikon-Version bestanden ist. Diesmal lief kein Bau, die APK enthält wie 1.4 Lexikon Version 6, dessen Prüfung in SG-100 lief; die Notizen begründen das (D2). Für den Zweck gleichwertig, der Entwickler entscheidet beim Merge.
+- K2: Zwei Einträge im Abschnitt 1.5 kündigen etwas als „folgt noch“ an, das in derselben Version schon enthalten ist: SG-81.1 („Die Übernahme der Vokabeln samt Lernstand folgt noch“, `CHANGELOG.md` Z. 11, erfüllt durch SG-81.2 in Z. 12) und SG-95.3 („Anzeige und Üben der Lektion folgen noch“, Z. 20, erfüllt durch SG-95.4/95.5 in Z. 21-22). Person A sieht diese Sätze in „Neu in Version 1.5“ und „Was ist neu?“. doc-10 A3 verlangt kein Zusammenführen, die Formulierung ist aber für die Nutzer irreführend; ggf. vor dem Merge die beiden Halbsätze streichen.
+- K7: doc-10 A4 D4 nennt weiter „Stand 17.12.2026: Die App speichert nur die Lerner-DB ... Einstellungen werden nicht gespeichert“. Das ist seit 1.4/1.5 überholt (`personal.db`, `content.db`, SharedPreferences `appearance`, `photo`, `training_effects`, `garden`, `text_reading`, `anki` laut Notizen D4). Nicht Teil dieses Diffs, aber bei dieser Auslieferung aufgefallen; Nachziehen in doc-10 wäre sinnvoll.
+- K10: Die Notizen nennen als offen die AnkiDroid-Version (2.24.0 oder neuer) auf dem Gerät und verweisen auf SG-120. Die Akzeptanzkriterien von SG-120 enthalten diese Prüfung nicht ausdrücklich; dort ergänzen, damit sie nicht verloren geht.
+
+REVIEW-ERGEBNIS: BESTANDEN
+
+Nach dem Review: In den Einträgen zu SG-81.1 und SG-95.3 die Halbsätze „folgt noch“ gestrichen, weil 1.5 die Übernahme aus Anki und die Foto-Lektion schon enthält. doc-10 A4 D4 auf den Stand von 1.5 gebracht (gespeicherte Daten). Die AnkiDroid-Version auf dem Gerät des Entwicklers ist per adb gelesen: 2.25.3, also 2.24.0 oder neuer (offener Punkt aus SG-81.1 AC #5); das wird in SG-120 vermerkt. Die Release-APK des Emulator-Tests ist durch die Textänderung im CHANGELOG überholt; SG-120 baut die ausgelieferte APK neu vom gemergten main.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
