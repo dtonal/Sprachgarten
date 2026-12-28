@@ -52,6 +52,14 @@ enum class ReadingStatus(
     UNSUITABLE("unsuitable"),
 }
 
+/** Where a reading text came from (doc-15 T1, T4.1); a screenshot counts as an image. */
+enum class ReadingSource {
+    IMAGE,
+
+    /** Pasted or shared text. */
+    TEXT,
+}
+
 /**
  * The placeholders for personal details in a reading text (doc-15 T6.2): the app puts the first two
  * into pasted text, the service all of them into its answer.

@@ -87,4 +87,36 @@ internal class ReadingLogRepositoryTest : LearnerDatabaseTest() {
 
             assertEquals(listOf(stored, report.copy(id = stored.id + 1, reason = null)), log.reports())
         }
+
+    @Test
+    fun `reports of a reading sentence and a whole reading text are stored with their kinds`() =
+        runTest {
+            val sentence =
+                AiReport(
+                    reportedAt = t0,
+                    kind = AiReportKind.READING_SENTENCE,
+                    contentId = "reading-1",
+                    requestId = 9,
+                    content = """{"text":"Hola, [Name].","translation":"Hallo, [Name]."}""",
+                    targetKind = "sentence",
+                    targetId = "3",
+                    reason = AiReportReason.TRANSLATION_WRONG,
+                )
+            val text =
+                sentence.copy(
+                    kind = AiReportKind.READING_TEXT,
+                    content = """{"formatVersion":1,"status":"ok"}""",
+                    targetKind = null,
+                    targetId = null,
+                    reason = null,
+                )
+
+            val stored = listOf(log.report(sentence), log.report(text))
+
+            assertEquals(stored, log.reports())
+            assertEquals(
+                listOf(AiReportKind.READING_SENTENCE, AiReportKind.READING_TEXT),
+                log.reports().map { it.kind },
+            )
+        }
 }

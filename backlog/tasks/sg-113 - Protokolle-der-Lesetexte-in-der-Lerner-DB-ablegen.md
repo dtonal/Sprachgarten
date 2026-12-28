@@ -1,11 +1,11 @@
 ---
 id: SG-113
 title: Protokolle der Lesetexte in der Lerner-DB ablegen
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-28T10:23:03Z'
-updated_date: '2026-12-28T12:06:06Z'
+updated_date: '2026-12-28T12:22:27Z'
 labels:
   - ki
   - lernlogik
@@ -33,20 +33,20 @@ Lerner-DB-Migration für den Modus „Text lesen“ (doc-15 T9): Zählwerte der 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Die Lerner-DB bekommt mit einer echten Migration die Tabellen für Anfrage-Zählwerte, Öffnungen, angetippte Wörter und Aktionen nach doc-15 T9.1 und T9.2, geprüft durch einen Migrationstest
-- [ ] #2 Angetippte Wörter und Aktionen stehen nur mit Eintrags-ID, Glossar-Nummer oder ohne Angabe in der Lerner-DB, ohne Form und ohne Text
-- [ ] #3 ai_report kennt die Meldungsarten für Satz und Lesetext (T9.3)
-- [ ] #4 Repositories zum Schreiben und Lesen der Protokolle sind getestet
+- [x] #1 Die Lerner-DB bekommt mit einer echten Migration die Tabellen für Anfrage-Zählwerte, Öffnungen, angetippte Wörter und Aktionen nach doc-15 T9.1 und T9.2, geprüft durch einen Migrationstest
+- [x] #2 Angetippte Wörter und Aktionen stehen nur mit Eintrags-ID, Glossar-Nummer oder ohne Angabe in der Lerner-DB, ohne Form und ohne Text
+- [x] #3 ai_report kennt die Meldungsarten für Satz und Lesetext (T9.3)
+- [x] #4 Repositories zum Schreiben und Lesen der Protokolle sind getestet
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 `./gradlew assembleDebug` baut fehlerfrei
-- [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
-- [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
+- [x] #1 `./gradlew assembleDebug` baut fehlerfrei
+- [x] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
+- [x] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
 - [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
-- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
-- [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
+- [x] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [x] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -58,3 +58,26 @@ Lerner-DB-Migration für den Modus „Text lesen“ (doc-15 T9): Zählwerte der 
 4. Repository zum Schreiben/Lesen der Protokolle mit Tests
 5. Build, Tests, spotless, lint; Task abschließen, Review, PR (ohne low-risk)
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Umsetzung:
+- Lerner-DB Version 11 mit Migration10To11, nur neue Tabellen: ai_reading_request und ai_reading_rejection (Zählwerte T9.1 am Anfrageprotokoll, wie die Foto-Details), text_reading (Öffnungen), text_reading_tap (Eintrags-ID oder Glossar-Nummer oder beides leer = ohne Angabe), text_reading_action (Art aus ReadingWordAction, Herkunft Vorschlagsliste). Schema 11 exportiert.
+- AiRequestRecord.reading mit AiReadingRequestDetails (Quelle, Status, truncated, gelieferte und angenommene Sätze/Erklärungen/Glossar-Wörter, Platzhalter, Zeichen und Vorab-Ersetzungen bei eingefügtem Text, Ablehnungen nach T3 ohne Text). Neues Enum ReadingSource (IMAGE, TEXT) in core.learner.
+- TextReadingLogRepository (Room) für Öffnungen, Antippen und Aktionen, gebunden in di/LearnerDatabaseModule.
+- AiReportKind READING_SENTENCE und READING_TEXT (T9.3); als Name gespeichert, keine Schemaänderung nötig.
+- Tests: TextReadingLogRepositoryTest (inkl. Prüfung, dass die Tabellen keine Spalten für Text, Form oder Bedeutung haben), neue Fälle in AiRequestLogRepositoryTest und ReadingLogRepositoryTest, Migrationstest 10 -> 11 mit Altdaten.
+
+Bewusst offen für die Folge-Tasks:
+- AiRequestKind.TEXT_READING legt SG-114 an (braucht eigene Zeitgrenze in AiSettings und den Fake). Das Protokoll speichert die Lese-Details deshalb für jede Anfrageart; SG-114 kann ein require auf TEXT_READING ergänzen wie bei den Foto-Details.
+- Die neuen Meldungsgründe „Text falsch gelesen“ und „Erklärung falsch“ (T9.3) kommen mit der Melden-UI in SG-115: AiReportReason wird im ReadingScreen erschöpfend auf Texte abgebildet, ein neuer Wert braucht dort Strings. Gründe sind als Name gespeichert, also ohne Migration.
+
+DoD #4 entfällt: keine UI-Änderung. CHANGELOG entfällt: auf dem Gerät nichts spürbar. Sperrliste berührt (Schema der Lerner-DB): PR ohne low-risk, Merge durch den Entwickler.
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Lerner-DB Version 11 (echte Migration, nur neue Tabellen) für die Protokolle von „Text lesen“ nach doc-15 T9: Zählwerte und Ablehnungen der Anfragen am Anfrageprotokoll, Öffnungen, angetippte Wörter und Aktionen nur mit Eintrags-ID, Glossar-Nummer oder ohne Angabe, dazu die Meldungsarten READING_SENTENCE und READING_TEXT. TextReadingLogRepository und die Erweiterung des AiRequestLogRepository sind mit Robolectric-Tests und einem Migrationstest 10 -> 11 abgedeckt.
+<!-- SECTION:FINAL_SUMMARY:END -->

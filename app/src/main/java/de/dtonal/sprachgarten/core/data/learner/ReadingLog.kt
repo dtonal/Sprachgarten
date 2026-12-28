@@ -12,7 +12,7 @@ import androidx.room.Query
 import java.time.Instant
 import javax.inject.Inject
 
-/** What a report is about (doc-12 I11.1, doc-13 P7.4). */
+/** What a report is about (doc-12 I11.1, doc-13 P7.4, doc-15 T9.3). Stored by name, never rename. */
 enum class AiReportKind {
     GAP_SENTENCE,
     STORY,
@@ -25,6 +25,12 @@ enum class AiReportKind {
 
     /** A whole photo lesson, "Lektion melden" in the list. */
     PHOTO_LESSON,
+
+    /** One sentence of a reading text, with its translation and explanations (doc-15 T9.3). */
+    READING_SENTENCE,
+
+    /** A reading text as a whole, as the checked answer with placeholders (doc-15 T9.3). */
+    READING_TEXT,
 }
 
 /**

@@ -6,6 +6,9 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.lemonappdev.konsist.api.Konsist
 import de.dtonal.sprachgarten.core.ai.AiRequestKind
+import de.dtonal.sprachgarten.core.learner.ReadingSource
+import de.dtonal.sprachgarten.core.learner.ReadingStatus
+import de.dtonal.sprachgarten.core.learner.ReadingWordTarget
 import kotlinx.coroutines.test.runTest
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -129,6 +132,78 @@ internal class LearnerDatabaseMigrationTest {
             assertEquals(null, old.photo)
             assertEquals(listOf(old, photo), stored)
             assertEquals(listOf(take), takes)
+        }
+
+    @Test
+    fun `version 10 keeps its photo log and takes the reading data of reading texts afterwards`() =
+        runTest {
+            val name = "learner-v10-reading.db"
+            createFromSchema(name, 10)
+            val path = context.getDatabasePath(name).path
+            SQLiteDatabase.openDatabase(path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
+                db.execSQL(
+                    """
+                    INSERT INTO ai_request (id, requested_at, kind, occasion, language, model, effort, prompt_version,
+                        format_version, input_tokens, output_tokens, duration_millis, outcome, delivered, accepted)
+                    VALUES (1, 0, 'PHOTO_LESSON', 'ON_DEMAND', 'es', 'fake', 'none', 1, 1, 100, 50, 900, 'SUCCESS', 1, 1)
+                    """.trimIndent(),
+                )
+                db.execSQL(
+                    """
+                    INSERT INTO ai_photo_request (request_id, status, words_from_text, words_from_image, texts,
+                        sentences, sentences_from_photo, found_in_lexicon, found_own_words, ambiguous, not_found,
+                        accepted_sentences)
+                    VALUES (1, 'OK', 2, 1, 1, 3, 0, 2, 0, 0, 1, 3)
+                    """.trimIndent(),
+                )
+                db.execSQL(
+                    "INSERT INTO ai_report (id, reported_at, kind, content_id, request_id, content) " +
+                        "VALUES (1, 0, 'PHOTO_LESSON', 'lesson-1', 1, '{}')",
+                )
+            }
+
+            val database = openWithRoom(name)
+            val requests = RoomAiRequestLogRepository(database)
+            val old = requests.since(Instant.EPOCH).single()
+            val reading =
+                requests.record(
+                    old.copy(
+                        id = 0,
+                        photo = null,
+                        reading = AiReadingRequestDetails(source = ReadingSource.IMAGE, status = ReadingStatus.OK),
+                    ),
+                )
+            val readings = RoomTextReadingLogRepository(database)
+            val opened =
+                readings.openReading(
+                    TextReading(readingTextId = "reading-1", requestId = reading.id, openedAt = Instant.EPOCH),
+                )
+            val tap = TextReadingTap(opened.id, Instant.EPOCH, ReadingWordTarget.Glossary(2))
+            readings.recordTap(tap)
+            val reports = RoomReadingLogRepository(database)
+            val report =
+                reports.report(
+                    AiReport(
+                        reportedAt = Instant.EPOCH,
+                        kind = AiReportKind.READING_TEXT,
+                        contentId = "reading-1",
+                        requestId = reading.id,
+                        content = "{}",
+                    ),
+                )
+            val stored = requests.since(Instant.EPOCH)
+            val storedReports = reports.reports()
+            val storedReadings = readings.readings()
+            val storedTaps = readings.taps(opened.id)
+            database.close()
+
+            assertEquals(2, old.photo?.wordsFromText)
+            assertEquals(null, old.reading)
+            assertEquals(listOf(old, reading), stored)
+            assertEquals(listOf(AiReportKind.PHOTO_LESSON, AiReportKind.READING_TEXT), storedReports.map { it.kind })
+            assertEquals(report, storedReports.last())
+            assertEquals(listOf(opened), storedReadings)
+            assertEquals(listOf(tap), storedTaps)
         }
 
     @Test
