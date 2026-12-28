@@ -188,6 +188,22 @@ internal class TextReadingViewModelTest {
         }
 
     @Test
+    fun `a phone number typed in groups is replaced whole, without a rest`() =
+        runTest {
+            preferences.acknowledged = true
+            val viewModel = viewModel()
+            viewModel.choose(ReadingInputSource.PASTE)
+            viewModel.pasted(null)
+
+            viewModel.editText("Llama al 0049 171 1234 ")
+            assertEquals("Llama al 0049 171 1234 ", (viewModel.state.value.step as TextReadingStep.Paste).text)
+            viewModel.editText("Llama al 0049 171 1234 5678")
+            viewModel.editText("Llama al 0049 171 1234 5678 hoy")
+
+            assertEquals("Llama al [Telefon] hoy", (viewModel.state.value.step as TextReadingStep.Paste).text)
+        }
+
+    @Test
     fun `a text over the limit cannot be sent`() =
         runTest {
             preferences.acknowledged = true

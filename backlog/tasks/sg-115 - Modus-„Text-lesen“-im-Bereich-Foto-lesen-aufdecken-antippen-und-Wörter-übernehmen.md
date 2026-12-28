@@ -7,7 +7,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-28T10:23:44Z'
-updated_date: '2026-12-28T17:08:56Z'
+updated_date: '2026-12-28T18:08:10Z'
 labels:
   - ki
   - ui
@@ -90,6 +90,45 @@ Oberfläche des Modus „Text lesen“ (doc-15 T1, T4, T5, T6.4, T7, T8, T9.3): 
 - Emulator (Pixel_8_API_35, Debug-Build mit Fake-Client, Platzhalter-Key), Screenshots 01 bis 20 in `captures/sg-115/`: Moduswahl und gemerkter Modus nach Neustart, Hinweis vor dem ersten Text, Textfeld mit Zähler und Ersetzungen, Ersetzen vor dem Senden, Warten, Leseansicht mit Erklärungen und grauem Platzhalter, Übersetzung und Wortkarte, Vormerken mit Warteliste und Zurücknehmen, Glossar-Wort sammeln, Vorschlagsliste, eigenes Wort aus der Vorschlagsliste mit Rückkehr in die Leseansicht, Melden eines Satzes, Liste und Lesen ohne Netz mit Sperrhinweis, Löschen.
 - Die Grenze von 3000 Zeichen ist per Unit-Test geprüft, nicht im Emulator (Eingabe per adb zu langsam).
 - Beobachtung: Bei hoher Last meldete der Emulator eine ANR „No response to onStartJob“ des WorkManager-Jobs beim App-Start; das betrifft nicht den neuen Code.
+
+### Review SG-115 (Projektmanager, 2026-12-28)
+
+Geprüft: Branch sg-115-text-lesen-ui, Stand 13fd4bc
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | Hinweis |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | Hinweis |
+| K7 Konsistenz mit Konzept-Dokumenten | Hinweis |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt (noch kein PR), siehe Hinweis zum Label |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K12: Der Diff berührt die Sperrliste. `app/src/main/java/de/dtonal/sprachgarten/core/data/learner/ReadingLog.kt` ist in doc-5 K12 unter „Dauerhafte Daten auf den Geräten“ ausdrücklich genannt; der Branch ergänzt dort `AiReportReason.TEXT_MISREAD`, `NOTE_WRONG` und `READING` (ReadingLog.kt Z. 54-69). Inhaltlich ist das harmlos (neue Enum-Werte am Ende, Spalte `reason` speichert per Name, keine Schemaänderung, kein Umbenennen), formal schließt es das Label `low-risk` aus: Mit Label wäre der PR blockiert. Der PR geht ohne `low-risk` an den Entwickler zum Merge.
+- K2/K7: doc-15 T8 (Z. 282) sagt „Löschen in der Liste oder in der Leseansicht entfernt den Lesetext sofort“. Die Leseansicht fragt vorher nach (`TextReaderScreen.kt` `DeleteDialog`, `TextReaderViewModel.startDelete`). Die Abweichung ist in den Notizen begründet (Fehltipp am Textende), doc-15 T8 ist aber nicht angepasst. „sofort“ ist mehrdeutig (ohne Rückfrage oder ohne Verzögerung); der Entwickler entscheidet, ob doc-15 nachgezogen oder die Rückfrage entfernt wird.
+- K13: Vorab-Ersetzung beim Tippen (`TextReadingViewModel.editText`, Z. 286-298) ersetzt alles bis zum letzten Leerraum. Bei einer Telefonnummer in Gruppen greift das zu früh: Tippt Person A „0049 171 1234 5678 “, ist nach „0049 171 1234 “ der Präfix schon eine Nummer mit 11 Ziffern (>= `MIN_PHONE_DIGITS` 9) und wird zu `[Telefon]`; die letzte Gruppe „5678“ bleibt danach als eigene Zahl stehen und geht so mit hinaus. Das widerspricht der Notiz „damit eine Adresse nicht halb ersetzt wird“; der Rest ist klein, aber ein Fragment der Nummer. Beim Einfügen aus der Zwischenablage (`pasted`) und beim Senden der ganzen Zeichenkette tritt das nicht auf.
+- K13: Das Textfeld nutzt die String-Variante von `OutlinedTextField` (`TextReadingScreen.kt` Z. 348-350). Ersetzt das ViewModel beim Tippen Text durch einen kürzeren Platzhalter, kann der Cursor an eine unerwartete Stelle springen (vermutet, nicht belegt).
+- K13: `TextReaderViewModel.act` (Z. 211-228) rechnet mit dem Stand von `open.page` beim Start und schreibt danach `result.page` zurück. Läuft gleichzeitig `ownWordSaved` oder `report` mit `reader.reload`, kann deren neuere Seite überschrieben werden (z. B. Marke „Gemeldet“ erst nach erneutem Öffnen sichtbar). Vermutet, kein belegter Ablauf; Daten in der DB stimmen in beiden Fällen.
+- K13 (Performance): `TextReaderActions` und `TextReadingActions` werden in `MainActivity.kt` bei jeder Recomposition neu gebaut, während die Aktionen der Foto-Lektion mit `remember` entstehen; das löst unnötige Recompositions der beiden Screens aus.
+- K6: `TextReaderScreen.kt` Z. 184 setzt die Zeile aus zwei String-Ressourcen mit hartem Trenner `" · "` im Code zusammen; besser als eine Ressource mit Platzhaltern.
+- K4: Eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` auf 13fd4bc: BUILD SUCCESSFUL (Aufgaben up-to-date aus dem Lauf der Sitzung auf demselben Stand). Hook- und Lexikon-Tests entfallen (keine Änderungen unter `.claude/hooks/`, `.codex/hooks/`, `tools/lexicon/`). Arbeitsbaum sauber.
+
+Geprüft ohne Befund: K1 (Branch, Commit `SG-115: …`, eine Task-ID); K3 alle DoD-Punkte abgehakt, Emulator-Nachweis mit Screenshots 01-20 in den Notizen, 3000-Zeichen-Grenze per Unit-Test begründet; K5 `ReadingDisplay` (core.learner, ohne Android-Imports) mit `ReadingDisplayTest`, dazu `TextReaderServiceTest`, beide ViewModel-Tests; bestehende Test-Doubles aus `TextReadingServiceTest` nur nach `StoryTestDoubles.kt` verschoben, kein Test gelöscht oder gelockert; K6 keine Imports von `lang.es`/`lang.sv` in `core`-Hauptcode, KI nur über `TextReadingService`/`core.ai`, Vorlesen über `core.audio`, UI-Texte sonst in `strings.xml`; K8 Änderungen an `WordDraft.fromFinding`, `PhotoScreen`-Header und `ReadingScreen.reasonText` gehören direkt zum Task; K9 Status Done, Assignee, Plan, Notizen mit Entscheidungen, Final Summary, Task-Datei im Diff; K10 Teilen aus anderen Apps liegt als SG-116 vor, keine TODO/FIXME; K11 Testdaten nur mit `example.com` und erfundenen Nummern, keine Pfade, Namen oder Secrets; K13 `TextReaderService.act` (`entryId!!` nur nach `ReadingTakeovers.apply`, das RESERVE nur für Entry-Ziele zulässt), `NonCancellable` für Schreibzugriffe, Lebenszyklus von Bild und Kamera-Ziel in `leave`/`onCleared`, Abbrechen über `shownRequest`, aktive Lesezeit über `onForeground`/`onBackground`.
+
+REVIEW-ERGEBNIS: BESTANDEN
+
+Nach dem Review (Hinweis K13 Telefonnummer): Beim Tippen hält die App jetzt Zahlengruppen am Textende zurück, bis ein Wort ohne Ziffern folgt. Eine in Gruppen getippte Nummer wird so als Ganzes zu [Telefon], ohne dass ein Rest mitgeht; Test `a phone number typed in groups is replaced whole, without a rest`. Danach alle Prüfungen grün (1137 Tests, spotlessCheck, lint, assembleDebug). Label: kein low-risk, weil ReadingLog.kt auf der Sperrliste aus doc-5 K12 steht (neue Enum-Werte, keine Schemaänderung); den Merge macht der Entwickler. Offen für den Entwickler: doc-15 T8 sagt „sofort“, die Leseansicht fragt vor dem Löschen einmal nach.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

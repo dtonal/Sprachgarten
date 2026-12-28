@@ -281,19 +281,31 @@ class TextReadingViewModel
         /**
          * Person A changed the field; e-mail addresses and phone numbers are replaced as soon as they
          * are complete (T6.2). The word being typed, after the last space, stays as it is, so an
-         * address is not cut off half-way; "Text lesen" replaces it too ([send]).
+         * address is not cut off half-way. A replacement in front of it only counts if the whole text
+         * gives the same one: a phone number typed in groups is replaced once it is complete, never
+         * group by group with a rest left over. "Text lesen" replaces what is left ([send]).
          */
         fun editText(text: String) {
             val step = mutableState.value.step as? TextReadingStep.Paste ?: return
-            val typing = text.indexOfLast(Char::isWhitespace) + 1
-            mutableState.update {
-                it.copy(
-                    step =
-                        step.copy(
-                            text =
-                                scrub(text.substring(0, typing)) + text.substring(typing),
-                        ),
-                )
+            val typing = openTail(text)
+            val done = scrub(text.substring(0, typing))
+            val shown = if (scrub(text).startsWith(done)) done + text.substring(typing) else text
+            mutableState.update { it.copy(step = step.copy(text = shown)) }
+        }
+
+        /**
+         * Where the part still being typed starts: the last word, and in front of it every group of
+         * digits at the end, which may still grow into a longer phone number.
+         */
+        private fun openTail(text: String): Int {
+            var start = text.indexOfLast(Char::isWhitespace) + 1
+            val last = text.substring(start)
+            if (last.isNotEmpty() && !NUMBER_GROUP.matches(last)) return start
+            while (true) {
+                val before = text.substring(0, start).trimEnd()
+                val group = before.substring(before.indexOfLast(Char::isWhitespace) + 1)
+                if (group.isEmpty() || !NUMBER_GROUP.matches(group)) return start
+                start = before.length - group.length
             }
         }
 
@@ -475,3 +487,6 @@ class TextReadingViewModel
             }
         }
     }
+
+/** A word that may be part of a phone number typed in groups: only digits and their separators. */
+private val NUMBER_GROUP = Regex("[+(]?[0-9][0-9()./-]*")
