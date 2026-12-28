@@ -1,9 +1,11 @@
 ---
 id: SG-113
 title: Protokolle der Lesetexte in der Lerner-DB ablegen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-28T10:23:03Z'
+updated_date: '2026-12-28T12:06:06Z'
 labels:
   - ki
   - lernlogik
@@ -46,3 +48,13 @@ Lerner-DB-Migration für den Modus „Text lesen“ (doc-15 T9): Zählwerte der 
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Bestehende Lerner-DB (Schema, Migrationen, ai_request/ai_report, Story-Lesedaten) ansehen
+2. Neue Entities: Zählwerte je Anfrage (T9.1), Öffnungen, angetippte Wörter, Aktionen (T9.2); neue ReportKinds für Satz und Lesetext (T9.3)
+3. Migration N->N+1 mit exportiertem Schema und Migrationstest
+4. Repository zum Schreiben/Lesen der Protokolle mit Tests
+5. Build, Tests, spotless, lint; Task abschließen, Review, PR (ohne low-risk)
+<!-- SECTION:PLAN:END -->
