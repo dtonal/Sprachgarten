@@ -3,9 +3,11 @@ id: SG-97
 title: >-
   Spanische Texte aus Foto oder Screenshot lesen, übersetzen und Wörter
   übernehmen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-23T09:21:48Z'
+updated_date: '2026-12-28T10:15:49Z'
 labels:
   - konzept
   - ki
@@ -65,3 +67,14 @@ Zunächst nur Spanisch.
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Offene Fragen mit dem Entwickler klären (erledigt, Notizen)
+2. doc-13, doc-12 (Lesen I3), doc-8, doc-3, doc-2 lesen
+3. Regeln als eigenes Dokument (Text lesen aus Foto/Screenshot/geteiltem Text) schreiben, Abschnitte nach AC 2 bis 7
+4. Verweise in doc-2, doc-3, doc-12, doc-13 nachziehen
+5. Umsetzungs-Tasks in m-2 auf main anlegen
+6. Review mit projektmanager, PR
+<!-- SECTION:PLAN:END -->
