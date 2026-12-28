@@ -1,9 +1,11 @@
 ---
 id: SG-108
 title: Fünf eigene Trainingsklänge erstellen und offline einbinden
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-28T06:38:24Z'
+updated_date: '2026-12-28T07:36:29Z'
 labels: []
 dependencies: []
 ordinal: 104000
@@ -36,3 +38,13 @@ Separat durch den Entwickler bearbeitbarer Audioanteil aus SG-107. Die Klänge k
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Fünf WAVs (Mono, 16 bit, 44,1 kHz, kurz) mit einem eigenen Python-Skript aus Sinus-Partialtönen synthetisieren, kein Fremdmaterial.
+2. Skript unter tools/sounds/ ablegen, Ausgabe nach app/src/main/assets/training/.
+3. Prüfen, dass TrainingSounds alle fünf dekodiert und der Klangschalter erscheint.
+4. Emulator: fünf Situationen, Klangschalter, Ohne Ton und Sprachausgabe prüfen und dokumentieren.
+5. Projektprüfungen, CHANGELOG, Review, PR.
+<!-- SECTION:PLAN:END -->
