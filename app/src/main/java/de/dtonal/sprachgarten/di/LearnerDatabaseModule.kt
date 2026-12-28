@@ -23,8 +23,10 @@ import de.dtonal.sprachgarten.core.data.learner.RoomNewWordDosageRepository
 import de.dtonal.sprachgarten.core.data.learner.RoomPhotoLessonLogRepository
 import de.dtonal.sprachgarten.core.data.learner.RoomReadingLogRepository
 import de.dtonal.sprachgarten.core.data.learner.RoomSessionRepository
+import de.dtonal.sprachgarten.core.data.learner.RoomTextReadingLogRepository
 import de.dtonal.sprachgarten.core.data.learner.RoomUnitProgressRepository
 import de.dtonal.sprachgarten.core.data.learner.SessionRepository
+import de.dtonal.sprachgarten.core.data.learner.TextReadingLogRepository
 import de.dtonal.sprachgarten.core.data.learner.UnitProgressRepository
 import de.dtonal.sprachgarten.core.data.personal.PersonalDatabase
 import de.dtonal.sprachgarten.core.data.personal.TrainingVocabulary
@@ -64,6 +66,9 @@ internal abstract class LearnerDatabaseModule {
 
     @Binds
     abstract fun photoLessonLog(impl: RoomPhotoLessonLogRepository): PhotoLessonLogRepository
+
+    @Binds
+    abstract fun textReadingLog(impl: RoomTextReadingLogRepository): TextReadingLogRepository
 
     companion object {
         @Provides

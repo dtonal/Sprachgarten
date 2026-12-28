@@ -17,6 +17,11 @@ import de.dtonal.sprachgarten.core.learner.AiTargetKind
 import de.dtonal.sprachgarten.core.learner.PhotoLessonStatus
 import de.dtonal.sprachgarten.core.learner.PhotoPart
 import de.dtonal.sprachgarten.core.learner.PhotoRejection
+import de.dtonal.sprachgarten.core.learner.ReadingAnswerCounts
+import de.dtonal.sprachgarten.core.learner.ReadingPart
+import de.dtonal.sprachgarten.core.learner.ReadingRejection
+import de.dtonal.sprachgarten.core.learner.ReadingSource
+import de.dtonal.sprachgarten.core.learner.ReadingStatus
 import java.time.Instant
 import javax.inject.Inject
 
@@ -99,6 +104,35 @@ data class AiPhotoRequestDetails(
 )
 
 /**
+ * What the request log adds for a reading text (doc-15 T9.1): counts, flags and reasons only, never
+ * text, because the input may contain private details.
+ *
+ * @property status the status of the answer (T2.2); null without a readable answer
+ * @property truncated the service stopped after the maximum number of sentences
+ * @property delivered sentences, explanations and glossary words of the answer before the check
+ * @property acceptedSentences sentences that passed the check (T3), likewise [acceptedNotes] and
+ *   [acceptedGlossaryWords]
+ * @property placeholders placeholders in texts and translations of the answer (T6.2)
+ * @property pastedChars characters of the pasted text that was sent; null for an image
+ * @property pastedReplacements e-mail addresses and phone numbers replaced before sending; null for
+ *   an image
+ * @property rejections sentences, explanations and glossary words dropped one by one (T3)
+ */
+data class AiReadingRequestDetails(
+    val source: ReadingSource,
+    val status: ReadingStatus?,
+    val truncated: Boolean = false,
+    val delivered: ReadingAnswerCounts = ReadingAnswerCounts(),
+    val acceptedSentences: Int = 0,
+    val acceptedNotes: Int = 0,
+    val acceptedGlossaryWords: Int = 0,
+    val placeholders: Int = 0,
+    val pastedChars: Int? = null,
+    val pastedReplacements: Int? = null,
+    val rejections: List<ReadingRejection> = emptyList(),
+)
+
+/**
  * One entry of the request log (doc-12 I11.3). Requests stopped before sending (no key, daily limit)
  * are not logged: they reached no service.
  *
@@ -107,6 +141,8 @@ data class AiPhotoRequestDetails(
  * @property delivered pieces of content the answer had: gap sentences, or 1 for a story
  * @property accepted pieces of content that passed the checks
  * @property photo the details of a photo request (doc-13 P10.3); null for every other kind
+ * @property reading the details of a request for a reading text (doc-15 T9.1); null for every other
+ *   kind
  */
 data class AiRequestRecord(
     val id: Long = 0,
@@ -126,6 +162,7 @@ data class AiRequestRecord(
     val accepted: Int,
     val rejections: List<AiRejectionRecord> = emptyList(),
     val photo: AiPhotoRequestDetails? = null,
+    val reading: AiReadingRequestDetails? = null,
 )
 
 /** The request log in the learner database: append only, backed up like the answer log. */
@@ -225,6 +262,69 @@ internal data class AiPhotoRejectionEntity(
     @ColumnInfo(name = "reason") val reason: AiRejectReason,
 )
 
+/** Details of a request for a reading text (doc-15 T9.1), one row per such request. */
+@Entity(
+    tableName = "ai_reading_request",
+    foreignKeys = [
+        ForeignKey(
+            entity = AiRequestEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["request_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+)
+internal data class AiReadingRequestEntity(
+    @PrimaryKey @ColumnInfo(name = "request_id") val requestId: Long,
+    @ColumnInfo(name = "source") val source: ReadingSource,
+    @ColumnInfo(name = "status") val status: ReadingStatus?,
+    @ColumnInfo(name = "truncated") val truncated: Boolean,
+    @ColumnInfo(name = "sentences") val sentences: Int,
+    @ColumnInfo(name = "notes") val notes: Int,
+    @ColumnInfo(name = "glossary_words") val glossaryWords: Int,
+    @ColumnInfo(name = "accepted_sentences") val acceptedSentences: Int,
+    @ColumnInfo(name = "accepted_notes") val acceptedNotes: Int,
+    @ColumnInfo(name = "accepted_glossary_words") val acceptedGlossaryWords: Int,
+    @ColumnInfo(name = "placeholders") val placeholders: Int,
+    @ColumnInfo(name = "pasted_chars") val pastedChars: Int?,
+    @ColumnInfo(name = "pasted_replacements") val pastedReplacements: Int?,
+)
+
+/** A sentence, explanation or glossary word of a reading answer dropped by the check, without text. */
+@Entity(
+    tableName = "ai_reading_rejection",
+    foreignKeys = [
+        ForeignKey(
+            entity = AiRequestEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["request_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("request_id")],
+)
+internal data class AiReadingRejectionEntity(
+    @PrimaryKey(autoGenerate = true) @ColumnInfo(name = "id") val id: Long,
+    @ColumnInfo(name = "request_id") val requestId: Long,
+    @ColumnInfo(name = "part") val part: ReadingPart,
+    @ColumnInfo(name = "number") val number: Int,
+    @ColumnInfo(name = "sentence") val sentence: Int?,
+    @ColumnInfo(name = "reason") val reason: AiRejectReason,
+)
+
+/** The details of a photo or reading request with their rejections, stored with the request. */
+internal sealed interface AiRequestDetailRows {
+    data class Photo(
+        val details: AiPhotoRequestEntity,
+        val rejections: List<AiPhotoRejectionEntity>,
+    ) : AiRequestDetailRows
+
+    data class Reading(
+        val details: AiReadingRequestEntity,
+        val rejections: List<AiReadingRejectionEntity>,
+    ) : AiRequestDetailRows
+}
+
 @Dao
 internal interface AiRequestLogDao {
     @Insert
@@ -239,17 +339,32 @@ internal interface AiRequestLogDao {
     @Insert
     suspend fun insertPhotoRejections(rejections: List<AiPhotoRejectionEntity>)
 
+    @Insert
+    suspend fun insert(reading: AiReadingRequestEntity)
+
+    @Insert
+    suspend fun insertReadingRejections(rejections: List<AiReadingRejectionEntity>)
+
     @Transaction
     suspend fun insert(
         request: AiRequestEntity,
         rejections: (Long) -> List<AiRejectionEntity>,
-        photo: (Long) -> Pair<AiPhotoRequestEntity, List<AiPhotoRejectionEntity>>? = { null },
+        details: (Long) -> List<AiRequestDetailRows> = { emptyList() },
     ): Long {
         val id = insert(request)
         insert(rejections(id))
-        photo(id)?.let { (details, photoRejections) ->
-            insert(details)
-            insertPhotoRejections(photoRejections)
+        details(id).forEach {
+            when (it) {
+                is AiRequestDetailRows.Photo -> {
+                    insert(it.details)
+                    insertPhotoRejections(it.rejections)
+                }
+
+                is AiRequestDetailRows.Reading -> {
+                    insert(it.details)
+                    insertReadingRejections(it.rejections)
+                }
+            }
         }
         return id
     }
@@ -265,6 +380,12 @@ internal interface AiRequestLogDao {
 
     @Query("SELECT * FROM ai_photo_rejection WHERE request_id IN (:requestIds) ORDER BY id")
     suspend fun photoRejections(requestIds: List<Long>): List<AiPhotoRejectionEntity>
+
+    @Query("SELECT * FROM ai_reading_request WHERE request_id IN (:requestIds)")
+    suspend fun readingDetails(requestIds: List<Long>): List<AiReadingRequestEntity>
+
+    @Query("SELECT * FROM ai_reading_rejection WHERE request_id IN (:requestIds) ORDER BY id")
+    suspend fun readingRejections(requestIds: List<Long>): List<AiReadingRejectionEntity>
 }
 
 internal class RoomAiRequestLogRepository
@@ -278,6 +399,9 @@ internal class RoomAiRequestLogRepository
             require(request.photo == null || request.kind == AiRequestKind.PHOTO_LESSON) {
                 "Photo details belong to photo requests only"
             }
+            require(request.photo == null || request.reading == null) {
+                "A request is either a photo lesson or a reading text"
+            }
             val id =
                 dao.insert(
                     request.toEntity(),
@@ -286,7 +410,14 @@ internal class RoomAiRequestLogRepository
                             AiRejectionEntity(0, id, it.reason, it.target?.kind?.json, it.target?.id, it.text)
                         }
                     },
-                    photo = { id -> request.photo?.let { it.toEntity(id) to it.rejectionEntities(id) } },
+                    details = { id ->
+                        listOfNotNull(
+                            request.photo?.let { AiRequestDetailRows.Photo(it.toEntity(id), it.rejectionEntities(id)) },
+                            request.reading?.let {
+                                AiRequestDetailRows.Reading(it.toEntity(id), it.rejectionEntities(id))
+                            },
+                        )
+                    },
                 )
             return request.copy(id = id)
         }
@@ -297,13 +428,51 @@ internal class RoomAiRequestLogRepository
             val rejections = chunks.flatMap { dao.rejections(it) }.groupBy { it.requestId }
             val photos = chunks.flatMap { dao.photoDetails(it) }.associateBy { it.requestId }
             val photoRejections = chunks.flatMap { dao.photoRejections(it) }.groupBy { it.requestId }
+            val readings = chunks.flatMap { dao.readingDetails(it) }.associateBy { it.requestId }
+            val readingRejections = chunks.flatMap { dao.readingRejections(it) }.groupBy { it.requestId }
             return requests.map { request ->
                 request.toModel(
                     rejections = rejections[request.id].orEmpty(),
                     photo = photos[request.id]?.toModel(photoRejections[request.id].orEmpty()),
+                    reading = readings[request.id]?.toModel(readingRejections[request.id].orEmpty()),
                 )
             }
         }
+
+        private fun AiReadingRequestDetails.toEntity(requestId: Long) =
+            AiReadingRequestEntity(
+                requestId = requestId,
+                source = source,
+                status = status,
+                truncated = truncated,
+                sentences = delivered.sentences,
+                notes = delivered.notes,
+                glossaryWords = delivered.glossaryWords,
+                acceptedSentences = acceptedSentences,
+                acceptedNotes = acceptedNotes,
+                acceptedGlossaryWords = acceptedGlossaryWords,
+                placeholders = placeholders,
+                pastedChars = pastedChars,
+                pastedReplacements = pastedReplacements,
+            )
+
+        private fun AiReadingRequestDetails.rejectionEntities(requestId: Long) =
+            rejections.map { AiReadingRejectionEntity(0, requestId, it.part, it.number, it.sentence, it.reason) }
+
+        private fun AiReadingRequestEntity.toModel(rejections: List<AiReadingRejectionEntity>) =
+            AiReadingRequestDetails(
+                source = source,
+                status = status,
+                truncated = truncated,
+                delivered = ReadingAnswerCounts(sentences, notes, glossaryWords),
+                acceptedSentences = acceptedSentences,
+                acceptedNotes = acceptedNotes,
+                acceptedGlossaryWords = acceptedGlossaryWords,
+                placeholders = placeholders,
+                pastedChars = pastedChars,
+                pastedReplacements = pastedReplacements,
+                rejections = rejections.map { ReadingRejection(it.part, it.number, it.reason, it.sentence) },
+            )
 
         private fun AiPhotoRequestDetails.toEntity(requestId: Long) =
             AiPhotoRequestEntity(
@@ -362,6 +531,7 @@ internal class RoomAiRequestLogRepository
         private fun AiRequestEntity.toModel(
             rejections: List<AiRejectionEntity>,
             photo: AiPhotoRequestDetails?,
+            reading: AiReadingRequestDetails?,
         ) = AiRequestRecord(
             id = id,
             requestedAt = requestedAt,
@@ -388,6 +558,7 @@ internal class RoomAiRequestLogRepository
                     )
                 },
             photo = photo,
+            reading = reading,
         )
 
         private companion object {

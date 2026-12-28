@@ -12,7 +12,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  * Learner database (doc-3 E7): learning progress, answer log, session data, the request log of the
  * AI functions (doc-12 I11.3), reading data and reports of AI content (I11.1, I11.2), when
  * "Lesen" was unlocked (I3.6), paused or blocked entries (doc-4 R5.1) and the log of photo lessons
- * (doc-13 P10.4).
+ * (doc-13 P10.4) and the reading data of reading texts (doc-15 T9).
  *
  * It is only ever changed with real migrations, never destructively: losing it would lose all
  * learning progress. To change the schema, raise [VERSION], add a migration from the previous
@@ -42,6 +42,11 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         PhotoLessonTakeEntity::class,
         PhotoLessonWordEntity::class,
         PhotoLessonAnswerEntity::class,
+        AiReadingRequestEntity::class,
+        AiReadingRejectionEntity::class,
+        TextReadingEntity::class,
+        TextReadingTapEntity::class,
+        TextReadingActionEntity::class,
     ],
     version = LearnerDatabase.VERSION,
     exportSchema = true,
@@ -68,8 +73,10 @@ internal abstract class LearnerDatabase : RoomDatabase() {
 
     abstract fun photoLessonLogDao(): PhotoLessonLogDao
 
+    abstract fun textReadingLogDao(): TextReadingLogDao
+
     companion object {
-        const val VERSION = 10
+        const val VERSION = 11
 
         /** File name in the app's database folder; the backup rules refer to it. */
         const val FILE_NAME = "learner.db"
@@ -86,6 +93,7 @@ internal abstract class LearnerDatabase : RoomDatabase() {
                 Migration7To8,
                 Migration8To9,
                 Migration9To10,
+                Migration10To11,
             )
 
         /** Opens the learner database file. No destructive fallback (doc-3 E7). */
@@ -265,4 +273,47 @@ private val MIGRATION_9_TO_10_SQL =
             "`answered_at` INTEGER NOT NULL)",
         "CREATE INDEX IF NOT EXISTS `index_photo_lesson_answer_lesson_id` ON `photo_lesson_answer` (`lesson_id`)",
         "CREATE INDEX IF NOT EXISTS `index_photo_lesson_answer_entry_id` ON `photo_lesson_answer` (`entry_id`)",
+    )
+
+/**
+ * Version 11 (SG-113, doc-15 T9.1, T9.2): details of requests for reading texts and the reading
+ * data of reading texts. Only adds tables; the new report kinds need no change (stored by name).
+ */
+internal object Migration10To11 : Migration(10, 11) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        MIGRATION_10_TO_11_SQL.forEach(db::execSQL)
+    }
+}
+
+private val MIGRATION_10_TO_11_SQL =
+    listOf(
+        "CREATE TABLE IF NOT EXISTS `ai_reading_request` (`request_id` INTEGER NOT NULL, `source` TEXT NOT NULL, " +
+            "`status` TEXT, `truncated` INTEGER NOT NULL, `sentences` INTEGER NOT NULL, `notes` INTEGER NOT NULL, " +
+            "`glossary_words` INTEGER NOT NULL, `accepted_sentences` INTEGER NOT NULL, " +
+            "`accepted_notes` INTEGER NOT NULL, `accepted_glossary_words` INTEGER NOT NULL, " +
+            "`placeholders` INTEGER NOT NULL, `pasted_chars` INTEGER, `pasted_replacements` INTEGER, " +
+            "PRIMARY KEY(`request_id`), FOREIGN KEY(`request_id`) REFERENCES `ai_request`(`id`) " +
+            "ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "CREATE TABLE IF NOT EXISTS `ai_reading_rejection` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+            "`request_id` INTEGER NOT NULL, `part` TEXT NOT NULL, `number` INTEGER NOT NULL, `sentence` INTEGER, " +
+            "`reason` TEXT NOT NULL, FOREIGN KEY(`request_id`) REFERENCES `ai_request`(`id`) " +
+            "ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "CREATE INDEX IF NOT EXISTS `index_ai_reading_rejection_request_id` ON `ai_reading_rejection` (`request_id`)",
+        "CREATE TABLE IF NOT EXISTS `text_reading` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+            "`reading_text_id` TEXT NOT NULL, `request_id` INTEGER NOT NULL, `opened_at` INTEGER NOT NULL, " +
+            "`active_millis` INTEGER NOT NULL, `scrolled_to_end` INTEGER NOT NULL, " +
+            "`translations_shown` INTEGER NOT NULL, `all_translations_shown` INTEGER NOT NULL, " +
+            "`read_alouds` INTEGER NOT NULL)",
+        "CREATE INDEX IF NOT EXISTS `index_text_reading_reading_text_id` ON `text_reading` (`reading_text_id`)",
+        "CREATE TABLE IF NOT EXISTS `text_reading_tap` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+            "`reading_id` INTEGER NOT NULL, `tapped_at` INTEGER NOT NULL, `entry_id` TEXT, " +
+            "`glossary_number` INTEGER, FOREIGN KEY(`reading_id`) REFERENCES `text_reading`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "CREATE INDEX IF NOT EXISTS `index_text_reading_tap_reading_id` ON `text_reading_tap` (`reading_id`)",
+        "CREATE INDEX IF NOT EXISTS `index_text_reading_tap_entry_id` ON `text_reading_tap` (`entry_id`)",
+        "CREATE TABLE IF NOT EXISTS `text_reading_action` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+            "`reading_text_id` TEXT NOT NULL, `acted_at` INTEGER NOT NULL, `entry_id` TEXT, " +
+            "`glossary_number` INTEGER, `action` TEXT NOT NULL, `from_suggestions` INTEGER NOT NULL)",
+        "CREATE INDEX IF NOT EXISTS `index_text_reading_action_reading_text_id` ON `text_reading_action` " +
+            "(`reading_text_id`)",
+        "CREATE INDEX IF NOT EXISTS `index_text_reading_action_entry_id` ON `text_reading_action` (`entry_id`)",
     )

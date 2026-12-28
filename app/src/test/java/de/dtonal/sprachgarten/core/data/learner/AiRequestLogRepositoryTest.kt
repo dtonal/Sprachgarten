@@ -8,6 +8,11 @@ import de.dtonal.sprachgarten.core.learner.AiTargetKind
 import de.dtonal.sprachgarten.core.learner.PhotoLessonStatus
 import de.dtonal.sprachgarten.core.learner.PhotoPart
 import de.dtonal.sprachgarten.core.learner.PhotoRejection
+import de.dtonal.sprachgarten.core.learner.ReadingAnswerCounts
+import de.dtonal.sprachgarten.core.learner.ReadingPart
+import de.dtonal.sprachgarten.core.learner.ReadingRejection
+import de.dtonal.sprachgarten.core.learner.ReadingSource
+import de.dtonal.sprachgarten.core.learner.ReadingStatus
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -154,6 +159,72 @@ internal class AiRequestLogRepositoryTest : LearnerDatabaseTest() {
             val story = request().copy(kind = AiRequestKind.STORY, photo = AiPhotoRequestDetails(status = null))
 
             val refused = runCatching { log.record(story) }.exceptionOrNull()
+
+            assertTrue(refused is IllegalArgumentException)
+            assertEquals(emptyList<AiRequestRecord>(), log.since(t0))
+        }
+
+    @Test
+    fun `a reading request keeps its counts and rejections without text`() =
+        runTest {
+            // The kind TEXT_READING comes with the request itself (SG-114); the log stores details for any kind.
+            val reading =
+                request().copy(
+                    occasion = AiRequestOccasion.ON_DEMAND,
+                    reading =
+                        AiReadingRequestDetails(
+                            source = ReadingSource.TEXT,
+                            status = ReadingStatus.OK,
+                            truncated = true,
+                            delivered = ReadingAnswerCounts(sentences = 40, notes = 12, glossaryWords = 9),
+                            acceptedSentences = 39,
+                            acceptedNotes = 11,
+                            acceptedGlossaryWords = 8,
+                            placeholders = 3,
+                            pastedChars = 2875,
+                            pastedReplacements = 2,
+                            rejections =
+                                listOf(
+                                    ReadingRejection(ReadingPart.SENTENCE, 17, AiRejectReason.SCHEMA),
+                                    ReadingRejection(ReadingPart.NOTE, 1, AiRejectReason.NOT_IN_TEXT, sentence = 4),
+                                    ReadingRejection(ReadingPart.GLOSSARY_WORD, 6, AiRejectReason.DUPLICATE),
+                                ),
+                        ),
+                )
+            val other = request(requestedAt = t0.plusSeconds(1))
+
+            val stored = log.record(reading)
+            val storedOther = log.record(other)
+
+            assertEquals(listOf(reading.copy(id = stored.id), storedOther), log.since(t0))
+        }
+
+    @Test
+    fun `a reading request from an image without a readable answer has no status and no pasted counts`() =
+        runTest {
+            val retry =
+                request(outcome = AiRequestOutcome.INVALID_FORMAT).copy(
+                    occasion = AiRequestOccasion.AUTO_RETRY,
+                    reading = AiReadingRequestDetails(source = ReadingSource.IMAGE, status = null),
+                )
+
+            val stored = log.record(retry)
+
+            assertEquals(listOf(stored), log.since(t0))
+            assertNull(stored.reading?.pastedChars)
+        }
+
+    @Test
+    fun `a request cannot carry photo and reading details at once`() =
+        runTest {
+            val both =
+                request().copy(
+                    kind = AiRequestKind.PHOTO_LESSON,
+                    photo = AiPhotoRequestDetails(status = null),
+                    reading = AiReadingRequestDetails(source = ReadingSource.IMAGE, status = null),
+                )
+
+            val refused = runCatching { log.record(both) }.exceptionOrNull()
 
             assertTrue(refused is IllegalArgumentException)
             assertEquals(emptyList<AiRequestRecord>(), log.since(t0))
