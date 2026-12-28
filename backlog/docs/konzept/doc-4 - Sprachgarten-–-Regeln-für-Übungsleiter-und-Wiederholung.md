@@ -9,7 +9,7 @@ tags:
 ---
 # Sprachgarten – Regeln für Übungsleiter und Wiederholung
 
-*Ergebnis von SG-11 · Grundlage: doc-1 (8.1), doc-2 (#4–#6), doc-3 (E10–E12) · Status: entschieden als Startstand (02.12.2026), wird nach den ersten Wochen Nutzung nachjustiert; ergänzt um die Grammatik-Einheiten aus doc-11 (SG-48, 18.12.2026) und um KI-Lückensätze aus doc-12 (SG-41, 21.12.2026), um Pausieren und Sperren (SG-75, 23.12.2026)*
+*Ergebnis von SG-11 · Grundlage: doc-1 (8.1), doc-2 (#4–#6), doc-3 (E10–E12) · Status: entschieden als Startstand (02.12.2026), wird nach den ersten Wochen Nutzung nachjustiert; ergänzt um die Grammatik-Einheiten aus doc-11 (SG-48, 18.12.2026) und um KI-Lückensätze aus doc-12 (SG-41, 21.12.2026), um Pausieren und Sperren (SG-75, 23.12.2026), um die Übernahme aus AnkiDroid (SG-81, 28.12.2026)*
 
 Dieses Dokument legt fest, was nach einer einzelnen Antwort mit einem Lexikon-Eintrag passiert und wie die Übungen der Stufen 1–4 bewertet werden. Umgesetzt wird es in SG-23 (`core.learner`), die sprachspezifischen Teile in SG-19 (`lang.api`). Die Zusammenstellung ganzer Sitzungen (Zeitbudget, Mischung, Wiederholung innerhalb einer Sitzung, Dosierung) regelt SG-18 in doc-8 „Regeln für Sitzungsplanung und Dosierung“.
 
@@ -63,6 +63,30 @@ Für Stufe 4 zählen nur bestätigte Sätze mit Übersetzung, eindeutiger Zielma
 Die Einstellung „Ohne Ton“ wird nicht gespeichert. Nicht hören zu können ist vorübergehend, deshalb gilt sie bis zum nächsten Start der App; danach ist der Ton wieder an. So kann niemand die Hörübungen dauerhaft vergessen. Im Antwortprotokoll zählt der Grund, aus dem die Übung zuerst gezeigt wurde (R12): Gelten beim Zeigen beide Fälle zugleich, ist das „Ohne Ton“. Wurde das Wort schon wegen fehlender Stimme gezeigt, bleibt es bei diesem Grund, auch wenn danach „Ohne Ton“ eingeschaltet wird.
 
 **Begründung:** Ein Schritt pro Antwort ist einfach nachvollziehbar und hält jedes Wort in der Zone „fast schon gekonnt“. Ein Fehler wirft nur eine Stufe zurück, nicht an den Anfang, weil das Wort auf den unteren Stufen schon einmal gekonnt wurde. „Fast richtig“ zählt für die Leiter wie richtig: Das Wort selbst ist abgerufen, an der Schreibweise wird über den kürzeren FSRS-Abstand (R3) weitergeübt (Entscheidung des Entwicklers).
+
+### R2.1 Übernahme aus AnkiDroid (SG-81, doc-3 E21)
+
+Ein aus AnkiDroid übernommenes Wort bekommt seinen Lernstand ohne Antwort. Grundlage sind die beiden Karten einer Notiz vom Typ „Einfach (und umgekehrte Richtung)“:
+
+- **Erkennkarte:** Spanisch auf der Vorderseite, entspricht den Stufen 1 und 2.
+- **Abrufkarte:** Deutsch auf der Vorderseite, entspricht den Stufen 3 und 4.
+
+Welche Karte welche ist, folgt aus der erkannten Seite (doc-3 E21): Steht Spanisch im ersten Feld, ist die erste Karte (`ord` 0) die Erkennkarte, sonst die Abrufkarte. Als **gelernt** gilt eine Karte im Zustand Wiederholung oder Wiederlernen (`type` 2 oder 3).
+
+| Stand in Anki | Stufe | FSRS-Stand von |
+|---|---|---|
+| Abrufkarte gelernt, Intervall ≥ 21 Tage (`ankiRecallMinIntervalDays`) | 3 | Abrufkarte |
+| Abrufkarte gelernt, Intervall kürzer | 2 | Abrufkarte |
+| nur die Erkennkarte gelernt | 2 | Erkennkarte |
+| keine Karte gelernt (neu oder in den Lernschritten) | kein Lernstand, das Wort wird vorgemerkt (doc-8 S4.5) | – |
+
+- **FSRS-Stand:** Liefert Anki `fsrs_stability` und `fsrs_difficulty`, übernimmt die App beide. Sonst schätzt sie den Stand aus den SM-2-Werten: Die Stabilität ergibt sich aus dem Intervall, die Schwierigkeit aus dem Ease-Faktor (`sm2_factor`) und den Fehlern (`lapses`), nach dem Vorbild der Umrechnung in der FSRS-Referenzimplementierung (fsrs-rs, `memory_state_from_sm2`). Die genaue Formel legt der Folge-Task mit Unit-Tests fest. Letzte Wiederholung ist `last_review_time_secs`; daraus berechnet `core.srs` die Fälligkeit. Fehlt der Zeitpunkt, ist das Wort ab der Übernahme fällig.
+- **Status:** immer „im Training“, auch wenn Stufe und Stabilität schon für „sitzt“ reichen würden. „Sitzt“ kann ein übernommenes Wort erst nach der ersten Antwort im Sprachgarten erreichen (R5). Die Selbsteinschätzung in Anki ersetzt keine getippte Antwort.
+- **Kein Antwortprotokoll:** Die Übernahme ist keine Antwort. Sie steht nicht im Antwortprotokoll (R12) und zählt nicht für die Trefferquote (doc-8 S4.1). Die übernommenen Werte stehen für spätere Auswertungen in der Tabelle der Zuordnungen (doc-3 E21).
+- **Vorhandener Lernstand gewinnt:** Hat das Wort im Sprachgarten schon einen Lernstand, bleiben Stufe, FSRS-Stand, Status sowie Pause und Sperre (R5.1) unverändert. Die App legt nur die Zuordnung an und setzt die Karten in Anki aus. Treffen zwei Notizen denselben Eintrag, gilt das ebenso für die später angelegte Notiz.
+- Die Endstufe bestimmt sich wie bei jedem Eintrag. Weil sie mindestens 3 ist, passt jede Stufe aus der Tabelle.
+
+**Begründung:** Die beiden Kartenrichtungen trennen Erkennen und Abrufen so, wie es die Leiter tut. Deshalb lässt sich die Stufe ablesen statt raten. Stufe 3 bekommt nur ein Wort, dessen Abrufkarte schon länger sitzt; die Schwelle ist dieselbe wie für „sitzt“ (`masteredMinStabilityDays`). Der FSRS-Stand kommt von der schwereren Richtung, damit die Fälligkeit nicht zu spät liegt. Wer sich in Anki überschätzt, fällt bei der ersten Tipp-Übung nach R2 um eine Stufe zurück, wie nach „kenne ich schon“ (R4) (Entscheidung des Entwicklers vom 28.12.2026).
 
 ## R3 – Abbildung auf die FSRS-Bewertung
 
@@ -286,6 +310,8 @@ Alle Schwellwerte liegen an **einer** Stelle als benannte Konfiguration in `core
 | `distractorRankWindow` | 200 | R9 |
 | `distractorLookalikeMax` | 1 | R9 |
 | `distractorLookalikeMaxDistance` | 2 | R9 |
+| `ankiRecallMinIntervalDays` | 21 | R2.1 (Intervall der Abrufkarte für Stufe 3) |
+| `ankiImportRulesVersion` | 1 | R2.1, doc-3 E21 (wird mit jeder Zuordnung gespeichert) |
 
 Sprachspezifische Tabellen (Akzentfaltung, Artikel) sind keine Schwellwerte, sondern Teil der Sprachmodule (R6.4).
 

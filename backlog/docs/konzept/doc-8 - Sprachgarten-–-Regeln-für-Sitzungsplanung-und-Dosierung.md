@@ -9,7 +9,7 @@ tags:
 ---
 # Sprachgarten – Regeln für Sitzungsplanung und Dosierung
 
-*Ergebnis von SG-18 · Grundlage: doc-1 (9), doc-2 (#8–#10), doc-3 (E10–E12), doc-4 · Status: entschieden als Startstand (03.12.2026), wird nach den ersten Wochen Nutzung nachjustiert; ergänzt um die Grammatik-Einheiten aus doc-11 (SG-48, 18.12.2026); KI-Inhalte aus doc-12 ändern die Regeln nicht (SG-41, 21.12.2026); ergänzt um pausierte und gesperrte Wörter (SG-75, 23.12.2026)*
+*Ergebnis von SG-18 · Grundlage: doc-1 (9), doc-2 (#8–#10), doc-3 (E10–E12), doc-4 · Status: entschieden als Startstand (03.12.2026), wird nach den ersten Wochen Nutzung nachjustiert; ergänzt um die Grammatik-Einheiten aus doc-11 (SG-48, 18.12.2026); KI-Inhalte aus doc-12 ändern die Regeln nicht (SG-41, 21.12.2026); ergänzt um pausierte und gesperrte Wörter (SG-75, 23.12.2026) und um die Übernahme aus AnkiDroid (SG-81, 28.12.2026)*
 
 Dieses Dokument legt fest, wie aus einem Zeitbudget eine Sitzung wird: welche Einträge in welcher Reihenfolge drankommen, wie viele neue Wörter dazukommen und was bei Fehlern, Überlast und Abbruch passiert. Umgesetzt wird es in SG-25 (`core.session`). Was nach einer einzelnen Antwort mit einem Eintrag passiert (Leiterstufe, FSRS-Bewertung, Status), regelt doc-4. Jede Antwort in einer Sitzung, auch eine Wiederholung in derselben Sitzung, wird nach doc-4 R2 und R3 verarbeitet.
 
@@ -134,6 +134,15 @@ Bloßes Planen verbraucht keinen Platz. Mit der ersten gespeicherten Antwort die
 
 **Begründung:** Gerade am Anfang kennen Anfänger viele der häufigsten Wörter (*hola*, *tack*). Sie sollen keinen Platz für wirklich neue Wörter kosten. Die Obergrenze verhindert, dass eine Sitzung nur aus Durchklicken besteht (Entscheidung des Entwicklers).
 
+### S4.5 Übernahme aus AnkiDroid (SG-81, doc-3 E21)
+
+- **Wörter mit übernommenem Lernstand** (doc-4 R2.1) sind keine neuen Wörter. Sie zählen weder gegen die Zahl neuer Wörter einer Sitzung noch gegen das Tageslimit und ändern den Regler nicht. Sobald sie fällig sind, kommen sie wie jede Wiederholung dran (S2.1, S3).
+- **Verteilen beim ersten großen Abholen:** Sind nach einem Abholen mehr als 20 übernommene Wörter fällig (`ankiImportDuePerDay`), bleiben die 20 mit der niedrigsten Abrufwahrscheinlichkeit fällig. Die übrigen verschiebt die App auf die folgenden Lerntage, je Lerntag höchstens 20 in derselben Reihenfolge. Verschoben wird nur die Fälligkeit, der übrige FSRS-Stand bleibt. Wörter, die erst später fällig werden, verschiebt sie nicht.
+- **Neue Anki-Karten** (keine Karte gelernt) werden vorgemerkt: Sie kommen ans Ende der Warteliste aus S4.3, in der Reihenfolge, in der sie in Anki angelegt wurden. Danach gelten Dosierung, Tageslimit und Vormerkregeln aus S4.3 unverändert. Ein eigenes Wort aus der Prüfliste wird wie in SG-84 standardmäßig vorgemerkt.
+- Pausierte und gesperrte Wörter bleiben es auch nach einer Übernahme (S2.3).
+
+**Begründung:** Ein einmal gelerntes Wort braucht keinen Platz für neue Wörter. Beim ersten Abholen eines großen Stapels können aber Hunderte Wörter auf einmal fällig sein. Ohne Verteilung würde die Überlast-Regel (S3) neue Wörter tagelang sperren. Die Verteilung rettet zuerst, was am ehesten vergessen wird, und hält den Tag überschaubar (Entscheidung des Entwicklers vom 28.12.2026).
+
 ## S5 – Ein Eintrag kommt in derselben Sitzung noch einmal
 
 Eine Wiederholung in derselben Sitzung wird nicht vorab geplant, sondern nach der Antwort in die laufende Liste eingefügt: nach 3 bis 5 anderen Übungen (`relearnGapMin`, `relearnGapMax`; zufällig in diesem Bereich, damit die Position nichts verrät). Sie zeigt die Übung der dann aktuellen Stufe.
@@ -234,6 +243,7 @@ Alle Schwellwerte liegen an **einer** Stelle als benannte Konfiguration in `core
 | `newWordsAdjustStep` | 1 | S4.2 |
 | `maxNewWordsPerDay` | 20 | S4.3 |
 | `maxKnownAlreadyPerSession` | 15 | S4.4 |
+| `ankiImportDuePerDay` | 20 | S4.5 (übernommene Wörter, die je Lerntag fällig werden) |
 | `relearnGapMin` | 3 | S2.2, S5 |
 | `relearnGapMax` | 5 | S5 |
 | `maxRepeatsAfterWrong` | 2 | S5.1 |
