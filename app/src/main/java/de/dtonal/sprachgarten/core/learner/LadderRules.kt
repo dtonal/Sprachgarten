@@ -50,6 +50,9 @@ data class LadderRules(
     // doc-11 G14.2, G14.4
     val lemmaInsteadOfFormInUnitIsNearMiss: Boolean = false,
     val otherFormOfWordIsNearMiss: Boolean = true,
+    // R2.1: takeover from AnkiDroid (doc-3 E21); its own version, stored with each link
+    val ankiRecallMinIntervalDays: Int = 21,
+    val ankiImportRulesVersion: Int = 1,
 ) {
     init {
         require(minStage in 1..maxStage) { "minStage must be between 1 and maxStage." }

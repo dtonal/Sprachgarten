@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import de.dtonal.sprachgarten.core.audio.SoundSetting
 import de.dtonal.sprachgarten.core.audio.SpeechAvailability
 import de.dtonal.sprachgarten.core.audio.SpeechOutput
+import de.dtonal.sprachgarten.core.data.anki.AnkiImportTrigger
 import de.dtonal.sprachgarten.core.data.content.AiContentTrigger
 import de.dtonal.sprachgarten.core.data.learner.AiRequestOccasion
 import de.dtonal.sprachgarten.core.session.LearningProgress
@@ -58,6 +59,7 @@ class StartViewModel
         rules: SessionRules,
         languageModules: LanguageModules,
         aiContent: AiContentTrigger,
+        ankiImport: AnkiImportTrigger,
     ) : ViewModel() {
         private val language: LanguageModule = languageModules[LearningLanguage.TAG]
 
@@ -78,6 +80,8 @@ class StartViewModel
             checkSpeech()
             // Gap sentences for the next sessions, in the background (doc-12 I4.1).
             aiContent.onOccasion(LearningLanguage.TAG, AiRequestOccasion.APP_START)
+            // New notes from AnkiDroid, in the background and only if switched on (doc-3 E21).
+            ankiImport.onAppStart()
             // Also switched during a session, so the start screen follows the setting.
             viewModelScope.launch {
                 soundSetting.soundOff.collect { off -> mutableState.update { it.copy(soundOff = off) } }

@@ -46,6 +46,7 @@ internal class StartViewModelTest {
     fun resetMain() = Dispatchers.resetMain()
 
     private val occasions = mutableListOf<Pair<String, AiRequestOccasion>>()
+    private var ankiStarts = 0
 
     @Test
     fun `opening the app starts the background generation of gap sentences`() =
@@ -154,6 +155,13 @@ internal class StartViewModelTest {
         }
 
     @Test
+    fun `the app start begins the takeover from AnkiDroid once`() {
+        viewModel()
+
+        assertEquals(1, ankiStarts)
+    }
+
+    @Test
     fun `follows the sound switched during a session`() =
         runTest {
             val viewModel = viewModel()
@@ -171,6 +179,7 @@ internal class StartViewModelTest {
             rules = rules,
             languageModules = LanguageModules(setOf(SpanishLanguageModule)),
             aiContent = { tag, occasion -> occasions += tag to occasion },
+            ankiImport = { ankiStarts++ },
         )
 
     private fun store(
