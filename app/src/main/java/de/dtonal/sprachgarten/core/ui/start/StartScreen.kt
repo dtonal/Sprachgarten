@@ -32,6 +32,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import de.dtonal.sprachgarten.R
 import de.dtonal.sprachgarten.core.audio.SpeechAvailability
+import de.dtonal.sprachgarten.core.data.app.TrainingEffects
 import de.dtonal.sprachgarten.core.model.ThemeMode
 import de.dtonal.sprachgarten.core.session.LearningProgress
 import de.dtonal.sprachgarten.core.ui.appearance.AppearanceChoice
@@ -69,6 +70,10 @@ fun StartScreen(
     actions: StartActions,
     modifier: Modifier = Modifier,
     themeMode: ThemeMode = ThemeMode.DEFAULT,
+    effects: TrainingEffects = TrainingEffects(),
+    soundsAvailable: Boolean = false,
+    effectsLoaded: Boolean = true,
+    onEffectsChange: (TrainingEffects) -> Unit = {},
 ) {
     // The texts of the app are German only, so is the name of the language.
     val language = remember(state.locale) { state.locale.getDisplayLanguage(Locale.GERMAN) }
@@ -119,6 +124,16 @@ fun StartScreen(
             SpeechHint(availability = state.speech, locale = state.locale)
             TextButton(onClick = actions.onShowAiSettings) {
                 Text(stringResource(R.string.show_ai_settings))
+            }
+            if (effectsLoaded) {
+                if (soundsAvailable) {
+                    EffectSwitch(stringResource(R.string.garden_sounds), effects.sounds) {
+                        onEffectsChange(effects.copy(sounds = it))
+                    }
+                }
+                EffectSwitch(stringResource(R.string.garden_animations), effects.animations) {
+                    onEffectsChange(effects.copy(animations = it))
+                }
             }
             AppearanceChoice(mode = themeMode, onSelect = actions.onSelectThemeMode)
             // The lexicon licenses require naming the sources (doc-6).
@@ -228,6 +243,21 @@ private fun BudgetChoice(
                 }
             }
         }
+    }
+}
+
+@Composable
+internal fun EffectSwitch(
+    label: String,
+    enabled: Boolean,
+    onChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().toggleable(enabled, role = Role.Switch, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+        Switch(checked = enabled, onCheckedChange = null)
     }
 }
 

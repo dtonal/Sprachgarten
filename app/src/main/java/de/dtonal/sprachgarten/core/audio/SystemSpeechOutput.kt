@@ -33,6 +33,7 @@ internal class SystemSpeechOutput
     @Inject
     constructor(
         @param:ApplicationContext private val context: Context,
+        private val sounds: TrainingSounds,
     ) : SpeechOutput {
         private val mutex = Mutex()
         private var engine: TextToSpeech? = null
@@ -64,7 +65,7 @@ internal class SystemSpeechOutput
                         SpeechAvailability.UNAVAILABLE
                     }
 
-                    tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, nextUtteranceId()) != TextToSpeech.SUCCESS -> {
+                    !startSpeech(tts, text) -> {
                         SpeechAvailability.UNAVAILABLE
                     }
 
@@ -74,7 +75,23 @@ internal class SystemSpeechOutput
                 }
             }
 
+        private fun startSpeech(
+            tts: TextToSpeech,
+            text: String,
+        ): Boolean {
+            val id = nextUtteranceId()
+            sounds.speechStarted(id)
+            var started = false
+            try {
+                started = tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) == TextToSpeech.SUCCESS
+                return started
+            } finally {
+                if (!started) sounds.speechEnded(id)
+            }
+        }
+
         override fun stop() {
+            sounds.reset()
             engine?.stop()
         }
 
@@ -158,17 +175,19 @@ internal class SystemSpeechOutput
         private inner class ErrorListener : UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) = Unit
 
-            override fun onDone(utteranceId: String?) = Unit
+            override fun onDone(utteranceId: String?) = sounds.speechEnded(utteranceId)
 
             override fun onError(
                 utteranceId: String?,
                 errorCode: Int,
             ) {
+                sounds.speechEnded(utteranceId)
                 mutableErrors.tryEmit(speechErrorOf(errorCode))
             }
 
             @Deprecated("Replaced by onError(String, Int) in API 21; still abstract, so it must be implemented.")
             override fun onError(utteranceId: String?) {
+                sounds.speechEnded(utteranceId)
                 mutableErrors.tryEmit(SpeechError.FAILED)
             }
         }

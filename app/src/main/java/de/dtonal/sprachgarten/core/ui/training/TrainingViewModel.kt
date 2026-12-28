@@ -7,6 +7,8 @@ import de.dtonal.sprachgarten.core.audio.SoundSetting
 import de.dtonal.sprachgarten.core.audio.SpeechAvailability
 import de.dtonal.sprachgarten.core.audio.SpeechError
 import de.dtonal.sprachgarten.core.audio.SpeechOutput
+import de.dtonal.sprachgarten.core.audio.TrainingCue
+import de.dtonal.sprachgarten.core.audio.TrainingSounds
 import de.dtonal.sprachgarten.core.data.content.AiContentTrigger
 import de.dtonal.sprachgarten.core.data.content.PooledGapSentence
 import de.dtonal.sprachgarten.core.data.learner.AiReportReason
@@ -155,6 +157,7 @@ data class Feedback(
     val input: String,
     val grade: Grade,
     val ai: Boolean = false,
+    val bloom: Boolean = false,
 )
 
 /**
@@ -184,6 +187,7 @@ class TrainingViewModel
         private val aiContent: AiContentTrigger,
         private val sentences: TrainingSentences? = null,
         private val holds: WordHolds? = null,
+        private val sounds: TrainingSounds? = null,
     ) : ViewModel() {
         private val language: LanguageModule = languageModules[LearningLanguage.TAG]
 
@@ -191,6 +195,7 @@ class TrainingViewModel
         val state: StateFlow<TrainingUiState> = mutableState.asStateFlow()
 
         private var run: Run? = null
+        private var foreground = true
 
         init {
             viewModelScope.launch { speech.errors.collect(::showSpeechError) }
@@ -205,6 +210,13 @@ class TrainingViewModel
             val answerLexicon: AnswerLexicon,
             val grammarUnits: List<GrammarUnit>,
         ) {
+            private val streak = LessonStreak()
+
+            fun feedback(
+                input: String,
+                grade: Grade,
+            ) = Feedback(input, grade, pending != null, streak.record(grade.result))
+
             var index: FormIndex? = null
             var selected: PooledGapSentence? = null
             var pending: Pending? = null
@@ -520,8 +532,9 @@ class TrainingViewModel
                         }
                     }
                     if (run !== current) return@launch
-                    display(current, state.copy(feedback = Feedback(input, grade, current.pending != null)))
-                    item.sentence?.let { speakAutomatically(it.plainText) }
+                    val feedback = current.feedback(input, grade)
+                    display(current, state.copy(feedback = feedback))
+                    playFeedback(feedback, item.sentence?.plainText)
                 }
         }
 
@@ -594,6 +607,7 @@ class TrainingViewModel
 
         /** After the feedback: the next exercise, or the end once the time is up (S1). */
         fun next() {
+            sounds?.stop()
             val current = run ?: return
             (mutableState.value as? TrainingUiState.Grammar)?.let { return advanceUnit(current, it) }
             val question = mutableState.value as? TrainingUiState.Question ?: return
@@ -654,6 +668,7 @@ class TrainingViewModel
 
         /** The app went to the background; its time does not count (S1). */
         fun onBackground() {
+            foreground = false
             speech.stop()
             run?.tracker?.onBackground(clock.instant())
         }
@@ -665,6 +680,7 @@ class TrainingViewModel
          * is forgotten then: the learner may have fixed its cause in the settings (SG-38).
          */
         fun onForeground() {
+            foreground = true
             val current = run ?: return
             if (!current.tracker.onForeground(clock.instant())) {
                 viewModelScope.launch {
@@ -699,13 +715,13 @@ class TrainingViewModel
                     if (run !== current) return@launch
                     // On the current state: the sound may have been switched or the voice checked
                     // while the answer was stored (SG-51).
+                    val feedback = current.feedback(input, grade)
                     mutableState.update { state ->
-                        val feedback = Feedback(input, grade, current.pending != null)
                         (state as? TrainingUiState.Question ?: question).copy(feedback = feedback)
                     }
                     current.busy = false
                     // The sentence gave the solution away before; now it is read aloud (R8.1).
-                    if (task is ExerciseTask.Gap) speakAutomatically(task.sentence.plainText)
+                    playFeedback(feedback, (task as? ExerciseTask.Gap)?.sentence?.plainText)
                 }
         }
 
@@ -850,6 +866,7 @@ class TrainingViewModel
             aiContent.onOccasion(LearningLanguage.TAG, AiRequestOccasion.SESSION_END)
             val summary = current.summary.summary()
             val endReason = checkNotNull(current.session.endReason)
+            if (foreground && endReason == SessionEndReason.COMPLETED) sounds?.play(TrainingCue.FINISH)
             // Ended early without an answer, there is nothing to sum up (S6).
             mutableState.value =
                 if (summary.isEmpty && endReason != SessionEndReason.COMPLETED) {
@@ -869,6 +886,24 @@ class TrainingViewModel
         /** Speaks [text] unless the learner has switched the sound off (SG-51). */
         private fun speakAutomatically(text: String) {
             if (!soundSetting.soundOff.value) speak(text)
+        }
+
+        private fun playFeedback(
+            feedback: Feedback,
+            sentence: String?,
+        ) {
+            if (!foreground || soundSetting.soundOff.value) return
+            val cue = TrainingCue.answer(feedback.grade.result, feedback.bloom)
+            viewModelScope.launch {
+                if (sentence != null) showSpeech(speech.speak(sentence, language.locale))
+                val shown =
+                    when (val state = mutableState.value) {
+                        is TrainingUiState.Question -> state.feedback
+                        is TrainingUiState.Grammar -> state.feedback
+                        else -> null
+                    }
+                if (foreground && cue != null && shown === feedback) sounds?.play(cue)
+            }
         }
 
         private fun speak(text: String) {

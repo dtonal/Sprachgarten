@@ -1,0 +1,176 @@
+package de.dtonal.sprachgarten.core.audio
+
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.SoundPool
+import dagger.hilt.android.qualifiers.ApplicationContext
+import de.dtonal.sprachgarten.core.data.app.TrainingEffectsRepository
+import de.dtonal.sprachgarten.core.model.AnswerResult
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import java.io.IOException
+import javax.inject.Inject
+import javax.inject.Singleton
+
+enum class TrainingCue {
+    SPROUT,
+    GLOW,
+    SHAKE,
+    BLOOM,
+    FINISH,
+    ;
+
+    companion object {
+        fun answer(
+            result: AnswerResult,
+            bloom: Boolean,
+        ): TrainingCue? =
+            when (result) {
+                AnswerResult.CORRECT -> if (bloom) BLOOM else SPROUT
+                AnswerResult.NEAR_MISS -> GLOW
+                AnswerResult.WRONG -> SHAKE
+                AnswerResult.OTHER_MATCHING_WORD, AnswerResult.KNOWN_ALREADY -> null
+            }
+    }
+}
+
+/** A replaced utterance can finish after its successor has started. */
+internal class CueQueue {
+    private var speaking: String? = null
+    private var pending: TrainingCue? = null
+
+    fun speechStarted(id: String) {
+        speaking = id
+        cancel()
+    }
+
+    fun request(cue: TrainingCue): TrainingCue? {
+        if (speaking == null) return cue
+        pending = cue
+        return null
+    }
+
+    fun speechEnded(id: String?): TrainingCue? {
+        if (id == null || speaking != id) return null
+        speaking = null
+        return pending.also { cancel() }
+    }
+
+    fun cancel() {
+        pending = null
+    }
+
+    fun reset() {
+        cancel()
+        speaking = null
+    }
+}
+
+/** Small offline samples. Speech always has priority, advancing discards a deferred cue. */
+@Singleton
+class TrainingSounds
+    @Inject
+    constructor(
+        @param:ApplicationContext private val context: Context,
+        private val setting: SoundSetting,
+        private val effects: TrainingEffectsRepository,
+    ) {
+        private val queue = CueQueue()
+        private val preparation = Mutex()
+        private val ready = MutableStateFlow(false)
+        val available = ready.asStateFlow()
+        private var pool: SoundPool? = null
+        private var samples = emptyMap<TrainingCue, Int>()
+
+        suspend fun prepare() =
+            withContext(Dispatchers.IO) {
+                preparation.withLock {
+                    if (ready.value) return@withLock
+                    try {
+                        val files =
+                            context.assets
+                                .list("training")
+                                .orEmpty()
+                                .toSet()
+                        if (TrainingCue.entries.all { it.fileName in files }) loadSamples()
+                    } catch (_: IOException) {
+                        // Optional samples must never prevent training or speech.
+                    }
+                }
+            }
+
+        private val TrainingCue.fileName get() = "${name.lowercase()}.wav"
+
+        private suspend fun loadSamples() {
+            val candidate =
+                SoundPool
+                    .Builder()
+                    .setMaxStreams(1)
+                    .setAudioAttributes(
+                        AudioAttributes
+                            .Builder()
+                            .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                            .build(),
+                    ).build()
+            val decoded = Channel<Int>(TrainingCue.entries.size)
+            try {
+                candidate.setOnLoadCompleteListener { _, id, status ->
+                    decoded.trySend(if (status == 0) id else 0)
+                }
+                val ids =
+                    TrainingCue.entries.associateWith { cue ->
+                        context.assets.openFd("training/${cue.fileName}").use { candidate.load(it, 1) }
+                    }
+                if (0 in ids.values) return
+                val completed = withTimeoutOrNull(5000L) { List(ids.size) { decoded.receive() } }
+                if (completed?.toSet() != ids.values.toSet()) return
+                pool = candidate
+                samples = ids
+                ready.value = true
+            } finally {
+                candidate.setOnLoadCompleteListener(null)
+                if (pool !== candidate) candidate.release()
+            }
+        }
+
+        private var stream = 0
+
+        @Synchronized
+        fun play(cue: TrainingCue) {
+            if (!ready.value || setting.soundOff.value || effects.effects.value?.sounds != true) return
+            val requested = queue.request(cue) ?: return
+            val sample = samples[requested] ?: return
+            stream = pool?.play(sample, 0.35f, 0.35f, 1, 0, 1f) ?: 0
+        }
+
+        @Synchronized
+        fun stop() {
+            queue.cancel()
+            if (stream != 0) pool?.stop(stream)
+            stream = 0
+        }
+
+        @Synchronized
+        fun speechStarted(id: String) {
+            stop()
+            queue.speechStarted(id)
+        }
+
+        @Synchronized
+        fun speechEnded(id: String?) {
+            queue.speechEnded(id)?.let(::play)
+        }
+
+        @Synchronized
+        fun reset() {
+            stop()
+            queue.reset()
+        }
+    }

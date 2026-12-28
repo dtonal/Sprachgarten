@@ -101,6 +101,7 @@ internal fun GrammarScreen(
     state: TrainingUiState.Grammar,
     actions: TrainingActions,
     modifier: Modifier = Modifier,
+    animations: Boolean = true,
 ) {
     val item = state.item
     key(state.unit.id, item) {
@@ -190,16 +191,18 @@ internal fun GrammarScreen(
                         AnswerResult.NEAR_MISS -> R.string.training_result_near_miss
                         else -> R.string.training_result_wrong
                     }
-                Text(
-                    stringResource(if (alternative) R.string.puzzle_also_correct else label),
-                    style = MaterialTheme.typography.titleLarge,
-                    color =
-                        if (result == AnswerResult.WRONG) {
-                            MaterialTheme.colorScheme.error
-                        } else {
-                            MaterialTheme.colorScheme.primary
-                        },
-                )
+                GardenFeedback(feedback, animations) {
+                    Text(
+                        stringResource(if (alternative) R.string.puzzle_also_correct else label),
+                        style = MaterialTheme.typography.titleLarge,
+                        color =
+                            if (result == AnswerResult.WRONG) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.colorScheme.primary
+                            },
+                    )
+                }
                 Text(feedback.input)
                 val solution = if (alternative) R.string.puzzle_other_order else R.string.training_solution
                 Text(stringResource(solution, item.sentence?.plainText ?: item.form.expectedForm))
