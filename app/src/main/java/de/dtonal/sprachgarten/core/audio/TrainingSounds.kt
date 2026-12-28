@@ -129,7 +129,7 @@ class TrainingSounds
                         context.assets.openFd("training/${cue.fileName}").use { candidate.load(it, 1) }
                     }
                 if (0 in ids.values) return
-                val completed = withTimeoutOrNull(5000L) { List(ids.size) { decoded.receive() } }
+                val completed = withTimeoutOrNull(LOAD_TIMEOUT_MILLIS) { List(ids.size) { decoded.receive() } }
                 if (completed?.toSet() != ids.values.toSet()) return
                 pool = candidate
                 samples = ids
@@ -142,12 +142,14 @@ class TrainingSounds
 
         private var stream = 0
 
+        /** Plays [cue] now or after the current speech; true only if a stream started right away. */
         @Synchronized
-        fun play(cue: TrainingCue) {
-            if (!ready.value || setting.soundOff.value || effects.effects.value?.sounds != true) return
-            val requested = queue.request(cue) ?: return
-            val sample = samples[requested] ?: return
+        fun play(cue: TrainingCue): Boolean {
+            if (!ready.value || setting.soundOff.value || effects.effects.value?.sounds != true) return false
+            val requested = queue.request(cue) ?: return false
+            val sample = samples[requested] ?: return false
             stream = pool?.play(sample, 0.35f, 0.35f, 1, 0, 1f) ?: 0
+            return stream != 0
         }
 
         @Synchronized
@@ -172,5 +174,15 @@ class TrainingSounds
         fun reset() {
             stop()
             queue.reset()
+        }
+
+        private companion object {
+            /**
+             * SoundPool reports decoded samples on the main looper (the listener is set off a looper
+             * thread), so during a cold start the reports wait until the first frames are done, in the
+             * emulator up to 5 s after decoding finished (SG-108). The limit only guards against reports
+             * that never come; the main thread blocked this long would be an ANR anyway.
+             */
+            const val LOAD_TIMEOUT_MILLIS = 30_000L
         }
     }
