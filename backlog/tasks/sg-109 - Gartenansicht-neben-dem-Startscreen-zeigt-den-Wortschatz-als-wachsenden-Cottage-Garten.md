@@ -7,7 +7,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-28T09:32:57Z'
-updated_date: '2026-12-28T12:16:03Z'
+updated_date: '2026-12-28T12:21:37Z'
 labels: []
 milestone: m-3
 dependencies: []
@@ -123,6 +123,51 @@ Prüfung im Emulator (Pixel_8_API_35, Screenshots in captures/sg-109/, nicht im 
 - Gleich nach dem Kaltstart greift das Wischen gelegentlich nicht (App noch beim Starten); danach in vier von vier Versuchen zuverlässig.
 
 DoD: assembleDebug, testDebugUnitTest (inkl. ArchitectureTest), spotlessCheck und lint grün; keine Lint-Befunde in den geänderten Dateien. Keine privaten Daten im Diff.
+
+### Review SG-109 (Projektmanager, 2026-12-28)
+
+Geprüft: Branch sg-109-gartenansicht, Stand 8831428
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | Hinweis |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | Hinweis |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis |
+
+Belege:
+- K1: Branch `sg-109-gartenansicht`, ein Commit `8831428 SG-109: ...` auf Basis `9de62bf` (Backlog: SG-109 starten).
+- K2: AC #2 durch `GardenPlanTest` (0, 19/20, 49/50, 199/200, 137); AC #3 durch `GardenPlanTest` (Plätze bleiben beim Zuwachs und beim Stufenumschlag) und `GardenVisitRepositoryTest` (Startwert über Neustart); AC #4 sieben/sechs/sieben Arten mit 5/3/4 Formen (`GardenPlan.kt`); AC #5 `Milestone.reached`, `MILESTONE_AREAS` frei gehalten; AC #6 `GardenVisitRepository` speichert nur `last_mastered`, `last_in_training` und `seed` (Test prüft Schlüssel); AC #8 `Creatures` nur bei `trainedToday`, kein Element nutzt eine Tagesserie; AC #9 `clearAndSetSemantics {}` um die Grafik, Text in `GardenFacts`; AC #10 `motion = animations && ValueAnimator.areAnimatorsEnabled()`; AC #12 doc-9 Abschnitt 7; AC #13 Screenshots laut Notizen in `captures/sg-109/`; AC #14 CHANGELOG ergänzt.
+- K3: alle DoD-Punkte abgehakt, Emulator-Nachweis in den Notizen.
+- K4: eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` -> BUILD SUCCESSFUL in 3m 10s. Keine Hook- oder Tool-Dateien geändert.
+- K5: Logik liegt in `core.ui.garden` (wie `BedPlants`), ist trotzdem mit JVM-Tests abgedeckt.
+- K6: keine Imports aus `lang.es`/`lang.sv`; alle UI-Texte in `strings.xml` (inkl. plurals); keine neuen Abhängigkeiten; keine Änderung an Lerner-DB, `personal.db` oder Backup-Regeln; SharedPreferences `garden` liegen nach `backup_rules.xml`/`data_extraction_rules.xml` (nur Includes für die beiden DBs) nicht im Backup, wie in doc-9 beschrieben.
+- K8: nur Gartenansicht, Einstieg in StartScreen, doc-9, CHANGELOG und Task-Datei.
+- K9: Status Done, Assignee, Plan, Notizen mit Entscheidungen, Final Summary; Task-Datei im Diff. Arbeitsbaum sauber.
+- K11: keine Namen, Pfade mit Benutzernamen oder Secrets im Diff und in der Commit-Nachricht.
+- K12: noch kein PR. Für das geplante Label `low-risk`: Der Diff berührt nichts von der Sperrliste (MainActivity, StartScreen, `core/ui/garden/`, `core/data/app/GardenVisitRepository.kt`, strings.xml, doc-9, CHANGELOG, Task-Datei), neue Logik ist getestet, kein Test gelöscht oder gelockert.
+
+Blockierend:
+- keine
+
+Hinweise:
+- K13: Möglicher Wettlauf beim ersten Start um den Startwert. `GardenViewModel.open()` bricht `preload` ab, ein schon laufender `withContext(Dispatchers.IO)`-Block in `GardenVisitRepository.seed()` (Zeilen 36-42) läuft aber weiter. Wischt man bei der allerersten Nutzung genau dann in den Garten, prüfen beide Aufrufe `contains(SEED)` vor dem Schreiben, beide erzeugen einen eigenen Wert, der zuletzt geschriebene gewinnt. Die erste Ansicht kann dann mit einem anderen Startwert gezeichnet sein als dem gespeicherten, und der Garten steht beim nächsten Öffnen einmalig anders. Sehr enges Zeitfenster, deshalb nur Hinweis; Abhilfe z. B. ein `Mutex` oder `synchronized` um das Erzeugen.
+- K13: In `GardenPlan.kt` `plant()` (Zeilen 241-246) fällt eine Pflanze, deren Platz mit Zittern in einen Meilenstein-Bereich fällt, auf die Zellmitte zurück, ohne den halben Versatz der zweiten Runde. Bei mehr Knospen und Blumen als freien Wiesenzellen (rund über 120 zusammen) kann eine Pflanze der zweiten Runde dann genau auf einer der ersten Runde stehen. Nur ein Darstellungsdetail.
+- K13: Lesbarkeit: ktlint hat einige Ausdrücke unglücklich umbrochen, z. B. `if (pages.settledPage ==\n GARDEN_PAGE\n)` in `MainActivity.kt`, `if (leaf % 3 ==\n 0\n)` und `if (width >\n 0f\n)` in `GardenScene.kt` (Zeilen 309-315, 387-389) sowie das `filterIndexed` in Zeilen 612-616; ein Zwischenwert macht sie lesbarer. Die nackte Anweisung `gardenViewModel.state` in `onCreate` zum Erzeugen des ViewModels ist kommentiert, aber ungewöhnlich.
+- K13: Tageszeit, Jahreszeit und „heute trainiert“ werden nur bei `open()` bestimmt; bleibt die Ansicht über eine Tageszeitgrenze offen, wechselt der Himmel erst beim nächsten Öffnen. Für den Zweck vertretbar.
+- K7: doc-9 Abschnitt 1 (Zeile 19, nicht im Diff) sagt, die Gartenbilder zeigen nur, was die App ohnehin als Zahl zeigt. Schmetterlinge/Bienen (heute trainiert) und die Gäste haben keine Zahl daneben. Der Task hat sie ausdrücklich entschieden; der Satz in Abschnitt 1 könnte bei Gelegenheit angepasst werden.
+- K10: Die Notizen nennen, dass das Wischen gleich nach dem Kaltstart gelegentlich nicht greift. Dafür gibt es keinen Folge-Task und keinen Hinweis, ob das beobachtet werden soll.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
