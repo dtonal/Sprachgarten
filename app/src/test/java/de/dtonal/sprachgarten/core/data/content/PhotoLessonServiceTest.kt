@@ -18,17 +18,24 @@ import de.dtonal.sprachgarten.core.data.personal.TrainingWords
 import de.dtonal.sprachgarten.core.learner.AiEs
 import de.dtonal.sprachgarten.core.learner.AiRejectReason
 import de.dtonal.sprachgarten.core.learner.Photo
+import de.dtonal.sprachgarten.core.learner.PhotoLessonReview
 import de.dtonal.sprachgarten.core.learner.PhotoLessonStatus
 import de.dtonal.sprachgarten.core.learner.PhotoPart
 import de.dtonal.sprachgarten.core.learner.PhotoRejection
+import de.dtonal.sprachgarten.core.learner.PhotoWordGroup
+import de.dtonal.sprachgarten.core.learner.PhotoWordMark
 import de.dtonal.sprachgarten.core.learner.PhotoWordMatch
+import de.dtonal.sprachgarten.core.learner.WordInfo
 import de.dtonal.sprachgarten.core.learner.word
+import de.dtonal.sprachgarten.core.model.EntryHold
 import de.dtonal.sprachgarten.core.model.EntryProgress
 import de.dtonal.sprachgarten.core.model.Gender
+import de.dtonal.sprachgarten.core.model.HoldKind
 import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.model.PartOfSpeech
 import de.dtonal.sprachgarten.core.model.PersonalWord
 import de.dtonal.sprachgarten.core.model.UnitProgress
+import de.dtonal.sprachgarten.core.session.FakeHolds
 import de.dtonal.sprachgarten.core.session.FakeLexicon
 import de.dtonal.sprachgarten.core.session.FakeProgress
 import de.dtonal.sprachgarten.core.session.FakeUnitProgress
@@ -69,6 +76,9 @@ class PhotoLessonServiceTest {
     private val quotaStore = InMemoryQuotaStore()
     private val personal = mutableMapOf<String, PersonalWord>()
     private val reserved = mutableListOf<String>()
+    private val lessonLog = InMemoryPhotoLessonLog()
+    private val holds = FakeHolds()
+    private val wordLists = FakePhotoWordLists(reserved)
     private var online = true
     private val image = AiImage(byteArrayOf(1, 2, 3))
 
@@ -112,6 +122,9 @@ class PhotoLessonServiceTest {
             unitProgress = units,
             archive = archive,
             requestLog = requestLog,
+            lessonLog = lessonLog,
+            holds = holds,
+            wordLists = wordLists,
             languages = LanguageModules(setOf(SpanishLanguageModule)),
             sessionRules = SessionRules.DEFAULT,
             rules = rules,
@@ -396,6 +409,202 @@ class PhotoLessonServiceTest {
             .lesson
             .words[1]
             .match
+
+    /** A waiter (in the lexicon, not learned yet), a house (known) and a table (not in the lexicon). */
+    private val cafe =
+        Photo.answer(
+            words =
+                listOf(
+                    Photo.photoWord("camarero", gender = "m", meaning = "der Kellner", form = "camarero"),
+                    Photo.photoWord("casa", gender = "f", meaning = "das Haus"),
+                    Photo.photoWord("mesa", gender = "f", meaning = "der Tisch"),
+                ),
+            texts = listOf(Photo.text("El camarero y la mesa", translation = "Der Kellner und der Tisch")),
+            sentences = listOf(Photo.sentence("mesa", "La [[mesa]] es roja.", fromPhoto = true)),
+            scene = "Ein Café",
+        )
+
+    private suspend fun openCafe(): OpenedPhotoLesson {
+        answers += cafe
+        val sent = (service().send("es-ES", image) as PhotoLessonResult.Ready).lesson
+        return service().open("es-ES", sent.id)!!
+    }
+
+    @Test
+    fun `the result groups the words with their learning state and splits the texts`() =
+        runTest {
+            val opened = openCafe()
+            val review = opened.review
+            val words = opened.lesson.words
+
+            assertEquals(
+                listOf(PhotoWordGroup.NEW, PhotoWordGroup.KNOWN, PhotoWordGroup.NOT_IN_LEXICON),
+                words.map { review.group(it, opened.initialSelection()) },
+            )
+            val waiter = review.entries.getValue(AiEs.camarero.id)
+            assertEquals("der Kellner", waiter.meaning)
+            assertTrue(waiter.reservable)
+            assertEquals(LearningStatus.IN_TRAINING, review.entries.getValue(AiEs.casa.id).status)
+
+            val selection = opened.initialSelection()
+            assertEquals(setOf(0, 1, 2), selection.practised)
+            assertEquals("A new word is ticked for reserving", setOf(0), selection.reserve)
+            assertEquals("A word not in the lexicon is ticked for collecting", setOf(2), selection.collect)
+
+            val text = opened.texts.single()
+            val tokens = text.tokens.filter { it.word != null }.map { it.text }
+            assertEquals(listOf("El", "camarero", "y", "la", "mesa"), tokens)
+            val infos = text.words.map { it.info }
+            assertTrue(infos.any { it is WordInfo.Lexicon && it.baseForm.contains("camarero") })
+            assertTrue("The table comes from the lesson", infos.any { it is WordInfo.Glossary && it.lemma == "mesa" })
+        }
+
+    @Test
+    fun `taking over reserves behind the waiting list, collects with the lesson sentence and logs`() =
+        runTest {
+            reserved += AiEs.sol.id
+            val opened = openCafe()
+            clock.now = now.plusSeconds(120)
+
+            service().take(opened, opened.initialSelection())
+
+            assertEquals("Reserved behind the reservations there are", listOf(AiEs.sol.id, AiEs.camarero.id), reserved)
+            val finding = wordLists.collected.single()
+            assertEquals("mesa", finding.lemma)
+            assertEquals(PartOfSpeech.NOUN, finding.partOfSpeech)
+            assertEquals(Gender.FEMININE, finding.gender)
+            assertEquals("La [[mesa]] es roja.", finding.example?.text)
+            assertEquals(now.plusSeconds(120), finding.at)
+            assertTrue("No learning progress changes", progress.log.isEmpty())
+
+            val take = lessonLog.stored.single()
+            assertEquals(opened.archived.id, take.lessonId)
+            assertEquals(opened.archived.requestId, take.requestId)
+            assertEquals(listOf(AiEs.camarero.id, AiEs.casa.id, null), take.words.map { it.entryId })
+            assertEquals(listOf(true, true, true), take.words.map { it.practised })
+            assertEquals(listOf(true, false, false), take.words.map { it.reserved })
+            assertEquals(listOf(false, true, false), take.words.map { it.known })
+            assertEquals(listOf(false, false, true), take.words.map { it.collected })
+            assertEquals(listOf(false, false, false), take.words.map { it.ownWord })
+        }
+
+    @Test
+    fun `a word not practised is stored as excluded and neither reserved nor collected`() =
+        runTest {
+            val opened = openCafe()
+            val review = opened.review
+            val selection = review.withPractised(review.withPractised(opened.initialSelection(), 0, false), 2, false)
+
+            service().take(opened, selection)
+
+            assertTrue(reserved.isEmpty())
+            assertTrue(wordLists.collected.isEmpty())
+            assertEquals(setOf(0, 2), archive.lesson(opened.archived.id)!!.excluded)
+            assertEquals(
+                listOf(false, true, false),
+                lessonLog.stored
+                    .single()
+                    .words
+                    .map { it.practised },
+            )
+        }
+
+    @Test
+    fun `catching up later starts from the latest taking over and keeps the places`() =
+        runTest {
+            val first = openCafe()
+            val unticked =
+                first.review.withCollect(
+                    first.review.withReserve(first.initialSelection(), 0, false),
+                    2,
+                    false,
+                )
+            service().take(first, unticked)
+            assertTrue(reserved.isEmpty())
+
+            val again = service().open("es-ES", first.archived.id)!!
+            val selection = again.initialSelection()
+            assertTrue("Not reserved last time, not ticked now", selection.reserve.isEmpty())
+            assertTrue(selection.collect.isEmpty())
+
+            reserved += AiEs.sol.id
+            service().take(again, again.review.withReserve(selection, 0, true))
+            reserved += AiEs.hoy.id
+            val third = service().open("es-ES", first.archived.id)!!
+            assertTrue(
+                third.review.entries
+                    .getValue(AiEs.camarero.id)
+                    .reserved,
+            )
+            service().take(third, third.initialSelection())
+
+            assertEquals(
+                "A reserved word keeps its place",
+                listOf(AiEs.sol.id, AiEs.camarero.id, AiEs.hoy.id),
+                reserved,
+            )
+            assertEquals(3, lessonLog.stored.size)
+            assertEquals(
+                true,
+                lessonLog.stored
+                    .last()
+                    .words[0]
+                    .reserved,
+            )
+        }
+
+    @Test
+    fun `paused, blocked and ignored words are marked and not reserved`() =
+        runTest {
+            holds.hold(EntryHold(AiEs.camarero.id, HoldKind.PAUSED, now.minusSeconds(60), now.plus(Duration.ofDays(7))))
+            val opened = openCafe()
+            val waiter = opened.review.entries.getValue(AiEs.camarero.id)
+
+            assertEquals(PhotoWordMark.PAUSED, waiter.mark)
+            assertTrue(opened.initialSelection().reserve.isEmpty())
+            service().take(opened, opened.review.withReserve(opened.initialSelection(), 0, true))
+
+            assertTrue("Not reactivated", reserved.isEmpty())
+            assertEquals(PhotoWordMark.IGNORED, PhotoLessonReview.mark(LearningStatus.IGNORED, null))
+            assertEquals(PhotoWordMark.BLOCKED, PhotoLessonReview.mark(LearningStatus.UNKNOWN, HoldKind.BLOCKED))
+        }
+
+    @Test
+    fun `an own word taken over is found from then on and the wish points to it`() =
+        runTest {
+            val opened = openCafe()
+            personal[OWN_MESA] = PersonalWord("mesa", PartOfSpeech.NOUN, listOf("der Tisch"), gender = Gender.FEMININE)
+
+            service().linkOwnWord("es-ES", opened.archived.id, 2, OWN_MESA)
+
+            assertEquals(Triple("mesa", PartOfSpeech.NOUN, OWN_MESA), wordLists.links.single())
+            val again = service().open("es-ES", opened.archived.id)!!
+            assertEquals(PhotoWordMatch.Found(OWN_MESA), again.lesson.words[2].match)
+            assertTrue(again.review.ownWord(2))
+            assertTrue(
+                again.review.entries
+                    .getValue(OWN_MESA)
+                    .personal,
+            )
+            assertEquals(PhotoWordGroup.NEW, again.review.group(again.lesson.words[2], again.initialSelection()))
+
+            service().take(again, again.initialSelection())
+            val decision = lessonLog.stored.single().words[2]
+            assertEquals(OWN_MESA, decision.entryId)
+            assertTrue(decision.ownWord)
+            assertTrue("Still collected for the lexicon (P4.2)", decision.collected)
+            assertEquals("The wish collected now points to the own word too", 2, wordLists.links.size)
+            assertEquals(OWN_MESA, archive.lesson(opened.archived.id)!!.choices[2])
+        }
+
+    @Test
+    fun `a lesson that no longer passes the check is removed when opened`() =
+        runTest {
+            val broken = archive.add("es", "Kaputt", "{}", 1, now)
+
+            assertNull(service().open("es-ES", broken.id))
+            assertNull(archive.lesson(broken.id))
+        }
 
     @Test
     fun `a lesson that is gone cannot be opened`() =

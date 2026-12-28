@@ -135,8 +135,11 @@ internal abstract class ContentDatabase : RoomDatabase() {
     abstract fun photoLessons(): PhotoLessonDao
 
     companion object {
-        /** 2 (SG-80): archive of stories. 3 (SG-95.2): archive of photo lessons. */
-        const val VERSION = 3
+        /**
+         * 2 (SG-80): archive of stories. 3 (SG-95.2): archive of photo lessons. 4 (SG-95.4): own
+         * words taken over from a photo lesson.
+         */
+        const val VERSION = 4
 
         /** File name in the app's database folder; the backup rules leave it out. */
         const val FILE_NAME = "content.db"

@@ -24,6 +24,8 @@ import javax.inject.Inject
  * @property answer the answer of the service that passed the check as a whole
  * @property choices the entry Person A picked for an ambiguous word, by word number (P3.2)
  * @property excluded numbers of the words Person A deselected ("Nicht üben", P1 step 6, P7.3)
+ * @property ownWords numbers of the words Person A took over as an own word (P4.3); [choices]
+ *   holds the id of the own word for them
  * @property requestId the request it comes from (P10.3)
  * @property openedAt when the lesson was shown last; null while it was never opened (P1 step 5)
  */
@@ -37,6 +39,7 @@ data class ArchivedPhotoLesson(
     val requestId: Long,
     val createdAt: Instant,
     val openedAt: Instant?,
+    val ownWords: Set<Int> = emptySet(),
 )
 
 /** The archive of photo lessons in the content database (doc-13 P11, doc-12 I12). */
@@ -71,6 +74,13 @@ interface PhotoLessonArchiveRepository {
         excluded: Set<Int>,
     )
 
+    /** Word [number] of the lesson was taken over as the own word [entryId] (P4.3); it is found from now on. */
+    suspend fun markOwnWord(
+        id: String,
+        number: Int,
+        entryId: String,
+    )
+
     /** Removes a lesson, e.g. after it was reported (P7.4). */
     suspend fun delete(id: String)
 }
@@ -90,6 +100,7 @@ internal data class PhotoLessonRow(
     val answer: String,
     val choices: String,
     val excluded: String,
+    @ColumnInfo(name = "own_words") val ownWords: String,
     @ColumnInfo(name = "request_id") val requestId: Long,
     @ColumnInfo(name = "created_at") val createdAt: Long,
     @ColumnInfo(name = "opened_at") val openedAt: Long?,
@@ -118,6 +129,13 @@ internal interface PhotoLessonDao {
         id: String,
         choices: String,
         excluded: String,
+    )
+
+    @Query("UPDATE photo_lesson SET choices = :choices, own_words = :ownWords WHERE id = :id")
+    suspend fun updateOwnWords(
+        id: String,
+        choices: String,
+        ownWords: String,
     )
 
     @Query("DELETE FROM photo_lesson WHERE id = :id")
@@ -183,6 +201,7 @@ internal class RoomPhotoLessonArchiveRepository
                     answer = answer,
                     choices = choicesJson(lesson.choices),
                     excluded = excludedJson(lesson.excluded),
+                    ownWords = excludedJson(emptySet()),
                     requestId = requestId,
                     createdAt = now.toEpochMilli(),
                     openedAt = null,
@@ -204,6 +223,19 @@ internal class RoomPhotoLessonArchiveRepository
             excluded: Set<Int>,
         ) = dao.updateSelection(id, choicesJson(choices), excludedJson(excluded))
 
+        override suspend fun markOwnWord(
+            id: String,
+            number: Int,
+            entryId: String,
+        ) {
+            val lesson = lesson(id) ?: return
+            dao.updateOwnWords(
+                id,
+                choicesJson(lesson.choices + (number to entryId)),
+                excludedJson(lesson.ownWords + number),
+            )
+        }
+
         override suspend fun delete(id: String) = dao.delete(id)
 
         private fun PhotoLessonRow.toModel() =
@@ -223,10 +255,12 @@ internal class RoomPhotoLessonArchiveRepository
                 requestId = requestId,
                 createdAt = Instant.ofEpochMilli(createdAt),
                 openedAt = openedAt?.let(Instant::ofEpochMilli),
+                ownWords = ownWords.jsonStrings().mapTo(mutableSetOf()) { it.toInt() },
             )
 
         private fun choicesJson(choices: Map<Int, String>): String =
             JSONObject(choices.toSortedMap().mapKeys { it.key.toString() }).toString()
 
+        /** A set of word numbers as JSON: deselected words and own words. */
         private fun excludedJson(excluded: Set<Int>): String = excluded.sorted().map { it.toString() }.toJson()
     }

@@ -10,8 +10,10 @@ import de.dtonal.sprachgarten.core.ai.FakeAiClient
 import de.dtonal.sprachgarten.core.ai.InMemoryApiKeyStore
 import de.dtonal.sprachgarten.core.ai.InMemoryQuotaStore
 import de.dtonal.sprachgarten.core.ai.MutableClock
+import de.dtonal.sprachgarten.core.data.content.FakePhotoWordLists
 import de.dtonal.sprachgarten.core.data.content.InMemoryAiRequestLog
 import de.dtonal.sprachgarten.core.data.content.InMemoryPhotoLessonArchive
+import de.dtonal.sprachgarten.core.data.content.InMemoryPhotoLessonLog
 import de.dtonal.sprachgarten.core.data.content.PhotoLessonBlock
 import de.dtonal.sprachgarten.core.data.content.PhotoLessonService
 import de.dtonal.sprachgarten.core.data.personal.TrainingVocabulary
@@ -26,6 +28,7 @@ import de.dtonal.sprachgarten.core.learner.Photo
 import de.dtonal.sprachgarten.core.model.EntryProgress
 import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.model.UnitProgress
+import de.dtonal.sprachgarten.core.session.FakeHolds
 import de.dtonal.sprachgarten.core.session.FakeLexicon
 import de.dtonal.sprachgarten.core.session.FakeProgress
 import de.dtonal.sprachgarten.core.session.FakeUnitProgress
@@ -117,6 +120,9 @@ internal class PhotoViewModelTest {
                 unitProgress = units,
                 archive = archive,
                 requestLog = InMemoryAiRequestLog(),
+                lessonLog = InMemoryPhotoLessonLog(),
+                holds = FakeHolds(),
+                wordLists = FakePhotoWordLists(),
                 languages = LanguageModules(setOf(SpanishLanguageModule)),
                 sessionRules = SessionRules.DEFAULT,
                 rules = PhotoLessonRules.DEFAULT,
