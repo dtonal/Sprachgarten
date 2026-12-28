@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@codex'
 created_date: '2026-12-28T05:46:39Z'
-updated_date: '2026-12-28T06:59:31Z'
+updated_date: '2026-12-28T07:12:55Z'
 labels: []
 dependencies: []
 ordinal: 103000
@@ -115,6 +115,39 @@ keine
 Hinweise:
 
 - K13: `GardenFeedbackTest.kt:45–66,149–166` begrenzt den Bildvergleich jetzt auf die Compose-Wurzel. Die fünf Effekte werden weiterhin zusammen verglichen. Eine einzelne funktionierende Animation kann den Vergleich bestehen lassen, während eine andere ausfällt. Getrennte Bildbereiche würden die Fehlererkennung verbessern. Die dokumentierten Emulatoraufnahmen ergänzen den Test.
+
+REVIEW-ERGEBNIS: BESTANDEN
+
+Rebase auf 63c7bc7 nach SG-95.4. Beide ViewModels bleiben erhalten. 966 JVM-Tests und drei Emulatortests erfolgreich.
+
+### Review SG-107 (Projektmanager, 2026-12-28)
+
+Geprüft: sg-107-gartenklang, Stand b89a81f
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok – drei SG-107-Commits ab Merge-Basis 63c7bc7, Worktree sauber |
+| K2 Akzeptanzkriterien erfüllt | ok – alle acht Kriterien erfüllt, Klangdateien und Hörprüfung in SG-108 |
+| K3 Definition of Done | ok – alle sechs Punkte abgehakt, neun Emulatoraufnahmen vorhanden |
+| K4 Build, Tests, Stil | ok – `assembleDebug`, `assembleDebugAndroidTest`, `testDebugUnitTest`, `spotlessCheck` und `lint` erfolgreich (`rebase.log`, Zeilen 84–157), 0 Lintfehler und 20 Warnungen. Drei Emulatortests erneut bestanden. |
+| K5 Tests für Fachlogik | entfällt – Fachpakete unverändert, zusätzliche Tests für Serie und Audiowarteschlange vorhanden |
+| K6 Architekturregeln | ok – Hilt, StateFlow, lokale Einstellungen und Sprachausgabe in `core.audio` |
+| K7 Konsistenz mit Konzept-Dokumenten | ok – begrenzte Ausnahme für die Lektion in doc-9 Abschnitt 1 dokumentiert |
+| K8 Kein Scope Creep | ok – `git range-diff` bestätigt die inhaltlich unveränderte Umsetzung nach dem Rebase |
+| K9 Task-Dokumentation | ok – Done, Assignee, Plan, Notizen und Zusammenfassung vollständig |
+| K10 Folge-Tasks | ok – SG-108 auf `main` angelegt |
+| K11 Datenschutz, Secrets, Sicherheit | ok – keine privaten Daten, Secrets oder unzulässigen Fremdassets |
+| K12 PR-Beschreibung und Label | Hinweis – `low-risk` zulässig, keine Sperrlistentreffer oder gelockerten Tests |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis – Konflikt in `MainActivity.kt` korrekt aufgelöst, beide ViewModels und ihre Verwendung erhalten. Asynchrone Initialisierung und Freigabe nach erfolgreicher Dekodierung unverändert. |
+
+Blockierend:
+
+keine
+
+Hinweise:
+
+- K12: PR 115 steht laut Auftrag vor der Aktualisierung. Der lokale Stand weicht nach dem Rebase noch vom Remote-Branch ab. PR-Beschreibung und Pflichtprüfungen für den neuen Stand sind lokal nicht abschließend verifiziert.
+- K13: `GardenFeedbackTest.kt:45–66,149–166` vergleicht die fünf Effekte gemeinsam. Getrennte Bildbereiche könnten den Ausfall einzelner Animationen zuverlässiger erkennen.
 
 REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
