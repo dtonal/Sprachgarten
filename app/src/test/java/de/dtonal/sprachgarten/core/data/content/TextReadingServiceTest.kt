@@ -74,7 +74,7 @@ internal class TextReadingServiceTest {
     private val requestLog = InMemoryAiRequestLog()
     private val keyStore = InMemoryApiKeyStore("sk-test")
     private val quotaStore = InMemoryQuotaStore()
-    private val photos = FakePhotoStore()
+    private val photos = FakeReadingPhotoStore()
     private var online = true
     private val photo = PendingPhoto(File("prepared-1.jpg"), AiImage(byteArrayOf(1, 2, 3)), PixelSize(4, 3))
 
@@ -525,98 +525,4 @@ internal class TextReadingServiceTest {
 
             assertEquals(listOf("Text 2", "Text 1"), kept.latest("es").map { it.title })
         }
-
-    /** Reading text archive in memory, opened last first; a text never opened counts from its creation. */
-    private class InMemoryReadingTextArchive(
-        private val size: Int = ReadingRules.DEFAULT.readingArchiveSize,
-    ) : ReadingTextArchiveRepository {
-        val stored = mutableListOf<ArchivedReadingText>()
-
-        override suspend fun latest(language: String) =
-            stored.filter { it.language == language }.sortedByDescending { it.openedAt ?: it.createdAt }
-
-        override suspend fun text(id: String) = stored.find { it.id == id }
-
-        override suspend fun add(
-            language: String,
-            title: String,
-            source: ReadingSource,
-            answer: String,
-            requestId: Long,
-            now: Instant,
-        ): ArchivedReadingText {
-            val text =
-                ArchivedReadingText("reading-${stored.size + 1}", language, title, source, answer, requestId, now, null)
-            stored += text
-            latest(language).drop(size).forEach { old -> stored.removeAll { it.id == old.id } }
-            return text
-        }
-
-        override suspend fun markOpened(
-            id: String,
-            now: Instant,
-        ) = update(id) { it.copy(openedAt = now) }
-
-        override suspend fun updateTakeovers(
-            id: String,
-            takeovers: ReadingTakeovers,
-        ) = update(id) { it.copy(reserved = takeovers.reserved, collected = takeovers.collected) }
-
-        override suspend fun markOwnWord(
-            id: String,
-            form: String,
-            entryId: String,
-        ) = update(id) { it.copy(ownWords = it.ownWords + (form to entryId)) }
-
-        override suspend fun markSentenceReported(
-            id: String,
-            number: Int,
-        ) = update(id) { it.copy(reportedSentences = it.reportedSentences + number) }
-
-        override suspend fun markNoteReported(
-            id: String,
-            note: ReadingNoteRef,
-        ) = update(id) { it.copy(reportedNotes = it.reportedNotes + note) }
-
-        override suspend fun delete(id: String) {
-            stored.removeAll { it.id == id }
-        }
-
-        private fun update(
-            id: String,
-            change: (ArchivedReadingText) -> ArchivedReadingText,
-        ) {
-            val index = stored.indexOfFirst { it.id == id }
-            if (index >= 0) stored[index] = change(stored[index])
-        }
-    }
-
-    /** Photos in memory: the edge they were prepared with and which ones were deleted. */
-    private class FakePhotoStore : PhotoStore {
-        val edges = mutableListOf<Int>()
-        val targets = mutableListOf<CameraTarget?>()
-        private val deletedPhotos = mutableListOf<PendingPhoto>()
-
-        fun deleted(photo: PendingPhoto) = photo in deletedPhotos
-
-        override suspend fun newCameraTarget(): CameraTarget = error("not used")
-
-        override suspend fun prepare(
-            source: Uri,
-            target: CameraTarget?,
-            maxEdgePx: Int,
-        ): PendingPhoto {
-            edges += maxEdgePx
-            targets += target
-            return PendingPhoto(File("prepared-${edges.size}.jpg"), AiImage(byteArrayOf(9)), PixelSize(2, 1))
-        }
-
-        override suspend fun delete(photo: PendingPhoto) {
-            deletedPhotos += photo
-        }
-
-        override suspend fun discard(target: CameraTarget) = Unit
-
-        override suspend fun clear() = Unit
-    }
 }

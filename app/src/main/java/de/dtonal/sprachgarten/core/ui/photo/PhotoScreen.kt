@@ -65,8 +65,8 @@ data class PhotoActions(
  * The area "Foto" (doc-13 P1 steps 1 to 5): taking a photo with the camera app of the system or
  * choosing one with the photo picker of Android, neither needing a permission of the app (P1 step
  * 3); the preview with "Senden" and the line that the photo goes to Anthropic (step 4); waiting with
- * "Abbrechen" (step 5) and the problems of P8. Below the choice [lessons] shows the list of lessons
- * (SG-95.4, P11).
+ * "Abbrechen" (step 5) and the problems of P8. Above the choice [header] shows the switch to "Text
+ * lesen" (doc-15 T1), below it [lessons] the list of lessons (SG-95.4, P11).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -74,6 +74,7 @@ fun PhotoScreen(
     state: PhotoUiState,
     actions: PhotoActions,
     modifier: Modifier = Modifier,
+    header: @Composable () -> Unit = {},
     lessons: @Composable () -> Unit = {},
 ) {
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture(), actions.onCaptured)
@@ -121,6 +122,7 @@ fun PhotoScreen(
         ) {
             when (val step = state.step) {
                 PhotoStep.Choose -> {
+                    header()
                     Choose(state, actions)
                     lessons()
                 }
