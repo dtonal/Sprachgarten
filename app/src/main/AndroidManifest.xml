@@ -5,6 +5,14 @@
     <!-- Only for the AI functions through core.ai (doc-3 E16); training and progress stay offline (E18). -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Reading AnkiDroid and suspending cards taken over (doc-3 E21, SG-81.1); asked for at run time
+         only once the learner switches the link on. The query makes AnkiDroid visible on Android 11+. -->
+    <uses-permission android:name="com.ichi2.anki.permission.READ_WRITE_DATABASE" />
+
+    <queries>
+        <package android:name="com.ichi2.anki" />
+    </queries>
+
     <application
         android:name=".SprachgartenApplication"
         android:allowBackup="true"

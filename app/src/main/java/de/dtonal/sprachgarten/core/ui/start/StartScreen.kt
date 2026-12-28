@@ -55,6 +55,7 @@ data class StartActions(
     val onSearch: () -> Unit = {},
     val onRules: () -> Unit = {},
     val onShowAiSettings: () -> Unit = {},
+    val onShowAnkiSettings: () -> Unit = {},
     val onShowReading: () -> Unit = {},
     val onShowPhoto: () -> Unit = {},
     val onSelectThemeMode: (ThemeMode) -> Unit = {},
@@ -129,6 +130,9 @@ fun StartScreen(
             SpeechHint(availability = state.speech, locale = state.locale)
             TextButton(onClick = actions.onShowAiSettings) {
                 Text(stringResource(R.string.show_ai_settings))
+            }
+            TextButton(onClick = actions.onShowAnkiSettings) {
+                Text(stringResource(R.string.show_anki_settings))
             }
             if (effectsLoaded) {
                 if (soundsAvailable) {
