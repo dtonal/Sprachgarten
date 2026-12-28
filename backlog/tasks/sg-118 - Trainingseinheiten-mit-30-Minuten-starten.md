@@ -1,9 +1,11 @@
 ---
 id: SG-118
 title: Trainingseinheiten mit 30 Minuten starten
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@codex'
 created_date: '2026-12-28T16:17:53Z'
+updated_date: '2026-12-28T16:26:36Z'
 labels: []
 dependencies: []
 ordinal: 117000
@@ -31,3 +33,9 @@ Als Nutzer möchte ich eine halbe Stunde am Stück trainieren können, ohne daf�
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Zeitbudgets in SessionRules und Vorschau um 30 Minuten ergänzen. Vorauswahl und Sitzungsende prüfen, Tests und doc-8 aktualisieren. Projektprüfungen und Emulator mit allen vier Dauern.
+<!-- SECTION:PLAN:END -->
