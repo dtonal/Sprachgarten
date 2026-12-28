@@ -27,6 +27,9 @@ import de.dtonal.sprachgarten.core.data.photo.PhotoMode
 import de.dtonal.sprachgarten.core.ui.ai.AiSettingsActions
 import de.dtonal.sprachgarten.core.ui.ai.AiSettingsScreen
 import de.dtonal.sprachgarten.core.ui.ai.AiSettingsViewModel
+import de.dtonal.sprachgarten.core.ui.anki.AnkiReviewActions
+import de.dtonal.sprachgarten.core.ui.anki.AnkiReviewScreen
+import de.dtonal.sprachgarten.core.ui.anki.AnkiReviewViewModel
 import de.dtonal.sprachgarten.core.ui.anki.AnkiSettingsActions
 import de.dtonal.sprachgarten.core.ui.anki.AnkiSettingsScreen
 import de.dtonal.sprachgarten.core.ui.anki.AnkiSettingsViewModel
@@ -89,6 +92,7 @@ class MainActivity : ComponentActivity() {
     private val wishesViewModel: LexiconWishesViewModel by viewModels()
     private val aiSettingsViewModel: AiSettingsViewModel by viewModels()
     private val ankiSettingsViewModel: AnkiSettingsViewModel by viewModels()
+    private val ankiReviewViewModel: AnkiReviewViewModel by viewModels()
     private val readingViewModel: ReadingViewModel by viewModels()
     private val photoViewModel: PhotoViewModel by viewModels()
     private val photoLessonsViewModel: PhotoLessonsViewModel by viewModels()
@@ -124,6 +128,7 @@ class MainActivity : ComponentActivity() {
                 var showWishes by rememberSaveable { mutableStateOf(false) }
                 var showAiSettings by rememberSaveable { mutableStateOf(false) }
                 var showAnkiSettings by rememberSaveable { mutableStateOf(false) }
+                var showAnkiReview by rememberSaveable { mutableStateOf(false) }
                 var showReading by rememberSaveable { mutableStateOf(false) }
                 var showPhoto by rememberSaveable { mutableStateOf(false) }
                 val training by trainingViewModel.state.collectAsState()
@@ -192,6 +197,34 @@ class MainActivity : ComponentActivity() {
                                     onRemoveKey = aiSettingsViewModel::removeKey,
                                     onTestConnection = aiSettingsViewModel::testConnection,
                                     onBack = { showAiSettings = false },
+                                ),
+                        )
+                    }
+
+                    // The form for own words opens above the review list (SG-81.3).
+                    showAnkiReview && !showSearch -> {
+                        BackHandler { showAnkiReview = false }
+                        // Read again each time the list is shown: a note may have been linked meanwhile.
+                        LaunchedEffect(Unit) { ankiReviewViewModel.refresh() }
+                        val state by ankiReviewViewModel.state.collectAsState()
+                        AnkiReviewScreen(
+                            state = state,
+                            actions =
+                                AnkiReviewActions(
+                                    onSwap = ankiReviewViewModel::swap,
+                                    onChoose = ankiReviewViewModel::choose,
+                                    onOwnWord = { guid ->
+                                        ankiReviewViewModel.item(guid)?.let { item ->
+                                            searchViewModel.takeOverPhotoWord(
+                                                WordDraft.fromAnki(item.spanish, item.german),
+                                            ) { id ->
+                                                ankiReviewViewModel.ownWordSaved(guid, id)
+                                            }
+                                            showSearch = true
+                                        }
+                                    },
+                                    onSkip = ankiReviewViewModel::skip,
+                                    onBack = { showAnkiReview = false },
                                 ),
                         )
                     }
@@ -568,6 +601,7 @@ class MainActivity : ComponentActivity() {
                                             onShowLicenses = { showLicenses = true },
                                             onShowAiSettings = { showAiSettings = true },
                                             onShowAnkiSettings = { showAnkiSettings = true },
+                                            onShowAnkiReview = { showAnkiReview = true },
                                             onShowReading = { showReading = true },
                                             onShowPhoto = { showPhoto = true },
                                             onSelectThemeMode = appearanceViewModel::select,

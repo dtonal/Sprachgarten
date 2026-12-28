@@ -188,6 +188,33 @@ internal data class WordDraft(
             fromFinding(wish.lemma, wish.partOfSpeech, wish.gender, wish.meaning, wish.example)
 
         /**
+         * The form filled from a note of AnkiDroid that matches no entry (SG-81.3): a leading
+         * Spanish article makes it a noun with that gender, several German meanings are split at
+         * commas, semicolons and slashes. Not reserved here: the takeover reserves the word or
+         * gives it its learning state from Anki (doc-4 R2.1).
+         */
+        fun fromAnki(
+            spanish: String,
+            german: String,
+        ): WordDraft {
+            val words = spanish.trim().split(Regex("\\s+"), limit = 2)
+            val gender = ANKI_ARTICLES[words.first().lowercase()].takeIf { words.size == 2 }
+            val meanings = german.split(',', ';', '/').map { it.trim() }.filter { it.isNotEmpty() }
+            return WordDraft(
+                lemma = if (gender != null) words[1] else spanish.trim(),
+                kind = if (gender != null) PartOfSpeech.NOUN.ordinal else -1,
+                gender = gender,
+                article = if (gender != null) words.first().lowercase() else "",
+                meaning = meanings.firstOrNull().orEmpty(),
+                meanings = meanings.drop(1).joinToString("\n"),
+                reserve = false,
+                more = meanings.size > 1,
+            )
+        }
+
+        private val ANKI_ARTICLES = mapOf("el" to Gender.MASCULINE, "la" to Gender.FEMININE)
+
+        /**
          * The form filled from a word of a photo lesson that is not in the lexicon (doc-13 P4.3), by
          * the same rules as [fromWish]: the sentence of the lesson comes along with its marked target.
          * Also for a word of a reading text (doc-15 T5.3); without a glossary word [partOfSpeech] is

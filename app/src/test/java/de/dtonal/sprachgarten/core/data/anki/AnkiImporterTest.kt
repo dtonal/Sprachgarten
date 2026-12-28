@@ -248,6 +248,97 @@ internal class AnkiImporterTest {
             assertEquals(AnkiImportResult.Failed(AnkiFailure.TOO_OLD), importer().run())
         }
 
+    @Test
+    fun `the review list holds the open notes with their candidates, sorted as in Anki`() =
+        runTest {
+            anki.notes += note(3, "mesa", "Tisch")
+            anki.notes += note(2, "banco", "Bank")
+            anki.notes += note(1, "la casa", "das Haus")
+            anki.notes += AnkiNote(4, "guid-4", 2, listOf("casa", "Haus", "x"), emptyList())
+            val importer = importer()
+            importer.run()
+            assertEquals(3, importer.pending.value)
+
+            val notes = (importer.pendingNotes() as AnkiResult.Success).value
+
+            assertEquals(listOf(2L, 3L, 4L), notes.map { it.note.id })
+            val banco = notes[0]
+            assertEquals(AnkiPendingReason.AMBIGUOUS, banco.reason)
+            assertEquals(0, banco.spanishField)
+            assertEquals(
+                listOf(
+                    AnkiPendingCandidate("es-4", 0, "banco", "die Bank"),
+                    AnkiPendingCandidate("es-5", 0, "banco", "die Bank (Sitz)"),
+                ),
+                banco.candidates,
+            )
+            assertEquals(AnkiPendingReason.NO_MATCH, notes[1].reason)
+            assertEquals(AnkiPendingReason.UNSUPPORTED, notes[2].reason)
+            assertEquals(3, importer.pending.value)
+        }
+
+    @Test
+    fun `the side is preset from the candidates, else from the typical characters`() =
+        runTest {
+            anki.notes += note(1, "der Bär", "el oso")
+            anki.notes += note(2, "Hund", "can")
+
+            val notes = (importer().pendingNotes() as AnkiResult.Success).value
+
+            assertEquals(listOf(1, 1), notes.map { it.spanishField })
+            // "Hund" only fits on the German side: Spanish is then the other field.
+            assertEquals(listOf(AnkiPendingCandidate("es-2", 1, "perro", "der Hund")), notes[1].candidates)
+            assertEquals(AnkiPendingReason.ONE_SIDE, notes[1].reason)
+        }
+
+    @Test
+    fun `assigning a note takes it over with its state and suspends it`() =
+        runTest {
+            anki.notes += note(1, "banco", "Bank", type0 = 2, type1 = 2, interval = 30)
+            val importer = importer()
+            importer.run()
+            val note = (importer.pendingNotes() as AnkiResult.Success).value.single()
+
+            assertTrue(importer.assign(note, "es-5", spanishField = 0))
+
+            assertEquals(3, progress.progress("es-5")?.stage)
+            assertEquals(AnkiLinkKind.IMPORTED, links.all().single().kind)
+            assertTrue(links.all().single().suspendConfirmed)
+            assertEquals(listOf(1L), anki.suspended)
+            assertEquals(0, importer.pending.value)
+            assertEquals(emptyList<AnkiPendingNote>(), (importer.pendingNotes() as AnkiResult.Success).value)
+        }
+
+    @Test
+    fun `an own word saved for a note is assigned like an entry`() =
+        runTest {
+            anki.notes += note(1, "mesa", "Tisch")
+            val importer = importer()
+            val note = (importer.pendingNotes() as AnkiResult.Success).value.single()
+
+            assertTrue(importer.assign(note, "personal:es:2", spanishField = 0))
+
+            assertEquals(listOf("personal:es:2"), database.reservations().ids())
+        }
+
+    @Test
+    fun `skipping keeps the note active in Anki and out of the list`() =
+        runTest {
+            anki.notes += note(1, "mesa", "Tisch")
+            val importer = importer()
+            val note = (importer.pendingNotes() as AnkiResult.Success).value.single()
+
+            assertTrue(importer.skip(note))
+
+            assertEquals(AnkiLinkKind.SKIPPED, links.all().single().kind)
+            assertNull(links.all().single().entryId)
+            assertEquals(emptyList<Long>(), anki.suspendRequests)
+            assertEquals(emptyList<AnkiPendingNote>(), (importer.pendingNotes() as AnkiResult.Success).value)
+            assertEquals(AnkiImportResult.Done(), importer.run())
+            assertEquals(emptyList<Long>(), anki.suspendRequests)
+            assertTrue(!importer.skip(note))
+        }
+
     private class MemoryAnki : AnkiDroid {
         val notes = mutableListOf<AnkiNote>()
         var availability = AnkiAvailability.READY

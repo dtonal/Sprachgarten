@@ -2,6 +2,7 @@ package de.dtonal.sprachgarten.core.ui.start
 
 import de.dtonal.sprachgarten.core.audio.SoundSetting
 import de.dtonal.sprachgarten.core.audio.SpeechAvailability
+import de.dtonal.sprachgarten.core.data.anki.AnkiImportTrigger
 import de.dtonal.sprachgarten.core.data.learner.AiRequestOccasion
 import de.dtonal.sprachgarten.core.model.EntryProgress
 import de.dtonal.sprachgarten.core.model.LearningStatus
@@ -19,6 +20,7 @@ import de.dtonal.sprachgarten.lang.api.LanguageModules
 import de.dtonal.sprachgarten.lang.es.SpanishLanguageModule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -47,6 +49,7 @@ internal class StartViewModelTest {
 
     private val occasions = mutableListOf<Pair<String, AiRequestOccasion>>()
     private var ankiStarts = 0
+    private val ankiPending = MutableStateFlow(0)
 
     @Test
     fun `opening the app starts the background generation of gap sentences`() =
@@ -162,6 +165,17 @@ internal class StartViewModelTest {
     }
 
     @Test
+    fun `shows how many notes from AnkiDroid wait for the review list`() =
+        runTest {
+            val viewModel = viewModel()
+            assertEquals(0, viewModel.state.value.ankiPending)
+
+            ankiPending.value = 3
+
+            assertEquals(3, viewModel.state.value.ankiPending)
+        }
+
+    @Test
     fun `follows the sound switched during a session`() =
         runTest {
             val viewModel = viewModel()
@@ -179,7 +193,14 @@ internal class StartViewModelTest {
             rules = rules,
             languageModules = LanguageModules(setOf(SpanishLanguageModule)),
             aiContent = { tag, occasion -> occasions += tag to occasion },
-            ankiImport = { ankiStarts++ },
+            ankiImport =
+                object : AnkiImportTrigger {
+                    override val pending = ankiPending
+
+                    override fun onAppStart() {
+                        ankiStarts++
+                    }
+                },
         )
 
     private fun store(

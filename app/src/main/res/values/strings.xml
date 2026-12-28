@@ -81,6 +81,25 @@
     <string name="anki_hint_choose_deck">Wähle mindestens einen Stapel. Übernommen werden nur Vokabeln aus den gewählten Stapeln.</string>
     <string name="anki_hint_failed">AnkiDroid konnte gerade nicht gelesen werden. Öffne AnkiDroid einmal und versuch es dann noch mal.</string>
     <string name="anki_settings_privacy">Der Sprachgarten merkt sich nur, welche Stapel gewählt sind, und nie den Inhalt deiner Karten. Training und Fortschritt laufen auch ohne AnkiDroid vollständig.</string>
+    <plurals name="anki_review_waiting">
+        <item quantity="one">Aus Anki: %d Vokabel bitte prüfen</item>
+        <item quantity="other">Aus Anki: %d Vokabeln bitte prüfen</item>
+    </plurals>
+    <string name="anki_review_title">Aus Anki: bitte prüfen</string>
+    <string name="anki_review_intro">Diese Vokabeln aus AnkiDroid konnte der Sprachgarten nicht sicher einem Wort zuordnen. Sie bleiben in Anki aktiv, bis du hier entscheidest.</string>
+    <string name="anki_review_spanish">Spanisch</string>
+    <string name="anki_review_german">Deutsch</string>
+    <string name="anki_review_swap">Seiten tauschen</string>
+    <string name="anki_review_reason_ambiguous">Mehrere Wörter passen. Welches meinst du?</string>
+    <string name="anki_review_reason_one_side">Nur eine Seite passt zu einem Wort.</string>
+    <string name="anki_review_reason_no_match">Kein Wort im Sprachgarten passt.</string>
+    <string name="anki_review_reason_unsupported">Diese Notiz hat nicht genau zwei Felder. Der Sprachgarten kann sie nicht übernehmen.</string>
+    <string name="anki_review_candidates">Passende Wörter</string>
+    <string name="anki_review_candidate">%1$s – %2$s</string>
+    <string name="anki_review_own_word">Als eigenes Wort anlegen</string>
+    <string name="anki_review_skip">Überspringen</string>
+    <string name="anki_review_empty">Nichts zu prüfen. Alle Vokabeln aus deinen Stapeln sind zugeordnet.</string>
+    <string name="anki_review_failed">AnkiDroid ließ sich gerade nicht lesen. Versuch es später noch einmal oder prüf die Einstellungen unter „AnkiDroid“.</string>
     <!-- Appearance (SG-104) -->
     <string name="appearance_button">Erscheinungsbild: %1$s</string>
     <string name="appearance_title">Erscheinungsbild</string>

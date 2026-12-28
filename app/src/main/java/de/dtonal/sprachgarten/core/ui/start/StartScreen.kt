@@ -14,6 +14,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
@@ -26,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
@@ -56,6 +58,7 @@ data class StartActions(
     val onRules: () -> Unit = {},
     val onShowAiSettings: () -> Unit = {},
     val onShowAnkiSettings: () -> Unit = {},
+    val onShowAnkiReview: () -> Unit = {},
     val onShowReading: () -> Unit = {},
     val onShowPhoto: () -> Unit = {},
     val onSelectThemeMode: (ThemeMode) -> Unit = {},
@@ -108,6 +111,11 @@ fun StartScreen(
                 onShowWords = actions.onShowWords,
                 onShowGarden = actions.onShowGarden,
             )
+            if (state.ankiPending > 0) {
+                FilledTonalButton(onClick = actions.onShowAnkiReview) {
+                    Text(pluralStringResource(R.plurals.anki_review_waiting, state.ankiPending, state.ankiPending))
+                }
+            }
             TextButton(onClick = actions.onSearch) { Text(stringResource(R.string.v_title)) }
             TextButton(onClick = actions.onRules) { Text(stringResource(R.string.grammar)) }
             TextButton(onClick = actions.onShowReading) { Text(stringResource(R.string.reading_title)) }
