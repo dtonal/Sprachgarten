@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-28T10:23:35Z'
-updated_date: '2026-12-28T13:09:25Z'
+updated_date: '2026-12-28T13:23:17Z'
 labels:
   - ki
   - daten
@@ -114,6 +114,38 @@ Hinweise:
 - K13: `open()` löscht einen Lesetext, der die Prüfung nicht mehr besteht (TextReadingService.kt Z. 245). Wird später eine Grenze in `ReadingRules` verschärft (z. B. `readingMaxSentences`), verschwinden betroffene Texte still beim Öffnen. Das entspricht dem Vorgehen der Foto-Lektion (PhotoLessonService.kt Z. 336) und dem Cache-Charakter von content.db, sollte bei einer Regeländerung aber bewusst sein.
 - K13: Der Test `the archive keeps only the latest texts` (TextReadingServiceTest.kt Z. 518-527) prüft nur den In-Memory-Doppelgänger, nicht Produktionscode; die echte Obergrenze deckt ReadingTextArchiveRepositoryTest ab. Der Test ist verzichtbar.
 - K13: `pastedReplacements` zählt alle `[E-Mail]`/`[Telefon]` im bereinigten Text (TextReadingService.kt Z. 225), also auch solche, die schon wörtlich im Ausgangstext standen. Für das Protokoll vernachlässigbar, im Kommentar so beabsichtigt.
+
+REVIEW-ERGEBNIS: BESTANDEN
+
+### Review SG-114 (Projektmanager, 2026-12-28)
+
+Geprüft: Branch sg-114-lesetext-anfrage, Stand 7e29ed1 (nach Rebase auf main 811818f; erneute Prüfung, ersetzt das Review zu 32a9531)
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | Hinweis |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K4: Eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` auf 7e29ed1: BUILD SUCCESSFUL. `AiPrompts.PROMPT_VERSION` ist 3 (GapSentencePrompts.kt Z. 389), die drei Assets liegen in `app/src/main/assets/ai/v3/` neben den v3-Dateien aus SG-117; damit ist die Ursache des roten CI-Checks („Missing asset … of prompt version 3“) behoben. AiPromptsTest liest das Schema über `v${AiPrompts.PROMPT_VERSION}` (AiPromptsTest.kt Z. 305) und erkennt einen solchen Fehler künftig. Werkzeug-Tests (`tools/lexicon`) seit dem letzten Review unverändert; die CI prüft sie beim PR.
+- K12: Der lokale Branch ist noch nicht gepusht: PR #124 steht auf 9d3ec2c, `git status` meldet 8 bzw. 2 abweichende Commits gegenüber origin. Nach dem (Force-)Push laufen CI und Claude-Review neu.
+- K12: Die PR-Beschreibung nennt unter „Änderungen“ noch „im Asset-Ordner v2“; nach dem Verschieben auf v3 anpassen (`gh pr view 124 --json body`).
+- K12: Label `low-risk` bleibt zu Recht weg: Der Diff ändert `core/data/learner/AiRequestLog.kt` (Z. 402-404, neue require-Prüfung), die Datei steht auf der Sperrliste. Merge durch den Entwickler.
+- K13: Der Code-Diff ist gegenüber dem zuvor geprüften Stand 32a9531 unverändert (gleiche Dateien und Zeilenzahlen in `git diff --stat`, der letzte Commit 7e29ed1 verschiebt nur die drei Assets ohne Inhaltsänderung und passt die Task-Datei an). Die Verzahnung mit SG-117 ist sauber: SG-117 führt keine neue `AiRequestKind` ein, die erschöpfenden `when` in `ClaudeSettings.timeoutFor` und `FakeAiClient.sampleContent` (FakeAiClient.kt Z. 122-130) decken TEXT_READING ab, die Fake-Reihenfolge der Status-Keys (Z. 55-61) bleibt eindeutig. Die Hinweise aus dem vorigen Review gelten weiter: Index in `ReadingNoteRef` mehrdeutig dokumentiert (TextReadingArchive.kt Z. 19 gegen TextReadingService.kt Z. 259), Markierungen im Archiv ohne Transaktion (TextReadingArchive.kt Z. 270, 278, 286), stilles Löschen bei verschärften Regeln in `open()` (TextReadingService.kt Z. 245), Test der Obergrenze nur gegen den In-Memory-Doppelgänger (TextReadingServiceTest.kt Z. 518-527), Zählung von `pastedReplacements` (TextReadingService.kt Z. 225).
 
 REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
