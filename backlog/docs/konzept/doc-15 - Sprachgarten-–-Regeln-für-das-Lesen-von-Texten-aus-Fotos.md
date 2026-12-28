@@ -59,7 +59,7 @@ Ohne Key, ohne Netz oder bei erreichtem Tageslimit sind die drei Quellen und das
 
 Beide Modi teilen sich die Aufnahme, die Aufbereitung des Bilds, die Sperren aus doc-13 P8, das Tageslimit und den Weg der Wörter in Vormerkung, Sammelliste und eigene Wörter. Aus einem Lesetext entsteht keine Foto-Lektion und umgekehrt; wer Wörter eines Texts üben will, merkt sie vor.
 
-**Begründung:** Ein zweiter Modus im Bereich „Foto“ hält den Startbildschirm schlank, nutzt die vorhandene Aufnahme und macht den Unterschied vor dem Senden deutlich: Erst die Wahl entscheidet, welche Arbeitsanweisung die KI bekommt. Ein eigener Bereich wäre doppelt, „Lesen“ ist erst ab 150 Wörtern offen (doc-12 I3.6). Geteilter Text spart bei Webseiten und Chats das Bild ganz; eine Texterkennung auf dem Gerät ist nicht nötig, weil ein Bild ohnehin an die KI geht und sie schräg fotografierte Seiten besser liest (Entscheidungen des Entwicklers).
+**Begründung:** Ein zweiter Modus im Bereich „Foto“ hält den Startbildschirm schlank, nutzt die vorhandene Aufnahme und macht den Unterschied vor dem Senden deutlich: Erst die Wahl entscheidet, welche Arbeitsanweisung die KI bekommt. Ein eigener Bereich wäre doppelt, und „Lesen“ bietet erst ab 150 bekannten Wörtern etwas an (doc-12 I3.6). Geteilter Text spart bei Webseiten und Artikeln das Bild ganz; eine Texterkennung auf dem Gerät ist nicht nötig, weil ein Bild ohnehin an die KI geht und sie schräg fotografierte Seiten besser liest (Entscheidungen des Entwicklers).
 
 ## T2 – Anfrage und Ausgabeformat
 
@@ -72,7 +72,7 @@ Beide Modi teilen sich die Aufnahme, die Aufbereitung des Bilds, die Sperren aus
 | Text (bei geteiltem oder eingefügtem Text) | der Text aus dem Feld nach der Vorab-Ersetzung aus T6.2, höchstens `readingMaxPastedChars` Zeichen |
 | Freigeschaltete Einheiten | IDs und Namen wie in doc-12 I5, damit die Erklärungen vor allem Formen aufgreifen, die Person A noch nicht gelernt hat |
 
-Nicht gesendet werden der bekannte Wortschatz, Lernstufen, FSRS-Daten, Antworten, die Sammelliste, Namen und Geräte- oder Nutzerkennungen. Bei eingefügtem Text geht kein Bild an den Anbieter.
+Aus der App gesendet werden nicht: der bekannte Wortschatz, Lernstufen, FSRS-Daten, Antworten, die Sammelliste, Namen von Person A und Geräte- oder Nutzerkennungen. Was das Bild oder der Text selbst enthält, geht mit, auch Angaben Dritter (T6.1). Bei eingefügtem Text geht kein Bild an den Anbieter.
 
 **Begründung zu 2048 Pixeln:** Eine Buchseite oder ein langer Screenshot hat kleine Schrift; mit 1568 Pixeln (Foto-Lektion) wird sie unsicher lesbar. 2048 × 1536 Pixel kosten ⌈2048/28⌉ × ⌈1536/28⌉ = 74 × 55 = 4.070 Bild-Tokens und liegen unter der Grenze von 4.784 (doc-13 P12). Der bekannte Wortschatz fehlt, weil die App Antippen und Vorschläge selbst mit dem Lexikon löst (T4, T5); er würde nur Eingabe-Tokens kosten.
 
@@ -281,7 +281,7 @@ Dazu die Zeile auf der Vorschau (T1 Schritt 4). Der Zustand „Hinweis bestätig
 - Die Liste im Modus „Text lesen“ zeigt Titel, Quelle und Datum, zuletzt geöffnet zuerst, eine nie geöffnete nach ihrer Entstehung (wie doc-13 P11). Ältere als `readingArchiveSize` fallen beim Speichern weg.
 - „Löschen“ in der Liste oder in der Leseansicht entfernt den Lesetext sofort, ohne Folgen für Vormerkungen, Wünsche und eigene Wörter.
 - Die Zuordnung der Wörter wird nicht gespeichert, sondern beim Öffnen neu berechnet (T4.3).
-- Lesetexte stehen nicht im Archiv von „Lesen“ (doc-12 I3.5), weil „Lesen“ erst ab 150 Wörtern offen ist und Geschichten andere Regeln haben.
+- Lesetexte stehen nicht im Archiv von „Lesen“ (doc-12 I3.5), weil „Lesen“ erst ab 150 bekannten Wörtern Geschichten anbietet und Geschichten andere Regeln haben.
 
 ## T9 – Protokolle, Melden und Einbau
 
