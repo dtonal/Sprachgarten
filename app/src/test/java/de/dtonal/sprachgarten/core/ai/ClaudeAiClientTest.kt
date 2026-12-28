@@ -27,7 +27,11 @@ internal class ClaudeAiClientTest {
         server.start()
         client =
             ClaudeAiClient(
-                ClaudeSettings(requestTimeout = Duration.ofSeconds(1), photoRequestTimeout = Duration.ofSeconds(5)),
+                ClaudeSettings(
+                    requestTimeout = Duration.ofSeconds(1),
+                    photoRequestTimeout = Duration.ofSeconds(5),
+                    readingRequestTimeout = Duration.ofSeconds(5),
+                ),
                 baseUrl = server.url("/").toString().trimEnd('/'),
             )
     }
@@ -107,11 +111,26 @@ internal class ClaudeAiClientTest {
         }
 
     @Test
-    fun `the photo lesson has its own time limit, the other kinds the common one`() {
+    fun `a reading text waits for its own time limit and sends its output limit, a pasted text without image`() =
+        runTest {
+            server.enqueue(message(text = "{\"formatVersion\":1}").setHeadersDelay(2, TimeUnit.SECONDS))
+
+            val pasted = readingRequest(image = false).copy(maxOutputTokens = 8_000)
+            assertTrue(client.send(pasted, API_KEY) is AiResult.Success)
+
+            val body = json.readTree(server.takeRequest().body.readUtf8())
+            assertEquals(8_000, body["max_tokens"].asInt())
+            assertTrue(body["messages"][0]["content"].isTextual)
+        }
+
+    @Test
+    fun `photo lesson and reading text have their own time limits, the other kinds the common one`() {
         val settings = ClaudeSettings()
 
         assertEquals(Duration.ofSeconds(45), settings.timeoutFor(AiRequestKind.PHOTO_LESSON))
-        AiRequestKind.entries.filter { it != AiRequestKind.PHOTO_LESSON }.forEach {
+        assertEquals(Duration.ofSeconds(90), settings.timeoutFor(AiRequestKind.TEXT_READING))
+        val own = setOf(AiRequestKind.PHOTO_LESSON, AiRequestKind.TEXT_READING)
+        AiRequestKind.entries.filter { it !in own }.forEach {
             assertEquals(Duration.ofSeconds(30), settings.timeoutFor(it))
         }
     }

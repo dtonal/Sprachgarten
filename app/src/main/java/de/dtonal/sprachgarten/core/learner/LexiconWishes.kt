@@ -12,22 +12,31 @@ import kotlinx.serialization.json.put
 import java.text.Normalizer
 import java.time.Instant
 
-/** Where a lexicon wish comes from (doc-13 P5.1). Only photos so far. */
+/**
+ * Where a lexicon wish comes from (doc-13 P5.1): a photo lesson or a reading text (doc-15 T5.2, T10).
+ * The export schema allows both at `formatVersion` 1; the tools treat them alike.
+ */
 enum class WishOrigin(
     val json: String,
 ) {
     PHOTO("photo"),
+
+    /** A glossary word of a reading text, from a photo, a screenshot or pasted text. */
+    TEXT("text"),
 }
 
-/** An example of a wish: Spanish text or sentence of the lesson, with translation (doc-13 P5.1). */
+/**
+ * An example of a wish: Spanish text or sentence of the lesson or of the reading text, with
+ * translation (doc-13 P5.1, doc-15 T5.2).
+ */
 data class WishExample(
     val text: String,
     val translation: String,
 )
 
 /**
- * A word found on a photo that is not in the lexicon (doc-13 P4.2). Several findings of the same
- * word become one [LexiconWish].
+ * A word found on a photo or in a reading text that is not in the lexicon (doc-13 P4.2, doc-15
+ * T5.2). Several findings of the same word become one [LexiconWish]; the origin of the first stays.
  */
 data class WishFinding(
     val language: String,

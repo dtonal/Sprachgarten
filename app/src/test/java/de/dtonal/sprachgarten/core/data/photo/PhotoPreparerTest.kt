@@ -55,6 +55,18 @@ internal class PhotoPreparerTest {
         }
 
     @Test
+    fun `a reading text asks for its own edge of 2048 pixels, also without metadata`() =
+        runTest {
+            val original = photoWithMetadata(width = 3000, height = 2000, orientation = 1)
+
+            val prepared = checkNotNull(preparer.prepare(write(original), maxEdgePx = 2048))
+
+            assertEquals(PixelSize(2048, 1365), prepared.size)
+            assertEquals(emptyList<String>(), JpegMetadata.metadataSegments(prepared.image.data))
+            assertEquals(PixelSize(1568, 1045), checkNotNull(preparer.prepare(write(original))).size)
+        }
+
+    @Test
     fun `a small photo keeps its size`() =
         runTest {
             val prepared =

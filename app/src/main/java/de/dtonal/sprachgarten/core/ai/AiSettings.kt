@@ -11,17 +11,22 @@ import java.time.Duration
  * @property requestTimeout time limit of one request (doc-12 I13, `aiRequestTimeoutSeconds`)
  * @property photoRequestTimeout time limit of a photo lesson, longer because image and answer are
  *   larger (doc-13 P8, P12, `photoRequestTimeoutSeconds`)
+ * @property readingRequestTimeout time limit of a reading text, longer still because the answer can
+ *   hold a whole page with translation (doc-15 T2.3, T11, `readingRequestTimeoutSeconds`)
  */
 data class ClaudeSettings(
     val model: String = "claude-sonnet-5-5",
     val effort: String = "low",
     val requestTimeout: Duration = Duration.ofSeconds(30),
     val photoRequestTimeout: Duration = Duration.ofSeconds(45),
+    val readingRequestTimeout: Duration = Duration.ofSeconds(90),
 ) {
     /** The time limit for a request of [kind]. */
     fun timeoutFor(kind: AiRequestKind): Duration =
         when (kind) {
             AiRequestKind.PHOTO_LESSON -> photoRequestTimeout
+
+            AiRequestKind.TEXT_READING -> readingRequestTimeout
 
             AiRequestKind.GAP_SENTENCES,
             AiRequestKind.STORY,

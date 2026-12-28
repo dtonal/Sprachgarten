@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:sprachgarten:lexicon-wishes:1",
   "title": "Sprachgarten lexicon wishes export, version 1",
-  "description": "Words from photos the lexicon lacks, exported by the app through the share sheet (doc-13 P5.3, SG-94; written by LexiconWishExport). The developer keeps the file in the private storage, never in the repository; the tool of SG-96 takes it over into the raw list (P5.4). No ids of learning progress, own words or device, no photos.",
+  "description": "Words from photos and reading texts the lexicon lacks, exported by the app through the share sheet (doc-13 P5.3, SG-94; written by LexiconWishExport). The developer keeps the file in the private storage, never in the repository; the tool of SG-96 takes it over into the raw list (P5.4). No ids of learning progress, own words or device, no photos and no reading texts.",
   "type": "object",
   "required": ["formatVersion", "language", "exportedAt", "wishes"],
   "additionalProperties": false,
@@ -49,7 +49,7 @@
           "$ref": "#/$defs/text"
         },
         "example": {
-          "description": "Spanish text from the photo or sentence of the lesson with translation; only a hint for the enrichment, never taken over as example sentence (P5.4).",
+          "description": "Spanish text from the photo, sentence of the lesson or sentence of the reading text with translation; only a hint for the enrichment, never taken over as example sentence (P5.4).",
           "oneOf": [
             { "type": "null" },
             {
@@ -63,7 +63,10 @@
             }
           ]
         },
-        "origin": { "enum": ["photo"] },
+        "origin": {
+          "description": "photo: a photo lesson (doc-13); text: a reading text (doc-15 T10). Added without a new formatVersion, older files stay valid.",
+          "enum": ["photo", "text"]
+        },
         "finds": { "type": "integer", "minimum": 1 },
         "firstSeen": { "$ref": "#/$defs/instant" },
         "lastSeen": { "$ref": "#/$defs/instant" }

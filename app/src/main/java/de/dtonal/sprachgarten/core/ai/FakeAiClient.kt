@@ -22,7 +22,10 @@ import kotlinx.serialization.json.put
  * can be tried in the emulator through the settings: a key from [FAILURE_KEYS] (e.g. `fake-401`)
  * fails with that error, any other key succeeds. [ERROR_INVALID_JSON] answers with text that is not
  * JSON. For a photo lesson, [PHOTO_STATUS_KEYS] answer with `nothing_found` or `unsuitable`
- * (doc-13 P8); other kinds answer normally with them.
+ * (doc-13 P8); other kinds answer normally with them. A reading text gets the fixed
+ * [SAMPLE_TEXT_READING], whatever image or text it sends; [READING_STATUS_KEYS] answer it with
+ * `nothing_found` or `unsuitable`, [READING_TRUNCATED] with the sample cut off after the maximum
+ * number of sentences (doc-15 T7).
  *
  * @param content answer text per request; tests pass their own to script answers
  * @param delayMillis simulated duration of a request, e.g. to see the waiting state
@@ -46,10 +49,14 @@ class FakeAiClient(
         if (delayMillis > 0) delay(delayMillis)
         FAILURE_KEYS[apiKey]?.let { return AiResult.Failure(it) }
         val photoStatus = PHOTO_STATUS_KEYS[apiKey]?.takeIf { request.kind == AiRequestKind.PHOTO_LESSON }
+        val reading = request.kind == AiRequestKind.TEXT_READING
+        val readingStatus = READING_STATUS_KEYS[apiKey]?.takeIf { reading }
         val text =
             when {
                 apiKey == ERROR_INVALID_JSON -> INVALID_JSON_TEXT
                 photoStatus != null -> photoStatusAnswer(photoStatus)
+                readingStatus != null -> readingStatusAnswer(readingStatus)
+                reading && apiKey == READING_TRUNCATED -> SAMPLE_TEXT_READING_TRUNCATED
                 else -> content(request)
             }
         return AiResult.Success(
@@ -95,6 +102,20 @@ class FakeAiClient(
         fun photoStatusAnswer(status: String): String =
             """{"formatVersion":1,"status":"$status","scene":"","words":[],"texts":[],"sentences":[]}"""
 
+        /** Keys that make the fake answer a reading text with this status (doc-15 T2.2), by key. */
+        val READING_STATUS_KEYS: Map<String, String> =
+            mapOf(
+                "fake-reading-nothing" to "nothing_found",
+                "fake-reading-unsuitable" to "unsuitable",
+            )
+
+        /** Key that makes the fake answer a reading text cut off after the maximum of sentences (T2.2). */
+        const val READING_TRUNCATED = "fake-reading-truncated"
+
+        /** An answer to a reading text with [status] and nothing else, as the schema wants it. */
+        fun readingStatusAnswer(status: String): String =
+            """{"formatVersion":1,"status":"$status","title":"","truncated":false,"paragraphs":[],"glossary":[]}"""
+
         private const val CHARS_PER_TOKEN = 4
 
         /** Fixed, valid sample content per kind in the format of doc-12 I6. */
@@ -105,6 +126,7 @@ class FakeAiClient(
                 AiRequestKind.CONNECTION_TEST -> SAMPLE_CONNECTION_TEST
                 AiRequestKind.WORD_SUGGESTION -> echoWordSuggestion(request.input) ?: SAMPLE_WORD_SUGGESTION
                 AiRequestKind.PHOTO_LESSON -> SAMPLE_PHOTO_LESSON
+                AiRequestKind.TEXT_READING -> SAMPLE_TEXT_READING
             }
 
         const val SAMPLE_CONNECTION_TEST = "listo"
@@ -488,6 +510,68 @@ class FakeAiClient(
                   "units": ["es.satz.aussage", "es.nomen.genus-artikel"],
                   "names": [],
                   "fromPhoto": false
+                }
+              ]
+            }
+            """.trimIndent()
+
+        /**
+         * A reading text in the format of doc-15 T2.3: a sign in front of a café in two paragraphs.
+         * It uses words of the test lexicon (`agua`, `libro`, `casa`, `grande`, `comer`, `bien`,
+         * `tres`), a placeholder, two explanations and the glossary word `barra`, which the test
+         * lexicon lacks, so the emulator shows found words, a glossary word and a word without any
+         * data (`pregunta`).
+         */
+        val SAMPLE_TEXT_READING = sampleTextReading(truncated = false)
+
+        /** [SAMPLE_TEXT_READING] marked as cut off, for the notice "Nur der Anfang des Texts" (T4.1). */
+        val SAMPLE_TEXT_READING_TRUNCATED = sampleTextReading(truncated = true)
+
+        private fun sampleTextReading(truncated: Boolean) =
+            """
+            {
+              "formatVersion": 1,
+              "status": "ok",
+              "title": "Schild vor einem Café",
+              "truncated": $truncated,
+              "paragraphs": [
+                {
+                  "sentences": [
+                    { "text": "¡Buenos días!", "translation": "Guten Tag!", "notes": [] },
+                    {
+                      "text": "En la casa hay agua y libros.",
+                      "translation": "Im Haus gibt es Wasser und Bücher.",
+                      "notes": [
+                        { "phrase": "hay", "explanation": "Form von „haber“: „es gibt“, gleich für Einzahl und Mehrzahl." }
+                      ]
+                    },
+                    {
+                      "text": "Se puede comer bien por tres euros.",
+                      "translation": "Man kann für drei Euro gut essen.",
+                      "notes": [
+                        { "phrase": "Se puede", "explanation": "Unpersönliches „se“: „man kann“." }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "sentences": [
+                    {
+                      "text": "Pregunta por [Name] en la barra grande.",
+                      "translation": "Frag an der großen Theke nach [Name].",
+                      "notes": []
+                    }
+                  ]
+                }
+              ],
+              "glossary": [
+                {
+                  "form": "barra",
+                  "lemma": "barra",
+                  "pos": "noun",
+                  "gender": "f",
+                  "meaning": "die Theke",
+                  "alternatives": []
                 }
               ]
             }

@@ -16,11 +16,17 @@ enum class AiRequestKind {
     /** Suggestions for an own word in the input form, only after confirmation (doc-3 E20, SG-86). */
     WORD_SUGGESTION,
 
-    /** Words, texts and sentences from a photo, on demand (doc-13 P2); the only kind with an image. */
+    /** Words, texts and sentences from a photo, on demand (doc-13 P2); sends an image. */
     PHOTO_LESSON,
+
+    /**
+     * A Spanish text to read with translation, explanations and glossary, on demand (doc-15 T2):
+     * from a photo or screenshot as an image, or pasted or shared text without an image.
+     */
+    TEXT_READING,
 }
 
-/** Media types of an image a request can carry. Prepared photos are always JPEG (doc-13 P2.1). */
+/** Media types of an image a request can carry. Prepared photos are always JPEG (doc-13 P2.1, doc-15 T2.1). */
 enum class AiImageMediaType(
     val mimeType: String,
 ) {
@@ -56,7 +62,7 @@ class AiImage(
  *   exactly in it (doc-12 I6). Null for free text.
  * @property maxOutputTokens upper bound for the answer
  * @property image an image the service looks at together with [input], e.g. the photo of a photo
- *   lesson (doc-13 P2.1). Null for requests with text only.
+ *   lesson (doc-13 P2.1) or of a reading text (doc-15 T2.1). Null for requests with text only.
  */
 data class AiRequest(
     val kind: AiRequestKind,
@@ -118,7 +124,8 @@ enum class AiError {
 
     /**
      * No answer within the time limit (doc-12 I13, `aiRequestTimeoutSeconds`; for a photo lesson
-     * `photoRequestTimeoutSeconds`, doc-13 P12).
+     * `photoRequestTimeoutSeconds`, doc-13 P12; for a reading text `readingRequestTimeoutSeconds`,
+     * doc-15 T2.3).
      */
     TIMEOUT,
 

@@ -39,10 +39,14 @@ interface PhotoStore {
      * Prepares the photo at [source] (P9.1) and keeps the scaled down copy in the cache. A photo
      * from the camera, [target], is deleted right after scaling, whether it could be read or not; a
      * photo from the gallery stays there unchanged. Null if the photo cannot be read.
+     *
+     * @param maxEdgePx the long side at most: `photoMaxImageEdgePx` for a photo lesson, by default,
+     *   or `readingMaxImageEdgePx` for a reading text (doc-15 T2.1)
      */
     suspend fun prepare(
         source: Uri,
         target: CameraTarget?,
+        maxEdgePx: Int = PhotoImageSettings.PHOTO_MAX_EDGE_PX,
     ): PendingPhoto?
 
     /** Deletes the copy of [photo]; runs to the end even if the caller is cancelled. */
@@ -73,10 +77,11 @@ class CachePhotoStore
         override suspend fun prepare(
             source: Uri,
             target: CameraTarget?,
+            maxEdgePx: Int,
         ): PendingPhoto? {
             val prepared =
                 try {
-                    preparer.prepare(source)
+                    preparer.prepare(source, maxEdgePx)
                 } finally {
                     target?.let { discard(it) }
                 }

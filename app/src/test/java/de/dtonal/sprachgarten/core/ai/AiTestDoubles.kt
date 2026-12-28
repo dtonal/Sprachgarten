@@ -90,3 +90,12 @@ internal fun photoRequest() =
         input = "Einheiten: es.satz.aussage",
         image = AiImage(TEST_IMAGE_BYTES),
     )
+
+/** A reading text from a photo ([image]) or from pasted text (doc-15 T2.1). */
+internal fun readingRequest(image: Boolean = true) =
+    AiRequest(
+        kind = AiRequestKind.TEXT_READING,
+        instructions = "Lies den Text.",
+        input = if (image) "{\"source\":\"image\"}" else "{\"source\":\"text\",\"text\":\"Hola.\"}",
+        image = if (image) AiImage(TEST_IMAGE_BYTES) else null,
+    )

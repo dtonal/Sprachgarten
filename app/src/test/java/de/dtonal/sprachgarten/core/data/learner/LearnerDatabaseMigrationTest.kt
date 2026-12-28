@@ -169,6 +169,7 @@ internal class LearnerDatabaseMigrationTest {
                 requests.record(
                     old.copy(
                         id = 0,
+                        kind = AiRequestKind.TEXT_READING,
                         photo = null,
                         reading = AiReadingRequestDetails(source = ReadingSource.IMAGE, status = ReadingStatus.OK),
                     ),
