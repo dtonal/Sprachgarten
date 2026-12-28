@@ -3,9 +3,11 @@ id: SG-115
 title: >-
   Modus „Text lesen“ im Bereich Foto: lesen, aufdecken, antippen und Wörter
   übernehmen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-28T10:23:44Z'
+updated_date: '2026-12-28T16:01:36Z'
 labels:
   - ki
   - ui
@@ -49,3 +51,13 @@ Oberfläche des Modus „Text lesen“ (doc-15 T1, T4, T5, T6.4, T7, T8, T9.3): 
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Bestand sichten: Foto-Bereich (core.ui.photo), TextReadingService/Archiv (SG-114), Fachlogik (SG-112), Protokolle (SG-113).
+2. Geräteeinstellungen: zuletzt gewählter Modus und Hinweis bestätigt.
+3. ViewModel für Text lesen: Quellen, Textfeld mit Vorab-Ersetzung und Zeichengrenze, Vorschau, Warten, Fehler nach T7, Liste mit Löschen.
+4. Leseansicht: satzweise und gesamt aufdeckbar, Erklärungen, Platzhalter, Antippen mit Karte, Vorschläge, Vorlesen, Melden, Lesedaten.
+5. Strings, CHANGELOG, Unit-Tests für ViewModels, Emulator-Prüfung mit Screenshots.
+<!-- SECTION:PLAN:END -->
