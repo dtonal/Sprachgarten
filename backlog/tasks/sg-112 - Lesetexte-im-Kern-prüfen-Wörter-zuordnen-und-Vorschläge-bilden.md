@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-28T10:22:53Z'
-updated_date: '2026-12-28T11:52:35Z'
+updated_date: '2026-12-28T11:56:30Z'
 labels:
   - ki
   - lernlogik
@@ -86,6 +86,39 @@ Fachlogik für den Modus „Text lesen“ (doc-15, SG-97), ohne Android und ohne
 - DoD #4 entfällt: keine UI-Änderung, reine Fachlogik in `core.learner`.
 - Kein Eintrag in `CHANGELOG.md`: auf dem Gerät ändert sich nichts.
 - Geprüft: `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint` grün (38 neue Tests in `ReadingTextCheckTest`, `PastedTextScrubberTest`, `ReadingWordsTest`, `ReadingTakeoversTest`).
+
+### Review SG-112 (Projektmanager, 2026-12-28)
+
+Geprüft: Branch sg-112-lesetexte-fachlogik, Stand f8ce46d
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | Hinweis |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | ok (noch kein PR; Label low-risk zulässig) |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K13: Namensregel für Lesetexte. Ein Wort, das nirgends zu finden ist und groß geschrieben nicht am Satzanfang steht, wird nicht antippbar (`ReadingWords.kt` Zeile 254). Auf Speisekarten und Schildern sind Nomen oft groß geschrieben, z. B. „Entrantes: Pulpo, Zamburiñas“: „Zamburiñas“ ist dann nicht antippbar, und „Als eigenes Wort übernehmen“ (T4.2, T5.3) fehlt für genau die Wörter, die Person A am ehesten übernehmen will. Die Regel ist in den Notizen als Entscheidung begründet und soll mit einer Namensliste in SG-114 ersetzbar sein; Entscheidung des Entwicklers, ob SG-114 das aufgreift.
+- K13: Glossar-Dubletten nach Grundform. Liefert die KI zwei Formen derselben Grundform (z. B. „come“ und „comen“ zu „comer“), verwirft `ReadingTextChecker.kt` Zeile 97 die zweite als DUPLICATE. `ReadingWords.assign` kennt dann nur die erste Form (`glossaryByForm`), die zweite zeigt „Keine Angabe“, obwohl die KI sie erklärt hat. Das folgt wörtlich doc-15 T3 mit Verweis auf doc-13 P3.1; für Lesetexte wäre eine Dublette nach Form statt nach Grundform eine Überlegung, ebenso ein Hinweis in der Arbeitsanweisung (SG-114).
+- K13: Vorab-Ersetzung. Der Schrägstrich gilt im Telefonmuster als Trenner (`PastedTextScrubber.kt` Zeilen 34 bis 38). Datumsbereiche wie „01/02/2025-03/02/2025“ (16 Ziffern) oder „el 28/12/2026 15 personas“ (10 Ziffern) werden deshalb zu `[Telefon]`, obwohl der KDoc sagt, Daten bleiben. Kein Datenverlust, Person A sieht die Ersetzung im Feld vor dem Senden (T6.2); ggf. KDoc präzisieren (nur Daten mit Punkt) oder Schrägstrich-Daten ausnehmen.
+- K5: Zum vorigen Punkt fehlt ein Testfall mit Schrägstrich-Datum; `PastedTextScrubberTest` prüft nur Daten mit Punkt.
+
+Belege: `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` im Worktree: BUILD SUCCESSFUL. Diff (ein Commit f8ce46d) berührt nur `core/learner` (main und test) und die Task-Datei, nichts von der Sperrliste aus K12; `AiRejectReason.NOT_IN_TEXT` liegt in `core/learner/AiContentRules.kt`, nur angehängt, Room speichert den Namen, kein Schemawechsel. Keine Tests gelöscht oder gelockert. Keine Imports aus `lang.es`/`lang.sv` im Hauptcode, keine UI-Texte, keine Android-Abhängigkeiten. DoD #4 ist in den Notizen als entfällt begründet. Verweise auf SG-114 betreffen einen bestehenden Task.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
