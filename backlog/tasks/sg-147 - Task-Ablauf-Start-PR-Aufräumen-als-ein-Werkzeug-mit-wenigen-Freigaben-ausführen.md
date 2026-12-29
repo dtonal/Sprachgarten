@@ -3,9 +3,11 @@ id: SG-147
 title: >-
   Task-Ablauf (Start, PR, Aufräumen) als ein Werkzeug mit wenigen Freigaben
   ausführen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-29T10:43:40Z'
+updated_date: '2026-12-29T11:02:01Z'
 labels: []
 milestone: m-5
 dependencies: []
@@ -41,3 +43,13 @@ Start, Worktree-Anlage, PR mit Label und Auto-Merge sowie das Aufräumen nach de
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. tools/task/task.py mit Unterbefehlen start, pr, cleanup, stale (Python, nur stdlib).
+2. Sperrliste aus doc-5 K12 als Funktion über geänderte Pfade und Diff-Inhalt (Entities, Version/Signierung in app/build.gradle.kts).
+3. Abbruchfälle (main abgewichen, ungepushte Commits, nicht committete Änderungen, PR nicht MERGED) mit Unit-Tests, Git/gh über injizierbaren Runner.
+4. CI-Schritt für die Tests, Freigaben in .claude/settings.json und .codex/rules, settings.local.json bereinigen.
+5. CLAUDE.md und AGENTS.md auf das Werkzeug umstellen.
+<!-- SECTION:PLAN:END -->
