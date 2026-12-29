@@ -261,6 +261,7 @@ flowchart TB
     LEARNER -. Repository-Schnittstellen .-> DATA
     DATA --> AI & MODEL & API
     AI --> MODEL
+    AI -. LearningDay .-> SESSION
     ES & SV --> API & MODEL
     DI --> ES & SV & DATA & AI & AUDIO
 ```
@@ -274,7 +275,7 @@ flowchart TB
 | `core.data` | Persistenz und Android-nahe Dienste, gegliedert nach Datenquelle (Ebene 3). | Datenbanken, Repositories, `GapSentenceWork`, `PhotoPreparer`, `AnkiImporter` |
 | `core.ai` | Port zum KI-Dienst und seine Regeln: Key, Tageslimits, 401-Markierung; Implementierungen echt und Fake. | `AiClient`, `AiService`, `AiLimits`/`AiRequestQuota`, `ClaudeAiClient`, `FakeAiClient`, `ApiKeyStore`, `NetworkStatus` |
 | `core.audio` | Port zur Sprachausgabe, Stimmenwahl, Trainingsklänge. | `SpeechOutput`, `SystemSpeechOutput`, `VoiceSelection`, `TrainingSounds` |
-| `core.ui` | Compose-Screens und ViewModels je Bereich: `start`, `training`, `garden`, `words`, `reading`, `photo`, `anki`, `ai`, `appearance`, `licenses`. | `TrainingViewModel`, `StartViewModel`, … |
+| `core.ui` | Compose-Screens und ViewModels je Bereich: `start`, `training`, `garden`, `words`, `reading`, `photo`, `anki`, `ai`, `appearance`, `licenses`, `speech`. | `TrainingViewModel`, `StartViewModel`, … |
 | `ui.theme` | Material-3-Theme nach doc-9. | `SprachgartenTheme` |
 | `lang.api` | Was der Kern zur Laufzeit von einer Sprache wissen muss (doc-3 E5). | `LanguageModule`, `LanguageModules` |
 | `lang.es`, `lang.sv` | Konkrete Sprachmodule. | `SpanishLanguageModule`, `SwedishLanguageModule` |
@@ -352,7 +353,8 @@ sequenceDiagram
 
     PA->>VM: Dauer wählen, starten
     VM->>ST: start(budget)
-    ST->>DB: fällige Einträge, Dosierung, Protokoll
+    ST->>DB: fällige Einträge, Dosierung, letzte Antworten
+    ST->>ST: Dosierung einmal anpassen (doc-8 S4.2)
     ST->>PL: planen (doc-8 S2–S4)
     PL-->>ST: Reihenfolge fällig/neu/Einheiten
     ST->>DB: Sitzung anlegen
@@ -367,7 +369,8 @@ sequenceDiagram
         RC->>LP: neue Stufe, FSRS-Stand, Status
         RC->>DB: Lernstand + Protokolleintrag in einer Transaktion
     end
-    VM->>DB: Sitzung beenden, Dosierung anpassen (S4.2, S6)
+    VM->>ST: finish (Sitzungsdaten schreiben, doc-8 S6, S8)
+    ST->>DB: Sitzung abschließen
     VM->>VM: AiContentTrigger (Satzvorrat auffüllen)
 ```
 
@@ -662,7 +665,7 @@ flowchart LR
 | QS-6 | Sicherheit | Ein Agent baut die Release-APK → APK und `app/build/` enthalten keinen Key → Key existiert nur verschlüsselt auf dem Gerät. | doc-3 E16 Weg 1b |
 | QS-7 | Datenschutz | Person A sendet ein Foto mit GPS-Daten → gesendetes JPEG enthält kein EXIF/XMP/ICC → Unit-Test an Foto mit Metadaten. | `JpegMetadata`, Tests |
 | QS-8 | Kosten | Ein Fehler löst Anfragen in Schleife aus → nach 20 Anfragen je Lerntag (Bereich Inhalte) stoppt `AiService` → höchstens Tageslimit, darüber Workspace-Limit 10 USD/Monat. | `AiLimits`, Console-Limit |
-| QS-9 | Wartbarkeit | Schwedisch wird aktiviert → nur `lang.sv`, `di`, Lexikon-Asset und Sprachwahl in der UI ändern sich → kein Import von `lang.sv` in `core`. | `ArchitectureTest` |
+| QS-9 | Wartbarkeit | Schwedisch wird aktiviert → `lang.sv`, `di`, Lexikon-Asset und Sprachwahl in der UI ändern sich, im Kern nur die heute auf Spanisch festgelegten Stellen (TS-8) → kein Import von `lang.sv` in `core`. | `ArchitectureTest` |
 | QS-10 | Wartbarkeit | Wechsel von direkter API zu einem Weiterleitungsdienst → nur eine neue `AiClient`-Implementierung und ihre Bindung in `di` → keine Änderung außerhalb `core.ai`/`di`. | Port `AiClient`, doc-3 E16 |
 | QS-11 | Wartbarkeit | Ein Agent importiert versehentlich `lang.es` in `core.session` → `testDebugUnitTest` schlägt lokal und in der CI fehl → PR kann nicht gemergt werden. | Konsist, Pflicht-Check |
 | QS-12 | Korrektheit | Person A tippt „la casa“ statt „casa“ oder vergisst einen Akzent → Ergebnis „richtig“ bzw. „fast richtig“ nach doc-4 R6 → Unit-Tests der Bewertung. | `AnswerGrader`, Tests |
@@ -679,7 +682,7 @@ Gefunden bei der Analyse am 29.12.2026. Bewertung: **hoch** = kann Nutzerdaten o
 
 | Nr. | Risiko | Bewertung | Fundstelle | Gegenmaßnahme heute / Vorschlag |
 |---|---|---|---|---|
-| R-1 | **Auto Backup ohne gemeinsamen Stand** von `learner.db` und `personal.db`: Nach einer Wiederherstellung können Vormerkungen auf fehlende eigene Wörter zeigen oder umgekehrt. | mittel | doc-3 E9; `res/xml/data_extraction_rules.xml` | Inhalt vor Vormerkung speichern, fehlende IDs überspringen und erhalten. Ein manueller Export ist bewusst vertagt; bei wachsendem Datenbestand neu bewerten. |
+| R-1 | **Auto Backup ohne gemeinsamen Stand** von `learner.db` und `personal.db`: Nach einer Wiederherstellung können Vormerkungen auf fehlende eigene Wörter zeigen oder umgekehrt. | mittel | doc-3 E9; `res/xml/data_extraction_rules.xml` | Inhalt vor Vormerkung speichern, fehlende IDs überspringen und erhalten. Ein manueller Export kommt laut doc-3 E9 erst nach dem MVP und hat noch keinen Task; bei wachsendem Datenbestand neu bewerten. |
 | R-2 | **Key auf dem Gerät** lässt sich mit Root- oder Debug-Zugriff auslesen. | niedrig | doc-3 E16, `core/data/ai/EncryptedApiKeyStore.kt` | Workspace- und Tageslimits begrenzen den Schaden, Key je Gerät widerrufbar. |
 | R-3 | **Abhängigkeit vom KI-Modell**: Modell-ID und effort sind fest im Code; wird `claude-sonnet-5-5` abgekündigt, schlagen alle KI-Funktionen fehl, bis eine neue APK ausgeliefert ist. | mittel | `core/ai/AiSettings.kt` (`ClaudeSettings`) | Rückfall hält das Training am Laufen. Vorschlag: Abkündigungen von Anthropic beobachten und Modellwechsel als regelmäßige Auslieferungsprüfung in doc-10 aufnehmen. |
 | R-4 | **AnkiDroid-Schnittstelle** ist erst ab 2.24.0 vollständig und schluckt Fehler beim Aussetzen still. | niedrig | doc-3 E21, `core/data/anki/` | Kontrolle `queue = -1`, Wiederholung beim nächsten Start; ohne Anki passiert nichts. |
@@ -694,11 +697,12 @@ Gefunden bei der Analyse am 29.12.2026. Bewertung: **hoch** = kann Nutzerdaten o
 |---|---|---|---|---|
 | TS-1 | **Navigation und ViewModel-Haltung in `MainActivity`**: 642 Zeilen, 19 ViewModels auf Activity-Ebene, Bereiche über `rememberSaveable`-Flags. Jeder neue Bereich vergrößert die Datei, Zustände leben länger als nötig. | mittel | `MainActivity.kt` | Navigation-Compose mit Hilt-ViewModels je Ziel einführen, sobald ein weiterer Bereich (z. B. Spiel La Finca, doc-14) dazukommt. |
 | TS-2 | **Große Trainingsdateien**: `TrainingViewModel.kt` (958 Zeilen, 15+ Abhängigkeiten) und `TrainingScreen.kt` (934 Zeilen). | mittel | `core/ui/training/` | Übungstypen bzw. Einheiten-Ablauf in eigene Zustandshalter auslagern; Orchestrierung in einen Use-Case in `core.session`. |
-| TS-3 | **Repository-Schnittstellen im Daten-Package**: `core.learner` (2 Dateien) und `core.session` (5 Dateien) importieren Schnittstellen aus `core.data.*`. Die Schnittstellen sind reines Kotlin, die Regel „Fachlogik frei von Android“ ist eingehalten, aber die Richtung Fachlogik → Datenschicht ist ungewöhnlich und nicht automatisch begrenzt. | niedrig | `core/data/learner/LearnerRepositories.kt`, `core/data/lexicon/LexiconRepository.kt` | Schnittstellen nach `core.model` oder ein eigenes `core.repository` verschieben, oder Regel im Architektur-Test festhalten. |
+| TS-3 | **Repository-Schnittstellen im Daten-Package**: `core.learner` (2 Dateien) und `core.session` (5 Dateien) importieren Schnittstellen und Typen aus `core.data.*`, darunter `TrainingVocabulary`/`TrainingWords` aus `core.data.personal`. Die Schnittstellen sind reines Kotlin, die Regel „Fachlogik frei von Android“ ist eingehalten, aber die Richtung Fachlogik → Datenschicht ist ungewöhnlich und nicht automatisch begrenzt. | niedrig | `core/data/learner/LearnerRepositories.kt`, `core/data/lexicon/LexiconRepository.kt`, `core/data/personal/TrainingVocabulary.kt`; Nutzer z. B. `SessionStarter.kt`, `ProgressOverview.kt`, `WordOverview.kt`, `WordDetails.kt` | Schnittstellen nach `core.model` oder ein eigenes `core.repository` verschieben, oder Regel im Architektur-Test festhalten. |
 | TS-4 | **Android-Freiheit der Fachlogik ungeprüft**: `ArchitectureTest` prüft die Sprachregeln und die TTS-Regel, nicht aber, dass `core.model`, `core.learner`, `core.srs`, `core.session` keine `android.*`- oder `core.ui`-Importe haben. | niedrig | `app/src/test/.../ArchitectureTest.kt` | Zusätzliche Konsist-Regel; heute 0 Verstöße, die Regel wäre also sofort grün. |
 | TS-5 | **Release ohne R8**: APK etwa 73 MB statt 34 MB, vor allem durch das Anthropic-SDK. | niedrig | `app/build.gradle.kts` (`optimization.enable = false`), doc-3 E16 | Bewusst abgewogen; R8 mit Keep-Regeln für SDK und Room prüfen, falls Größe oder Startzeit stören. |
 | TS-6 | **doc-3 mischt Entscheidung und Umsetzung**: Viele „Umsetzung (SG-…)“-Absätze mit Klassen- und Dateinamen veralten schneller als die Entscheidung. | niedrig | doc-3 E7, E16, E20 | Neue Umsetzungsdetails eher in dieses Dokument (Abschnitte 5–8) oder in Code-Kommentare; doc-3 auf Entscheidung, Begründung, Folgen begrenzen. |
 | TS-7 | **Ein Gradle-Modul**: Build- und Testzeiten wachsen mit dem Code (~39.000 Zeilen), Grenzen sind nur per Test abgesichert. | niedrig | doc-3 E5 | Aufteilen erst bei spürbaren Build-Zeiten; Kandidaten: `core.model`+`core.srs`+`core.learner` als reines Kotlin-Modul, `lang.*`. |
+| TS-8 | **Spanisch im Kern festgelegt**: Mehrere Stellen in `core` verzweigen auf Spanisch oder nennen `es`/`es-ES` direkt. Teils gewollt (eigene Wörter nur Spanisch, doc-3 E20), aber Schwedisch braucht dort Änderungen im Kern, die der Architektur-Test nicht erkennt. Außerdem nutzt `core.ai` den Lerntag aus `core.session`. | niedrig | `SessionStarter.kt`, `ProgressOverview.kt`, `GapSentenceGenerator.kt`, `StoryService.kt`, `PhotoLessonService.kt`, `VocabularyIndex.kt` (`modules["es-ES"]`), `WordSuggestionService.kt`, `core/ui/LearningLanguage.kt`; `core/ai/AiRequestQuota.kt` | Mit SG-33 (Schwedisch) die Sprache aus `LearningLanguage` durchreichen; bis dahin keine neuen festen Sprachkennungen im Kern. |
 
 ---
 
