@@ -3,14 +3,14 @@ id: doc-2
 title: Sprachgarten – Vision & MVP
 type: specification
 created_date: '2026-12-01T18:52:05Z'
-updated_date: '2026-12-28T10:30:00Z'
+updated_date: '2026-12-29T10:30:00Z'
 tags:
   - konzept
   - mvp
 ---
 # Sprachgarten – Vision & MVP
 
-*Stand: 01.12.2026, MVP-Umfang geändert am 03.12.2026 (Abschnitt 7), Lexikon-Umfang am 04.12.2026, Ausbau nach dem MVP am 05.12.2026 (Abschnitte 5 und 8), Regeln für KI-Inhalte am 21.12.2026 (Abschnitt 5) · Ergebnis von SG-1 · Grundlage: doc-1 (Konzeptentwurf) · Status: entschieden*
+*Stand: 01.12.2026, MVP-Umfang geändert am 03.12.2026 (Abschnitt 7), Lexikon-Umfang am 04.12.2026, Ausbau nach dem MVP am 05.12.2026 (Abschnitte 5 und 8), Regeln für KI-Inhalte am 21.12.2026 (Abschnitt 5), didaktischer Ausbau am 29.12.2026 (Abschnitt 5) · Ergebnis von SG-1 · Grundlage: doc-1 (Konzeptentwurf) · Status: entschieden*
 
 ---
 
@@ -71,7 +71,7 @@ Danach, Reihenfolge noch offen:
 
 - Echte Artikel über die Textquellen-Pipeline (braucht ein Backend)
 - Gespräche und Mini-Rollenspiele mit dem LLM
-- Übungsleiter Stufe 5 (frei benutzen), Sprechen per Spracherkennung, Diktat, Minimalpaare
+- Übungsleiter Stufe 5 (frei benutzen), Sprechen per Spracherkennung, Diktat, Minimalpaare. Seit 29.12.2026 im Meilenstein m-4 „Didaktischer Ausbau“ nach doc-17: Hörverstehen auf Satzebene (Diktat, Satz hören, Hörgeschichte, Minimalpaare), Nachsprechen ohne Spracherkennung, Wortverbindungen und bessere Rückmeldung; Spracherkennung und Stufe 5 bleiben danach (doc-17 D10).
 - Interessenprofil und themenbasierte Wortauswahl
 - Spiel „La Finca“ nach doc-14 (entschieden am 28.12.2026): Gartenansicht (SG-109), Gärtner-Modus, begehbare Finca, später Welt und Abenteuer. Die Engine-Frage klärt der Spike SG-110. Tages-Streaks bleiben ausgeschlossen.
 - Schwedisch für Person B: Startpaket des Lexikons aufbereiten (doc-6 Q4), Stimme prüfen, Sprachwahl in der App (SG-33). Kommt erst, wenn die App für Spanisch ausgebaut ist (Abschnitt 8).

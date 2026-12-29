@@ -1,0 +1,59 @@
+---
+id: SG-126
+title: Nach einer falschen Wahl stellt die App gewähltes und gesuchtes Wort gegenüber
+status: To Do
+assignee: []
+created_date: '2026-12-29T10:20:43Z'
+labels:
+  - lernlogik
+  - ui
+milestone: m-4
+dependencies: []
+documentation:
+  - backlog/docs/konzept/doc-17 - Sprachgarten-–-Didaktischer-Ausbau.md
+  - >-
+    backlog/docs/konzept/doc-4 -
+    Sprachgarten-–-Regeln-für-Übungsleiter-und-Wiederholung.md
+  - >-
+    backlog/docs/konzept/doc-11 -
+    Sprachgarten-–-Grammatik-Katalog-und-Progression.md
+priority: high
+type: feature
+ordinal: 129000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+doc-17 D3. Nach einer falschen Antwort zeigt die App heute nur die gesuchte Lösung (doc-4 R1). Was der Lernende gewählt hat, bleibt unkommentiert. Gerade der ähnlich aussehende Ablenker (doc-4 R9, z. B. *pero* zu *perro*) soll Verwechslungen üben, die beim Lesen und Hören passieren. Ohne Gegenüberstellung wird die Verwechslung aber nicht bewusst und deshalb nicht korrigiert.
+
+Gemeint ist eine kontrastive Rückmeldung, etwa „Du hast *aber* gewählt, das ist *pero*. Gesucht war *perro* – Hund.“ Sie gilt für:
+- Stufe 1 und 2 der Wortleiter: Die gewählte deutsche Bedeutung gehört zu einem anderen Eintrag.
+- Auswahlübungen der Grammatik-Einheiten (Form, Kontrast, Kongruenz): Das Antwortprotokoll speichert die gewählte Zelle schon (doc-11 G14.3).
+- Stufe 3, wenn die Eingabe ein anderer Eintrag des Lexikons ist (doc-4 R6.2 Schritt 3).
+
+Bewertung, Leiter und FSRS ändern sich nicht. Alle nötigen Daten sind vorhanden.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Nach einer falschen Wahl auf Stufe 1 und 2 nennt die Rückmeldung die gewählte Bedeutung mit dem spanischen Wort, zu dem sie gehört, neben dem gesuchten Wort und seiner Bedeutung
+- [ ] #2 Beide Wörter lassen sich in der Rückmeldung einzeln anhören; mit „Ohne Ton“ spielt nichts automatisch (doc-4 R2)
+- [ ] #3 Nach einer falschen Wahl in einer Auswahlübung der Grammatik-Einheiten nennt die Rückmeldung die Zelle der gewählten Form neben der gesuchten (z. B. „hablo: hablar · yo · Präsens“); eine Kontrastform ohne Zelle wird nur mit ihrem Text genannt
+- [ ] #4 Tippt der Lernende auf Stufe 3 ein anderes Wort des Lexikons, nennt die Rückmeldung dessen deutsche Hauptbedeutung
+- [ ] #5 Ergebnis, Leiter, FSRS-Bewertung und Antwortprotokoll bleiben unverändert; per Unit-Test geprüft
+- [ ] #6 Alle neuen Texte stehen in strings.xml und werden vom Bildschirmleser vorgelesen
+- [ ] #7 doc-4 R1 und doc-11 G14.3 beschreiben die neue Rückmeldung
+- [ ] #8 Im Emulator für Stufe 1, Stufe 3 und eine Auswahlübung einer Einheit geprüft und per Screenshot belegt
+- [ ] #9 CHANGELOG.md unter „Noch nicht ausgeliefert“ ergänzt
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 `./gradlew assembleDebug` baut fehlerfrei
+- [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
+- [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
+- [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
+- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
+<!-- DOD:END -->
