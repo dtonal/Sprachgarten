@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-29T10:21:21Z'
-updated_date: '2026-12-29T15:51:27Z'
+updated_date: '2026-12-29T15:56:12Z'
 labels:
   - audio
   - ui
@@ -113,6 +113,8 @@ Hinweise:
 REVIEW-ERGEBNIS: BLOCKIERT
 
 Nach dem Review (K3): Screenshot-Test TextListeningScreenshotTest für die Höransicht von „Text lesen“ ergänzt (app/src/test/screenshots/text_reader_listening/, hell und dunkel, angesehen). K13 (doppelte Hörlogik in beiden ViewModels) bewusst belassen: Text, Zustand und Lesedaten unterscheiden sich je Ansicht; ein gemeinsamer Helfer lohnt erst bei einer dritten Stelle.
+
+Übergabe (29.12.2026): Umsetzung, Tests und Review fertig (Stand 638c352, noch nicht gepusht, kein PR). Offen ist nur der Handytest des Entwicklers mit Release-Build und echter Stimme (Geschichte und Lesetext: Abspielen, Weiter/Zurück, Langsamer, Aufdecken, Frage vor dem Aufdecken). Danach: AC #9, DoD #4 und #5 abhaken (Abweichung Handy statt Emulator vermerken), Status Done, committen, projektmanager mit „Folgerunde seit f9a9363“, python tools/task/task.py compact-reviews, Review committen, python tools/task/task.py pr --body-file <datei> (Sperrliste: Schema/Migration, Merge durch den Entwickler).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
