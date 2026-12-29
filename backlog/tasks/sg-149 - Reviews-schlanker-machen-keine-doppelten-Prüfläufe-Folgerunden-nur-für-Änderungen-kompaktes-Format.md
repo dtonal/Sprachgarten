@@ -7,7 +7,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-29T10:44:11Z'
-updated_date: '2026-12-29T12:37:58Z'
+updated_date: '2026-12-29T12:53:14Z'
 labels: []
 milestone: m-5
 dependencies:
@@ -115,6 +115,30 @@ Der Task ändert `.github/workflows/claude-review.yml`. Die Claude-GitHub-App gi
 - `python -B -m unittest discover -s .codex/hooks`: OK
 - `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain`: Exit 0
 - DoD #2: keine Fachlogik geändert; DoD #4 entfällt: keine UI-Änderung.
+
+### Review SG-149 (Projektmanager, 2026-12-29)
+
+Geprüft: Branch sg-149-review-schlanker, Stand 34840dd
+Prüfläufe: python -B -m unittest discover -s tools/task OK (47 Tests), python -m unittest discover -s .claude/hooks OK, python -B -m unittest discover -s .codex/hooks OK, ./gradlew --no-daemon assembleDebug testDebugUnitTest spotlessCheck lint BUILD SUCCESSFUL; gemeldet zu 34840dd (HEAD gleich, Worktree sauber). Gradle wäre nicht nötig gewesen (kein Code- oder Build-Datei im Diff).
+
+ok: K1, K3, K4, K6, K8, K9, K10, K11
+entfällt: K5 (keine Fachlogik in core.*), K12 (noch kein PR; Sperrliste berührt, PR ohne low-risk laut Plan)
+
+Blockierend:
+keine
+
+Hinweise:
+- K2: AK #7 ist abgehakt, die Nachher-Messung des CI-Reviews liegt aber in SG-149.1 (begründet, Folge-Task auf main vorhanden). Die Notizen kündigen außerdem an, der Messwert des lokalen Reviews stehe unten; er fehlt bisher (Abschnitt Messung vorher/nachher, letzter Spiegelstrich zum lokalen Review). Entscheidung beim Merge.
+- K7: doc-5 bleibt an zwei Stellen beim alten K4-Verständnis: K4 B-Punkt nennt als Grundlage nur eigenen Lauf oder grüne Checks, nicht gemeldete Läufe; K12 (Tests bei Code unter app/ oder tools/) nennt als Grundlage weiter K4 mit grünem CI, obwohl der PR-Review K4 nicht mehr prüft und gh pr checks nicht mehr erlaubt ist. Inhaltlich gedeckt (CI ist eigener Pflicht-Check), aber mehrdeutig.
+- K13: tools/task/task.py section(): Docstring sagt bis zur nächsten Leerzeile, der Code läuft aber über Leerzeilen hinweg bis zur nächsten nicht eingerückten Zeile (Ergebnis für das Format aus doc-5 dennoch richtig). shorten(): Die Satztrennung an Punkt mit Leerraum schneidet bei Abkürzungen ab, z. B. ein Befund mit z. B. wird zu einem Satz bis z. gekürzt; nur kosmetisch in der Kurzzeile.
+- K13: compact_reviews() schreibt die Task-Datei direkt (open w); ein Abbruch mitten im Schreiben würde das gerade angehängte, noch nicht committete Review verlieren. Theoretisch, ohne praktisches Szenario.
+
+REVIEW-ERGEBNIS: BESTANDEN
+
+Nachtrag nach dem Review (Hinweise K2, K7):
+- Lokales Review dieses Tasks nach den neuen Regeln: 1:55 Minuten, 17 Werkzeugaufrufe, rund 75k Tokens, kein erneuter Gradle-Lauf (K4 aus den gemeldeten Läufen zu 34840dd). Einen Vergleichswert für frühere lokale Reviews gibt es nicht, ihre Laufzeit wurde nicht erfasst; ein eigener Gradle-Lauf kostete bisher 1–8 Minuten, je nach Cache (hier 7:57 mit eigenem Daemon).
+- doc-5 K4 (B-Punkt) nennt jetzt gemeldete Läufe als Grundlage, K12 (Tests bei Code) stützt sich auf Tests im Diff und Bestand statt auf K4, das der PR-Review nicht mehr prüft. Nur Text, kein Code nach dem Review-Stand.
+- K13-Hinweise (Docstring von section(), Satztrennung an Abkürzungen in der Kurzzeile, Schreiben ohne temporäre Datei) bleiben bewusst offen: nur kosmetisch bzw. ohne praktisches Szenario.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

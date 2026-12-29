@@ -72,7 +72,7 @@ Die DoD-Punkte des Tasks sind abgehakt oder in den Notizen als „entfällt“ b
 
 Grundlage im lokalen Review (SG-149): Die aufrufende Sitzung hat die Prüfungen gerade ausgeführt und meldet sie im Auftrag mit dem Kurz-Hash, zu dem sie liefen, und dem Ergebnis je Befehl. Der Reviewer übernimmt sie, wenn der Hash gleich `HEAD` ist und `git status` keine uncommitteten Änderungen zeigt; Beleg „gemeldet zu <hash>“. Fehlen Meldungen für einen nötigen Befehl, weicht der Hash ab oder ist der Worktree nicht sauber, führt er die fehlenden Befehle selbst aus. Ein doppelter Lauf auf demselben Stand verbessert die Prüfung nicht, die CI führt dieselben Befehle ohnehin aus. Im PR-Review auf GitHub entfällt K4, weil der Check „Build, Tests, Lint“ selbst Pflicht für den Merge ist.
 
-- B: Einer der Befehle schlägt fehl, oder es gibt für eine Code-Änderung weder eigenen Lauf noch grüne Checks.
+- B: Einer der Befehle schlägt fehl, oder es gibt für eine Code-Änderung weder gemeldeten noch eigenen Lauf auf dem geprüften Stand.
 - H: Neue Lint-Warnungen ohne Fehler.
 - Ändert der Diff `.claude/hooks/`, gilt dasselbe für `python -m unittest discover -s .claude/hooks`, ändert er `.codex/hooks/`, für `python -B -m unittest discover -s .codex/hooks`, ändert er `tools/task/`, für `python -B -m unittest discover -s tools/task`, ändert er `tools/lexicon/`, für `python -m unittest discover -s tools/lexicon`.
 - Entfällt bei Diffs ohne Code- und Build-Dateien.
@@ -163,7 +163,7 @@ Gilt nur, wenn ein PR existiert. Die Labels zeigt `gh pr view <nr> --json labels
   - **Lizenz**: `LICENSE`, `NOTICE`.
 
   Alles andere ist erlaubt, auch übrige Gradle-Dateien, Abhängigkeiten in `gradle/libs.versions.toml`, `tools/requirements*.txt`, `.gitignore`, `.editorconfig`, `README.md` und `THIRD_PARTY_NOTICES.md`. Eine neue Abhängigkeit braucht ihren Eintrag in den Lizenzhinweisen (K11).
-- B: Der Diff ändert Code unter `app/src/main/` oder `tools/` (nicht nur Ressourcen oder Dokumentation), ohne dass Tests für die geänderte Logik im Diff stehen oder schon bestehen. Grundlage ist K4 mit grünem CI und K5 bzw. für Tool-Code dieselbe Frage sinngemäß.
+- B: Der Diff ändert Code unter `app/src/main/` oder `tools/` (nicht nur Ressourcen oder Dokumentation), ohne dass Tests für die geänderte Logik im Diff stehen oder schon bestehen. Grundlage sind die Tests im Diff und im Bestand (K5 bzw. für Tool-Code dieselbe Frage sinngemäß); dass sie grün laufen, sichert der Pflicht-Check „Build, Tests, Lint“.
 - B: Der Diff löscht oder lockert bestehende Tests, insbesondere `ArchitectureTest`.
 - B: Die Implementation Notes enthalten kein lokales Review des Projektmanagers, in dem K13 bewertet ist (ok, Hinweis oder entfällt). Ebenso blockierend: Das letzte lokale Review ist `BLOCKIERT`, oder nach seinem Stand („Stand <hash>“ in der Zeile „Geprüft:“) ändern weitere Commits Code (`git log --oneline <hash>..HEAD -- app tools gradle '*.gradle.kts' .editorconfig`). K13 prüft nur das lokale Review; ohne diesen Nachweis hätte bei `low-risk` niemand die Code-Qualität gesehen.
 
