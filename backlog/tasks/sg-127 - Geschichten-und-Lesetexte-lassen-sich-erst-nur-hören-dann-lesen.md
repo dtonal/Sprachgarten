@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-29T10:21:21Z'
-updated_date: '2026-12-29T15:36:40Z'
+updated_date: '2026-12-29T15:51:27Z'
 labels:
   - audio
   - ui
@@ -93,6 +93,26 @@ Screenshot-Test: `app/src/test/screenshots/reading_listening/` (Start und Satz 2
 Emulator (Pool, Debug-Build, Geschichte und Lesetext per sqlite3 in content.db angelegt, kein Key): Der Pool-Emulator hat keine spanische Stimme (Google TTS ohne es-ES-Daten, Snapshot verwirft Nachladen). Belegt ist der Fall ohne Stimme: Archiv ohne „Erst hören“ mit „„Erst hören“ gibt es nur mit einer Stimme für Spanisch.“ (`captures/sg-127/01-lesen-archiv.png`; danach Sprachname von Gerätesprache auf Deutsch umgestellt). Die Höransicht mit echter Stimme prüft der Entwickler auf dem Handy (Entscheidung des Entwicklers vom 29.12.2026), deshalb bleiben AC #9 und DoD #4 offen.
 
 Befund aus der Geräteprüfung: Beim Start ANR, weil `RoomLexiconRepository.entriesByRank` die Lexikon-Zeilen im Dispatcher des Aufrufers (Main) umwandelt; nicht durch SG-127, Folge-Task SG-154 (Priorität high). Außerdem lief ein Emulator außerhalb des Pools (`Pixel_8_API_35`, seit 07:34) und lastete die CPU aus; dem Entwickler gemeldet.
+
+### Review SG-127 (Projektmanager, 2026-12-29)
+
+Geprüft: sg-127-erst-hoeren, Stand f9a9363
+Prüfläufe: assembleDebug, testDebugUnitTest, spotlessCheck, lint grün (gemeldet zu f9a9363, Worktree sauber); tools/docs/check_index.py ok (gemeldet zu f9a9363); Python-Testsuiten entfallen (keine Änderung unter .claude/hooks, .codex/hooks, tools/)
+
+ok: K1, K4, K5, K6, K7, K8, K10, K11
+entfällt: K12 (noch kein PR; der Diff berührt die Sperrliste mit LearnerDatabase.kt, ReadingLog.kt, TextReadingLog.kt und Schema 13 der Lerner-DB, also kein `low-risk`, Merge durch den Entwickler)
+
+Blockierend:
+- K9: Status ist In Progress statt Done, DoD #5 nicht abgehakt (`backlog task view 127`). Bewusst offen bis zum Handytest, blockiert aber nach doc-5 K9.
+- K3: DoD #4 offen. Audio und der Ablauf über mehrere Screens (Liste, Höransicht mit Stimme, Aufdecken) sind nach CLAUDE.md nur auf dem Gerät nachweisbar; belegt ist nur der Fall ohne Stimme. Der Screenshot-Test `ListeningScreenshotTest` deckt nur die Höransicht der Geschichte ab, nicht den Hörzweig von `TextReaderScreen.kt` (Zeilen 136-151). Nach dem Handytest des Entwicklers nachtragen.
+
+Hinweise:
+- K2: AC #9 nicht abgehakt, in den Notizen begründet (Pool-Emulator ohne es-ES-Stimme, Entscheidung des Entwicklers für den Handytest). Nach dem Test abhaken und die Abweichung Handy statt Emulator vermerken.
+- K13: Die Hörlogik ist in `ReadingViewModel.kt` (Zeilen 195-272) und `TextReaderViewModel.kt` (Zeilen 171-246) fast gleich (startListening, moveAndPlay, updateListening, playSentence, reveal). Ein gemeinsamer Helfer würde spätere Abweichungen zwischen „Lesen“ und „Text lesen“ verhindern.
+
+REVIEW-ERGEBNIS: BLOCKIERT
+
+Nach dem Review (K3): Screenshot-Test TextListeningScreenshotTest für die Höransicht von „Text lesen“ ergänzt (app/src/test/screenshots/text_reader_listening/, hell und dunkel, angesehen). K13 (doppelte Hörlogik in beiden ViewModels) bewusst belassen: Text, Zustand und Lesedaten unterscheiden sich je Ansicht; ein gemeinsamer Helfer lohnt erst bei einer dritten Stelle.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
