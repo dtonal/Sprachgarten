@@ -78,6 +78,17 @@ def headings(lines: list[str]) -> list[Section]:
     return result
 
 
+def first_heading_line(lines: list[str]) -> int:
+    """Line number (from 0) of the first level-2 or level-3 heading outside code fences."""
+    in_fence = False
+    for number, line in enumerate(lines):
+        if line.strip().startswith("```"):
+            in_fence = not in_fence
+        elif not in_fence and _HEADING.match(line):
+            return number
+    return len(lines)
+
+
 def index_entries(lines: list[str]) -> tuple[list[Section], list[str]]:
     """Parses the index block. Returns the entries and any format errors."""
     stripped = [line.strip() for line in lines]
@@ -87,9 +98,7 @@ def index_entries(lines: list[str]) -> tuple[list[Section], list[str]]:
     end = stripped.index(INDEX_END)
     if end < begin:
         return [], ["index end marker comes before the begin marker"]
-    first_heading = next(
-        (i for i, line in enumerate(lines) if _HEADING.match(line)), len(lines)
-    )
+    first_heading = first_heading_line(lines)
     errors = []
     if begin > first_heading:
         errors.append("the index must come before the first level-2 heading")
@@ -98,6 +107,9 @@ def index_entries(lines: list[str]) -> tuple[list[Section], list[str]]:
         if not line.strip().startswith("- "):
             continue
         match = _ENTRY.match(line)
+        if match is None:
+            errors.append(f"line {number}: indent with spaces, not tabs")
+            continue
         indent, section_id, rest = match.group(1), match.group(2), match.group(3)
         if SEPARATOR not in rest:
             errors.append(f"line {number}: entry needs '{SEPARATOR.strip()}' and a short content")

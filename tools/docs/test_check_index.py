@@ -116,6 +116,14 @@ class CheckDocumentTest(unittest.TestCase):
         content = GOOD.replace(" — what R2 says", "")
         self.assertTrue(self.check(content))
 
+    def test_tab_indent_fails_without_crash(self):
+        content = GOOD.replace("  - **R2.1**", "\t- **R2.1**")
+        self.assertTrue(self.check(content))
+
+    def test_heading_in_code_fence_before_index_is_ignored(self):
+        content = GOOD.replace("*Status line*", "*Status line*\n\n```\n## not a heading\n```")
+        self.assertEqual(self.check(content), [])
+
     def test_index_after_first_heading_fails(self):
         start = GOOD.index("<!-- INDEX:BEGIN -->")
         end = GOOD.index("<!-- INDEX:END -->") + len("<!-- INDEX:END -->")

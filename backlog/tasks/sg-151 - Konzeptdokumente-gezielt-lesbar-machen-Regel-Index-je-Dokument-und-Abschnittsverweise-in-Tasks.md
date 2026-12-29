@@ -7,7 +7,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-29T10:44:43Z'
-updated_date: '2026-12-29T12:47:06Z'
+updated_date: '2026-12-29T12:50:12Z'
 labels: []
 milestone: m-5
 dependencies:
@@ -75,6 +75,43 @@ Kurzinhalte im Index sind neue Zusammenfassungen, keine Regeln; bei Widerspruch 
 DoD #4 (Emulator) entfällt: keine UI-Änderung. CHANGELOG entfällt: auf dem Gerät ändert sich nichts.
 
 Hinweis zum Merge: Der PR berührt `.github/workflows/ci.yml` und CLAUDE.md (Sperrliste doc-5 K12), also merged der Entwickler. SG-149 ändert parallel womöglich CLAUDE.md; Konflikte wären auf je eine Zeile begrenzt.
+
+### Review SG-151 (Projektmanager, 2026-12-29)
+
+Geprüft: Branch sg-151-regel-index, Stand da9b52e
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | Hinweis |
+| K2 Akzeptanzkriterien erfüllt | Hinweis |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | Hinweis |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K1: Alle sechs Commit-Nachrichten tragen den Zusatz „(WIP)“ (`git log --oneline 2b913a7..HEAD`), abweichend vom Format `SG-<nr>: <Titel>`. Beim Squash-Merge wird der PR-Titel maßgeblich; dort ohne Zusatz.
+- K2: AC #6 nachvollzogen: `git diff --numstat 2b913a7..HEAD -- backlog` zeigt entfernte Zeilen nur in doc-16 (30) und in der eigenen Task-Datei; alle anderen Dokumente und die 20 m-4-Tasks nur hinzugefügte Zeilen. Die vier ersetzten Begründungen in doc-16 (2.1, 2.2, 8.3, Tabelle in 9) stehen inhaltlich in doc-3 (E4 Z. 85, E19 Z. 389-393, E9 Z. 190, Index Z. 15-48); kein Inhalt verloren. Die Kurzinhalte im Index sind aber neuer Text, den `check_index.py` nicht prüft (nur ID, Titel, Ebene, Reihenfolge). Dass bei Widerspruch der Abschnitt gilt, steht laut Notizen nirgends ausdrücklich; der Entwickler entscheidet, ob ein Satz in der Indexzeile „geprüft von …“ genügt.
+- K4: Der Diff enthält keine Dateien aus `app/`, `gradle/`, `*.gradle.kts` oder `.editorconfig`; Gradle-Prüfungen sind nach K4 nicht nötig (laut Auftrag grün vor dem Rebase). Neu ist Python-Code unter `tools/docs/`. Den Lauf `python -B -m unittest discover -s tools/docs` blockiert der Bash-Wächter des Reviewers (`-s tools/docs` steht nicht auf seiner Liste); geprüft ist er hier nur durch Lesen, der Lauf mit 13 grünen Tests stammt aus der umsetzenden Sitzung, die CI führt ihn im neuen Schritt „Document index tests“ aus. Folge-Gedanke für den Entwickler: Wächter und K4 um `tools/docs` ergänzen (beides Sperrliste).
+- K13: `tools/docs/check_index.py` Z. 98-101: Eine Indexzeile, die nach `strip()` mit „- “ beginnt, aber mit Tab oder anderem Nicht-Leerzeichen eingerückt ist (z. B. `\t- **R1** x — y`), passt nicht auf `_ENTRY`; `match` ist `None`, und `match.group(1)` bricht mit `AttributeError` ab statt einer Fehlermeldung. Folge nur ein roter Lauf mit Traceback, kein falsches Ergebnis.
+- K13: Z. 105: Ein Überschriftstitel, der selbst „ — “ enthält, lässt sich im Index nicht abbilden, weil am ersten Trenner geteilt wird; heute kommt das nicht vor (Test gegen die echten Dokumente grün laut Notizen). Z. 90-92 sucht die erste Überschrift ohne Rücksicht auf Codeblöcke, anders als `headings()`; nur relevant, wenn vor dem Index ein Codeblock mit `## ` stünde.
+- K12: Noch kein PR. Der Diff berührt `.github/workflows/ci.yml` und `CLAUDE.md` (Sperrliste K12); das Label `low-risk` darf nicht gesetzt werden, merged der Entwickler. Die Notizen nennen das.
+
+Weitere Belege ohne Befund: Alle 20 offenen m-4-Tasks (SG-126 bis SG-145, `backlog task list --milestone m-4`) haben eine Zeile „**Abschnitte:**“; Stichproben (doc-17 D5.3, D7.5; doc-4 R6.3, R12; doc-8 S4.3, S9) existieren als Überschriften. CI-Schritt ohne Secrets, mit `if: !cancelled()` wie die übrigen Werkzeugtests. Keine privaten Daten in Diff und Commits (Autor nur mit noreply-Adresse).
+
+REVIEW-ERGEBNIS: BESTANDEN
+
+Nach dem Review behoben: `check_index.py` meldet tab-eingerückte Indexzeilen als Fehler statt abzustürzen, und die Suche nach der ersten Überschrift überspringt Codeblöcke (zwei neue Tests, jetzt 15). Die Kopfzeile jedes Index sagt jetzt „bei Widerspruch gilt der Abschnitt“. Nicht geändert: Titel mit „ — “ kommen heute nicht vor; Wächter und K4 um `tools/docs` zu ergänzen bleibt beim Entwickler (Sperrliste).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

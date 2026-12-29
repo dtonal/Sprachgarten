@@ -12,7 +12,7 @@ tags:
 *Ergebnis von SG-10.2 · Grundlage: doc-2, doc-3 (E7, E8, E14, E15), doc-4 (R13), doc-6 · Status: entschieden (03.12.2026), Formatversion 1, P2 um zurückgestufte Einträge ergänzt mit SG-52 (17.12.2026); Formatversion 2 festgelegt mit SG-48 und umgesetzt mit SG-57 (18.12.2026, F10)*
 
 <!-- INDEX:BEGIN -->
-**Index** (Abschnitte mit Kurzinhalt; geprüft von `tools/docs/check_index.py`)
+**Index** (Abschnitte mit Kurzinhalt; bei Widerspruch gilt der Abschnitt; geprüft von `tools/docs/check_index.py`)
 
 - **F1** Dateiaufbau — eine JSON-Datei je Sprache in NFC mit `formatVersion`, `language`, `variant`, `sources`, `entries`
 - **F2** Felder eines Eintrags — alle Felder mit Typ und Regel aus doc-4; unbekannte Felder verboten

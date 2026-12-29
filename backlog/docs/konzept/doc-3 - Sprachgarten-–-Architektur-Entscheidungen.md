@@ -13,7 +13,7 @@ tags:
 *Ergebnis von SG-2 · Grundlage: doc-1 (Konzeptentwurf), doc-2 (Vision & MVP) · Status: entschieden (Stand 01.12.2026, E19 ergänzt am 02.12.2026, Verweis auf doc-6 und Lizenz in E19 am 03.12.2026, Antwortprotokoll und Sitzungsdaten in E7/E11 am 03.12.2026, E15 geändert am 03.12.2026, Startpaket in E15 und Folgerung in E16 am 04.12.2026, E16 entschieden am 21.12.2026, Verweise auf doc-12 in E16 am 21.12.2026, Bild-Anfrage in E16 am 23.12.2026, Modellwahl in E15 am 27.12.2026, E21 Übernahme aus AnkiDroid am 28.12.2026)*
 
 <!-- INDEX:BEGIN -->
-**Index** (Abschnitte mit Kurzinhalt; geprüft von `tools/docs/check_index.py`)
+**Index** (Abschnitte mit Kurzinhalt; bei Widerspruch gilt der Abschnitt; geprüft von `tools/docs/check_index.py`)
 
 - Rahmen aus SG-1 (doc-2) — Android per APK, MVP lokal ohne LLM und Backend, nur Spanisch, ein Profil
 - **E1** Sprache und UI — Kotlin, Jetpack Compose, Material 3

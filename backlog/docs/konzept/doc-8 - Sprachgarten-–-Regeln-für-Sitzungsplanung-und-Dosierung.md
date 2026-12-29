@@ -12,7 +12,7 @@ tags:
 *Ergebnis von SG-18 · Grundlage: doc-1 (9), doc-2 (#8–#10), doc-3 (E10–E12), doc-4 · Status: entschieden als Startstand (03.12.2026), wird nach den ersten Wochen Nutzung nachjustiert; ergänzt um die Grammatik-Einheiten aus doc-11 (SG-48, 18.12.2026); KI-Inhalte aus doc-12 ändern die Regeln nicht (SG-41, 21.12.2026); ergänzt um pausierte und gesperrte Wörter (SG-75, 23.12.2026) und um die Übernahme aus AnkiDroid (SG-81, 28.12.2026)*
 
 <!-- INDEX:BEGIN -->
-**Index** (Abschnitte mit Kurzinhalt; geprüft von `tools/docs/check_index.py`; Begriffe wie „Lerntag“ stehen vor S1)
+**Index** (Abschnitte mit Kurzinhalt; bei Widerspruch gilt der Abschnitt; geprüft von `tools/docs/check_index.py`; Begriffe wie „Lerntag“ stehen vor S1)
 
 - **S1** Zeitbudget und Länge der Sitzung — 5 bis 30 Minuten, Plan mit Schätzdauern und 15 % Reserve, Ende nach echter aktiver Zeit
 - **S2** Zusammensetzung und Reihenfolge — was eingeplant wird und wie es gemischt wird

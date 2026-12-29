@@ -12,7 +12,7 @@ tags:
 *Ergebnis von SG-11 · Grundlage: doc-1 (8.1), doc-2 (#4–#6), doc-3 (E10–E12) · Status: entschieden als Startstand (02.12.2026), wird nach den ersten Wochen Nutzung nachjustiert; ergänzt um die Grammatik-Einheiten aus doc-11 (SG-48, 18.12.2026) und um KI-Lückensätze aus doc-12 (SG-41, 21.12.2026), um Pausieren und Sperren (SG-75, 23.12.2026), um die Übernahme aus AnkiDroid (SG-81, 28.12.2026)*
 
 <!-- INDEX:BEGIN -->
-**Index** (Abschnitte mit Kurzinhalt; geprüft von `tools/docs/check_index.py`)
+**Index** (Abschnitte mit Kurzinhalt; bei Widerspruch gilt der Abschnitt; geprüft von `tools/docs/check_index.py`)
 
 - **R1** Ergebnis einer Antwort — fünf Ergebnisklassen: richtig, fast richtig, falsch, anderes passendes Wort, kenne ich schon
 - **R2** Auf- und Abstieg auf der Übungsleiter — eine Stufe hoch oder runter; Endstufe 3 oder 4, Verben, eigene Wörter, Stufe 2 ohne Ton

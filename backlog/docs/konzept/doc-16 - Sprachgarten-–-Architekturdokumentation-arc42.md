@@ -12,7 +12,7 @@ tags:
 *Ergebnis von SG-125 · Stand: 29.12.2026, App-Version 1.5 (Build 6) plus „Noch nicht ausgeliefert“ · Gliederung nach dem arc42-Template (Version 8)*
 
 <!-- INDEX:BEGIN -->
-**Index** (Abschnitte mit Kurzinhalt; geprüft von `tools/docs/check_index.py`)
+**Index** (Abschnitte mit Kurzinhalt; bei Widerspruch gilt der Abschnitt; geprüft von `tools/docs/check_index.py`)
 
 - **1** Einführung und Ziele — Aufgabe, Qualitätsziele, Stakeholder
   - **1.1** Aufgabenstellung — Kernfunktionen im Ist-Stand und Leitprinzip

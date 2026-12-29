@@ -13,7 +13,7 @@ tags:
 *Ergebnis von SG-41 · Grundlage: doc-1 (3, 8.1, 9), doc-2 (5, 8), doc-3 (E16, E18), doc-4 (R6, R8, R12, R14), doc-8, doc-11 (G6, G9, G11, G12, G14) · Status: entschieden als Startstand (21.12.2026, Entscheidungen des Entwicklers), wird nach den ersten Wochen Nutzung nachjustiert*
 
 <!-- INDEX:BEGIN -->
-**Index** (Abschnitte mit Kurzinhalt; geprüft von `tools/docs/check_index.py`)
+**Index** (Abschnitte mit Kurzinhalt; bei Widerspruch gilt der Abschnitt; geprüft von `tools/docs/check_index.py`)
 
 - **I1** Inhaltsarten im ersten Ausbau — KI-Lückensatz in der Sitzung, Mini-Geschichte unter „Lesen“, Wirkung auf den Lernstand
 - **I2** KI-Lückensätze — weitere Sätze für Lückenstufen von Wörtern und Einheiten

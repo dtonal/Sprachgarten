@@ -12,7 +12,7 @@ tags:
 *Ergebnis von SG-54 (G1–G7) und SG-48 (G8–G18) · Grundlage: doc-1 (5, 8.6, 10), doc-2 (2, 5), doc-4, doc-6, doc-7, doc-8 · Status: Katalog für Spanisch bis A2 entschieden (18.12.2026); Modell der Lerneinheiten entschieden als Startstand (18.12.2026), wird nach den ersten Wochen Nutzung nachjustiert; Gegenprüfung zur Laufzeit für KI-Inhalte entschieden in SG-41 (21.12.2026, doc-12 I7.3)*
 
 <!-- INDEX:BEGIN -->
-**Index** (Abschnitte mit Kurzinhalt; geprüft von `tools/docs/check_index.py`; Begriffe stehen vor G1)
+**Index** (Abschnitte mit Kurzinhalt; bei Widerspruch gilt der Abschnitt; geprüft von `tools/docs/check_index.py`; Begriffe stehen vor G1)
 
 - **G1** Aufbau einer Einheit — Felder einer Einheit: ID `<sprache>.<bereich>.<muster>`, Name, Typ (Form, Satzbau, Kongruenz), Niveau, Voraussetzungen
 - **G2** Quellen und Lizenzen — Quellen nur zur Orientierung, alle Texte selbst formuliert

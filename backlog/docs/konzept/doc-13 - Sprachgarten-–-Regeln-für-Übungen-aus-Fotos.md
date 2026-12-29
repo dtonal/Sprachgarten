@@ -13,7 +13,7 @@ tags:
 *Ergebnis von SG-53 · Grundlage: doc-3 (E7, E9, E16, E20), doc-4 (R5, R6, R7, R9, R14), doc-8 (S4.3), doc-11 (G11.2, G13, G18.1), doc-12 (I3, I5–I12) · Status: entschieden als Startstand (23.12.2026, Entscheidungen des Entwicklers), wird nach den ersten Wochen Nutzung nachjustiert*
 
 <!-- INDEX:BEGIN -->
-**Index** (Abschnitte mit Kurzinhalt; geprüft von `tools/docs/check_index.py`)
+**Index** (Abschnitte mit Kurzinhalt; bei Widerspruch gilt der Abschnitt; geprüft von `tools/docs/check_index.py`)
 
 - **P1** Ablauf aus Sicht von Person A — Bereich „Foto“: aufnehmen oder wählen, senden, Liste prüfen, Lektion üben
 - **P2** Anfrage und Ausgabeformat — Inhalt der Anfrage und der Antwort

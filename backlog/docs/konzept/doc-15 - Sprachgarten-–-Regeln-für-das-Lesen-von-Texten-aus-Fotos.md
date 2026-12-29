@@ -13,7 +13,7 @@ tags:
 *Ergebnis von SG-97 · Grundlage: doc-2 (2, 8), doc-3 (E9, E16, E20), doc-4 (R5.1, R6.1), doc-8 (S4.3), doc-11 (G18.1), doc-12 (I3.3, I3.5, I7.3, I8, I9, I11, I12), doc-13 (P1, P3, P4, P5, P8, P9) · Status: entschieden als Startstand (28.12.2026, Entscheidungen des Entwicklers), wird nach den ersten Wochen Nutzung nachjustiert*
 
 <!-- INDEX:BEGIN -->
-**Index** (Abschnitte mit Kurzinhalt; geprüft von `tools/docs/check_index.py`)
+**Index** (Abschnitte mit Kurzinhalt; bei Widerspruch gilt der Abschnitt; geprüft von `tools/docs/check_index.py`)
 
 - **T1** Ablauf aus Sicht von Person A — Modus „Text lesen“ im Bereich „Foto“: Foto, Screenshot, geteilter oder eingefügter Text
   - **T1.1** Abgrenzung zur Foto-Lektion (doc-13) — Ziel, Quelle, Inhalt und Wirkung beider Modi im Vergleich
