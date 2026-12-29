@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-29T06:19:34Z'
-updated_date: '2026-12-29T06:33:46Z'
+updated_date: '2026-12-29T06:50:50Z'
 labels: []
 dependencies: []
 priority: high
@@ -48,3 +48,11 @@ Rückmeldung aus der Nutzung (Person A): Die Suche nach „casa“ findet den Ei
 4. Emulator: Suche nach „Haus“ zeigt „casa“, Screenshot unter `captures/sg-122/`.
 5. CHANGELOG.md unter „Noch nicht ausgeliefert“.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Umsetzung: Bedeutungen sind in SearchTerm mit dem Merker german angelegt und haben eine zweite Vergleichsvariante ohne führenden Artikel (Regex ^(der|die|das) gefolgt von Nicht-Leerzeichen). Rang ist das Minimum über beide Varianten, daher zählt „Haus“ zu „das Haus“ als ganzer Treffer (Rang 0) und steht vor Präfix-Treffern wie „das Haustier“. Angezeigt wird weiter die gespeicherte Bedeutung mit Artikel. Spanische Texte (Grundform, Artikel-Varianten, Alternativen, Formen) bekommen keine Variante. Die Akzentfaltung ist unverändert (nur á é í ó ú).
+
+Prüfung: assembleDebug, testDebugUnitTest (inkl. drei neuer Tests in VocabularySearchTest), spotlessCheck und lint grün.
+<!-- SECTION:NOTES:END -->
