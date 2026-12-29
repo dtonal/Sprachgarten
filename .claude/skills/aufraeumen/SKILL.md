@@ -1,6 +1,6 @@
 ---
 name: aufraeumen
-description: Aufräumen nach dem Merge eines Sprachgarten-Task-PRs (Branch löschen mit task.py cleanup, verwaiste Worktrees mit task.py stale, Sonderfälle unter Windows). Laden, wenn ein PR gemergt ist oder ein Worktree-Ordner sich nicht löschen lässt.
+description: Aufräumen nach dem Merge eines Sprachgarten-Task-PRs (Branch löschen mit task.py cleanup, verwaiste Worktrees mit task.py stale, Sonderfälle unter Windows). Laden beim Warten auf den Merge, wenn ein PR gemergt ist oder ein Worktree-Ordner sich nicht löschen lässt.
 ---
 
 # Aufräumen nach dem Merge (SG-67, SG-147)

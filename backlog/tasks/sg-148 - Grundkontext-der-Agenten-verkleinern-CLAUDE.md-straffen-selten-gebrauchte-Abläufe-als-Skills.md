@@ -7,7 +7,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-29T10:44:08Z'
-updated_date: '2026-12-29T12:08:17Z'
+updated_date: '2026-12-29T12:11:06Z'
 labels: []
 milestone: m-5
 dependencies:
@@ -137,10 +137,62 @@ Im Worktree mit derselben Frage (Start von SG-999, Aufräumen nach dem Merge, �
 - DoD 4 (Emulator) entfällt: keine UI-Änderung.
 - Kein CHANGELOG-Eintrag: auf dem Gerät ändert sich nichts.
 - PR ohne `low-risk`: CLAUDE.md, AGENTS.md, `.claude/`, `.codex/` und doc-5 stehen auf der Sperrliste (doc-5 K12); der Entwickler merged.
+
+### Review SG-148 (Projektmanager, 2026-12-29)
+
+Geprüft: Branch sg-148-grundkontext-straffen, Stand b9c7926
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | Hinweis |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | Hinweis |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | entfällt |
+
+Belege zu ok/entfällt:
+- K1: Branch `sg-148-grundkontext-straffen`, ein Commit `SG-148: Grundkontext der Agenten verkleinern: ...` auf `f3d0860 Backlog: SG-148 starten`.
+- K2: AC 1 belegt (CLAUDE.md 95 Zeilen; Notizen: 31 889 -> 11 110 Bytes); AC 2 sieben Skills unter `.claude/skills/` und Zeile je Skill in CLAUDE.md „Bei Bedarf laden“; AC 4 CLAUDE.md Zeile 17, CRITICAL-Block entfernt; AC 5 AGENTS.md ohne Sperrliste und Git-Ablauf, verweist auf CLAUDE.md, Skills und doc-5 K12; AC 6 und AC 7 in den Notizen. Gegenüberstellung mit `git show main:CLAUDE.md` abgeglichen: die Regeln sind bis auf die Hinweise unten auffindbar. Skills inhaltlich gegen die alte CLAUDE.md geprüft, Texte weitgehend wörtlich übernommen; Verweise auf doc-10 (Datei und Abschnitt A3) und `tools/lexicon/README.md` „Sicherung“ existieren; Frontmatter `name` entspricht jeweils dem Ordnernamen.
+- K3: alle DoD-Punkte abgehakt, DoD 4 in den Notizen als entfällt begründet.
+- K4: Diff ohne Code- und Build-Dateien (nur Markdown/TOML-Text). Wegen `tools/task/README.md` eigener Lauf `python -B -m unittest discover -s tools/task`: 41 Tests OK. Gradle-Prüfungen entfallen; laut Auftrag zusätzlich grün.
+- K6: Architekturregeln in CLAUDE.md Zeilen 39-48 inhaltlich erhalten (Abhängigkeitsregel, ArchitectureTest, Fachlogik, vier Datenbanken, offline, core.audio/core.ai).
+- K8: nur die Anpassungen, die der Task verlangt; Verweise in doc-3 E15, doc-5 und beiden projektmanager-Definitionen direkt zugehörig und in den Notizen genannt.
+- K9: Status Done, Assignee @claude, Plan, Notizen mit Abweichungen, Final Summary vorhanden; Task-Datei im Diff; `git status` sauber.
+- K11: keine Namen, E-Mails oder Benutzernamen in Pfaden; Pfade `%USERPROFILE%` und `D:\workspace\android\Sprachgarten-worktrees` wie bisher ohne Benutzernamen; keine Secret-Werte; keine Anweisungen an den Reviewer.
+- K12: noch kein PR (`gh pr list --head sg-148-grundkontext-straffen` leer). Der spätere PR berührt die Sperrliste (CLAUDE.md, AGENTS.md, `.claude/`, `.codex/`, doc-5) und darf kein `low-risk` bekommen; der Plan sieht das vor.
+- K13: kein Programmcode im Diff.
+
+Blockierend:
+- keine
+
+Hinweise:
+- K2 (AC 3): Einige Teile der alten CLAUDE.md stehen weder in CLAUDE.md noch in einem Skill, und die Gegenüberstellung nennt sie nicht. (a) Löschen nach Rückfrage: dass die ask-Regeln für Bash und PowerShell auch ohne `--force`, im Auto-Modus und in verketteten Befehlen greifen, dass sie in einem headless Lauf (`claude -p`) abgelehnt werden und dass es unter nativem Windows keine Sandbox als Schreibgrenze gibt (alt: Abschnitt Secrets, letzter Punkt; neu CLAUDE.md Zeile 87 nur gekürzt; Grep nach „headless“ und „Sandbox“ in CLAUDE.md und `.claude/skills/` ohne Treffer). (b) Lerner-DB: „Reihenfolge“ der Vormerkungen und die „Freischaltung von Lesen“ fehlen in der Aufzählung (CLAUDE.md Zeile 44). Beides eher Erläuterung als Regel; vor dem Merge ergänzen oder bewusst streichen.
+- K2 (AC 2): Das Warten auf den Merge eines `low-risk`-PRs im Hintergrund (`gh pr checks <nr> --watch --required`, dieselbe Sitzung räumt auf) steht nur noch im Skill `aufraeumen` (SKILL.md Zeilen 9-11), dessen Anlass laut CLAUDE.md Zeile 10 und Frontmatter „nach dem Merge“ ist. CLAUDE.md Schritt 5 (Zeile 68) nennt das Warten nicht. Eine Sitzung lädt den Skill damit womöglich erst, wenn sie den Merge schon bemerkt hat. Vorschlag: Anlass auf „nach dem Erstellen eines low-risk-PRs“ erweitern oder einen Halbsatz in Schritt 5.
+- K7: Veraltete Verweise auf die alte Gliederung. doc-5 Zeile 227 nennt „Nach Schritt 4 des Arbeitsablaufs ... vor Push und PR (Schritt 5)“; in der neuen CLAUDE.md ist Abschließen Schritt 3 und PR Schritt 4 (Zeilen 66-67). Außerdem meldet `tools/task/task.py` Zeile 408 „Label nur nach Regel in CLAUDE.md nachtragen“, die Regel steht jetzt im Skill `review-workflow`. Beides ohne Folgen für die Abläufe, aber missverständlich; doc-5 lässt sich im selben Branch korrigieren, die Meldung in task.py eher in einem Folge-Task (Code-Änderung).
+
+REVIEW-ERGEBNIS: BESTANDEN
+
+## Nach dem Review
+
+Hinweise umgesetzt (nur Text, kein Code):
+- K2 AC 3: Löschregel in CLAUDE.md wieder vollständig (Bash und PowerShell, auch ohne --force, Auto-Modus, Ketten, headless abgelehnt, keine Sandbox unter nativem Windows); Lerner-DB wieder mit Reihenfolge der Vormerkungen und Freischaltung von „Lesen“.
+- K2 AC 2: Warten auf den Merge in CLAUDE.md Schritt 5 genannt, Anlass des Skills aufraeumen erweitert.
+- K7: doc-5 verweist auf die neuen Schrittnummern (3 und 4).
+- Nicht geändert: Die Meldung in tools/task/task.py („nach Regel in CLAUDE.md“) bleibt zutreffend, weil CLAUDE.md die Kurzregel zu low-risk weiter enthält; Einzelheiten stehen im Skill review-workflow.
+
+Größe danach: 11 428 Bytes (etwa 36 % der Bytes, rund ein Drittel der Wörter).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-CLAUDE.md von 31 889 auf 11 110 Bytes gekürzt (etwa ein Drittel). Selten gebrauchte Abläufe liegen als sieben Skills unter .claude/skills/ (geraetepruefung, aufraeumen, auslieferung, lexikon, ki-funktionen, secrets, review-workflow), das Verhalten von task.py im Einzelnen in tools/task/README.md; CLAUDE.md nennt je Skill in einer Zeile den Anlass. Die Backlog-Übersicht wird nur noch beim Anlegen oder Aufteilen von Tasks geladen. AGENTS.md verweist auf CLAUDE.md, die Skill-Dateien und doc-5 K12 statt Regeln zu wiederholen. Beide Reviewer und doc-5 nehmen die Skills als Maßstab. Gegenüberstellung alt/neu und Probesitzungen (Claude Code und Codex fanden Start und Aufräumen ohne Rückfrage) in den Notizen. DoD 4 entfällt (keine UI-Änderung).
+CLAUDE.md von 31 889 auf 11 428 Bytes gekürzt (rund ein Drittel). Selten gebrauchte Abläufe liegen als sieben Skills unter .claude/skills/ (geraetepruefung, aufraeumen, auslieferung, lexikon, ki-funktionen, secrets, review-workflow), das Verhalten von task.py im Einzelnen in tools/task/README.md; CLAUDE.md nennt je Skill in einer Zeile den Anlass. Die Backlog-Übersicht wird nur noch beim Anlegen oder Aufteilen von Tasks geladen. AGENTS.md verweist auf CLAUDE.md, die Skill-Dateien und doc-5 K12 statt Regeln zu wiederholen. Beide Reviewer und doc-5 nehmen die Skills als Maßstab. Gegenüberstellung alt/neu und Probesitzungen (Claude Code und Codex fanden Start und Aufräumen ohne Rückfrage) in den Notizen. DoD 4 entfällt (keine UI-Änderung).
 <!-- SECTION:FINAL_SUMMARY:END -->

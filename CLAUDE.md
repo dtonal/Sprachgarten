@@ -7,7 +7,7 @@ Android-App zum Vokabellernen (Spanisch `es-ES`, Schwedisch `sv-SE`) für den Ei
 Skills unter `.claude/skills/<name>/SKILL.md` (Codex liest sie per Pfad):
 
 - `geraetepruefung`: vor jeder Prüfung im Emulator (Pool, Screenshots, Instrumentierung).
-- `aufraeumen`: nach dem Merge eines PRs oder wenn ein Worktree-Ordner sich nicht löschen lässt.
+- `aufraeumen`: beim Warten auf den Merge, danach oder wenn ein Worktree-Ordner sich nicht löschen lässt.
 - `auslieferung`: bei einem Auslieferungs-Task oder jeder Änderung an `versionCode`/`versionName` (doc-10).
 - `lexikon`: bei Arbeit an `tools/lexicon`, am Lexikon-Asset, am Schema der Lexikon-DB oder an der Anreicherung.
 - `ki-funktionen`: bei Änderungen an `core.ai`, `core.data.content`, `di/AiClientModule` oder `assets/ai/`.
@@ -41,7 +41,7 @@ python -B -m unittest discover -s .codex/hooks    # Hook Codex
 - Packages: `core.{model,learner,srs,session,data,audio,ai,ui}`, `lang.{api,es,sv}`, `di`.
 - Abhängigkeitsregel: `core` kennt nur `lang.api`, nie `lang.es` oder `lang.sv`. `lang.es` und `lang.sv` nutzen nur `lang.api` und `core.model`. Nur `di` kennt die konkreten Sprachmodule. `ArchitectureTest` (Konsist, prüft Imports) lässt `testDebugUnitTest` bei Verstoß fehlschlagen; Sprachmodule nie per voll qualifiziertem Namen ohne Import referenzieren, das erkennt der Test nicht.
 - Fachlogik (`core.model`, `core.learner`, `core.srs`, `core.session`) bleibt frei von Android- und UI-Abhängigkeiten und wird mit JVM-Unit-Tests getestet.
-- Vier Room-Datenbanken (doc-3 E7, E9, E20): Die schreibgeschützte Lexikon-DB wird bei Updates aus dem Asset ersetzt. `personal.db` hält eigene spanische Vokabeln mit stabiler UUIDv4 und die Lexikon-Wünsche aus Fotos (doc-13 P5). Die Lerner-DB speichert zu Wörtern nur IDs, nie Wortinhalte (Vormerkungen, pausierte und gesperrte Wörter, doc-4 R5.1), dazu KI-Protokoll, Lesedaten und Meldungen. Lerner-DB und `personal.db` nur mit echten Migrationen ändern, nie destruktiv, beide samt WAL sichern. `content.db` (doc-12 I12) ist ein verwerfbarer Zwischenspeicher für KI-Inhalte ohne Backup.
+- Vier Room-Datenbanken (doc-3 E7, E9, E20): Die schreibgeschützte Lexikon-DB wird bei Updates aus dem Asset ersetzt. `personal.db` hält eigene spanische Vokabeln mit stabiler UUIDv4 und die Lexikon-Wünsche aus Fotos (doc-13 P5). Die Lerner-DB speichert zu Wörtern nur IDs, nie Wortinhalte (Vormerkungen mit Reihenfolge, pausierte und gesperrte Wörter, doc-4 R5.1), dazu KI-Protokoll, Lesedaten, Meldungen und die Freischaltung von „Lesen“. Lerner-DB und `personal.db` nur mit echten Migrationen ändern, nie destruktiv, beide samt WAL sichern. `content.db` (doc-12 I12) ist ein verwerfbarer Zwischenspeicher für KI-Inhalte ohne Backup.
 - Training und Fortschritt funktionieren immer offline. Internet-Berechtigung nur für die KI-Funktionen (doc-3 E16, SG-74), kein Backend; ohne Netz, ohne Key oder bei Fehlern läuft das Training vollständig mit dem Lexikon (doc-12 I9).
 - Sprachausgabe nur über `core.audio`, KI nur über `core.ai` und `AiService`; der Rest der App kennt keinen Anbieter. Debug-Build, Unit-Tests, Emulator und CI nutzen nie die echte API (Skill `ki-funktionen`).
 - Lexikon-Asset aus `tools/lexicon/build_db.py`, ins Repo nur das Testlexikon; ändert sich das Room-Schema der Lexikon-DB, Tool und Testlexikon im selben PR anpassen (Skill `lexikon`).
@@ -65,7 +65,7 @@ Ein Task = ein Branch = ein Worktree = ein Squash-Merge-PR.
   2. **Umsetzen** direkt im Worktree (Hauptordner nicht anfassen, neue Sitzung nur für neu angelegte Subagenten); Build, Tests, Lint, UI im Emulator.
   3. **Abschließen** im Branch: Akzeptanzkriterien und DoD abhaken oder in den Notizen als „entfällt“ begründen, Abschlusszusammenfassung, Status Done. Committen, dann den Subagenten `projektmanager` mit Task-Nummer und absolutem Worktree-Pfad aufrufen; er prüft nach doc-5 und hängt das Review an die Notizen. Bei „BLOCKIERT“ beheben und erneut prüfen lassen; das Review mit der Task-Datei committen.
   4. **PR** im Worktree, alles committet: `python tools/task/task.py pr --body-file <datei>` (Beschreibung nach `.github/pull_request_template.md`, Datei im Scratchpad). Pusht, prüft die Sperrliste aus doc-5 K12 und setzt nur ohne Treffer `low-risk` mit `--auto --squash`.
-  5. **Merge**: bei `low-risk` automatisch nach grünem CI und bestandenem Claude-Review, sonst durch den Entwickler. Änderungswünsche und rote Checks im selben Branch beheben.
+  5. **Merge**: bei `low-risk` automatisch nach grünem CI und bestandenem Claude-Review, sonst durch den Entwickler. Änderungswünsche und rote Checks im selben Branch beheben; bei `low-risk` im Hintergrund auf den Merge warten (Skill `aufraeumen`).
   6. **Aufräumen** nach dem Merge: `python tools/task/task.py cleanup <nr>` (Skill `aufraeumen`). Worktree-Ordner räumt nur der Entwickler auf.
 - `low-risk` ist der Normalfall. PRs, die die Sperrliste aus doc-5 K12 berühren (u. a. Regeln und Agenten, `.github/`, Schema und Migrationen, Signierung und Version), merged der Entwickler. Weitere Bedingungen und Label-Sonderfälle: Skill `review-workflow`.
 - Nie direkt mergen, kein `gh pr merge --admin`, keine direkten Pushes auf `main` außer Backlog-Pflege, keine Änderung am Ruleset `main-schutz` ohne Auftrag.
@@ -84,7 +84,7 @@ Das Repository ist **öffentlich** (doc-3 E19); alles Committete ist für jeden 
 
 - Secrets liegen nie im Projektordner, auch nicht in ignorierten Dateien. Nur der Entwickler legt sie per Hand ab. Agenten erzeugen, lesen, kopieren oder verschieben keine Secrets, geben keine Werte aus und geben keine Keys ein (auch nicht per `adb`).
 - Vier Secrets: Release-Signierschlüssel (außerhalb des Projekts, `app/build.gradle.kts` liest nur die Namen `SPRACHGARTEN_*`), OAuth-Token des Claude-Reviews (nur Repo-Secret), API-Key der Lexikon-Anreicherung (`submit`/`collect` führt nur der Entwickler aus), API-Keys der App (nur auf dem Gerät). Einzelheiten und Wartung: Skill `secrets`.
-- Löschen nur nach Rückfrage (SG-36): `ask`-Regeln in `.claude/settings.json` lassen `rm`, `rmdir`, `git clean`, `git worktree remove` und `Remove-Item` samt Aliasen immer bestätigen. Sie prüfen nur den Befehlstext: nie über Skripte, `bash -c` oder `/bin/rm` löschen, nur ausgeschriebene Pfade ohne Variablen, Ziel vorher ansehen.
+- Löschen nur nach Rückfrage (SG-36): `ask`-Regeln in `.claude/settings.json` lassen `rm`, `rmdir`, `git clean`, `git worktree remove` (Bash und PowerShell, auch ohne `--force`) und `Remove-Item` samt Aliasen immer bestätigen, auch im Auto-Modus und in Ketten; headless (`claude -p`) werden sie abgelehnt. Sie prüfen nur den Befehlstext: nie über Skripte, `bash -c` oder `/bin/rm` löschen, nur ausgeschriebene Pfade ohne Variablen, Ziel vorher ansehen. Unter nativem Windows gibt es keine Sandbox als Schreibgrenze.
 
 ## Stolperfallen
 

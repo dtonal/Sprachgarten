@@ -224,7 +224,7 @@ Die letzte Zeile steht immer genau so da. SG-14 lässt den Job anhand dieser Zei
 
 ### Wann
 
-Nach Schritt 4 des Arbeitsablaufs (Task abgeschlossen und committet), vor Push und PR (Schritt 5). Claude Code macht diesen Schritt laut CLAUDE.md von sich aus; der Entwickler kann ihn jederzeit selbst anstoßen.
+Nach Schritt 3 des Arbeitsablaufs (Task abgeschlossen und committet), vor Push und PR (Schritt 4). Claude Code macht diesen Schritt laut CLAUDE.md von sich aus; der Entwickler kann ihn jederzeit selbst anstoßen.
 
 ### Ablauf
 
