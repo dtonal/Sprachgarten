@@ -1,10 +1,11 @@
 ---
 id: SG-146
 title: Gradle-Build-Cache zwischen Worktrees wirksam machen und Speicher erhöhen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-29T10:43:36Z'
-updated_date: '2026-12-29T10:45:00Z'
+updated_date: '2026-12-29T11:01:25Z'
 labels: []
 milestone: m-5
 dependencies: []
@@ -37,3 +38,14 @@ CLAUDE.md sagt, Gradle-Daemon und Build-Cache würden zwischen den Worktrees get
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Vorher messen: frischer Worktree, erster assembleDebug ohne Build-Cache (Daemon warm, --no-build-cache als Basis).
+2. gradle.properties: org.gradle.caching=true, org.gradle.parallel=true, Speicher für Gradle-Daemon und Kotlin-Daemon anheben.
+3. Nachher messen: Build im Task-Worktree füllt den Cache, zweiter frischer Worktree auf demselben Stand baut mit FROM-CACHE.
+4. Cache-Treffer prüfen (Relokierbarkeit zwischen Worktree-Pfaden), ggf. nachbessern.
+5. CI unverändert lesend für PRs lassen, CLAUDE.md-Aussage prüfen.
+6. Build, Tests, spotlessCheck, lint; Notizen mit Messwerten und Begründung.
+<!-- SECTION:PLAN:END -->
