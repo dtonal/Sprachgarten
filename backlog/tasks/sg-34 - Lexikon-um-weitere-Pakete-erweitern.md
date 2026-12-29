@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-04T06:31:05Z'
-updated_date: '2026-12-29T15:58:41Z'
+updated_date: '2026-12-29T16:33:00Z'
 labels:
   - lexikon
   - daten
@@ -98,22 +98,23 @@ Vor prepare die Exporte gemäß tools/lexicon/README.md, Abschnitt Lexikon-Wüns
 
 2026-12-29 Abschluss (Entscheidung des Entwicklers): Die Console zeigt die Kosten erst verzögert. Wie in SG-10.7 ist das ursprüngliche AK #5 durch die Fassung mit geschätzten Kosten ersetzt, die tatsächlichen Kosten trägt der Folge-Task SG-156 nach. Key nach den Batches vom Entwickler deaktiviert. Sicherung sprachgarten-lexikon-2026-12-29.zip vom Entwickler im Browser in den Drive-Ordner hochgeladen; der Drive-Connector fand die Datei direkt danach noch nicht (Suchindex).
 
+- Frühere Runde: Review 2026-12-29 (Projektmanager), Stand 7867929: BESTANDEN – keine Blocker – 4 Hinweise – Folgestand c5edb31
+
 ### Review SG-34 (Projektmanager, 2026-12-29)
 
-Geprüft: sg-34-lexikon-erweitern, Stand 7867929
-Prüfläufe: `python -B -m unittest discover -s tools/lexicon` 220 Tests OK (gemeldet zu 7867929, Worktree sauber); `assembleDebug assembleDebugAndroidTest` grün (gemeldet zu 7867929); testDebugUnitTest, spotlessCheck, lint nicht nötig (Diff ohne app/, gradle/, *.gradle.kts)
+Geprüft: sg-34-lexikon-erweitern, Stand c5edb31, Folgerunde seit 7867929
+Prüfläufe: `python -B -m unittest discover -s tools/lexicon` 220 Tests OK, `check_units.py` 0 Fehler (gemeldet zu c5edb31, Worktree sauber); Gradle nicht nötig (Diff ohne app/, gradle/, *.gradle.kts)
 
-ok: K1, K3, K4, K6, K7, K8, K9, K11
-entfällt: K5 (keine Fachlogik in core.*), K12 (noch kein PR)
+ok: K4, K12, K13
+übernommen: K1, K3, K5, K6, K7, K8, K9, K11 (aus Stand 7867929)
 
 Blockierend:
 keine
 
 Hinweise:
-- K2: AK #5 im Branch umformuliert (geschätzte statt tatsächliche Kosten, Nachtrag in SG-156, auf main vorhanden); Begründung in der Notiz „Abschluss“, Entscheidung des Entwicklers wie in SG-10.7. Der Entwickler bestätigt beim Merge.
-- K2: AK #3 verlangt eine Stichprobe „gegen ein Wörterbuch“; laut Notiz „Stichprobe“ hat Claude Code die 50 Einträge ohne genanntes Wörterbuch geprüft. Für den Zweck vermutlich gleichwertig, aber nicht wörtlich erfüllt.
-- K10: „Offen für später: el policía „der Polizist“ als eigener Eintrag“ steht in den Notizen ohne Task-Verweis.
-- K13: `es_unitcheck.py` Z. 466–470 stuft jedes Token, dessen Lesarten alle Adjektiv-Grundform `m.sg` sind, auf POSSIBLE herab, auch wenn kein gleichlautendes Nomen existiert. doc-11 G12.1 nennt nur „die Grundform eines Adjektivs, die zugleich ein Nomen ist“. Folge ist höchstens eine nicht gemeldete fehlende Kennzeichnung (kein falscher Fehler); Doku oder Bedingung angleichen.
+- K2: AK #3 („gegen ein Wörterbuch“) bleibt wörtlich unerfüllt; die Notiz „Stichprobe“ begründet jetzt, warum kein Wörterbuch nachgeschlagen wurde. Der Entwickler bestätigt beim Merge.
+- K10: el policía „der Polizist“ steht als Kandidat für die nächste Stufe ohne Task und fehlt unter „Hinweise für das Review“ in PR #149; die Begründung (wie Kandidaten aus SG-10.7) ist nachvollziehbar.
+- K13: Der frühere Hinweis ist behoben (`es_unitcheck.py` Z. 466–470: Adjektiv-Grundform nur zusammen mit Nicht-Adjektiv-Lesart POSSIBLE, passend zu doc-11 G12.1). Der neue Zweig „nur Adjektiv-Lesarten bleiben bei token.level“ hat keinen eigenen Test; `test_es_unitcheck.py` deckt nur español mit Nomen ab.
 
 REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
