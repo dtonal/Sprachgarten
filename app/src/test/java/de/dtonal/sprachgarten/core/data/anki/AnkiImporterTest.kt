@@ -14,7 +14,10 @@ import de.dtonal.sprachgarten.core.model.PartOfSpeech
 import de.dtonal.sprachgarten.core.model.SearchWord
 import de.dtonal.sprachgarten.core.session.SessionRules
 import de.dtonal.sprachgarten.core.srs.FsrsScheduler
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -67,7 +70,30 @@ internal class AnkiImporterTest {
             sessionRules = SessionRules(ankiImportDuePerDay = perDay),
             scheduler = FsrsScheduler(),
             clock = Clock.fixed(now, zone),
+            history = AnkiImportHistory(ApplicationProvider.getApplicationContext()),
         )
+
+    @Test
+    fun storesOnlyTheLastCompletedCountsAndKeepsThemOnFailure() =
+        runBlocking {
+            val history = AnkiImportHistory(ApplicationProvider.getApplicationContext())
+            val counts = AnkiImportResult.Done(1, 2, 3, 4, 5, 6)
+            history.save(AnkiImportSummary(now, counts))
+            val importer = importer()
+            assertEquals(AnkiImportSummary(now, counts), importer.status.value.last)
+            anki.readFailure = AnkiFailure.NO_PERMISSION
+            importer.start()
+            val failure = withTimeout(5000) { importer.status.first { !it.running } }
+            assertEquals(AnkiFailure.NO_PERMISSION, failure.failure)
+            assertEquals(counts, failure.last?.counts)
+            anki.readFailure = null
+            anki.notes.add(note(1, "casa", "Haus"))
+            importer.start()
+            val done = withTimeout(5000) { importer.status.first { !it.running } }
+            assertNull(done.failure)
+            assertEquals(AnkiImportSummary(now, AnkiImportResult.Done(reserved = 1)), done.last)
+            assertEquals(done.last, importer().status.value.last)
+        }
 
     @After
     fun close() = database.close()

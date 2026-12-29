@@ -246,6 +246,7 @@ class MainActivity : ComponentActivity() {
                                     onRequestPermission = ankiSettingsViewModel::requestPermission,
                                     onPermissionAnswered = ankiSettingsViewModel::permissionAnswered,
                                     onChooseDeck = ankiSettingsViewModel::setDeckChosen,
+                                    onImport = ankiSettingsViewModel::importNow,
                                     onBack = closeAnki,
                                 ),
                         )

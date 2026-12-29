@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.dtonal.sprachgarten.core.data.anki.AnkiAvailability
 import de.dtonal.sprachgarten.core.data.anki.AnkiDroid
+import de.dtonal.sprachgarten.core.data.anki.AnkiImportStatus
+import de.dtonal.sprachgarten.core.data.anki.AnkiImportTrigger
 import de.dtonal.sprachgarten.core.data.anki.AnkiResult
 import de.dtonal.sprachgarten.core.data.anki.AnkiSettingsRepository
 import de.dtonal.sprachgarten.core.model.AnkiDeck
@@ -30,7 +32,13 @@ data class AnkiSettingsUiState(
     val chosenDeckIds: Set<Long> = emptySet(),
     val decksFailed: Boolean = false,
     val askPermission: Boolean = false,
-)
+    val takeover: AnkiImportStatus = AnkiImportStatus(),
+) {
+    val canImport: Boolean
+        get() =
+            enabled && availability == AnkiAvailability.READY &&
+                !takeover.running && decks.orEmpty().any { it.id in chosenDeckIds }
+}
 
 /**
  * Settings of the link to AnkiDroid (SG-81.1): switch it on, grant the access and choose decks.
@@ -42,11 +50,24 @@ class AnkiSettingsViewModel
     constructor(
         private val anki: AnkiDroid,
         private val settings: AnkiSettingsRepository,
+        private val importer: AnkiImportTrigger,
     ) : ViewModel() {
         private val mutableState = MutableStateFlow(stateOf(AnkiSettingsUiState()))
         val state: StateFlow<AnkiSettingsUiState> = mutableState.asStateFlow()
 
         private var shown = false
+
+        init {
+            viewModelScope.launch {
+                importer.status.collect { status ->
+                    mutableState.update { it.copy(takeover = status, availability = anki.availability()) }
+                }
+            }
+        }
+
+        fun importNow() {
+            if (state.value.canImport) importer.start()
+        }
 
         /** The screen opens; AnkiDroid may have been installed or updated meanwhile. */
         fun open() {

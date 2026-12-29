@@ -36,9 +36,12 @@ import androidx.compose.ui.unit.dp
 import de.dtonal.sprachgarten.R
 import de.dtonal.sprachgarten.core.data.anki.AnkiAvailability
 import de.dtonal.sprachgarten.core.data.anki.AnkiDroidContract
+import de.dtonal.sprachgarten.core.data.anki.AnkiFailure
 import de.dtonal.sprachgarten.core.model.AnkiDeck
 import de.dtonal.sprachgarten.ui.theme.LeafShape
 import de.dtonal.sprachgarten.ui.theme.SprachgartenTheme
+import java.text.DateFormat
+import java.util.Date
 
 /** What the learner can do in the AnkiDroid settings. */
 data class AnkiSettingsActions(
@@ -46,6 +49,7 @@ data class AnkiSettingsActions(
     val onRequestPermission: () -> Unit,
     val onPermissionAnswered: () -> Unit,
     val onChooseDeck: (Long, Boolean) -> Unit,
+    val onImport: () -> Unit,
     val onBack: () -> Unit,
 )
 
@@ -103,6 +107,7 @@ fun AnkiSettingsScreen(
                 checked = state.enabled,
                 onChange = actions.onSetEnabled,
             )
+            ImportFeedback(state, actions.onImport)
             if (!state.enabled) {
                 Hint(stringResource(R.string.anki_hint_disabled))
             } else {
@@ -135,6 +140,54 @@ fun AnkiSettingsScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+    }
+}
+
+@Composable
+private fun ImportFeedback(
+    state: AnkiSettingsUiState,
+    onImport: () -> Unit,
+) {
+    val status = state.takeover
+    val last = status.last
+    val summary =
+        if (last == null) {
+            stringResource(R.string.anki_import_schedule)
+        } else {
+            val formatter = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.MEDIUM)
+            val time = formatter.format(Date.from(last.finished))
+            with(last.counts) {
+                stringResource(
+                    R.string.anki_import_summary,
+                    time,
+                    imported,
+                    reserved,
+                    existing,
+                    pending,
+                    postponed,
+                    suspendFailed,
+                )
+            }
+        }
+    Hint(summary) {
+        if (status.running) {
+            Text(stringResource(R.string.anki_import_running))
+        } else if (state.enabled && state.availability == AnkiAvailability.READY && !state.decksFailed) {
+            val error =
+                when (status.failure) {
+                    null -> null
+                    AnkiFailure.NOT_INSTALLED -> R.string.anki_hint_not_installed
+                    AnkiFailure.TOO_OLD -> R.string.anki_hint_too_old
+                    AnkiFailure.NO_PERMISSION -> R.string.anki_hint_no_permission
+                    else -> R.string.anki_hint_failed
+                }
+            if (error != null) Text(stringResource(error), color = MaterialTheme.colorScheme.error)
+        }
+        if (state.enabled && state.availability == AnkiAvailability.READY) {
+            OutlinedButton(onClick = onImport, enabled = state.canImport) {
+                Text(stringResource(R.string.anki_import_now))
+            }
         }
     }
 }
@@ -242,6 +295,7 @@ private fun AnkiSettingsScreenPreview() {
                     onRequestPermission = {},
                     onPermissionAnswered = {},
                     onChooseDeck = { _, _ -> },
+                    onImport = {},
                     onBack = {},
                 ),
         )

@@ -3,6 +3,8 @@ package de.dtonal.sprachgarten.core.ui.anki
 import de.dtonal.sprachgarten.core.data.anki.AnkiAvailability
 import de.dtonal.sprachgarten.core.data.anki.AnkiDroid
 import de.dtonal.sprachgarten.core.data.anki.AnkiFailure
+import de.dtonal.sprachgarten.core.data.anki.AnkiImportStatus
+import de.dtonal.sprachgarten.core.data.anki.AnkiImportTrigger
 import de.dtonal.sprachgarten.core.data.anki.AnkiResult
 import de.dtonal.sprachgarten.core.data.anki.AnkiSettings
 import de.dtonal.sprachgarten.core.data.anki.AnkiSettingsRepository
@@ -11,6 +13,7 @@ import de.dtonal.sprachgarten.core.model.AnkiDeck
 import de.dtonal.sprachgarten.core.model.AnkiNote
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -55,10 +58,38 @@ internal class AnkiSettingsViewModelTest {
         override suspend fun suspendNote(noteId: Long): AnkiResult<Unit> = AnkiResult.Success(Unit)
     }
 
+    private val importer =
+        object : AnkiImportTrigger {
+            override val pending = MutableStateFlow(0)
+            override val status = MutableStateFlow(AnkiImportStatus())
+            var starts = 0
+
+            override fun start() {
+                starts++
+                status.value = AnkiImportStatus(running = true)
+            }
+        }
+
+    @Test
+    fun onlyStartsWithChosenDeckAndWhileIdle() {
+        val model = viewModel()
+        model.setEnabled(true)
+        model.importNow()
+        assertEquals(0, importer.starts)
+        model.setDeckChosen(1, true)
+        model.importNow()
+        model.importNow()
+        assertTrue(model.state.value.takeover.running)
+        assertEquals(1, importer.starts)
+        importer.status.value = AnkiImportStatus(failure = AnkiFailure.FAILED)
+        assertTrue(model.state.value.canImport)
+        assertEquals(AnkiFailure.FAILED, model.state.value.takeover.failure)
+    }
+
     private val store = MemoryStore()
     private val anki = FakeAnki()
 
-    private fun viewModel() = AnkiSettingsViewModel(anki, AnkiSettingsRepository(store))
+    private fun viewModel() = AnkiSettingsViewModel(anki, AnkiSettingsRepository(store), importer)
 
     @Before
     fun setMain() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -185,7 +216,7 @@ internal class AnkiSettingsViewModelTest {
                         AnkiAvailability.NO_PERMISSION
                     }
             }
-        val second = AnkiSettingsViewModel(revoked, AnkiSettingsRepository(store))
+        val second = AnkiSettingsViewModel(revoked, AnkiSettingsRepository(store), importer)
         second.refresh()
         assertFalse(second.state.value.decksFailed)
         assertEquals(AnkiAvailability.NO_PERMISSION, second.state.value.availability)
