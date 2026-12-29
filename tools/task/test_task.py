@@ -490,6 +490,92 @@ class StaleTest(unittest.TestCase):
         self.assertFalse(runner.ran(r"worktree remove|worktree prune|branch -D"))
 
 
+def review(stand, result, blockers=(), hints=()):
+    lines = [
+        "### Review SG-7 (Projektmanager, 2026-12-29)",
+        "",
+        f"Geprüft: Branch sg-7-kurz, Stand {stand}",
+        "",
+        "ok: K1, K2, K3",
+        "",
+        "Blockierend:",
+        *(blockers or ["keine"]),
+        "",
+        "Hinweise:",
+        *(hints or ["keine"]),
+        "",
+        f"REVIEW-ERGEBNIS: {result}",
+    ]
+    return "\n".join(lines)
+
+
+class CompactReviewsTest(unittest.TestCase):
+    LONG = "- K13: " + "Ein sehr langer Befund " * 10 + "mit Ende. Zweiter Satz."
+
+    def notes(self, *reviews):
+        return "\n\nNotiz der Sitzung.\n\n" + "\n\nKorrektur nach Review.\n\n".join(reviews) + "\n"
+
+    def test_all_but_the_last_review_become_one_line(self):
+        first = review("aaaaaaa", "BLOCKIERT", [self.LONG, "- K4 Build: rot."], ["- K9: dünn.", "- K6: Name."])
+        second = review("bbbbbbb", "BLOCKIERT", ["- K2: fehlt."])
+        last = review("ccccccc", "BESTANDEN")
+        compacted, count = task.compact_notes(self.notes(first, second, last))
+        self.assertEqual(count, 2)
+        self.assertIn(last, compacted)
+        self.assertEqual(compacted.count("### Review"), 1)
+        lines = [line for line in compacted.split("\n") if line.startswith("- Frühere Runde")]
+        self.assertEqual(len(lines), 2)
+        self.assertTrue(lines[0].startswith("- Frühere Runde: Review 2026-12-29 (Projektmanager), Stand aaaaaaa: BLOCKIERT – Blocker K13: Ein sehr"))
+        self.assertIn(" …; K4 Build: rot. – 2 Hinweise – korrigiert bis bbbbbbb", lines[0])
+        self.assertNotIn("Zweiter Satz", lines[0])
+        self.assertTrue(lines[1].endswith("BLOCKIERT – Blocker K2: fehlt. – 0 Hinweise – korrigiert bis ccccccc"))
+        self.assertIn("Notiz der Sitzung.", compacted)
+        self.assertEqual(compacted.count("Korrektur nach Review."), 2)
+
+    def test_passed_earlier_round_names_the_next_stand(self):
+        compacted, _ = task.compact_notes(self.notes(review("aaaaaaa", "BESTANDEN"), review("bbbbbbb", "BESTANDEN")))
+        self.assertIn("Stand aaaaaaa: BESTANDEN – keine Blocker – 0 Hinweise – Folgestand bbbbbbb", compacted)
+
+    def test_single_or_unfinished_review_stays(self):
+        one = self.notes(review("aaaaaaa", "BLOCKIERT", ["- K2: fehlt."]))
+        self.assertEqual(task.compact_notes(one), (one, 0))
+        unfinished = one + "### Review SG-7 (Projektmanager, 2026-12-30)\n\nGeprüft: Stand bbbbbbb\n"
+        self.assertEqual(task.compact_notes(unfinished), (unfinished, 0))
+
+    def setup_repo(self, notes, newline="\n"):
+        repo = Repo()
+        self.addCleanup(repo.close)
+        content = (TASK_FILE.format(nr="7", status="Done", assignee="[]")
+                   + f"\n## Implementation Notes\n\n{task.NOTES_BEGIN}{notes}{task.NOTES_END}\n\n## Final Summary\n")
+        repo.task.write_bytes(content.replace("\n", newline).encode("utf-8"))
+        return repo
+
+    def test_rewrites_only_the_notes_of_the_branch_task(self):
+        repo = self.setup_repo(self.notes(review("aaaaaaa", "BLOCKIERT", ["- K2: fehlt."]), review("bbbbbbb", "BESTANDEN")), "\r\n")
+        runner = FakeRunner(repo.rules(branch="sg-7-kurz"))
+        self.assertEqual(task.compact_reviews(runner, repo.root), 1)
+        content = repo.task.read_bytes().decode("utf-8")
+        self.assertNotIn("\n", content.replace("\r\n", ""))
+        self.assertIn("Stand aaaaaaa: BLOCKIERT – Blocker K2: fehlt.", content)
+        self.assertTrue(content.startswith("---\r\nid: SG-7\r\n"))
+        self.assertTrue(content.endswith(task.NOTES_END + "\r\n\r\n## Final Summary\r\n"))
+        self.assertEqual(task.compact_reviews(runner, repo.root), 0)
+        self.assertIn("Nichts zu kürzen", runner.messages[-1])
+
+    def test_only_in_a_task_branch(self):
+        repo = self.setup_repo(self.notes(review("aaaaaaa", "BESTANDEN"), review("bbbbbbb", "BESTANDEN")))
+        before = repo.task.read_bytes()
+        with self.assertRaisesRegex(task.TaskError, "Task-Branch"):
+            task.compact_reviews(FakeRunner(repo.rules(branch="main")), repo.root)
+        self.assertEqual(repo.task.read_bytes(), before)
+
+    def test_missing_notes_section_aborts(self):
+        repo = Repo()
+        self.addCleanup(repo.close)
+        with self.assertRaisesRegex(task.TaskError, "Implementation Notes"):
+            task.compact_reviews(FakeRunner(repo.rules(branch="sg-7-kurz")), repo.root)
+
+
 class RunnerTest(unittest.TestCase):
     def test_missing_program_is_a_task_error(self):
         with self.assertRaisesRegex(task.TaskError, "nicht ausführbar"):

@@ -11,8 +11,8 @@ description: Interna von CI, Claude-Review-Workflow, Auto-Merge mit Label low-ri
 
 ## Claude-Review
 
-- `.github/workflows/claude-review.yml` prüft jeden PR nach doc-5, postet das Review als PR-Review und schlägt fehl, wenn das Ergebnis nicht `BESTANDEN` ist.
-- Er läuft nur für PRs, die der Repo-Besitzer aus einem Branch dieses Repos anlegt und aktualisiert, und hat keine Kommentar-Trigger (doc-3 E19, Bedingung 4). Er wartet auf den CI-Check desselben Commits.
+- `.github/workflows/claude-review.yml` prüft jeden PR nach doc-5 im dort festgelegten Umfang (Abschnitt „Umfang des PR-Reviews auf GitHub“: K1, K9, K11, K12, Sichtprüfung K2/K3), postet das Review als PR-Review und schlägt fehl, wenn das Ergebnis nicht `BESTANDEN` ist.
+- Er läuft nur für PRs, die der Repo-Besitzer aus einem Branch dieses Repos anlegt und aktualisiert, und hat keine Kommentar-Trigger (doc-3 E19, Bedingung 4). Er wartet seit SG-149 nicht mehr auf die CI und läuft parallel zu ihr; „Build, Tests, Lint“ ist selbst Pflicht-Check.
 - Das lokale Review mit dem `projektmanager` bleibt die Vorprüfung und ist die einzige Prüfung von Code-Qualität und Korrektheit (doc-5 K13); der Claude-Review weist K13 als „entfällt“ aus.
 - Die Action läuft über die Claude-GitHub-App nur, wenn `claude-review.yml` im PR identisch mit `main` ist. Ein PR, der diese Datei ändert, bekommt deshalb kein Review und einen roten Check; der Entwickler prüft die Änderung selbst und merged bewusst trotzdem per Bypass.
 - Token des Workflows: Skill `secrets`, Abschnitt 2.

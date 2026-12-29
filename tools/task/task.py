@@ -4,6 +4,7 @@
     python tools/task/task.py pr [--body-file F]
     python tools/task/task.py cleanup <nr>
     python tools/task/task.py stale
+    python tools/task/task.py compact-reviews
 
 The tool never merges with --admin, never deletes worktree folders and never
 pushes anything to main except the backlog commit that starts a task.
@@ -548,6 +549,113 @@ def stale(runner, cwd):
     return found
 
 
+# --- compact-reviews ----------------------------------------------------------
+
+NOTES_BEGIN = "<!-- SECTION:NOTES:BEGIN -->"
+NOTES_END = "<!-- SECTION:NOTES:END -->"
+REVIEW_HEADING = re.compile(r"### Review SG-[\d.]+ \((?P<who>[^,)]+), (?P<date>\d{4}-\d{2}-\d{2})\)[ \t]*")
+REVIEW_STAND = re.compile(r"\bStand (?P<hash>[0-9a-f]{7,40})\b")
+REVIEW_RESULT = re.compile(r"REVIEW-ERGEBNIS: (?P<result>BESTANDEN|BLOCKIERT)[ \t]*")
+FINDING_LABEL = re.compile(r"-\s+(?P<label>K\d+[^:]{0,40}):")
+FINDING_TEXT_LIMIT = 90
+
+
+def review_blocks(lines):
+    """(start, end) line indexes of full reviews: from heading to the result line."""
+    blocks = []
+    start = None
+    for index, line in enumerate(lines):
+        if REVIEW_HEADING.fullmatch(line):
+            start = index
+        elif start is not None and REVIEW_RESULT.fullmatch(line):
+            blocks.append((start, index))
+            start = None
+    return blocks
+
+
+def section(lines, name):
+    """The finding lines below `name:` up to the next blank line or heading line."""
+    found = []
+    inside = False
+    for line in lines:
+        if line.strip() == f"{name}:":
+            inside = True
+        elif inside and line.startswith("- "):
+            found.append(line)
+        elif inside and line.strip() and not line.startswith(" "):
+            break
+    return found
+
+
+def shorten(finding):
+    match = FINDING_LABEL.match(finding)
+    if not match:
+        return None
+    label = match.group("label").strip()
+    text = finding[match.end():].strip()
+    sentence = re.split(r"(?<=[.!?])\s", text, maxsplit=1)[0]
+    if len(sentence) > FINDING_TEXT_LIMIT:
+        sentence = sentence[:FINDING_TEXT_LIMIT].rstrip() + " …"
+    return f"{label}: {sentence}"
+
+
+def review_line(block, fixed_by):
+    """One line for an earlier review round (doc-5, Ablage)."""
+    heading = REVIEW_HEADING.fullmatch(block[0])
+    stand = next((m.group("hash") for m in map(REVIEW_STAND.search, block) if m), "?")
+    result = REVIEW_RESULT.fullmatch(block[-1]).group("result")
+    blockers = [s for s in map(shorten, section(block, "Blockierend")) if s]
+    hints = [line for line in section(block, "Hinweise") if FINDING_LABEL.match(line)]
+    findings = "Blocker " + "; ".join(blockers) if blockers else "keine Blocker"
+    follow = f"korrigiert bis {fixed_by}" if result == "BLOCKIERT" else f"Folgestand {fixed_by}"
+    return (
+        f"- Frühere Runde: Review {heading.group('date')} ({heading.group('who')}), Stand {stand}: "
+        f"{result} – {findings} – {len(hints)} Hinweise – {follow}"
+    )
+
+
+def compact_notes(notes):
+    """Shorten every full review but the last to one line; returns (notes, count)."""
+    lines = notes.split("\n")
+    blocks = review_blocks(lines)
+    if len(blocks) < 2:
+        return notes, 0
+    stands = []
+    for start, end in blocks:
+        match = next((m for m in map(REVIEW_STAND.search, lines[start:end + 1]) if m), None)
+        stands.append(match.group("hash") if match else "?")
+    for position in range(len(blocks) - 2, -1, -1):
+        start, end = blocks[position]
+        lines[start:end + 1] = [review_line(lines[start:end + 1], stands[position + 1])]
+    return "\n".join(lines), len(blocks) - 1
+
+
+def compact_reviews(runner, cwd):
+    git = Git(runner, cwd)
+    top = Path(git.text("rev-parse", "--show-toplevel"))
+    branch = git.text("branch", "--show-current")
+    match = BRANCH.fullmatch(branch)
+    if branch == "main" or not match:
+        raise TaskError(f"Nur in einem Task-Branch sg-<nr>-<kurztitel> ausführen, nicht auf {branch or 'detached HEAD'}.")
+    path = task_file(top, match.group(1))
+    with open(path, encoding="utf-8", newline="") as handle:
+        content = handle.read()
+    begin, end = content.find(NOTES_BEGIN), content.find(NOTES_END)
+    if begin < 0 or end < begin:
+        raise TaskError(f"{path.name} hat keinen Abschnitt Implementation Notes.")
+    newline = "\r\n" if "\r\n" in content else "\n"
+    notes = content[begin + len(NOTES_BEGIN):end].replace("\r\n", "\n")
+    compacted, count = compact_notes(notes)
+    if not count:
+        runner.say("Nichts zu kürzen: höchstens ein vollständiges Review in den Notizen.")
+        return 0
+    content = content[:begin + len(NOTES_BEGIN)] + compacted.replace("\n", newline) + content[end:]
+    with open(path, "w", encoding="utf-8", newline="") as handle:
+        handle.write(content)
+    runner.say(f"{count} frühere(s) Review(s) in {path.name} auf je eine Zeile gekürzt; das letzte bleibt vollständig.")
+    return count
+
+
 # --- CLI --------------------------------------------------------------------
 
 
@@ -564,6 +672,7 @@ def parse(argv):
     c = sub.add_parser("cleanup", help="Branch nach dem Merge aufräumen")
     c.add_argument("number")
     sub.add_parser("stale", help="Worktree-Ordner zum Entfernen auflisten")
+    sub.add_parser("compact-reviews", help="Frühere Reviews in den Task-Notizen auf je eine Zeile kürzen")
     return parser.parse_args(argv)
 
 
@@ -579,6 +688,8 @@ def main(argv=None, runner=None, cwd=None):
             open_pr(runner, cwd, args.body_file)
         elif args.command == "cleanup":
             cleanup(runner, cwd, args.number)
+        elif args.command == "compact-reviews":
+            compact_reviews(runner, cwd)
         else:
             stale(runner, cwd)
     except TaskError as error:
