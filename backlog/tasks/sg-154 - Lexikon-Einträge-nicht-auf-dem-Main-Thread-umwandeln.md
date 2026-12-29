@@ -1,9 +1,11 @@
 ---
 id: SG-154
 title: Lexikon-Einträge nicht auf dem Main-Thread umwandeln
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-29T15:32:13Z'
+updated_date: '2026-12-29T16:57:09Z'
 labels:
   - daten
   - lexikon
@@ -40,3 +42,14 @@ Vorschlag: die Umwandlung in den Repositories der Lexikon-DB (und gleichartige S
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Qualifier `@DataDispatcher` in `core.data` (Hintergrund-Dispatcher für Umwandlungen), bereitgestellt in neuem `di/DispatcherModule` mit `Dispatchers.Default`.
+2. `RoomLexiconRepository`: alle Abfragen samt Umwandlung mit `withContext(dispatcher)`; Dispatcher per Konstruktor injiziert, Tests übergeben ihn.
+3. Gleichartige Stellen geprüft: `VocabularyIndex.bundled` (ganze Lexikon-DB), Lerner-DB `allProgress`/`due`/`progress(ids)` und `AnswerLog.since`/`latest`, `personal.db` `personalWords`. Archive in `content.db` liefern nur die letzten Einträge und bleiben unverändert (Begründung in den Notizen).
+4. Test: `entriesByRank` läuft über den injizierten Dispatcher (aufzeichnender Dispatcher, Aufrufer auf eigenem Thread).
+5. Mehrfaches Laden beim Start prüfen (Aufrufe zählen), Zwischenspeicher nur bei klarem Nutzen, sonst Folge-Task.
+6. Emulator: Kaltstart aus Snapshot `golden` vor (main) und nach der Änderung messen, ANR prüfen, Werte in die Notizen.
+<!-- SECTION:PLAN:END -->
