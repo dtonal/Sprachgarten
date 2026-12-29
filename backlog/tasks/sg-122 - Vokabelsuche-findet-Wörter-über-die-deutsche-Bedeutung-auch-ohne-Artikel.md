@@ -1,9 +1,11 @@
 ---
 id: SG-122
 title: Vokabelsuche findet Wörter über die deutsche Bedeutung auch ohne Artikel
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-29T06:19:34Z'
+updated_date: '2026-12-29T06:33:46Z'
 labels: []
 dependencies: []
 priority: high
@@ -36,3 +38,13 @@ Rückmeldung aus der Nutzung (Person A): Die Suche nach „casa“ findet den Ei
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. `core/model/VocabularySearch.kt`: Bedeutungen bekommen neben dem vollständigen Vergleichsschlüssel eine zweite Variante ohne führenden deutschen Artikel (`der`, `die`, `das` gefolgt von Leerzeichen und weiterem Text). Spanische Grundform, Artikel-Varianten, Alternativen und Formen bleiben unverändert. Der angezeigte Treffertext bleibt die gespeicherte Bedeutung („das Haus“).
+2. Rangfolge: Ein ganzer Treffer auf die Variante ohne Artikel zählt wie ein ganzer Treffer mit Artikel (Rang 0 bzw. 1 bei Akzentfaltung), ein Anfangstreffer wie ein Anfangstreffer (Rang 2 bzw. 3). So landet „Haus“ → „das Haus“ nicht hinter Präfix-Treffern.
+3. Unit-Tests in `VocabularySearchTest`: „Haus“, „haus“, „Hau“, „das Haus“, „DAS hau“ finden „casa“; „Haus“ als ganzer Treffer vor einem Präfix-Treffer wie „das Haustier“; Artikel nur bei Bedeutungen und nur am Anfang ignoriert (Bedeutung „das“ allein bleibt, spanische Grundform „la casa“/„casa“ wie bisher); „die“ allein findet nicht jedes feminine Wort als ganzer Treffer.
+4. Emulator: Suche nach „Haus“ zeigt „casa“, Screenshot unter `captures/sg-122/`.
+5. CHANGELOG.md unter „Noch nicht ausgeliefert“.
+<!-- SECTION:PLAN:END -->
