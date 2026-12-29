@@ -27,8 +27,10 @@
   Task-Edits. Ohne MCP die Dateien lokal lesen und Leitfäden über `backlog mcp start` laden.
 - Review: Nach dem Implementierungscommit den Subagenten `projektmanager`
   (`.codex/agents/projektmanager.toml`) mit Task, absolutem Worktree, HEAD und
-  Prüfergebnissen beauftragen. Der Hauptagent hängt das vollständige Review mit
-  `backlog task edit <nr> --append-notes` im Task-Worktree an. Ohne unabhängiges
+  Prüfergebnissen samt Kurz-Hash beauftragen, nach BLOCKIERT als Folgerunde mit dem
+  Hash des letzten Reviews (doc-5). Der Hauptagent hängt das vollständige Review mit
+  `backlog task edit <nr> --append-notes` im Task-Worktree an und kürzt nach einer
+  Folgerunde mit `python tools/task/task.py compact-reviews`. Ohne unabhängiges
   Review keinen Freigabestatus behaupten.
 - Label und Auto-Merge setzt `task.py pr` nach `CLAUDE.md` und doc-5 K12.
 

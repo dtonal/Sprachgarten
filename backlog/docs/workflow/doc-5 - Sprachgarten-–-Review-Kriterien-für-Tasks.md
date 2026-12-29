@@ -9,7 +9,7 @@ tags:
 ---
 # Sprachgarten – Review-Kriterien für Tasks
 
-*Ergebnis von SG-13 · Grundlage: CLAUDE.md (Arbeitsablauf, Architekturregeln, Datenschutz), `backlog/config.yml` (Definition of Done), doc-3 E19 · Status: Startstand (02.12.2026), K12 um das Label `low-risk` erweitert mit SG-16 (03.12.2026), K6 an doc-3 E15 angeglichen (04.12.2026), K13 Code-Qualität (nur lokal) mit SG-45 (06.12.2026), Codex-Reviewer als Verweis ergänzt mit SG-70 (21.12.2026), K4 um die Codex-Hook-Tests ergänzt mit SG-71 (21.12.2026), `low-risk` in K12 auf eine Sperrliste umgestellt mit SG-98 (23.12.2026), Skills als Maßstab ergänzt mit SG-148 (29.12.2026)*
+*Ergebnis von SG-13 · Grundlage: CLAUDE.md (Arbeitsablauf, Architekturregeln, Datenschutz), `backlog/config.yml` (Definition of Done), doc-3 E19 · Status: Startstand (02.12.2026), K12 um das Label `low-risk` erweitert mit SG-16 (03.12.2026), K6 an doc-3 E15 angeglichen (04.12.2026), K13 Code-Qualität (nur lokal) mit SG-45 (06.12.2026), Codex-Reviewer als Verweis ergänzt mit SG-70 (21.12.2026), K4 um die Codex-Hook-Tests ergänzt mit SG-71 (21.12.2026), `low-risk` in K12 auf eine Sperrliste umgestellt mit SG-98 (23.12.2026), Skills als Maßstab ergänzt mit SG-148 (29.12.2026), schlankere Reviews mit SG-149 (29.12.2026): K4 aus gemeldeten Prüfläufen, Folgerunden nur für Änderungen, kompaktes Format, Umfang des PR-Reviews*
 
 Dieses Dokument legt fest, was das Review eines Tasks prüft und welche Befunde einen Merge blockieren. Es ist die einzige Quelle für die Prüfkriterien. Drei Stellen verweisen darauf und wiederholen die Kriterien nicht:
 
@@ -68,11 +68,13 @@ Die DoD-Punkte des Tasks sind abgehakt oder in den Notizen als „entfällt“ b
 
 ### K4 – Build, Tests, Stil
 
-Ändert der Diff Code oder Build-Dateien (`app/`, `gradle/`, `*.gradle.kts`, `.editorconfig`), laufen `assembleDebug`, `testDebugUnitTest`, `spotlessCheck` und `lint` fehlerfrei. Grundlage ist ein eigener Lauf oder die PR-Checks; das Ergebnis steht im Review.
+Ändert der Diff Code oder Build-Dateien (`app/`, `gradle/`, `*.gradle.kts`, `.editorconfig`), laufen `assembleDebug`, `testDebugUnitTest`, `spotlessCheck` und `lint` fehlerfrei. Das Ergebnis und seine Grundlage stehen im Review in der Zeile „Prüfläufe“.
+
+Grundlage im lokalen Review (SG-149): Die aufrufende Sitzung hat die Prüfungen gerade ausgeführt und meldet sie im Auftrag mit dem Kurz-Hash, zu dem sie liefen, und dem Ergebnis je Befehl. Der Reviewer übernimmt sie, wenn der Hash gleich `HEAD` ist und `git status` keine uncommitteten Änderungen zeigt; Beleg „gemeldet zu <hash>“. Fehlen Meldungen für einen nötigen Befehl, weicht der Hash ab oder ist der Worktree nicht sauber, führt er die fehlenden Befehle selbst aus. Ein doppelter Lauf auf demselben Stand verbessert die Prüfung nicht, die CI führt dieselben Befehle ohnehin aus. Im PR-Review auf GitHub entfällt K4, weil der Check „Build, Tests, Lint“ selbst Pflicht für den Merge ist.
 
 - B: Einer der Befehle schlägt fehl, oder es gibt für eine Code-Änderung weder eigenen Lauf noch grüne Checks.
 - H: Neue Lint-Warnungen ohne Fehler.
-- Ändert der Diff `.claude/hooks/`, gilt dasselbe für `python -m unittest discover -s .claude/hooks`, ändert er `.codex/hooks/`, für `python -B -m unittest discover -s .codex/hooks`.
+- Ändert der Diff `.claude/hooks/`, gilt dasselbe für `python -m unittest discover -s .claude/hooks`, ändert er `.codex/hooks/`, für `python -B -m unittest discover -s .codex/hooks`, ändert er `tools/task/`, für `python -B -m unittest discover -s tools/task`, ändert er `tools/lexicon/`, für `python -m unittest discover -s tools/lexicon`.
 - Entfällt bei Diffs ohne Code- und Build-Dateien.
 
 ### K5 – Tests für Fachlogik
@@ -163,13 +165,13 @@ Gilt nur, wenn ein PR existiert. Die Labels zeigt `gh pr view <nr> --json labels
   Alles andere ist erlaubt, auch übrige Gradle-Dateien, Abhängigkeiten in `gradle/libs.versions.toml`, `tools/requirements*.txt`, `.gitignore`, `.editorconfig`, `README.md` und `THIRD_PARTY_NOTICES.md`. Eine neue Abhängigkeit braucht ihren Eintrag in den Lizenzhinweisen (K11).
 - B: Der Diff ändert Code unter `app/src/main/` oder `tools/` (nicht nur Ressourcen oder Dokumentation), ohne dass Tests für die geänderte Logik im Diff stehen oder schon bestehen. Grundlage ist K4 mit grünem CI und K5 bzw. für Tool-Code dieselbe Frage sinngemäß.
 - B: Der Diff löscht oder lockert bestehende Tests, insbesondere `ArchitectureTest`.
-- B: Die Implementation Notes enthalten kein lokales Review des Projektmanagers, in dem K13 bewertet ist (ok, Hinweis oder entfällt). Ebenso blockierend: Das letzte lokale Review ist `BLOCKIERT`, oder nach seinem Stand (Kurz-Hash in „Geprüft:“) ändern weitere Commits Code (`git log --oneline <hash>..HEAD -- app tools gradle '*.gradle.kts' .editorconfig`). K13 prüft nur das lokale Review; ohne diesen Nachweis hätte bei `low-risk` niemand die Code-Qualität gesehen.
+- B: Die Implementation Notes enthalten kein lokales Review des Projektmanagers, in dem K13 bewertet ist (ok, Hinweis oder entfällt). Ebenso blockierend: Das letzte lokale Review ist `BLOCKIERT`, oder nach seinem Stand („Stand <hash>“ in der Zeile „Geprüft:“) ändern weitere Commits Code (`git log --oneline <hash>..HEAD -- app tools gradle '*.gradle.kts' .editorconfig`). K13 prüft nur das lokale Review; ohne diesen Nachweis hätte bei `low-risk` niemand die Code-Qualität gesehen.
 
 Hinweise blockieren auch bei `low-risk` nicht, auch nicht solche mit Entscheidungsbedarf (K2, K7, K8, vermutete Fehler unter K13). Sie bleiben im Review und in den Task-Notizen stehen; der Entwickler kann sie nach dem Merge aufgreifen. Ohne das Label gelten diese zusätzlichen Regeln nicht.
 
 ### K13 – Code-Qualität und Korrektheit (nur lokal)
 
-Gilt nur im lokalen Review mit dem Subagenten `projektmanager`. Im PR-Review auf GitHub (SG-14) steht K13 immer auf „entfällt“, auch wenn dabei etwas auffällt; dort wirkt K13 nur über die `low-risk`-Regel in K12. Entfällt außerdem bei Diffs ohne Programmcode (Kotlin, Python, Shell, Skripte in Workflows).
+Gilt nur im lokalen Review mit dem Subagenten `projektmanager`. Im PR-Review auf GitHub (SG-14) entfällt K13 immer, auch wenn dabei etwas auffällt; dort wirkt K13 nur über die `low-risk`-Regel in K12. Entfällt außerdem bei Diffs ohne Programmcode (Kotlin, Python, Shell, Skripte in Workflows).
 
 Geprüft wird, ob der geänderte Code das tut, was der Task verlangt, und ob er robust und verständlich ist. Der Reviewer liest dazu die geänderten Dateien im Zusammenhang, nicht nur die Diff-Ausschnitte. Grüne Tests ersetzen diese Prüfung nicht. Ein blockierender Befund nennt die Stelle und ein konkretes Szenario (Eingabe oder Zustand → falsches Ergebnis, Absturz oder Datenverlust).
 
@@ -183,23 +185,47 @@ Geprüft wird, ob der geänderte Code das tut, was der Task verlangt, und ob er 
 ## Ergebnis
 
 - **Bestanden**: kein blockierender Befund. Hinweise dürfen offen bleiben; der Entwickler entscheidet, ob sie vor dem Merge behoben werden. Bei einem PR mit Label `low-risk` merged GitHub trotz offener Hinweise (K12).
-- **Blockiert**: mindestens ein blockierender Befund. Die umsetzende Sitzung behebt ihn im selben Branch; danach wird erneut geprüft.
+- **Blockiert**: mindestens ein blockierender Befund. Die umsetzende Sitzung behebt ihn im selben Branch; danach wird in einer Folgerunde erneut geprüft.
+
+## Folgerunde nach BLOCKIERT (lokal, SG-149)
+
+Der Auftrag nennt zusätzlich den Kurz-Hash des letzten Reviews („Folgerunde seit <hash>“). Geprüft werden nur:
+
+- der Diff `git diff <hash>..HEAD` mit `git log --oneline <hash>..HEAD`,
+- die vorher blockierten Kriterien (ist der Befund behoben?),
+- die Kriterien, die dieser Diff berührt; K13 für den geänderten Code wie im ersten Lauf, K4 für die nach dem Hash geänderten Code-Dateien, K8 und K11 immer für den neuen Diff.
+
+Alle übrigen Bewertungen übernimmt der Reviewer aus dem letzten Review; sie stehen in der Zeile „übernommen“. Liegt der letzte Review-Hash nicht in der Historie von `HEAD` (Rebase) oder berührt der neue Diff mehr als die Korrektur, etwa neue Dateien außerhalb der Befunde oder Commits anderer Tasks, prüft er wieder den ganzen Branch. Eine Folgerunde nach einem Rebase ohne inhaltliche Änderung (z. B. vor dem PR) braucht es nicht; K12 vergleicht nur, ob nach dem Review-Hash Code geändert wurde.
+
+## Umfang des PR-Reviews auf GitHub (SG-149)
+
+Der Claude-Review in `.github/workflows/claude-review.yml` ist der Pflicht-Check vor dem Merge. Er prüft, was nur am endgültigen PR zu sehen ist oder was ein Agent im Branch nachträglich verändern könnte, und wiederholt nicht die lokale Prüfung:
+
+| Kriterium | Im PR-Review | Begründung |
+|---|---|---|
+| K1 | ja | PR-Titel und Branch stehen erst im PR fest. |
+| K2, K3 | Sichtprüfung | Abgehakt oder in den Notizen begründet; die inhaltliche Prüfung gegen den Diff macht das lokale Review. |
+| K4 | entfällt | Der Check „Build, Tests, Lint“ ist selbst Pflicht für den Merge; das Review wartet deshalb nicht mehr auf die CI. |
+| K5–K8, K10, K13 | entfällt (lokal geprüft) | Diese Kriterien bewertet das lokale Review auf demselben Stand; K12 sichert, dass danach kein Code mehr geändert wurde. |
+| K9 | ja | Status, Final Summary und Task-Datei im Diff, im endgültigen Stand. |
+| K11 | ja | Datenschutz und Secrets im endgültigen Diff und in allen Commit-Nachrichten des PRs; wirkt unabhängig vom lokalen Review. |
+| K12 | ja, vollständig | Beschreibung, Label und Sperrliste; bei `low-risk` alle Zusatzregeln, darunter der Abgleich mit dem letzten lokalen Review und seinem Hash. |
+
+Damit bleibt das lokale Review eine Prüfung des Agenten an sich selbst, die nur K12 nachweist. Das ist gewollt: Was einen Merge ohne Blick des Entwicklers gefährlich macht (Sperrliste, Datenschutz, gelöschte Tests, fehlendes lokales Review), prüft der PR-Review weiter selbst. Fehlt sein Ergebnis oder weicht die letzte Zeile ab, bleibt der Check rot.
 
 ## Ausgabeformat
 
-Das Review ist Markdown in genau dieser Form, damit es lokal wie in der GitHub Action gleich aussieht und sich maschinell auswerten lässt:
+Das Review ist Markdown in genau dieser Form, damit es lokal wie in der GitHub Action gleich aussieht und sich maschinell auswerten lässt. Es ist kompakt (SG-149): Kriterien mit ok stehen zusammen in einer Zeile, einzeln aufgeführt werden nur Blocker, Hinweise und „entfällt“ mit kurzer Begründung.
 
 ```
 ### Review SG-<nr> (Projektmanager, <JJJJ-MM-TT>)
 
-Geprüft: <Branch oder PR>, Stand <Commit-Kurz-Hash>
+Geprüft: <Branch oder PR>, Stand <Commit-Kurz-Hash>[, Folgerunde seit <Hash>]
+Prüfläufe: <Befehle mit Ergebnis und Grundlage: gemeldet zu <hash>, eigener Lauf oder CI-Check; oder „entfällt“>
 
-| Kriterium | Ergebnis |
-|---|---|
-| K1 Task-Bezug | ok / Hinweis / blockiert / entfällt |
-| … | … |
-| K12 PR-Beschreibung und Label | … |
-| K13 Code-Qualität und Korrektheit (nur lokal) | … |
+ok: K1, K2, …
+übernommen: K<n>, … (aus Stand <Hash>; nur in einer Folgerunde)
+entfällt: K<n> (<Grund>), …
 
 Blockierend:
 - K<n>: <Befund> (<Beleg>)
@@ -212,11 +238,14 @@ Hinweise:
 REVIEW-ERGEBNIS: BESTANDEN | BLOCKIERT
 ```
 
-Die letzte Zeile steht immer genau so da. SG-14 lässt den Job anhand dieser Zeile fehlschlagen. Im PR-Review auf GitHub steht in der Zeile K13 „entfällt“.
+- Jedes Kriterium K1–K13 steht genau einmal: in „ok“, „übernommen“ oder „entfällt“ oder mit mindestens einem Befund unter „Blockierend“ bzw. „Hinweise“. Ein Kriterium mit Befund steht nicht zusätzlich in „ok“.
+- Befunde sind knapp: Stelle, Szenario oder Regel, Beleg. Kein Wiederholen des Task-Textes, keine Aufzählung dessen, was in Ordnung ist.
+- Die letzte Zeile steht immer genau so da. SG-14 lässt den Job anhand dieser Zeile fehlschlagen. Im PR-Review auf GitHub steht K13 unter „entfällt“, ebenso die Kriterien, die er nach dem Abschnitt „Umfang des PR-Reviews“ nicht prüft.
 
 ## Ablage
 
 - **Lokal** (Subagent `projektmanager`): Das Review wird an die Implementation Notes des geprüften Tasks angehängt, im Task-Branch über `backlog task edit <nr> --append-notes`. Backlog.md kennt keine Kommentare, die Notizen sind der nächstliegende Ort und gehen mit dem Squash-Merge auf `main` über.
+- **Nur das letzte Review vollständig** (SG-149): Nach jeder Folgerunde kürzt die aufrufende Sitzung im Worktree mit `python tools/task/task.py compact-reviews` alle früheren Reviews auf je eine Zeile mit Datum, Stand, Ergebnis, Blockern (Kriterium und erster Satz), Zahl der Hinweise und dem Stand der Korrektur, dann committet sie die Task-Datei. Der Reviewer selbst hängt weiter nur an; er ändert keine früheren Einträge.
 - **Lokal mit Codex** (`.codex/agents/projektmanager.toml`, SG-69): Der Subagent arbeitet schreibgeschützt und gibt das Review nur zurück. Der Codex-Hauptagent hängt es unverändert mit `backlog task edit <nr> --append-notes` an, im selben Format und an derselben Stelle wie oben.
 - **GitHub Action** (SG-14, `.github/workflows/claude-review.yml`): Das Review wird als PR-Review gepostet. Die Task-Datei bleibt unverändert. Der Job schlägt fehl, wenn das Ergebnis nicht `BESTANDEN` ist oder die letzte Zeile fehlt.
 
@@ -229,11 +258,11 @@ Nach Schritt 3 des Arbeitsablaufs (Task abgeschlossen und committet), vor Push u
 ### Ablauf
 
 1. **Task abschließen und committen**: Akzeptanzkriterien abhaken, nicht zutreffende DoD-Punkte in den Notizen als „entfällt“ begründen, Abschlusszusammenfassung schreiben, Status `Done`.
-2. **Review anstoßen**: In der Sitzung, die im Worktree arbeitet, z. B. „Lass den Projektmanager SG-17 prüfen.“ Claude ruft den Subagenten `projektmanager` mit der Task-Nummer und dem absoluten Pfad des Worktrees auf. Die Bash des Subagenten startet im Ordner, in dem die Sitzung gestartet wurde, oft im Hauptordner auf `main`. Deshalb stellt er jedem Shell-Befehl `cd <worktree> && ` voran und schreibt das Review so in die Task-Datei im Worktree (SG-35).
-3. **Prüfung**: Der Agent liest Task-Datei und Diff gegen `main`, führt bei Code-Änderungen Build, Tests, Stil- und Lint-Prüfung aus und bewertet K1–K13. K13 (Code-Qualität und Korrektheit) prüft nur er, nicht der PR-Review auf GitHub. Das Review hängt er an die Implementation Notes des Tasks und gibt es zurück.
+2. **Review anstoßen**: In der Sitzung, die im Worktree arbeitet, z. B. „Lass den Projektmanager SG-17 prüfen.“ Claude ruft den Subagenten `projektmanager` mit der Task-Nummer, dem absoluten Pfad des Worktrees und den Prüfläufen der Sitzung auf (Befehle, Ergebnis, Kurz-Hash; z. B. „Prüfläufe zu 1a2b3c4: assembleDebug, testDebugUnitTest, spotlessCheck, lint grün“). In einer Folgerunde nennt der Auftrag außerdem „Folgerunde seit <Hash des letzten Reviews>“. Die Bash des Subagenten startet im Ordner, in dem die Sitzung gestartet wurde, oft im Hauptordner auf `main`. Deshalb stellt er jedem Shell-Befehl `cd <worktree> && ` voran und schreibt das Review so in die Task-Datei im Worktree (SG-35).
+3. **Prüfung**: Der Agent liest Task-Datei und Diff gegen `main`, übernimmt für K4 die gemeldeten Prüfläufe oder führt fehlende selbst aus und bewertet K1–K13. K13 (Code-Qualität und Korrektheit) prüft nur er, nicht der PR-Review auf GitHub. Das Review hängt er an die Implementation Notes des Tasks und gibt es zurück.
 4. **Ergebnis**:
    - `BESTANDEN`: Task-Datei mit dem Review committen, dann Push und PR. Ob offene Hinweise vorher behoben werden, entscheidet der Entwickler.
-   - `BLOCKIERT`: Befunde im selben Branch beheben, committen, Review erneut anstoßen.
+   - `BLOCKIERT`: Befunde im selben Branch beheben, committen, Folgerunde anstoßen. Danach `python tools/task/task.py compact-reviews` und die Task-Datei committen.
 5. **Merge** durch den Entwickler (Squash), bei einem PR mit Label `low-risk` automatisch nach grünen Pflicht-Checks (Ablauf in CLAUDE.md). Das Label bekommt jeder PR, der nichts von der Sperrliste in K12 berührt.
 
 ### Ohne laufende Sitzung
@@ -254,4 +283,4 @@ Der Befehl ist auch nötig, wenn der Agent der laufenden Sitzung nicht bekannt i
 
 ### Ausblick
 
-Mit SG-14 läuft dieselbe Prüfung nach diesem Dokument automatisch als GitHub Action auf jedem PR und postet das Review dort. Ausnahme: PRs, die `.github/workflows/claude-review.yml` ändern, bekommen kein Review und einen roten Check (siehe CLAUDE.md). Seit SG-15 ist ihr Check Pflicht für den Merge, seit SG-16 merged GitHub PRs mit Label `low-risk` nach bestandenem Review und grünem CI automatisch. Seit SG-98 ist Auto-Merge der Normalfall; nur PRs, die die Sperrliste in K12 berühren, merged der Entwickler. Der Workflow liest dieses Dokument aus dem PR-Branch; deshalb steht doc-5 selbst auf der Sperrliste. Das lokale Review bleibt die Vorprüfung, damit ein PR nicht erst auf GitHub scheitert. Seit SG-45 ist es außerdem die einzige Stelle, die Code-Qualität und Korrektheit (K13) prüft; der PR-Review weist K13 als „entfällt“ aus und verlangt bei `low-risk` nur den Nachweis des lokalen Reviews (K12).
+Mit SG-14 läuft eine Prüfung nach diesem Dokument automatisch als GitHub Action auf jedem PR und postet das Review dort; ihren Umfang legt seit SG-149 der Abschnitt „Umfang des PR-Reviews“ fest. Ausnahme: PRs, die `.github/workflows/claude-review.yml` ändern, bekommen kein Review und einen roten Check (siehe CLAUDE.md). Seit SG-15 ist ihr Check Pflicht für den Merge, seit SG-16 merged GitHub PRs mit Label `low-risk` nach bestandenem Review und grünem CI automatisch. Seit SG-98 ist Auto-Merge der Normalfall; nur PRs, die die Sperrliste in K12 berühren, merged der Entwickler. Der Workflow liest dieses Dokument aus dem PR-Branch; deshalb steht doc-5 selbst auf der Sperrliste. Das lokale Review bleibt die Vorprüfung, damit ein PR nicht erst auf GitHub scheitert. Seit SG-45 ist es außerdem die einzige Stelle, die Code-Qualität und Korrektheit (K13) prüft; der PR-Review weist K13 als „entfällt“ aus und verlangt bei `low-risk` nur den Nachweis des lokalen Reviews (K12).
