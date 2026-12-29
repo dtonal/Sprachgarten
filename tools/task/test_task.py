@@ -513,8 +513,8 @@ class ArchiveTest(unittest.TestCase):
         self.repo = Repo(status="Done", nr="7")
         self.addCleanup(self.repo.close)
         tasks = self.repo.root / "backlog" / "tasks"
-        (tasks / "sg-8 - Offen.md").write_text("---\nid: SG-8\n---\n", encoding="utf-8")
-        (tasks / "sg-9 - Auch-erledigt.md").write_text("---\nid: SG-9\n---\n", encoding="utf-8")
+        (tasks / "sg-8 - Offen.md").write_text("---\nid: SG-8\ntitle: Offen\nstatus: To Do\n---\n", encoding="utf-8")
+        (tasks / "sg-9 - Auch-erledigt.md").write_text("---\nid: SG-9\ntitle: Auch erledigt\nstatus: Done\n---\n", encoding="utf-8")
         self.listing = {"tasks": [item("7"), item("8", "To Do"), item("9"), item("20")]}
 
     def runner(self, branches="", dirty="", push=(0, ""), ahead="0\t0"):
@@ -586,6 +586,24 @@ class ArchiveTest(unittest.TestCase):
         with self.assertRaisesRegex(task.TaskError, "nicht unter backlog/archive/tasks"):
             task.archive(runner, self.repo.root)
         self.assertFalse(runner.ran(r"git commit"))
+
+    def test_failure_midway_commits_tasks_moved_before(self):
+        runner = self.runner()
+        del runner.hooks[r"backlog task archive SG-9$"]
+        runner.rules.insert(0, (r"backlog task archive SG-9$", (1, "")))
+        with self.assertRaisesRegex(task.TaskError, "SG-9 liegt nach"):
+            task.archive(runner, self.repo.root)
+        commit = runner.ran(r"git commit")[0]
+        self.assertIn("Backlog: 1 erledigte Tasks auslagern", commit)
+        self.assertIn("sg-7", commit)
+        self.assertNotIn("sg-9", commit)
+        self.assertTrue(runner.ran(r"git push"))
+
+    def test_status_on_main_must_be_done(self):
+        self.listing["tasks"].append(item("8"))  # Done only in another branch's copy
+        runner = self.runner()
+        self.assertEqual(task.archive(runner, self.repo.root), ["7", "9"])
+        self.assertFalse(runner.ran(r"archive SG-8"))
 
 
 class TaskFileTest(unittest.TestCase):

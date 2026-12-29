@@ -572,6 +572,8 @@ def archive(runner, cwd, dry_run=False):
         if relative in dirty:
             runner.say(f"SG-{number} übersprungen: {relative} hat lokale Änderungen.")
             continue
+        if front_matter(matches[0])["status"] != "Done":
+            continue  # Done only in another branch's copy, not on main
         chosen.append((number, relative))
     if not chosen:
         runner.say("Keine erledigten Tasks zum Auslagern.")
@@ -581,23 +583,36 @@ def archive(runner, cwd, dry_run=False):
         runner.say(f"Würde {len(chosen)} Task(s) auslagern: {ids}")
         return [number for number, _ in chosen]
 
-    paths = []
+    moved, paths, failure = [], [], None
     for number, relative in chosen:
-        runner.run(["backlog", "task", "archive", f"SG-{number}"], cwd=str(root))
         target = f"{ARCHIVE_DIR}/{Path(relative).name}"
-        if not (root / target).is_file() or (root / relative).exists():
-            raise TaskError(f"SG-{number} liegt nach `backlog task archive` nicht unter {ARCHIVE_DIR}/. Erst prüfen.")
-        paths += [relative, target]
-    git("add", "--", *paths)
-    git("commit", "--quiet", "-m", f"Backlog: {len(chosen)} erledigte Tasks auslagern", "-m", ids, "--", *paths)
-    code, _ = git("push", "--quiet", "origin", "main:main", check=False)
-    if code != 0:
-        raise TaskError(
-            "Auslagerung auf main committet, Push abgelehnt (origin hat neue Commits). "
-            "Der nächste `task.py start` pusht ihn, sonst den Entwickler fragen."
-        )
-    runner.say(f"{len(chosen)} erledigte Task(s) nach {ARCHIVE_DIR}/ ausgelagert und gepusht: {ids}")
-    return [number for number, _ in chosen]
+        try:
+            runner.run(["backlog", "task", "archive", f"SG-{number}"], cwd=str(root))
+        except TaskError as error:
+            failure = error
+        if (root / target).is_file() and not (root / relative).exists():
+            moved.append(number)
+            paths += [relative, target]
+        if failure or moved[-1:] != [number]:
+            failure = TaskError(
+                f"SG-{number} liegt nach `backlog task archive` nicht unter {ARCHIVE_DIR}/ "
+                f"({failure or 'Datei nicht verschoben'}). Erst prüfen; die Tasks davor werden committet."
+            )
+            break
+    if moved:
+        ids = ", ".join(f"SG-{number}" for number in moved)
+        git("add", "--", *paths)
+        git("commit", "--quiet", "-m", f"Backlog: {len(moved)} erledigte Tasks auslagern", "-m", ids, "--", *paths)
+        code, _ = git("push", "--quiet", "origin", "main:main", check=False)
+        if code != 0:
+            raise TaskError(
+                "Auslagerung auf main committet, Push abgelehnt (origin hat neue Commits). "
+                "Der nächste `task.py start` pusht ihn, sonst den Entwickler fragen."
+            )
+        runner.say(f"{len(moved)} erledigte Task(s) nach {ARCHIVE_DIR}/ ausgelagert und gepusht: {ids}")
+    if failure:
+        raise failure
+    return moved
 
 
 # --- stale ------------------------------------------------------------------
