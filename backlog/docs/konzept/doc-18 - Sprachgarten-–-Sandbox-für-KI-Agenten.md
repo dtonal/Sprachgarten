@@ -3,7 +3,7 @@ id: doc-18
 title: Sprachgarten – Sandbox für KI-Agenten
 type: specification
 created_date: '2026-12-29T15:50:52Z'
-updated_date: '2026-12-29T16:53:35Z'
+updated_date: '2026-12-29T17:08:40Z'
 tags:
   - konzept
   - security
@@ -163,9 +163,11 @@ Das Backlog-Board auf dem PC zeigt den Stand weiter an, weil es aktive Remote-Br
 | 1 | GitHub-Konto und Pflichtprüfungen nach SG-155.1, unabhängig vom Pilot | SG-155.4 | Sperrliste, K12 und aktueller Review sind erzwungen |
 | 1 | Pilot: ein Task, ohne GitHub-Zugang | SG-155.2 | Build und Tests grün, Ausbruchstests bestanden, Zeiten gemessen |
 | 2 | Festes Abbild und Netzregeln | SG-155.3 | neue Sandbox mit einem Befehl arbeitsbereit |
+| 2 | Direkte Rückfragen und Wiederaufnahme | SG-155.8 | beide Agenten bleiben ohne Telegram erreichbar |
 | 3 | Ablauf in `task.py`, CLAUDE.md, AGENTS.md | SG-155.5 | ein echter Task läuft bis zum Auto-Merge durch |
 | 4 | Übergabe an den Emulator | SG-155.6 | UI-Task ohne `adb` in der Sandbox geprüft |
 | 4 | Signieren vom Build trennen | SG-155.7 | Release ohne Passwörter für Gradle |
+| 4 | Optionaler Telegram-Dienst | SG-155.9 | Benachrichtigung und sicherer Antwortweg je Agent geklärt |
 
 **Freigabe nach Phase 1:** SG-155.2 prüft Anmeldung und Isolation für Claude Code und Codex getrennt. Zusätzlich zu Einzelmessungen werden Laufzeit und Speicherverbrauch bei zwei parallelen Builds erfasst. Fehlende Voraussetzungen, ein fehlgeschlagener oder ungeklärter Isolationstest oder ein einzelnes `assembleDebug` mit warmem Cache über 76 s (doppelt so lang wie in SG-146) stoppen die Docker-Umstellung. Nachbesserung und erneuter Test oder gesondert geprüfter Rückfallweg nach B3. SG-155.1 und SG-155.4 bleiben sinnvoll.
 
@@ -203,6 +205,16 @@ Getestet wird nur mit Testdateien, nie mit echten Secrets.
 | F4 | Dürfen Agenten nach der Umstellung direkt auf dem PC arbeiten? | nein, auch Konzeptarbeit und komplexe UI-Tasks bleiben in der Sandbox |
 
 SG-155.5 übernimmt die Entscheidungen in doc-3 und aktualisiert doc-16 7.3 und 8.6.
+
+## B10 – Kommunikation mit dem Entwickler
+
+**Direkte Sitzung (SG-155.2 und SG-155.8).** Jeder Task hat eine eigene erreichbare Sitzung. Der Pilot prüft für Claude Code und Codex, wie der Entwickler nach einer Unterbrechung zurückkehrt und antwortet. Technische Details entscheidet der Agent im vereinbarten Rahmen selbst. Bei offenen Konzeptfragen nennt er Task, Agent, Frage, Optionen und eine begründete Empfehlung. Sicherheitsfreigaben bleiben beim Entwickler im jeweiligen Freigabeverfahren.
+
+**Warten und Fortsetzen.** Der Agent arbeitet an unabhängigen Punkten weiter. Sobald er die Antwort braucht, sichert er Arbeitsstand, offene Frage und nächsten Schritt. Das Board zeigt den Wartegrund. Schweigen bedeutet keine Zustimmung. Nach der Antwort hält der Agent die Entscheidung mit Datum im Task und bei grundsätzlichen Änderungen im passenden Konzeptabschnitt fest. Ins öffentliche Repo gehört nur die sachliche Entscheidung.
+
+**Telegram (SG-155.9).** Ein optionaler Dienst auf dem PC vermittelt kurze Rückfragen, Blockaden, Freigabehinweise und Abschlussmeldungen. Nur dieser Dienst kennt das Bot-Token. Übertragen werden ausschließlich freigegebene Felder ohne private Daten, Secrets oder Protokolle. Der Austausch eröffnet keinen allgemeinen Zugriff auf den PC.
+
+Der Dienst prüft Absender und Chat und ordnet Auswahl oder Freitext über Task, Sitzung und eindeutige Frage-ID genau einer offenen Frage zu. Antworten sind Daten. Sie dürfen weder Befehle ausführen noch Berechtigungen ändern oder PRs freigeben. Die erste gültige Antwort schließt die Frage kanalübergreifend. Ob die automatische Zustellung an laufende Sitzungen sicher möglich ist, wird je Agent geprüft. Andernfalls meldet Telegram nur die Rückfrage und der Entwickler antwortet direkt in der Sitzung.
 
 ## Quellen
 
