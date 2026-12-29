@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-29T10:20:43Z'
-updated_date: '2026-12-29T16:43:29Z'
+updated_date: '2026-12-29T16:51:05Z'
 labels:
   - lernlogik
   - ui
@@ -80,7 +80,7 @@ Bewertung, Leiter und FSRS ändern sich nicht. Alle nötigen Daten sind vorhande
 
 - Kern: `OtherWord` und `ExerciseTask.Choice.distractors` (Ablenker mit Anzeigeform und Sprechtext), `ExerciseBuilder.confusedWith` (doc-17 D3) und `AnswerGrader.otherEntries` (doc-4 R6.2 Schritt 3, häufigere Einträge zuerst). Grammatik: `UnitExercise.formContrast` mit `FormLabel`/`FormContrast`, nutzt die schon von der Bewertung gefundene Zelle (`Grade.givenCell`, doc-11 G14.3), Bezeichnung über `LanguageModule.cellLabel`.
 - `Feedback` trägt `others` und `forms`; der ViewModel füllt sie nach der Bewertung. Bewertung, `recorder.record` und `unitRecorder.record` bekommen dieselben Werte wie vorher.
-- UI: `TrainingScreen` zeigt „Du hast „…“ gewählt, das ist …“ (Stufe 1/2) bzw. „… heißt „…““ (Stufe 3) und Knöpfe „<Wort> anhören“ für beide Wörter, nur auf Knopfdruck und nur mit verfügbarer Stimme; `readWord` spielt auch mit „Ohne Ton“ auf Knopfdruck (doc-4 R2). `GrammarScreen` zeigt „Deine Wahl: hablo: hablar · yo · Präsens“ und die Lösung mit Zelle. Alle Texte sichtbarer Text in strings.xml, damit vom Bildschirmleser gelesen.
+- UI: `TrainingScreen` zeigt „Du hast „…“ gewählt, das ist …“ (Stufe 1/2) bzw. „… heißt „…““ (Stufe 3) und Knöpfe „<Wort> anhören“ für beide Wörter, nur auf Knopfdruck und nur mit verfügbarer Stimme; `readWord` spielt auch mit „Ohne Ton“ auf Knopfdruck (doc-4 R2). `GrammarScreen` zeigt „Deine Wahl: hablo: hablar · yo · Präsens“ und die Lösung mit Zelle; bei einer Übung mit Satz bleibt der ganze Satz die Lösung und darunter steht „Gesucht: …“ mit Zelle (Korrektur nach dem ersten Review, 5ca7095). Alle Texte sichtbarer Text in strings.xml, damit vom Bildschirmleser gelesen.
 - Debug-Übungsmodus (SG-44) zeigt die Gegenüberstellung ebenfalls, für die Prüfung im Emulator.
 - Bewusst nicht: Lückensatz der Stufe 4 und getippte Grammatikformen (nicht im Auftrag).
 
@@ -96,21 +96,24 @@ Bewertung, Leiter und FSRS ändern sich nicht. Alle nötigen Daten sind vorhande
 - Stufe 1 im echten Training: *de*, gewählt „nach“, Rückmeldung „Du hast „nach“ gewählt, das ist a.“, Lösung „de – von“.
 - Formauswahl einer Einheit: auf dem frischen Gerät kommt zuerst die Satzbau-Einheit „Aussagesatz“, eine Form-Einheit erst nach mehreren Sitzungen. Der Grammatik-Screen rendert nur aus übergebenem Zustand; Nachweis daher über `TrainingFeedbackScreenshotTest` (form_choice_cells, hell und dunkel) und `TrainingViewModelTest` (Formauswahl mit Zellen), nach CLAUDE.md „Befehle“ ausreichend. Abweichung von AC #8 für diesen Teil hiermit begründet.
 
+- Frühere Runde: Review 2026-12-29 (Projektmanager), Stand 35a9594: BESTANDEN – keine Blocker – 3 Hinweise – Folgestand 5ca7095
+
 ### Review SG-126 (Projektmanager, 2026-12-29)
 
-Geprüft: sg-126-kontrastive-rueckmeldung, Stand 35a9594
-Prüfläufe: assembleDebug, spotlessCheck grün (gemeldet zu 35a9594); testDebugUnitTest und lint grün (eigener Lauf auf 35a9594, BUILD SUCCESSFUL, weil zu 35a9594 nur ein Teil der Unit-Tests und kein lint gemeldet war)
+Geprüft: sg-126-kontrastive-rueckmeldung, Stand 5ca7095, Folgerunde seit 35a9594
+Prüfläufe: spotlessCheck, assembleDebug, testDebugUnitTest, lint grün (gemeldet zu 5ca7095, Worktree sauber); recordRoborazziDebug für TrainingFeedbackScreenshotTest gemeldet, form_choice_sentence_light.png angesehen; Python-Tests entfallen (kein Diff unter Hooks oder tools/)
 
-ok: K1, K3, K4, K5, K6, K7, K8, K9, K10, K11
+ok: K3, K4, K5, K6, K7, K8, K11, K13
+übernommen: K1, K2 (Hinweis zu AC #8 bleibt), K10 (aus Stand 35a9594)
 entfällt: K12 (noch kein PR; Diff berührt die Sperrliste nicht)
 
 Blockierend:
 - keine
 
 Hinweise:
-- K2: AC #8 verlangt den Emulator auch für eine Formauswahl einer Einheit; belegt ist sie nur per `TrainingFeedbackScreenshotTest` (form_choice_cells) und `TrainingViewModelTest`. Die Abweichung ist in den Notizen begründet (Abschnitt Emulator); der Entwickler entscheidet.
-- K13: `GrammarScreen.kt` Z. 236-245: Nach einer falschen Formauswahl in einem Lückensatz ersetzt „Lösung: <Form>: <Grundform> · <Zelle>“ die bisherige Lösung `item.sentence?.plainText`. Der vollständige Satz mit der richtigen Form steht dann nicht mehr da; mit „Ohne Ton“ liest ihn auch `playFeedback` nicht vor. Bei richtiger Antwort bleibt der Satz sichtbar. Vermutlich ungewollt, doc-11 G14.3 (neuer Absatz) nennt den Satz nicht.
-- K13: `AnswerGrader.otherEntries` wiederholt Normalisierung, Artikeltrennung und `matchedOtherEntries`-Aufruf aus `gradeRecall` (Z. 79-91 und 112-117); eine gemeinsame private Hilfsfunktion hielte beide Wege gleich.
+- K9: Die Implementation Notes nennen die Korrekturen dieser Runde nicht; Abschnitt „Umsetzung“ beschreibt für `GrammarScreen` weiter nur „die Lösung mit Zelle“, nicht den Satz als Lösung mit „Gesucht: …“ darunter (`GrammarScreen.kt` Z. 244-251, doc-11 G14.3 schon angepasst).
+
+Beide K13-Hinweise aus Stand 35a9594 sind behoben: Bei Formauswahl im Lückensatz bleibt `item.sentence.plainText` die Lösung, die gesuchte Form steht mit Zelle darunter (Screenshot form_choice_sentence hell und dunkel); `AnswerGrader.typedRecall` bündelt Normalisierung und Artikeltrennung für `gradeRecall` und `otherEntries` ohne Verhaltensänderung (Z. 117-134).
 
 REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
