@@ -4,6 +4,7 @@ title: Zahlen, Uhrzeit und Datum hören und schreiben üben
 status: To Do
 assignee: []
 created_date: '2026-12-29T10:23:11Z'
+updated_date: '2026-12-29T12:35:49Z'
 labels:
   - sprachmodul
   - audio
@@ -48,6 +49,8 @@ Die Zahlwörter und die Formen von Uhrzeit und Datum liefert das Sprachmodul üb
 - *un millón de*
 - *es la una* gegenüber *son las dos*
 - *y cuarto*, *y media*, *menos cuarto*
+
+**Abschnitte:** doc-17 D8.1; doc-4 R6; doc-8 S1; doc-13 P10.1
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

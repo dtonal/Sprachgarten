@@ -4,6 +4,7 @@ title: 'Kollokationen üben: Welches Wort passt zu welchem?'
 status: To Do
 assignee: []
 created_date: '2026-12-29T10:24:11Z'
+updated_date: '2026-12-29T12:35:53Z'
 labels:
   - lernlogik
   - ui
@@ -28,6 +29,8 @@ doc-17 D7.1. Stufe 1 bis 3 üben Wortgleichungen nach dem Muster „Deutsch = Sp
 Übung: „Welches Verb passt?“ *___ una decisión*, zuerst als Auswahl aus vier Verben, später getippt. Die Wortleiter der Verben endet heute meist bei Stufe 3 (doc-4 R2). doc-17 empfiehlt die Übung deshalb als Variante der Stufe 4 für Verben, gewertet für das Verb. Die Entscheidung trifft dieser Task mit dem Entwickler und hält sie in doc-4 fest.
 
 Braucht SG-134. Dieser Task liefert die Kollokationen im Lexikon.
+
+**Abschnitte:** doc-17 D7.1; doc-4 R2 (Endstufe, Verben), R8, R9
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

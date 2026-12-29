@@ -4,6 +4,7 @@ title: Wörter in der Zusammenfassung am Sitzungsende lassen sich nachschauen
 status: To Do
 assignee: []
 created_date: '2026-12-29T10:23:20Z'
+updated_date: '2026-12-29T12:35:50Z'
 labels:
   - ui
 milestone: m-4
@@ -24,6 +25,8 @@ ordinal: 136000
 doc-17 D8.2. Am Sitzungsende nennt die Zusammenfassung die Wörter der Sitzung mit Form und deutscher Hauptbedeutung (doc-8 S6, SG-49). Vor allem die Gruppe „Braucht noch Übung“ lädt zum zweiten Blick ein. Bisher gibt es dort aber nicht mehr als die Bedeutung. Ein kurzer Blick auf Beispielsatz und Aussprache direkt nach der Sitzung festigt das Gelernte, ohne dass eine neue Übung nötig ist.
 
 Lernstand und Bewertung ändern sich nicht. Die Zusammenfassung belohnt weiter nichts (doc-8 S6).
+
+**Abschnitte:** doc-17 D8.2; doc-8 S6; doc-11 G10.1, G11.2
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

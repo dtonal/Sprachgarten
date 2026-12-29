@@ -4,6 +4,7 @@ title: Falsche Freunde als Ablenker und Hinweis nutzen
 status: To Do
 assignee: []
 created_date: '2026-12-29T10:25:49Z'
+updated_date: '2026-12-29T12:35:59Z'
 labels:
   - lernlogik
   - ui
@@ -33,6 +34,8 @@ Deutschsprachige übernehmen hier leicht die falsche Bedeutung. Gerade dieser Fe
 Die deutsche Scheinbedeutung ist deshalb der beste Ablenker auf Stufe 1 und 2. Sie ist eindeutig falsch und genau die Verwechslung, die vorkommt. In der Rückmeldung und in den Wortdetails warnt ein Hinweis vor dem falschen Freund.
 
 Braucht SG-134. Dieser Task liefert die falschen Freunde mit Scheinwort und richtiger Bedeutung.
+
+**Abschnitte:** doc-17 D7.3; doc-4 R9
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

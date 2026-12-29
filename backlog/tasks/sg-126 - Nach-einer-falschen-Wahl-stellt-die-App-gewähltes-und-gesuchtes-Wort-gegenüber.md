@@ -4,6 +4,7 @@ title: Nach einer falschen Wahl stellt die App gewähltes und gesuchtes Wort geg
 status: To Do
 assignee: []
 created_date: '2026-12-29T10:20:43Z'
+updated_date: '2026-12-29T12:35:43Z'
 labels:
   - lernlogik
   - ui
@@ -33,6 +34,8 @@ Gemeint ist eine kontrastive Rückmeldung, etwa „Du hast *aber* gewählt, das 
 - Stufe 3, wenn die Eingabe ein anderer Eintrag des Lexikons ist (doc-4 R6.2 Schritt 3).
 
 Bewertung, Leiter und FSRS ändern sich nicht. Alle nötigen Daten sind vorhanden.
+
+**Abschnitte:** doc-17 D3; doc-4 R1, R2, R6.2, R9; doc-11 G14.3
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

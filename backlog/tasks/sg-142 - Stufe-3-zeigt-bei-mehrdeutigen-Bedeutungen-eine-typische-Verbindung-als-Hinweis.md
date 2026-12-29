@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-29T10:25:53Z'
+updated_date: '2026-12-29T12:36:00Z'
 labels:
   - lernlogik
   - ui
@@ -30,6 +31,8 @@ doc-17 D7.4. Auf Stufe 3 sieht der Lernende die deutsche Hauptbedeutung und tipp
 Eine typische Verbindung auf Deutsch als Hinweis macht die Aufgabe eindeutig, etwa „treffen – eine Entscheidung ~“. Nebenbei lernt der Lernende das Wort in seinem Gebrauch. Das senkt auch die Zahl der „anderes passendes Wort“-Antworten (doc-4 R7.3).
 
 Braucht SG-134. Dieser Task liefert die Kollokationen mit deutscher Entsprechung.
+
+**Abschnitte:** doc-17 D7.4; doc-4 R6, R7.1, R7.3
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

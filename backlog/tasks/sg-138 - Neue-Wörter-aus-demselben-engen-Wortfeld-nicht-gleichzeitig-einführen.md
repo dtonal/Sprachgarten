@@ -4,6 +4,7 @@ title: Neue Wörter aus demselben engen Wortfeld nicht gleichzeitig einführen
 status: To Do
 assignee: []
 created_date: '2026-12-29T10:24:53Z'
+updated_date: '2026-12-29T12:35:56Z'
 labels:
   - lernlogik
 milestone: m-4
@@ -30,6 +31,8 @@ Die Reihenfolge nach Häufigkeit vermeidet solche Häufungen meist von selbst. S
 Die Sitzungsplanung soll deshalb aus einem engen Wortfeld nur wenige neue Wörter je Sitzung einführen. doc-17 schlägt als Startwert zwei vor. Die übrigen rücken in spätere Sitzungen, ohne dass die Gesamtzahl neuer Wörter sinkt (doc-8 S4.3).
 
 Braucht SG-134. Dieser Task liefert das Wortfeld je Eintrag.
+
+**Abschnitte:** doc-17 D7.5; doc-8 S4.3, S9; doc-14 Abschnitt 2
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

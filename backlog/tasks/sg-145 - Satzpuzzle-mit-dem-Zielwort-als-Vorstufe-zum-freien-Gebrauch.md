@@ -4,6 +4,7 @@ title: Satzpuzzle mit dem Zielwort als Vorstufe zum freien Gebrauch
 status: To Do
 assignee: []
 created_date: '2026-12-29T10:26:03Z'
+updated_date: '2026-12-29T12:36:04Z'
 labels:
   - lernlogik
   - ui
@@ -35,6 +36,8 @@ Zu entscheiden ist mit dem Entwickler:
 - Wie wirkt es auf Leiter und FSRS?
 
 doc-3 E11 sieht eine Trennung von Verstehen und Sprechen erst mit Stufe 5 vor. Die Entscheidung kann E11 deshalb berühren.
+
+**Abschnitte:** doc-17 D8.4; doc-4 R2, R8; doc-11 G9.1, G11.2, G14.3; doc-3 E11; doc-2 Abschnitt 5
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
