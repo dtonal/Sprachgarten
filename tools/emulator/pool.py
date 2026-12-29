@@ -13,6 +13,37 @@ import time
 PORTS = (5560, 5562)
 
 
+def bind_process_tree():
+    """Keep the non-inheritable job handle open for the wrapper's lifetime."""
+    import ctypes as c
+    from ctypes.wintypes import DWORD, HANDLE
+
+    class BasicLimits(c.Structure):
+        _fields_ = [
+            ("times", c.c_longlong * 2), ("flags", DWORD),
+            ("working_set", c.c_size_t * 2), ("process_count", DWORD),
+            ("affinity", c.c_size_t), ("priority", DWORD), ("scheduling", DWORD),
+        ]
+
+    class ExtendedLimits(c.Structure):
+        _fields_ = [
+            ("basic", BasicLimits), ("io", c.c_ulonglong * 6),
+            ("memory", c.c_size_t * 4),
+        ]
+
+    kernel = c.WinDLL("kernel32", use_last_error=True)
+    kernel.CreateJobObjectW.restype = HANDLE
+    kernel.SetInformationJobObject.argtypes = [HANDLE, c.c_int, c.c_void_p, DWORD]
+    kernel.AssignProcessToJobObject.argtypes = [HANDLE, HANDLE]
+    job = kernel.CreateJobObjectW(None, None)
+    limits = ExtendedLimits()
+    limits.basic.flags = 0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+    # Assign ourselves before spawning anything, so even grandchildren are covered.
+    if not (job and kernel.SetInformationJobObject(job, 9, c.byref(limits), c.sizeof(limits))
+            and kernel.AssignProcessToJobObject(job, HANDLE(-1))):
+        raise c.WinError(c.get_last_error())
+
+
 def reserve(ports=PORTS, interval=2):
     waiting = False
     while True:
@@ -113,4 +144,7 @@ def run(command):
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         sys.exit("Usage: python tools/emulator/pool.py COMMAND [ARG ...]")
+    # The shared adb server must outlive this job.
+    adb("start-server")
+    bind_process_tree()
     sys.exit(run(sys.argv[1:]))

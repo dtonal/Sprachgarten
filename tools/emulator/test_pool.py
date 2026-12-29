@@ -9,6 +9,25 @@ import pool
 
 
 class PoolTest(unittest.TestCase):
+    @unittest.skipUnless(sys.platform == "win32", "Windows job objects")
+    def test_killing_owner_stops_active_child(self):
+        child = "import time; print('active', flush=True); time.sleep(20)"
+        owner = (
+            "import pool, subprocess, sys; pool.bind_process_tree(); "
+            "port, lock = pool.reserve((15833,)); "
+            f"subprocess.call([sys.executable, '-c', {child!r}])"
+        )
+        with subprocess.Popen(
+            [sys.executable, "-B", "-c", owner], cwd=Path(__file__).parent,
+            stdout=subprocess.PIPE, text=True,
+        ) as process:
+            try:
+                self.assertEqual(process.stdout.readline().strip(), "active")
+            finally:
+                process.kill()
+            # The child holds the pipe open until its exit.
+            process.communicate(timeout=5)
+
     def test_wait_and_recover_after_process_exit(self):
         # Separate processes, private test ports, no SDK required.
         code = (

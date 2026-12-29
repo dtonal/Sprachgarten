@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@codex'
 created_date: '2026-12-29T07:22:43Z'
-updated_date: '2026-12-29T07:53:24Z'
+updated_date: '2026-12-29T07:55:14Z'
 labels: []
 dependencies: []
 ordinal: 126000
@@ -44,6 +44,8 @@ Zwei separate API-35-Profile mit demselben Systemabbild starten und über lokale
 
 <!-- SECTION:NOTES:BEGIN -->
 Gemeinsames AVD scheiterte mit laufender schreibbarer Instanz. Zwei eigene Read-only-Profile lassen das Entwicklergerät unberührt. Drei parallele Prozesse real getestet, 5560 und 5562 gleichzeitig, dritter wartet und erhält danach 5560, alle per adb get-serialno bestätigt. Kaltstart unter Last über drei Minuten, Bootlimit auf zehn Minuten erhöht. Freier Platz wird ohne Zeitlimit abgewartet. Gradle assembleDebug testDebugUnitTest spotlessCheck lint grün, 3 Pooltests, 5 Codex- und 7 Claude-Hooktests sowie 220 Lexikon-Tests mit lokalem jsonschema grün. DoD 4 entfällt, keine App-UI geändert. Manuelles Merge wegen Agentenanweisungen.
+
+### Review SG-124 (Projektmanager, 2026-12-29)
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
