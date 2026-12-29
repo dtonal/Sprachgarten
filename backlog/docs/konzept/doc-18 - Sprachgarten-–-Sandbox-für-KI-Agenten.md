@@ -3,7 +3,7 @@ id: doc-18
 title: Sprachgarten – Sandbox für KI-Agenten
 type: specification
 created_date: '2026-12-29T15:50:52Z'
-updated_date: '2026-12-29T16:49:55Z'
+updated_date: '2026-12-29T16:53:35Z'
 tags:
   - konzept
   - security
@@ -11,7 +11,7 @@ tags:
 ---
 # Sprachgarten – Sandbox für KI-Agenten
 
-*Ergebnis von SG-155 · Stand: 29.12.2026 · Status: Entwurf, Entscheidungen in B9 offen · Grundlage: CLAUDE.md, doc-3 E19, doc-5 K12, doc-10, doc-16 7.3 und 8.6, Skills `secrets`, `review-workflow`, `geraetepruefung`*
+*Ergebnis von SG-155 · Stand: 29.12.2026 · Status: F1 bis F4 bestätigt, Umsetzung ausstehend · Grundlage: CLAUDE.md, doc-3 E19, doc-5 K12, doc-10, doc-16 7.3 und 8.6, Skills `secrets`, `review-workflow`, `geraetepruefung`*
 
 ## Kurzfassung
 
@@ -59,11 +59,11 @@ L4 bis L6 bleiben auch mit einer Sandbox bestehen. Sie brauchen eigene Maßnahme
 | Heutige Windows-Sitzungen | je nach Agent und Freigaben unterschiedliche Grenzen (L1) | – | kein einheitlicher Schutz |
 | WSL2 mit Bash-Sandbox von Claude Code | nur Shell-Befehle; Dateiwerkzeuge, Hooks und MCP-Server laufen außerhalb | niedrig | laut Anthropic keine Sicherheitsgrenze |
 | Dev Container | ganzer Agent im Container, gemeinsamer Kernel, eigene Firewall-Regeln nötig | mittel | guter Rückfallweg |
-| **Docker Sandboxes (`sbx`)** | ganzer Agent in eigener VM, Netzregeln und Schutz der Zugangsdaten eingebaut | mittel | **Empfehlung** |
+| **Docker Sandboxes (`sbx`)** | ganzer Agent in eigener VM, Netzregeln und Schutz der Zugangsdaten eingebaut | mittel | **für den Pilot gewählt** |
 | Claude Code in der Cloud | VM bei Anthropic, nichts auf dem PC | niedrig | Ergänzung für unterwegs; kein Codex, kein lokaler Emulator |
 | Eigene VM (Hyper-V, VirtualBox) | sehr gut | hoch | Netzregeln und Zugangsdaten wären Eigenbau |
 
-### Entscheidungsvorschlag: Docker Sandboxes
+### Docker Sandboxes für den Pilot
 
 Gründe:
 
@@ -195,14 +195,14 @@ Getestet wird nur mit Testdateien, nie mit echten Secrets.
 
 ## B9 – Entscheidungen des Entwicklers
 
-| Nr. | Frage | Vorschlag |
+| Nr. | Frage | Entscheidung vom 29.12.2026 |
 |---|---|---|
-| F1 | Docker Sandboxes als Umgebung? | ja, vorbehaltlich Pilot |
-| F2 | Eigenes GitHub-Konto für die Agenten? | ja, es schließt die größte Lücke außerhalb der Sandbox |
+| F1 | Docker Sandboxes als Umgebung? | ja, Umstellung erst nach erfolgreichem Pilot mit Claude Code und Codex gemäß B8 |
+| F2 | Eigenes GitHub-Konto für die Agenten? | ja, Maschinenkonto ohne Admin-Rechte unabhängig vom Pilot |
 | F3 | Erweiterte Sperrliste gemäß B6 einschließlich aller Werkzeuge? | ja |
 | F4 | Dürfen Agenten nach der Umstellung direkt auf dem PC arbeiten? | nein, auch Konzeptarbeit und komplexe UI-Tasks bleiben in der Sandbox |
 
-Nach der Bestätigung kommt die Entscheidung als neuer Eintrag in doc-3, und doc-16 7.3 und 8.6 werden angepasst (SG-155.5).
+SG-155.5 übernimmt die Entscheidungen in doc-3 und aktualisiert doc-16 7.3 und 8.6.
 
 ## Quellen
 
