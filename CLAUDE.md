@@ -43,15 +43,27 @@ Android-App zum Vokabellernen (Spanisch `es-ES`, Schwedisch `sv-SE`) für den Ei
 ./gradlew lint                   # Android Lint
 ```
 
-Im Emulator prüfen (AVD `Pixel_8_API_35`, passt zu minSdk 35):
+Für die gesamte Geräteprüfung genau einen Prozess im Task-Worktree starten.
+Bei zwei belegten Geräten den Aufruf weiterlaufen lassen und warten.
+Für interaktive Prüfungen eine persistente Konsole mit stdin verwenden.
 
 ```
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-adb shell am start -W -n de.dtonal.sprachgarten/.MainActivity
+python tools/emulator/pool.py powershell.exe -NoProfile -NoLogo
+# In dieser Konsole (Bash alternativ mit pool.py bash, dort $ANDROID_SERIAL)
+adb -s $env:ANDROID_SERIAL install -r app/build/outputs/apk/debug/app-debug.apk
+adb -s $env:ANDROID_SERIAL shell am start -W -n de.dtonal.sprachgarten/.MainActivity
 mkdir -p captures/sg-<nr>
-adb exec-out screencap -p > captures/sg-<nr>/01-<was>.png   # Screenshot als Nachweis
-./gradlew connectedDebugAndroidTest     # Instrumented-Tests, z. B. Lexikon-Asset der APK
+python -c "import subprocess; open('captures/sg-<nr>/01-<was>.png','wb').write(subprocess.check_output(['adb','exec-out','screencap','-p']))"
+exit
 ```
+
+Ohne persistente Konsole den vollständigen Ablauf als Skript über
+`python tools/emulator/pool.py python <prüfskript.py>` ausführen. Alle
+Kindprozesse erben `ANDROID_SERIAL`. Keine Hintergrundprozesse zurücklassen.
+Für Instrumentierung vorher `./gradlew assembleDebug assembleDebugAndroidTest`
+ausführen, beide APKs im reservierten Prozess mit adb installieren und
+`adb -s $env:ANDROID_SERIAL shell am instrument -w de.dtonal.sprachgarten.test/androidx.test.runner.AndroidJUnitRunner`
+auswerten. Kein geräteübergreifendes `connectedDebugAndroidTest` im Parallelbetrieb.
 
 Screenshots kommen in den Worktree des Tasks unter `captures/sg-<nr>/`, nummeriert und mit sprechendem Namen, nie ins Temp-Verzeichnis: Dateien außerhalb der Arbeitsordner lösen bei jedem Lesen eine Rückfrage aus. `/captures` steht in `.gitignore`, die Bilder landen also nicht im Repo.
 
@@ -181,7 +193,7 @@ Jeder Task läuft auf einem eigenen Branch in einem eigenen Git-Worktree und end
 
 ### Parallel arbeiten
 
-- Alle Worktrees teilen sich einen Emulator. Eine APK-Installation überschreibt die vorige, deshalb UI-Prüfungen nacheinander machen.
+- Alle Sitzungen teilen zwei Plätze unabhängig vom Agenten. Nur über `tools/emulator/pool.py` reservieren, nach der Prüfung sofort per Prozessende freigeben. Die Ports 5560 und 5562 sind dem Pool vorbehalten. Der Prozess hält exklusiv den zugehörigen lokalen Sperrport 25560 bzw. 25562. Windows mit adb im PATH und SDK-Systemabbild `system-images;android-35;google_apis;x86_64` vorausgesetzt. Eigene Profile unter `%LOCALAPPDATA%/Sprachgarten/avd` starten fensterlos und verwerfen Änderungen beim Beenden. Tests mit `python -B -m unittest discover -s tools/emulator`.
 - Tasks, die dieselben zentralen Dateien ändern (z. B. `gradle/libs.versions.toml`, `CLAUDE.md`), möglichst nicht parallel bearbeiten. Kommt es doch zum Konflikt, den späteren Branch vor dem Merge auf `main` rebasen.
 - Gradle-Daemon und Build-Cache werden geteilt, jeder Worktree hat einen eigenen `build`-Ordner. Der erste Build in einem neuen Worktree dauert daher länger.
 - Claude Code und Codex arbeiten parallel. Jeder Agent trägt sich beim Start als Assignee ein (`@claude` bzw. `@codex`). Einen Task, der In Progress ist und einem anderen Agenten gehört, übernimmt ein Agent nur nach Übergabe durch den Entwickler; der abgebende Agent hält Zwischenstand, offene Punkte und Tests vorher in den Task-Notizen fest.
