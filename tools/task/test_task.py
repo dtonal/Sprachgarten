@@ -84,10 +84,37 @@ class Repo:
         self.tmp.cleanup()
 
 
+BUILD = """val hasReleaseSigning =
+    listOf(
+        {cond}
+    ).all {{ it != null }}
+
+android {{
+    defaultConfig {{
+        versionCode = {code}
+    }}
+    signingConfigs {{
+        create("release") {{
+            keyAlias = {alias}
+        }}
+    }}
+    buildTypes {{
+        release {{
+            isMinifyEnabled = {minify}
+        }}
+    }}
+}}
+
+dependencies {{
+    implementation({dep})
+}}
+"""
+
+
 class BlocklistTest(unittest.TestCase):
-    def reasons(self, *paths, versions=None, build_diff=""):
+    def reasons(self, *paths, versions=None, build=("", "")):
         return task.blocked_reasons(
-            list(paths), lambda path: (versions or {}).get(path, ()), build_diff
+            list(paths), lambda path: (versions or {}).get(path, ()), build
         )
 
     def test_ordinary_changes_are_low_risk(self):
@@ -142,17 +169,17 @@ class BlocklistTest(unittest.TestCase):
         self.assertEqual(self.reasons(
             "app/src/main/java/de/dtonal/sprachgarten/di/ContentDatabaseModule.kt"), [])
 
-    def test_build_file_only_blocked_for_release_lines(self):
-        plain = "@@\n-    implementation(libs.a)\n+    implementation(libs.b)\n"
-        self.assertEqual(self.reasons("app/build.gradle.kts", build_diff=plain), [])
-        for diff in ("@@\n-        versionCode = 4\n+        versionCode = 5\n",
-                     "@@\n+        versionName = \"0.5\"\n",
-                     "@@\n-    signingConfigs {\n",
-                     "@@\n+ val p = findProperty(\"SPRACHGARTEN_KEY_ALIAS\")\n"):
-            with self.subTest(diff=diff):
-                self.assertTrue(self.reasons("app/build.gradle.kts", build_diff=diff))
-        context = "@@\n versionCode = 4\n+// comment\n"
-        self.assertEqual(self.reasons("app/build.gradle.kts", build_diff=context), [])
+    def test_build_file_only_blocked_for_release_parts(self):
+        def blocked(old, new):
+            return bool(self.reasons("app/build.gradle.kts", build=(BUILD.format(**old), BUILD.format(**new))))
+        same = dict(dep="libs.a", code="6", alias="releaseKeyAlias", cond="releaseKeyAlias,", minify="false")
+        self.assertFalse(blocked(same, {**same, "dep": "libs.b"}))
+        for key, value in (("code", "7"), ("alias", '"x"'), ("cond", "null,"), ("minify", "true")):
+            with self.subTest(key=key):
+                self.assertTrue(blocked(same, {**same, key: value}))
+        self.assertTrue(self.reasons("app/build.gradle.kts", build=("", BUILD.format(**same))))
+        reformatted = BUILD.format(**same).replace("    versionCode", "        versionCode")
+        self.assertEqual(self.reasons("app/build.gradle.kts", build=(BUILD.format(**same), reformatted)), [])
 
     def test_low_risk_line_in_body(self):
         body = "## Auto-Merge\n\nlow-risk: ja\n"
@@ -170,6 +197,15 @@ class FrontMatterTest(unittest.TestCase):
             repo.close()
         self.assertEqual(info, {"title": "Ein langer Titel über zwei Zeilen",
                                 "status": "In Progress", "assignees": ["@codex"]})
+
+    def test_quoted_title(self):
+        repo = Repo()
+        try:
+            repo.task.write_text("---\ntitle: 'Kurz: Paul''s Test'\nstatus: To Do\nassignee: []\n---\n",
+                                 encoding="utf-8")
+            self.assertEqual(task.front_matter(repo.task)["title"], "Kurz: Paul's Test")
+        finally:
+            repo.close()
 
 
 class StartTest(unittest.TestCase):
@@ -211,14 +247,14 @@ class StartTest(unittest.TestCase):
         self.assertFalse(runner.ran(r"backlog|push|commit|worktree add"))
 
     def test_ahead_with_backlog_commits_pushes_first(self):
-        runner = self.runner("1\t0", [(r"diff --name-only -z origin/main main", "backlog/tasks/sg-8 - Y.md\0")])
+        runner = self.runner("1\t0", [(r"diff --name-only --no-renames -z origin/main main", "backlog/tasks/sg-8 - Y.md\0")])
         task.start(runner, self.repo.root, "7", "kurz")
         pushes = runner.ran(r"push")
         self.assertEqual(len(pushes), 2)
         self.assertLess(runner.calls.index(pushes[0]), runner.calls.index(runner.ran(r"^backlog")[0]))
 
     def test_ahead_with_code_commits_aborts(self):
-        runner = self.runner("1\t0", [(r"diff --name-only -z origin/main main", "backlog/x.md\0app/A.kt\0")])
+        runner = self.runner("1\t0", [(r"diff --name-only --no-renames -z origin/main main", "backlog/x.md\0app/A.kt\0")])
         with self.assertRaisesRegex(task.TaskError, "außerhalb von backlog"):
             task.start(runner, self.repo.root, "7", "kurz")
         self.assertFalse(runner.ran(r"push|backlog task"))
@@ -267,13 +303,14 @@ class PrTest(unittest.TestCase):
         self.body = self.repo.base / "body.md"
         self.body.write_text("## Task\n\n## Auto-Merge\n\nlow-risk: ja\n", encoding="utf-8")
 
-    def runner(self, paths, existing="[]", dirty="", branch="sg-7-kurz", build_diff=""):
+    def runner(self, paths, existing="[]", dirty="", branch="sg-7-kurz", build=("x", "x")):
         return FakeRunner([
+            (r"git show base123:app/build.gradle.kts", build[0]),
+            (r"git show HEAD:app/build.gradle.kts", build[1]),
             *self.repo.rules(branch=branch),
             (r"git status --porcelain", dirty),
             (r"merge-base origin/main HEAD", "base123"),
             (r"diff --name-only --no-renames -z", "\0".join(paths) + "\0"),
-            (r"diff base123 HEAD -- app/build.gradle.kts", build_diff),
             (r"git show", (128, "")),
             (r"gh pr list", existing),
             (r"gh pr create", "https://github.com/o/r/pull/42\n"),
@@ -295,9 +332,12 @@ class PrTest(unittest.TestCase):
         self.assertFalse(runner.ran(r"gh pr merge"))
 
     def test_release_change_in_build_file_blocks(self):
-        runner = self.runner(["app/build.gradle.kts"], build_diff="+ versionCode = 9\n")
+        runner = self.runner(["app/build.gradle.kts"], build=("versionCode = 8\n", "versionCode = 9\n"))
         task.open_pr(runner, self.repo.root, str(self.body))
         self.assertFalse(runner.ran(r"gh pr merge"))
+        runner = self.runner(["app/build.gradle.kts"], build=("x = 1\n", "x = 2\n"))
+        task.open_pr(runner, self.repo.root, str(self.body))
+        self.assertTrue(runner.ran(r"gh pr merge 42 --auto --squash"))
 
     def test_never_admin_and_never_main(self):
         runner = self.runner(["tools/x.py"])
@@ -329,8 +369,18 @@ class PrTest(unittest.TestCase):
         existing = json.dumps([{"number": 5, "labels": [{"name": "low-risk"}]}])
         runner = self.runner([".claude/settings.json"], existing=existing)
         self.assertEqual(task.open_pr(runner, self.repo.root, None), 5)
-        self.assertFalse(runner.ran(r"gh pr create|gh pr merge"))
-        self.assertTrue(any("Sperrliste" in m for m in runner.messages))
+        self.assertFalse(runner.ran(r"gh pr create|--auto"))
+        disable = runner.calls.index(runner.ran(r"^gh pr merge 5 --disable-auto$")[0])
+        label = runner.calls.index(runner.ran(r"^gh pr edit 5 --remove-label low-risk$")[0])
+        push = runner.calls.index(runner.ran(r"push")[0])
+        self.assertLess(max(disable, label), push)
+
+    def test_existing_low_risk_pr_stays_untouched(self):
+        existing = json.dumps([{"number": 5, "labels": [{"name": "low-risk"}]}])
+        runner = self.runner(["tools/x.py"], existing=existing)
+        task.open_pr(runner, self.repo.root, None)
+        self.assertFalse(runner.ran(r"gh pr (merge|edit|create)"))
+        self.assertTrue(runner.ran(r"push"))
 
     def test_body_gets_decision(self):
         captured = {}
@@ -353,13 +403,16 @@ class CleanupTest(unittest.TestCase):
         return FakeRunner([
             *self.repo.rules(),
             (r"branch --list", branches),
+            (r"rev-parse refs/heads/sg-7-kurz", "abc"),
             (r"gh pr list", json.dumps(prs)),
             (r"worktree list --porcelain", listing),
             (r"git status --porcelain", dirty),
         ])
 
     def test_merged_pr_detaches_deletes_and_updates(self):
-        runner = self.runner([{"number": 3, "state": "MERGED"}])
+        self.tree.mkdir(parents=True)
+        runner = self.runner([{"number": 2, "state": "CLOSED", "headRefOid": "old"},
+                              {"number": 3, "state": "MERGED", "headRefOid": "abc"}])
         task.cleanup(runner, self.repo.root, "7")
         order = [runner.calls.index(runner.ran(p)[0]) for p in
                  (r"switch --quiet --detach", r"branch -D sg-7-kurz", r"pull --quiet --ff-only", r"fetch --quiet --prune")]
@@ -377,10 +430,24 @@ class CleanupTest(unittest.TestCase):
             task.cleanup(self.runner([]), self.repo.root, "7")
 
     def test_dirty_worktree_aborts(self):
-        runner = self.runner([{"number": 3, "state": "MERGED"}], dirty="?? neu.txt")
+        self.tree.mkdir(parents=True)
+        runner = self.runner([{"number": 3, "state": "MERGED", "headRefOid": "abc"}], dirty="?? neu.txt")
         with self.assertRaisesRegex(task.TaskError, "nicht committete"):
             task.cleanup(runner, self.repo.root, "7")
         self.assertFalse(runner.ran(r"branch -D|switch"))
+
+    def test_commits_after_merge_abort(self):
+        self.tree.mkdir(parents=True)
+        runner = self.runner([{"number": 3, "state": "MERGED", "headRefOid": "older"}])
+        with self.assertRaisesRegex(task.TaskError, "nicht im gemergten PR"):
+            task.cleanup(runner, self.repo.root, "7")
+        self.assertFalse(runner.ran(r"branch -D|switch"))
+
+    def test_missing_worktree_folder_aborts(self):
+        runner = self.runner([{"number": 3, "state": "MERGED", "headRefOid": "abc"}])
+        with self.assertRaisesRegex(task.TaskError, "fehlt"):
+            task.cleanup(runner, self.repo.root, "7")
+        self.assertFalse(runner.ran(r"branch -D|switch|git status"))
 
     def test_ambiguous_branch_aborts(self):
         with self.assertRaisesRegex(task.TaskError, "nicht eindeutig"):
@@ -411,6 +478,12 @@ class StaleTest(unittest.TestCase):
         self.assertIn("git worktree remove ../Sprachgarten-worktrees/sg-1-a", text)
         self.assertIn("git worktree prune", text)
         self.assertFalse(runner.ran(r"worktree remove|worktree prune|branch -D"))
+
+
+class RunnerTest(unittest.TestCase):
+    def test_missing_program_is_a_task_error(self):
+        with self.assertRaisesRegex(task.TaskError, "nicht ausführbar"):
+            task.Runner().run(["sprachgarten-no-such-program-147"])
 
 
 class CliTest(unittest.TestCase):

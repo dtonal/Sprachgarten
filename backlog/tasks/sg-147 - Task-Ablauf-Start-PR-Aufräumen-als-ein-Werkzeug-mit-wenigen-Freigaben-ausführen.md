@@ -7,7 +7,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-29T10:43:40Z'
-updated_date: '2026-12-29T11:19:53Z'
+updated_date: '2026-12-29T11:26:44Z'
 labels: []
 milestone: m-5
 dependencies: []
@@ -68,6 +68,49 @@ Umsetzung:
 - stale gegen das echte Repo ausgeführt: 42 Worktrees gelistet, einer mit nicht committeten Änderungen markiert (sg-81.1).
 - DoD #4 entfällt: keine UI-Änderung.
 - low-risk: nein, der PR berührt CLAUDE.md, AGENTS.md, .claude/, .codex/ und .github/ (Sperrliste K12); der Entwickler merged.
+
+### Review SG-147 (Projektmanager, 2026-12-29)
+
+Geprüft: Branch sg-147-task-werkzeug, Stand 8c63c84
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok (AC2 siehe K13) |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | Hinweis |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | Hinweis |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | Hinweis |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | blockiert |
+
+Blockierend:
+- K13: Die Sperrlisten-Prüfung für `app/build.gradle.kts` erkennt Änderungen im Block `signingConfigs` nur, wenn die geänderte Zeile selbst `signingConfig`, `versionCode`, `versionName` oder `SPRACHGARTEN_` enthält (`RELEASE_MARKERS`, tools/task/task.py:62, `touches_release` Zeile 139-143). Szenario: Ein Branch ändert in app/build.gradle.kts:61-64 z. B. `keyAlias = releaseKeyAlias` zu `keyAlias = "x"` oder `storeFile = file(releaseStoreFile!!)` zu einem festen Pfad, oder die Bedingung `hasReleaseSigning`. Die Diff-Zeilen enthalten keinen Marker, `blocked_reasons` liefert `[]`, `task.py pr` setzt `low-risk` und schaltet `--auto --squash` ein. doc-5 K12 nennt aber ausdrücklich „Änderungen an `signingConfigs`“ als Sperrliste, AC2 verlangt `low-risk` nur ohne Treffer. Der Test `test_build_file_only_blocked_for_release_lines` (test_task.py:145) deckt nur Zeilen mit Marker ab. Abhilfe z. B.: Marker um `storeFile|storePassword|keyAlias|keyPassword|hasReleaseSigning|releaseStore|releaseKey` erweitern oder Hunks innerhalb des Blocks `signingConfigs { … }` erkennen, im Zweifel blockieren; Test für eine Zeile im Block ergänzen.
+
+Hinweise:
+- K4: Der Diff ändert keine Dateien unter app/, gradle/, *.gradle.kts oder .editorconfig; der Gradle-Lauf entfällt nach K4, laut Auftrag lief er trotzdem mit Exit 0. Eigener Lauf `python -B -m unittest discover -s .codex/hooks`: 5 Tests OK. `python -B -m unittest discover -s tools/task` blockiert der Bash-Wächter des Projektmanagers; Grundlage dafür ist der Lauf der umsetzenden Sitzung (35 OK) und der neue CI-Schritt „Task tool tests“ (.github/workflows/ci.yml).
+- K7: CLAUDE.md, Abschnitt Secrets, sagt weiterhin „`git push` und destruktive Befehle fragen weiter nach“. Über die neue Freigabe `Bash(python tools/task/task.py:*)` laufen `git push origin main:main` (start) und `git branch -D` (cleanup) ohne Rückfrage. Das ist der Zweck von AC7, der Satz sollte es aber nennen, damit die Regel nicht widersprüchlich wirkt.
+- K10: Der Wächter `.claude/hooks/projektmanager_bash_guard.py` erlaubt die neuen Tests unter tools/task nicht; dafür gibt es keinen Folge-Task.
+- K13: `start` prüft ungepushte main-Commits mit `git diff --name-only -z origin/main main` mit Umbenennungserkennung (task.py:243). Eine Umbenennung von app/… nach backlog/… zeigt nur den neuen Pfad und würde gepusht. `changed_paths` nutzt bereits `--no-renames` (Zeile 290); dasselbe hier wäre konsistent.
+- K13: `cleanup` ruft für einen Worktree, dessen Ordner fehlt (prunable), `git status` mit nicht vorhandenem cwd auf (task.py:435-436). `subprocess.run` wirft dann FileNotFoundError bzw. NotADirectoryError statt TaskError, die CLI endet mit Traceback statt „Abbruch:“. Der Zustand bleibt unverändert, weil das vor `branch -D` passiert. Dasselbe gilt für ein fehlendes gh oder node im PATH (Runner.run, Zeile 73).
+- K13: `cleanup` akzeptiert irgendeinen MERGED-PR mit diesem Branchnamen und vergleicht den lokalen Branch-Stand nicht mit dem gemergten Kopf (`headRefOid`, task.py:421-426). Commits nach dem Merge gehen nicht sofort verloren (der Worktree bleibt losgelöst auf demselben Commit), wären aber nach dem Entfernen des Ordners nur noch im Reflog.
+- K13: Bei vorhandenem PR pusht `pr` zuerst und warnt erst danach, wenn das Label `low-risk` nicht mehr zur Sperrliste passt (task.py:345-352). Bei aktivem Auto-Merge hält dann nur noch der Claude-Review (K12) den Merge auf. Vor dem Push abbrechen oder `--disable-auto` setzen wäre sicherer.
+- K13: `front_matter` ist ein minimaler YAML-Leser (task.py:177-202). Verdoppelte einfache Anführungszeichen in einem Titel in Hochkommas (YAML-Escape) bleiben im PR-Titel verdoppelt. Selten, nur kosmetisch.
+- Geprüft und ohne Befund: kein `--admin` im Code, Pushes aus `pr` nur nach `refs/heads/sg-…` (Branch per Regex geprüft, main ausgeschlossen), keine Löschung von Worktree-Ordnern (`stale` gibt nur Befehle aus), `start` committet per Pfadangabe nur die eigene Task-Datei und bricht bei ahead und behind zugleich vor jeder Änderung ab.
+
+REVIEW-ERGEBNIS: BLOCKIERT
+
+Nachbesserung nach Review (BLOCKIERT, Stand 8c63c84):
+- K13 blockierend behoben: app/build.gradle.kts wird nicht mehr zeilenweise, sondern über release_sections() geprüft. Verglichen werden alte und neue Fassung der Blöcke signingConfigs und buildTypes, der Anweisung val hasReleaseSigning und aller Zeilen mit Version, Signierung oder Keystore-Feldern (Leerraum normalisiert). Gegenprobe an den letzten 12 Commits auf der Datei: alle 6 Auslieferungen blockiert, die 6 übrigen nicht. buildTypes ist bewusst mit drin (im Zweifel blockieren).
+- Hinweise umgesetzt: --no-renames bei der Ahead-Prüfung; fehlender Worktree-Ordner und nicht ausführbare Programme brechen geordnet ab; cleanup verlangt, dass der lokale Branch auf dem headRefOid des gemergten PRs steht; bei einem bestehenden PR mit low-risk und Sperrlisten-Treffer werden vor dem Push --disable-auto und das Entfernen des Labels ausgeführt; YAML-Escape in einfach zitierten Titeln.
+- K7: CLAUDE.md nennt im Abschnitt Secrets die Pushes und branch -D über die Werkzeug-Freigabe.
+- K10: Der Bash-Wächter des projektmanager erlaubt jetzt python -B -m unittest discover -s tools/task (mit Test), die Agentenbeschreibung nennt den Lauf.
+- tools/task: 40 Tests OK, .claude/hooks OK.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

@@ -59,7 +59,13 @@ DURABLE_DATA_MODULE = re.compile(
 # Room annotations whose change alters the stored schema or how values are stored.
 SCHEMA_MARKERS = re.compile(r"@(?:Entity|Database|DatabaseView|TypeConverter|Fts4)\b|\bMigration\b")
 BUILD_FILE = "app/build.gradle.kts"
-RELEASE_MARKERS = re.compile(r"signingConfig|versionCode|versionName|SPRACHGARTEN_")
+# Signing and version in app/build.gradle.kts: whole blocks and statements are compared,
+# so a change inside signingConfigs { ... } is caught even without a marker on its line.
+RELEASE_BLOCKS = re.compile(r"\b(?:signingConfigs|buildTypes)\s*\{|\bval\s+hasReleaseSigning\b")
+RELEASE_LINES = re.compile(
+    r"signingConfig|versionCode|versionName|SPRACHGARTEN_|hasReleaseSigning|release(?:Store|Key)|"
+    r"storeFile|storePassword|keyAlias|keyPassword"
+)
 
 
 class TaskError(Exception):
@@ -70,10 +76,13 @@ class Runner:
     """Runs external commands; tests replace it with a scripted fake."""
 
     def run(self, args, cwd=None, check=True):
-        result = subprocess.run(
-            resolve(args), cwd=cwd, capture_output=True, text=True,
-            encoding="utf-8", errors="replace",
-        )
+        try:
+            result = subprocess.run(
+                resolve(args), cwd=cwd, capture_output=True, text=True,
+                encoding="utf-8", errors="replace",
+            )
+        except OSError as error:
+            raise TaskError(f"Befehl nicht ausführbar: {' '.join(args)} ({error})") from error
         if check and result.returncode != 0:
             raise TaskError(
                 f"Befehl fehlgeschlagen ({result.returncode}): {' '.join(args)}\n"
@@ -99,18 +108,18 @@ def resolve(args):
 # --- Blocklist (doc-5 K12) -------------------------------------------------
 
 
-def blocked_reasons(paths, read_versions=lambda path: (), build_diff=""):
+def blocked_reasons(paths, read_versions=lambda path: (), build_versions=("", "")):
     """Return the K12 blocklist entries a diff touches; empty means low-risk.
 
     read_versions(path) yields the file's contents before and after the change,
-    build_diff is the unified diff of app/build.gradle.kts.
+    build_versions holds app/build.gradle.kts before and after ("" if missing).
     """
     reasons = []
     for path in paths:
         reason = blocked_reason(path, read_versions)
         if reason and reason not in reasons:
             reasons.append(reason)
-    if BUILD_FILE in paths and touches_release(build_diff):
+    if BUILD_FILE in paths and touches_release(*build_versions):
         reasons.append("Signierung und Version (app/build.gradle.kts)")
     return reasons
 
@@ -136,11 +145,29 @@ def blocked_reason(path, read_versions):
     return None
 
 
-def touches_release(diff):
-    return any(
-        line[:1] in "+-" and not line.startswith(("+++", "---")) and RELEASE_MARKERS.search(line)
-        for line in diff.splitlines()
-    )
+def touches_release(old, new):
+    return release_sections(old) != release_sections(new)
+
+
+def release_sections(text):
+    """Signing and version parts of a Gradle Kotlin script, whitespace-normalised."""
+    sections = [statement(text, match.start()) for match in RELEASE_BLOCKS.finditer(text)]
+    sections += [line for line in text.splitlines() if RELEASE_LINES.search(line)]
+    return [" ".join(section.split()) for section in sections]
+
+
+def statement(text, start):
+    """Text from start up to the bracket that closes the first one opened after it."""
+    depth, opened = 0, False
+    for index in range(start, len(text)):
+        char = text[index]
+        if char in "({":
+            depth, opened = depth + 1, True
+        elif char in ")}":
+            depth -= 1
+            if opened and depth == 0:
+                return text[start:index + 1]
+    return text[start:]
 
 
 # --- Helpers ----------------------------------------------------------------
@@ -195,8 +222,13 @@ def front_matter(path):
     assignees = [item.lstrip("- ").strip("'\"") for item in fields.get("assignee", [])]
     if assignees == ["[]"]:
         assignees = []
+    title = " ".join(title).strip()
+    if len(title) > 1 and title[0] == title[-1] == "'":
+        title = title[1:-1].replace("''", "'")
+    elif len(title) > 1 and title[0] == title[-1] == '"':
+        title = title[1:-1]
     return {
-        "title": " ".join(title).strip().strip("'\""),
+        "title": title,
         "status": " ".join(fields.get("status", [])).strip(),
         "assignees": [a for a in assignees if a],
     }
@@ -240,7 +272,7 @@ def start(runner, cwd, number, short_title, agent="claude", plan=None):
             f"main ist von origin abgewichen ({ahead} vor, {behind} zurück). Den Entwickler fragen."
         )
     if ahead:
-        changed = [p for p in git("diff", "--name-only", "-z", "origin/main", "main").split("\0") if p]
+        changed = [p for p in git("diff", "--name-only", "--no-renames", "-z", "origin/main", "main").split("\0") if p]
         if any(not path.startswith("backlog/") for path in changed):
             raise TaskError("main hat ungepushte Commits außerhalb von backlog/. Den Entwickler fragen.")
         runner.say(f"Pushe {ahead} Backlog-Commit(s) von main.")
@@ -302,8 +334,13 @@ def file_versions(git, base):
 
 def decide_low_risk(git, base):
     paths = changed_paths(git, base)
-    build_diff = git("diff", base, "HEAD", "--", BUILD_FILE) if BUILD_FILE in paths else ""
-    return paths, blocked_reasons(paths, file_versions(git, base), build_diff)
+    build = ("", "")
+    if BUILD_FILE in paths:
+        build = tuple(
+            text if code == 0 else ""
+            for code, text in (git("show", f"{rev}:{BUILD_FILE}", check=False) for rev in (base, "HEAD"))
+        )
+    return paths, blocked_reasons(paths, file_versions(git, base), build)
 
 
 def with_low_risk_line(body, reasons):
@@ -343,14 +380,18 @@ def open_pr(runner, cwd, body_file=None):
         ["gh", "pr", "list", "--head", branch, "--state", "open", "--json", "number,labels"], cwd=str(top)
     ) or "[]")
     if existing:
-        git("push", "--quiet", "-u", "origin", f"HEAD:refs/heads/{branch}")
         pr = existing[0]
         labelled = any(label.get("name") == "low-risk" for label in pr.get("labels", []))
-        runner.say(f"PR #{pr['number']} gibt es schon; Branch gepusht.")
         if labelled and reasons:
-            runner.say("Achtung: Der PR trägt low-risk, berührt aber die Sperrliste: "
-                       + "; ".join(reasons) + ". Label entfernen und --disable-auto ausführen.")
-        elif not labelled and not reasons:
+            # Before the push, so GitHub never merges the new commits automatically.
+            pr_number = str(pr["number"])
+            runner.run(["gh", "pr", "merge", pr_number, "--disable-auto"], cwd=str(top))
+            runner.run(["gh", "pr", "edit", pr_number, "--remove-label", "low-risk"], cwd=str(top))
+            runner.say("Der PR berührt jetzt die Sperrliste (" + "; ".join(reasons)
+                       + "): low-risk entfernt, Auto-Merge aus. Zeile low-risk: in der Beschreibung anpassen.")
+        git("push", "--quiet", "-u", "origin", f"HEAD:refs/heads/{branch}")
+        runner.say(f"PR #{pr['number']} gibt es schon; Branch gepusht.")
+        if not labelled and not reasons:
             runner.say("Der PR hat kein low-risk, wäre aber zulässig (Label nur nach Regel in CLAUDE.md nachtragen).")
         return pr["number"]
 
@@ -419,11 +460,16 @@ def cleanup(runner, cwd, number):
     git = Git(runner, root)
     branch = find_branch(git, number)
     prs = json.loads(runner.run(
-        ["gh", "pr", "list", "--head", branch, "--state", "all", "--json", "number,state"], cwd=str(root)
+        ["gh", "pr", "list", "--head", branch, "--state", "all", "--json", "number,state,headRefOid"],
+        cwd=str(root),
     ) or "[]")
-    if not any(pr.get("state") == "MERGED" for pr in prs):
+    merged = [pr for pr in prs if pr.get("state") == "MERGED"]
+    if not merged:
         states = ", ".join(f"#{pr['number']} {pr['state']}" for pr in prs) or "kein PR"
         raise TaskError(f"Der PR zu {branch} ist nicht MERGED ({states}).")
+    local = git.text("rev-parse", f"refs/heads/{branch}")
+    if local not in {pr.get("headRefOid") for pr in merged}:
+        raise TaskError(f"{branch} hat Commits, die nicht im gemergten PR stehen. Den Entwickler fragen.")
     if git.text("branch", "--show-current") != "main":
         raise TaskError("Der Hauptordner steht nicht auf main.")
 
@@ -432,6 +478,8 @@ def cleanup(runner, cwd, number):
             continue
         if entry["path"].resolve() == root.resolve():
             raise TaskError(f"{branch} ist im Hauptordner ausgecheckt.")
+        if not entry["path"].is_dir():
+            raise TaskError(f"Der Worktree-Ordner {entry['path']} fehlt. Der Entwickler führt git worktree prune aus.")
         tree = Git(runner, entry["path"])
         if tree("status", "--porcelain").strip():
             raise TaskError(f"{entry['path']} hat nicht committete Änderungen. Den Entwickler fragen.")
