@@ -6,6 +6,8 @@ Jeder Task, der auf dem Gerät etwas spürbar ändert, trägt das unter „Noch 
 
 ## Noch nicht ausgeliefert
 
+- Auf dem Startbildschirm findest du „Vokabeln suchen“, „Grammatik“, „Lesen“ und „Foto“ jetzt als vier Kacheln mit eigenen Symbolen (SG-121).
+
 ## 1.5 (Build 6) – 28.12.2026
 
 - Neu auf dem Startbildschirm: „AnkiDroid“. Dort verbindest du den Sprachgarten mit AnkiDroid auf demselben Gerät, erlaubst ihm den Zugriff und wählst die Stapel mit deinen spanischen Vokabeln. Die App merkt sich nur, welche Stapel gewählt sind. Ohne AnkiDroid, mit einer Version vor 2.24.0 oder ohne Zugriff sagt dir die Seite, woran es liegt; sonst ändert sich nichts. (SG-81.1).
