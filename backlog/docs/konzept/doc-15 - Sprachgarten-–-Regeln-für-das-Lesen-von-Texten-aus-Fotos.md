@@ -26,6 +26,7 @@ tags:
   - **T4.1** Leseansicht — Titel, Quelle, Text in Absätzen, Übersetzung je Satz zum Aufdecken
   - **T4.2** Antippen eines Worts — Angaben aus Lexikon, eigenen Wörtern oder Glossar wie in „Lesen“
   - **T4.3** Offline wieder lesbar — alles Angezeigte liegt in `content.db`
+  - **T4.4** Erst hören (SG-127) — Lesetext verdeckt Satz für Satz hören, wie in „Lesen“
 - **T5** Wörter in Vormerkung, Sammelliste und eigene Wörter — Person A wählt einzeln, was sie lernen will
   - **T5.1** Grundsatz — nichts kommt automatisch ins Training, kein Lernstand
   - **T5.2** Aktionen je Wort — Karte je Stand: vormerken, sammeln, als eigenes Wort übernehmen
@@ -209,6 +210,10 @@ Die Karte zeigt außerdem den Stand des Worts und die Aktionen aus T5.
 
 Alles, was die Leseansicht zeigt, liegt nach der Prüfung in der Inhalts-DB (T8): Text, Übersetzungen, Erklärungen, Glossar und Titel. Ein gespeicherter Lesetext lässt sich deshalb ohne Netz vollständig lesen, aufdecken und antippen. Vorlesen braucht die Sprachausgabe des Geräts wie überall (doc-3 E13). Beim Öffnen ordnet die App die Wörter mit dem dann aktuellen Lexikon und den eigenen Wörtern neu zu (wie doc-12 I3.5), damit ein inzwischen ergänzter Eintrag gefunden wird. Das Bild gibt es nicht mehr (T6.3).
 
+### T4.4 Erst hören (SG-127)
+
+Wie bei Geschichten (doc-12 I3.8): „Erst hören“ steht an jedem Lesetext der Liste und oben in der Leseansicht. Der Text ist verdeckt, oben stehen nur Quelle und KI-Hinweis. Die App liest Satz für Satz vor, mit „Zurück“, „Nochmal“, „Weiter“ und „Langsamer“; „Text aufdecken“ führt jederzeit zur Leseansicht (T4.1). Platzhalter liest die App nicht vor; ein Satz nur aus Platzhaltern bleibt stumm, zählt aber als gehört. Lesetexte haben keine Verständnisfragen. Ohne Stimme gibt es „Erst hören“ nicht, mit kurzem Grund; „Ohne Ton“ verhindert nur das Abspielen des ersten Satzes beim Start. Das funktioniert offline wie die Leseansicht (T4.3), solange die Stimme des Geräts offline spricht.
+
 ## T5 – Wörter in Vormerkung, Sammelliste und eigene Wörter
 
 ### T5.1 Grundsatz
@@ -333,7 +338,7 @@ Neue Art „Text lesen“ mit dem Anlass „auf Wunsch“ bzw. „automatischer 
 
 In der Lerner-DB, nur angehängt, mit echter Migration, ohne Wortinhalte:
 
-- **Je Öffnung eines Lesetexts:** ID des Lesetexts und der Anfrage, Zeitpunkt, aktive Lesezeit, ob bis zum Ende gescrollt, Zahl der aufgedeckten Übersetzungen, ob „Alle Übersetzungen zeigen“ genutzt wurde, Zahl der Vorlese-Aufrufe.
+- **Je Öffnung eines Lesetexts:** ID des Lesetexts und der Anfrage, Zeitpunkt, aktive Lesezeit, ob bis zum Ende gescrollt, Zahl der aufgedeckten Übersetzungen, ob „Alle Übersetzungen zeigen“ genutzt wurde, Zahl der Vorlese-Aufrufe, ob erst gehört wurde und nach wie vielen gehörten Sätzen aufgedeckt (T4.4, wie doc-12 I3.8).
 - **Je angetipptem Wort:** Eintrags-ID (Lexikon oder eigenes Wort) oder die Nummer im Glossar oder „ohne Angabe“. Anders als bei Geschichten **ohne Form**, weil der Text von außen kommt.
 - **Je Aktion (T5):** ID des Lesetexts, Zeitpunkt, Eintrags-ID bzw. Glossar-Nummer, Art (vorgemerkt, Vormerkung zurückgenommen, gesammelt, Fund zurückgenommen, als eigenes Wort übernommen) und ob die Aktion aus der Vorschlagsliste kam.
 

@@ -208,6 +208,59 @@ internal class LearnerDatabaseMigrationTest {
         }
 
     @Test
+    fun `version 12 keeps its openings as read without hearing first and takes listening afterwards`() =
+        runTest {
+            val name = "learner-v12-listening.db"
+            createFromSchema(name, 12)
+            val path = context.getDatabasePath(name).path
+            SQLiteDatabase.openDatabase(path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
+                db.execSQL(
+                    "INSERT INTO story_reading (id, story_id, request_id, opened_at, active_millis, scrolled_to_end, " +
+                        "translations_shown, read_alouds) VALUES (1, 'story-1', 1, 0, 5000, 1, 2, 3)",
+                )
+                db.execSQL(
+                    "INSERT INTO text_reading (id, reading_text_id, request_id, opened_at, active_millis, " +
+                        "scrolled_to_end, translations_shown, all_translations_shown, read_alouds) " +
+                        "VALUES (1, 'reading-1', 2, 0, 7000, 0, 1, 1, 0)",
+                )
+            }
+
+            val database = openWithRoom(name)
+            val stories = RoomReadingLogRepository(database)
+            val texts = RoomTextReadingLogRepository(database)
+            val oldStory = stories.readings().single()
+            val oldText = texts.readings().single()
+            val heardStory =
+                stories.openReading(
+                    StoryReading(storyId = "story-2", requestId = 3, openedAt = Instant.EPOCH, listenedFirst = true),
+                )
+            stories.updateReading(heardStory.copy(revealedAfterSentences = 4))
+            val heardText =
+                texts.openReading(
+                    TextReading(
+                        readingTextId = "reading-2",
+                        requestId = 4,
+                        openedAt = Instant.EPOCH,
+                        listenedFirst = true,
+                    ),
+                )
+            val storedStories = stories.readings()
+            val storedTexts = texts.readings()
+            database.close()
+
+            assertEquals(
+                StoryReading(1, "story-1", 1, Instant.EPOCH, 5000, true, 2, 3, listenedFirst = false),
+                oldStory,
+            )
+            assertEquals(null, oldStory.revealedAfterSentences)
+            assertEquals(false, oldText.listenedFirst)
+            assertEquals(null, oldText.revealedAfterSentences)
+            assertEquals(7000L, oldText.activeMillis)
+            assertEquals(listOf(oldStory, heardStory.copy(revealedAfterSentences = 4)), storedStories)
+            assertEquals(listOf(oldText, heardText), storedTexts)
+        }
+
+    @Test
     fun `no production code allows a destructive migration`() {
         // Only the content database is a cache that may be rebuilt empty (doc-12 I12).
         val offenders =

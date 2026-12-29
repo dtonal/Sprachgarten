@@ -3,8 +3,10 @@ package de.dtonal.sprachgarten.core.ui.photo
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.dtonal.sprachgarten.core.audio.SoundSetting
 import de.dtonal.sprachgarten.core.audio.SpeechAvailability
 import de.dtonal.sprachgarten.core.audio.SpeechOutput
+import de.dtonal.sprachgarten.core.audio.SpeechRate
 import de.dtonal.sprachgarten.core.data.content.ReadingOwnWord
 import de.dtonal.sprachgarten.core.data.content.ReadingTextPage
 import de.dtonal.sprachgarten.core.data.content.TextReaderService
@@ -12,6 +14,7 @@ import de.dtonal.sprachgarten.core.data.learner.AiReportReason
 import de.dtonal.sprachgarten.core.data.learner.TextReading
 import de.dtonal.sprachgarten.core.data.learner.TextReadingLogRepository
 import de.dtonal.sprachgarten.core.data.learner.TextReadingTap
+import de.dtonal.sprachgarten.core.learner.ListeningProgress
 import de.dtonal.sprachgarten.core.learner.ReadingDisplay
 import de.dtonal.sprachgarten.core.learner.ReadingWordAction
 import de.dtonal.sprachgarten.core.learner.ReadingWordTarget
@@ -57,6 +60,7 @@ data class ReadingOwnWordRequest(
  * @property translations numbers of the sentences whose translation and explanations are shown
  * @property waiting the length of the waiting list after the last reservation, shown once (T5.2)
  * @property confirmDelete the question before "Löschen" is shown
+ * @property listening "Erst hören" with the text hidden (T4.4); null once revealed or never chosen
  */
 data class OpenReadingText(
     val page: ReadingTextPage,
@@ -66,6 +70,7 @@ data class OpenReadingText(
     val waiting: Int? = null,
     val textReported: Boolean = false,
     val confirmDelete: Boolean = false,
+    val listening: ListeningProgress? = null,
 ) {
     /** All translations are open. */
     val allShown: Boolean get() =
@@ -80,6 +85,7 @@ data class OpenReadingText(
  * @property ownWord a request for the form of own words, taken by the screen with
  *   [TextReaderViewModel.ownWordShown]
  * @property gone the text to open no longer exists or no longer passes the check
+ * @property speech whether a voice can be used; "Erst hören" is offered only if it can speak (T4.4)
  */
 data class TextReaderUiState(
     val locale: Locale,
@@ -92,7 +98,8 @@ data class TextReaderUiState(
 /**
  * The reading view of "Text lesen" (doc-15 T4, T5, T9.2, T9.3): the text sentence by sentence,
  * translations one by one or all at once, explanations, tapping with the actions of T5.2, the list
- * "Wörter aus diesem Text", reading aloud, reporting and deleting. Works offline. Nothing here
+ * "Wörter aus diesem Text", reading aloud, reporting and deleting, and "Erst hören" (T4.4): the text
+ * hidden and heard sentence by sentence until it is revealed. Works offline. Nothing here
  * changes learning progress; the reading data go to the learner database (T9.2). An opening is stored
  * when the text is shown and brought up to date with every change, so the counts survive the app
  * being closed.
@@ -104,6 +111,7 @@ class TextReaderViewModel
         private val reader: TextReaderService,
         private val log: TextReadingLogRepository,
         private val speech: SpeechOutput,
+        private val sound: SoundSetting,
         private val clock: Clock,
         languageModules: LanguageModules,
     ) : ViewModel() {
@@ -119,8 +127,19 @@ class TextReaderViewModel
         private var activeBefore: Duration = Duration.ZERO
         private var foregroundSince: Instant? = null
 
-        /** Opens text [id] of the archive, also without network (T4.3). */
-        fun open(id: String) {
+        /** Asks whether a voice can be used, so the list offers "Erst hören" only with one (T4.4). */
+        fun checkSpeech() {
+            viewModelScope.launch {
+                val availability = speech.availability(language.locale)
+                mutableState.update { it.copy(speech = availability) }
+            }
+        }
+
+        /** Opens text [id] of the archive, also without network (T4.3), with [listen] hidden for "Erst hören" (T4.4). */
+        fun open(
+            id: String,
+            listen: Boolean = false,
+        ) {
             viewModelScope.launch {
                 val page = reader.open(LearningLanguage.TAG, id)
                 if (page == null) {
@@ -140,6 +159,88 @@ class TextReaderViewModel
                     )
                 mutableState.update { it.copy(open = OpenReadingText(page), gone = false) }
                 val availability = speech.availability(language.locale)
+                mutableState.update { it.copy(speech = availability) }
+                if (listen) startListening()
+            }
+        }
+
+        /**
+         * "Erst hören" (T4.4): hides the text and plays the first sentence, unless "Ohne Ton" is on
+         * (doc-4 R2). Only with a voice that can speak; otherwise the hint says why.
+         */
+        fun startListening() {
+            val open = mutableState.value.open ?: return
+            if (open.listening != null || sentences(open).isEmpty()) return
+            viewModelScope.launch {
+                val availability = speech.availability(language.locale)
+                mutableState.update { it.copy(speech = availability) }
+                val current = mutableState.value.open ?: return@launch
+                if (!availability.canSpeak ||
+                    current.page.archived.id != open.page.archived.id ||
+                    current.listening != null
+                ) {
+                    return@launch
+                }
+                val progress = ListeningProgress(sentenceCount = sentences(current).size)
+                update { it.copy(listening = progress, selected = null, waiting = null) }
+                if (reading?.listenedFirst == false) count { it.copy(listenedFirst = true) }
+                if (!sound.soundOff.value) playSentence()
+            }
+        }
+
+        /** "Weiter": the next sentence, played at once. */
+        fun nextSentence() = moveAndPlay { it.next() }
+
+        /** "Zurück": the previous sentence, played at once. */
+        fun previousSentence() = moveAndPlay { it.previous() }
+
+        /** "Nochmal" or "Abspielen": the current sentence again. */
+        fun repeatSentence() = moveAndPlay { it }
+
+        /** "Langsamer": the next sentences are spoken slower, or at normal speed again. */
+        fun toggleSlow() {
+            updateListening { it.toggleSlow() }
+        }
+
+        /**
+         * "Text aufdecken": the normal reading view (T4.1). The reading data keep after how many
+         * sentences, counted once per opening (T9.2).
+         */
+        fun reveal() {
+            val listening = mutableState.value.open?.listening ?: return
+            speech.stop()
+            update { it.copy(listening = null) }
+            if (reading?.revealedAfterSentences == null) {
+                count { it.copy(revealedAfterSentences = listening.heardCount) }
+            }
+        }
+
+        private fun sentences(open: OpenReadingText) = open.page.opened.text.sentences
+
+        private fun moveAndPlay(move: (ListeningProgress) -> ListeningProgress) {
+            if (mutableState.value.open?.listening == null) return
+            updateListening(move)
+            playSentence()
+        }
+
+        private fun updateListening(change: (ListeningProgress) -> ListeningProgress) {
+            update { open -> open.copy(listening = open.listening?.let(change)) }
+        }
+
+        /**
+         * Plays the current sentence without placeholders (T4.1); a sentence of placeholders only
+         * stays silent. Not a "Vorlese-Aufruf" of T9.2, the opening notes listening.
+         */
+        private fun playSentence() {
+            val open = mutableState.value.open ?: return
+            val listening = open.listening ?: return
+            val sentence = sentences(open).getOrNull(listening.current) ?: return
+            updateListening { it.played() }
+            val text = ReadingDisplay.spoken(sentence.text)
+            if (text.isBlank()) return
+            viewModelScope.launch {
+                val rate = if (listening.slow) SpeechRate.SLOW else SpeechRate.NORMAL
+                val availability = speech.speak(text, language.locale, rate)
                 mutableState.update { it.copy(speech = availability) }
             }
         }

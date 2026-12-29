@@ -1,6 +1,9 @@
 package de.dtonal.sprachgarten.core.ui.reading
 
 import de.dtonal.sprachgarten.core.ai.FakeAiClient
+import de.dtonal.sprachgarten.core.audio.SoundSetting
+import de.dtonal.sprachgarten.core.audio.SpeechAvailability
+import de.dtonal.sprachgarten.core.audio.SpeechRate
 import de.dtonal.sprachgarten.core.data.content.StoryBlock
 import de.dtonal.sprachgarten.core.data.content.StoryFixture
 import de.dtonal.sprachgarten.core.data.learner.AiReportReason
@@ -31,6 +34,7 @@ import java.time.Duration
 internal class ReadingViewModelTest {
     private val fixture = StoryFixture()
     private val speech = FakeSpeechOutput()
+    private val sound = SoundSetting()
 
     @Before
     fun setMain() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -43,6 +47,7 @@ internal class ReadingViewModelTest {
             stories = fixture.service(rules),
             readingLog = fixture.readingLog,
             speech = speech,
+            sound = sound,
             clock = fixture.clock,
             languageModules = LanguageModules(setOf(SpanishLanguageModule)),
         )
@@ -291,5 +296,170 @@ internal class ReadingViewModelTest {
 
             assertNotNull(viewModel.state.value.open)
             assertEquals(1, fixture.requestLog.records.size)
+        }
+
+    @Test
+    fun `listening first hides the story and plays the first sentence`() =
+        runTest {
+            val viewModel = viewModel()
+            viewModel.newStory()
+            viewModel.close()
+            val id =
+                requireNotNull(viewModel.state.value.overview)
+                    .archive
+                    .single()
+                    .id
+            speech.spoken.clear()
+
+            viewModel.open(id, listen = true)
+
+            val open = requireNotNull(viewModel.state.value.open)
+            val listening = requireNotNull(open.listening)
+            assertEquals(0, listening.current)
+            assertEquals(open.story.story.sentences.size, listening.sentenceCount)
+            assertEquals(
+                listOf(
+                    open.story.story.sentences[0]
+                        .text,
+                ),
+                speech.spoken.map { it.first },
+            )
+            assertEquals(listOf(SpeechRate.NORMAL), speech.rates)
+            assertTrue(
+                fixture.readingLog.stored
+                    .last()
+                    .listenedFirst,
+            )
+            assertNull(
+                fixture.readingLog.stored
+                    .last()
+                    .revealedAfterSentences,
+            )
+        }
+
+    @Test
+    fun `next, back, again and the slower rate play the sentences`() =
+        runTest {
+            val viewModel = viewModel()
+            viewModel.newStory()
+            viewModel.startListening()
+            val sentences =
+                requireNotNull(viewModel.state.value.open)
+                    .story.story.sentences
+                    .map { it.text }
+
+            viewModel.nextSentence()
+            viewModel.toggleSlow()
+            viewModel.repeatSentence()
+            viewModel.previousSentence()
+            viewModel.previousSentence()
+
+            assertEquals(
+                listOf(
+                    sentences[0],
+                    sentences[1],
+                    sentences[1],
+                    sentences[0],
+                    sentences[0],
+                ),
+                speech.spoken.map {
+                    it.first
+                },
+            )
+            assertEquals(
+                listOf(SpeechRate.NORMAL, SpeechRate.NORMAL, SpeechRate.SLOW, SpeechRate.SLOW, SpeechRate.SLOW),
+                speech.rates,
+            )
+            val listening =
+                requireNotNull(
+                    viewModel.state.value.open
+                        ?.listening,
+                )
+            assertEquals(0, listening.current)
+            assertEquals(2, listening.heardCount)
+            // Playing in "Erst hören" is no "Vorlese-Aufruf" (I11.2).
+            assertEquals(
+                0,
+                fixture.readingLog.stored
+                    .single()
+                    .readAlouds,
+            )
+        }
+
+    @Test
+    fun `revealing shows the text and keeps after how many sentences, once per opening`() =
+        runTest {
+            val viewModel = viewModel()
+            viewModel.newStory()
+            viewModel.startListening()
+            viewModel.nextSentence()
+            viewModel.nextSentence()
+
+            viewModel.reveal()
+            viewModel.startListening()
+            viewModel.reveal()
+
+            assertNull(
+                viewModel.state.value.open
+                    ?.listening,
+            )
+            val reading = fixture.readingLog.stored.single()
+            assertTrue(reading.listenedFirst)
+            assertEquals(3, reading.revealedAfterSentences)
+        }
+
+    @Test
+    fun `questions can be answered before revealing`() =
+        runTest {
+            val viewModel = viewModel()
+            viewModel.newStory()
+            viewModel.startListening()
+
+            viewModel.answer(0, 0)
+
+            val open = requireNotNull(viewModel.state.value.open)
+            assertNotNull(open.listening)
+            assertEquals(mapOf(0 to 0), open.answers)
+            assertEquals(1, fixture.readingLog.answerList.size)
+        }
+
+    @Test
+    fun `without sound nothing plays by itself, but the buttons still play`() =
+        runTest {
+            sound.setSoundOff(true)
+            val viewModel = viewModel()
+            viewModel.newStory()
+            viewModel.startListening()
+
+            assertNotNull(
+                viewModel.state.value.open
+                    ?.listening,
+            )
+            assertTrue(speech.spoken.isEmpty())
+
+            viewModel.repeatSentence()
+            assertEquals(1, speech.spoken.size)
+        }
+
+    @Test
+    fun `without a voice listening is not started and the reason is known`() =
+        runTest {
+            speech.availability = SpeechAvailability.MISSING_DATA
+            val viewModel = viewModel()
+            viewModel.refresh()
+            assertEquals(SpeechAvailability.MISSING_DATA, viewModel.state.value.speech)
+            viewModel.newStory()
+
+            viewModel.startListening()
+
+            assertNull(
+                viewModel.state.value.open
+                    ?.listening,
+            )
+            assertFalse(
+                fixture.readingLog.stored
+                    .single()
+                    .listenedFirst,
+            )
         }
 }

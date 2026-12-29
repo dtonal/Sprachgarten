@@ -48,11 +48,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import de.dtonal.sprachgarten.R
+import de.dtonal.sprachgarten.core.audio.SpeechAvailability
 import de.dtonal.sprachgarten.core.data.content.ArchivedStory
 import de.dtonal.sprachgarten.core.data.content.ReadingOverview
 import de.dtonal.sprachgarten.core.data.content.StoryBlock
 import de.dtonal.sprachgarten.core.data.learner.AiReportReason
 import de.dtonal.sprachgarten.core.learner.CheckedStory
+import de.dtonal.sprachgarten.core.learner.ListeningProgress
 import de.dtonal.sprachgarten.core.learner.StoryQuestion
 import de.dtonal.sprachgarten.core.learner.StorySentence
 import de.dtonal.sprachgarten.core.learner.StorySentenceWords
@@ -60,6 +62,7 @@ import de.dtonal.sprachgarten.core.learner.StoryToken
 import de.dtonal.sprachgarten.core.learner.StoryWord
 import de.dtonal.sprachgarten.core.learner.WordInfo
 import de.dtonal.sprachgarten.core.session.ReadingUnlock
+import de.dtonal.sprachgarten.core.ui.speech.ListenFirstUnavailableHint
 import de.dtonal.sprachgarten.core.ui.speech.SpeechHint
 import de.dtonal.sprachgarten.ui.theme.LeafShape
 import de.dtonal.sprachgarten.ui.theme.SprachgartenTheme
@@ -82,12 +85,16 @@ data class ReadingActions(
     val onStartReport: () -> Unit,
     val onCancelReport: () -> Unit,
     val onReport: (AiReportReason?) -> Unit,
+    val onListen: (String) -> Unit,
+    val onStartListening: () -> Unit,
+    val listening: ListeningActions,
 )
 
 /**
  * The area "Lesen" (doc-12 I3): before unlocking only the progress there (I3.6), then "Neue
  * Geschichte" and the stories read last (I3.1, I3.5); an open story with tappable words,
- * translations, reading aloud and comprehension questions (I3.3, I3.4). No points, no pressure
+ * translations, reading aloud and comprehension questions (I3.3, I3.4); "Erst hören" with the
+ * text hidden, from the archive or the open story, only with a voice (I3.8). No points, no pressure
  * (doc-2, non-goals).
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -147,7 +154,9 @@ private fun Overview(
         } else {
             LockedProgress(overview)
         }
-        Archive(overview.archive, actions.onOpen)
+        val canListen = state.speech?.canSpeak == true
+        if (overview.archive.isNotEmpty()) ListenFirstUnavailableHint(state.speech, state.locale)
+        Archive(overview.archive, canListen, actions)
     }
 }
 
@@ -228,7 +237,8 @@ private fun blockText(block: StoryBlock): Int =
 @Composable
 private fun Archive(
     stories: List<ArchivedStory>,
-    onOpen: (String) -> Unit,
+    canListen: Boolean,
+    actions: ReadingActions,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -242,15 +252,22 @@ private fun Archive(
         }
         stories.forEach { story ->
             Card(
-                onClick = { onOpen(story.id) },
+                onClick = { actions.onOpen(story.id) },
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
             ) {
-                Text(
-                    story.story.title,
-                    modifier = Modifier.padding(16.dp),
-                    style = MaterialTheme.typography.titleMedium,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        story.story.title,
+                        modifier = Modifier.weight(1f).padding(16.dp),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    if (canListen) {
+                        TextButton(onClick = { actions.onListen(story.id) }, modifier = Modifier.padding(end = 8.dp)) {
+                            Text(stringResource(R.string.listen_first))
+                        }
+                    }
+                }
             }
         }
     }
@@ -263,6 +280,11 @@ private fun Story(
     actions: ReadingActions,
     modifier: Modifier = Modifier,
 ) {
+    val listening = open.listening
+    if (listening != null) {
+        HiddenStory(open, listening, state, actions, modifier)
+        return
+    }
     val scroll = rememberScrollState()
     // Reaching the end counts once per opening; a story that fits the screen counts at once.
     LaunchedEffect(open.story.id) {
@@ -277,8 +299,15 @@ private fun Story(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        OutlinedButton(onClick = { actions.onReadAloud(null) }, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.reading_read_all))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { actions.onReadAloud(null) }, modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.reading_read_all))
+            }
+            if (state.speech?.canSpeak == true) {
+                OutlinedButton(onClick = actions.onStartListening, modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.listen_first))
+                }
+            }
         }
         SpeechHint(availability = state.speech, locale = state.locale)
         open.sentences.forEachIndexed { index, sentence ->
@@ -294,21 +323,54 @@ private fun Story(
                 onReadAloud = { actions.onReadAloud(index) },
             )
         }
-        val questions = open.story.story.questions
-        if (questions.isNotEmpty()) {
-            HorizontalDivider()
-            Text(stringResource(R.string.reading_questions_heading), style = MaterialTheme.typography.titleMedium)
-            Text(
-                stringResource(R.string.reading_questions_optional),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            questions.forEachIndexed { index, question ->
-                Question(question, open.answers[index], onAnswer = { actions.onAnswer(index, it) })
-            }
-        }
+        Questions(open, actions, hint = R.string.reading_questions_optional)
         TextButton(onClick = actions.onStartReport, modifier = Modifier.align(Alignment.End)) {
             Text(stringResource(R.string.reading_report))
+        }
+    }
+}
+
+/** "Erst hören" (I3.8): the text hidden, the questions can be answered before revealing it. */
+@Composable
+private fun HiddenStory(
+    open: OpenStory,
+    listening: ListeningProgress,
+    state: ReadingUiState,
+    actions: ReadingActions,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.verticalScroll(rememberScrollState()).padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        ListeningPanel(listening, actions.listening)
+        SpeechHint(availability = state.speech, locale = state.locale)
+        Questions(open, actions, hint = R.string.listen_questions_hint)
+        TextButton(onClick = actions.onStartReport, modifier = Modifier.align(Alignment.End)) {
+            Text(stringResource(R.string.reading_report))
+        }
+    }
+}
+
+@Composable
+private fun Questions(
+    open: OpenStory,
+    actions: ReadingActions,
+    hint: Int,
+    modifier: Modifier = Modifier,
+) {
+    val questions = open.story.story.questions
+    if (questions.isEmpty()) return
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        HorizontalDivider()
+        Text(stringResource(R.string.reading_questions_heading), style = MaterialTheme.typography.titleMedium)
+        Text(
+            stringResource(hint),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        questions.forEachIndexed { index, question ->
+            Question(question, open.answers[index], onAnswer = { actions.onAnswer(index, it) })
         }
     }
 }
@@ -515,7 +577,25 @@ private fun reasonText(
     }
 
 private val previewActions =
-    ReadingActions({}, {}, {}, {}, {}, { _, _ -> }, {}, {}, {}, {}, { _, _ -> }, {}, {}, {})
+    ReadingActions(
+        {},
+        {},
+        {},
+        {},
+        {},
+        { _, _ -> },
+        {},
+        {},
+        {},
+        {},
+        { _, _ -> },
+        {},
+        {},
+        {},
+        {},
+        {},
+        ListeningActions({}, {}, {}, {}, {}),
+    )
 
 @Preview(showBackground = true)
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
@@ -537,6 +617,45 @@ private fun ReadingLockedPreview() {
             actions = previewActions,
         )
     }
+}
+
+@Preview(showBackground = true)
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ReadingListeningPreview() {
+    SprachgartenTheme {
+        ReadingScreen(state = previewListeningState(), actions = previewActions)
+    }
+}
+
+/** A story of three sentences heard up to the second one with "Erst hören" (I3.8). */
+private fun previewListeningState(): ReadingUiState {
+    val story =
+        CheckedStory(
+            title = "Im Café",
+            sentences =
+                listOf(
+                    StorySentence("Ana entra en un café.", "Ana geht in ein Café."),
+                    StorySentence("Pide un té.", "Sie bestellt einen Tee."),
+                    StorySentence("El té está caliente.", "Der Tee ist heiß."),
+                ),
+            units = emptySet(),
+            names = listOf("Ana"),
+            glossary = emptyList(),
+            questions = listOf(StoryQuestion("Was bestellt Ana?", listOf("Tee", "Kaffee", "Wasser", "Saft"), 0)),
+            targetWordsUsed = emptySet(),
+        )
+    val now = Instant.parse("2026-12-22T10:00:00Z")
+    return ReadingUiState(
+        locale = Locale.forLanguageTag("es-ES"),
+        speech = SpeechAvailability.AVAILABLE,
+        open =
+            OpenStory(
+                story = ArchivedStory("s", "es", story, emptySet(), 1, now, now),
+                sentences = emptyList(),
+                listening = ListeningProgress(sentenceCount = 3, current = 1, heard = setOf(0, 1), slow = true),
+            ),
+    )
 }
 
 @Preview(showBackground = true)

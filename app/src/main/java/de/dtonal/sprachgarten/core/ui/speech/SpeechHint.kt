@@ -53,3 +53,23 @@ private fun availabilityText(
         SpeechAvailability.NOT_SUPPORTED -> stringResource(R.string.speech_hint_not_supported, language)
         SpeechAvailability.UNAVAILABLE -> stringResource(R.string.speech_hint_unavailable)
     }
+
+/**
+ * Says briefly why "Erst hören" is not offered (SG-127, doc-12 I3.8): no voice for [locale] can
+ * speak. Shows nothing while [availability] is unknown or a voice can speak.
+ */
+@Composable
+fun ListenFirstUnavailableHint(
+    availability: SpeechAvailability?,
+    locale: Locale,
+    modifier: Modifier = Modifier,
+) {
+    if (availability == null || availability.canSpeak) return
+    val language = remember(locale) { locale.getDisplayLanguage(Locale.GERMAN) }
+    Text(
+        text = stringResource(R.string.listen_first_unavailable, language),
+        modifier = modifier,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyMedium,
+    )
+}

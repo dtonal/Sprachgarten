@@ -3,6 +3,7 @@ package de.dtonal.sprachgarten.core.ui
 import de.dtonal.sprachgarten.core.audio.SpeechAvailability
 import de.dtonal.sprachgarten.core.audio.SpeechError
 import de.dtonal.sprachgarten.core.audio.SpeechOutput
+import de.dtonal.sprachgarten.core.audio.SpeechRate
 import kotlinx.coroutines.flow.MutableSharedFlow
 import java.util.Locale
 
@@ -11,6 +12,9 @@ internal class FakeSpeechOutput : SpeechOutput {
     var availability = SpeechAvailability.AVAILABLE
     val checked = mutableListOf<Locale>()
     val spoken = mutableListOf<Pair<String, Locale>>()
+
+    /** The rate of each text in [spoken]. */
+    val rates = mutableListOf<SpeechRate>()
     var stopped = 0
 
     /** If set, speaking fails with this result while [availability] still reports a voice. */
@@ -24,9 +28,13 @@ internal class FakeSpeechOutput : SpeechOutput {
     override suspend fun speak(
         text: String,
         locale: Locale,
+        rate: SpeechRate,
     ): SpeechAvailability {
         val result = speakResult ?: availability
-        if (result.canSpeak) spoken += text to locale
+        if (result.canSpeak) {
+            spoken += text to locale
+            rates += rate
+        }
         return result
     }
 

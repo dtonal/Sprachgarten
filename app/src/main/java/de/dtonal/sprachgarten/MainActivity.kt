@@ -58,6 +58,7 @@ import de.dtonal.sprachgarten.core.ui.photo.TextReaderViewModel
 import de.dtonal.sprachgarten.core.ui.photo.TextReadingActions
 import de.dtonal.sprachgarten.core.ui.photo.TextReadingScreen
 import de.dtonal.sprachgarten.core.ui.photo.TextReadingViewModel
+import de.dtonal.sprachgarten.core.ui.reading.ListeningActions
 import de.dtonal.sprachgarten.core.ui.reading.ReadingActions
 import de.dtonal.sprachgarten.core.ui.reading.ReadingScreen
 import de.dtonal.sprachgarten.core.ui.reading.ReadingViewModel
@@ -280,6 +281,16 @@ class MainActivity : ComponentActivity() {
                                     onStartReport = model::startReport,
                                     onCancelReport = model::cancelReport,
                                     onReport = model::report,
+                                    onListen = { id -> model.open(id, listen = true) },
+                                    onStartListening = model::startListening,
+                                    listening =
+                                        ListeningActions(
+                                            onPrevious = model::previousSentence,
+                                            onRepeat = model::repeatSentence,
+                                            onNext = model::nextSentence,
+                                            onToggleSlow = model::toggleSlow,
+                                            onReveal = model::reveal,
+                                        ),
                                 ),
                         )
                     }
@@ -302,6 +313,8 @@ class MainActivity : ComponentActivity() {
                             model.refresh()
                             lessonsModel.refresh()
                             readingModel.refresh()
+                            // The list offers "Erst hören" only with a voice (doc-15 T4.4).
+                            readerModel.checkSpeech()
                         }
                         // A new reading text opens in the reading view (doc-15 T1 step 6).
                         LaunchedEffect(readingState.opening) {
@@ -435,6 +448,15 @@ class MainActivity : ComponentActivity() {
                                         onStartDelete = readerModel::startDelete,
                                         onCancelDelete = readerModel::cancelDelete,
                                         onDelete = { readerModel.delete { readingModel.refresh() } },
+                                        onStartListening = readerModel::startListening,
+                                        listening =
+                                            ListeningActions(
+                                                onPrevious = readerModel::previousSentence,
+                                                onRepeat = readerModel::repeatSentence,
+                                                onNext = readerModel::nextSentence,
+                                                onToggleSlow = readerModel::toggleSlow,
+                                                onReveal = readerModel::reveal,
+                                            ),
                                     ),
                             )
                         } else if (readingState.mode == PhotoMode.READING) {
@@ -460,7 +482,13 @@ class MainActivity : ComponentActivity() {
                                         },
                                         onDelete = readingModel::delete,
                                         onBack = back,
+                                        onListen = { id ->
+                                            readerModel.goneShown()
+                                            readerModel.open(id, listen = true)
+                                        },
                                     ),
+                                locale = readerState.locale,
+                                speech = readerState.speech,
                                 gone = readerState.gone,
                                 header = modeSwitch,
                             )

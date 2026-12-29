@@ -8,6 +8,9 @@ import de.dtonal.sprachgarten.core.ai.FakeAiClient
 import de.dtonal.sprachgarten.core.ai.InMemoryApiKeyStore
 import de.dtonal.sprachgarten.core.ai.InMemoryQuotaStore
 import de.dtonal.sprachgarten.core.ai.MutableClock
+import de.dtonal.sprachgarten.core.audio.SoundSetting
+import de.dtonal.sprachgarten.core.audio.SpeechAvailability
+import de.dtonal.sprachgarten.core.audio.SpeechRate
 import de.dtonal.sprachgarten.core.data.content.FakePhotoWordLists
 import de.dtonal.sprachgarten.core.data.content.FakeReadingPhotoStore
 import de.dtonal.sprachgarten.core.data.content.InMemoryAiRequestLog
@@ -20,6 +23,7 @@ import de.dtonal.sprachgarten.core.data.learner.AiReportReason
 import de.dtonal.sprachgarten.core.data.personal.TrainingVocabulary
 import de.dtonal.sprachgarten.core.data.personal.TrainingWords
 import de.dtonal.sprachgarten.core.learner.AiEs
+import de.dtonal.sprachgarten.core.learner.ReadingDisplay
 import de.dtonal.sprachgarten.core.learner.ReadingRules
 import de.dtonal.sprachgarten.core.learner.ReadingSource
 import de.dtonal.sprachgarten.core.learner.ReadingWordAction
@@ -60,6 +64,7 @@ internal class TextReaderViewModelTest {
     private val log = InMemoryTextReadingLog()
     private val reports = InMemoryReadingLog()
     private val speech = FakeSpeechOutput()
+    private val sound = SoundSetting()
     private val lexicon = FakeLexicon(entries = AiEs.entries, units = AiEs.catalog, forms = AiEs.tables)
     private val languages = LanguageModules(setOf(SpanishLanguageModule))
 
@@ -109,7 +114,7 @@ internal class TextReaderViewModelTest {
                 rules = ReadingRules.DEFAULT,
                 clock = clock,
             )
-        return TextReaderViewModel(reader, log, speech, clock, languages)
+        return TextReaderViewModel(reader, log, speech, sound, clock, languages)
     }
 
     private suspend fun opened(): Pair<TextReaderViewModel, OpenReadingText> {
@@ -311,5 +316,67 @@ internal class TextReaderViewModelTest {
             assertNotNull(log.stored.single())
             assertEquals(40_000L, log.stored.single().activeMillis)
             assertNull(archive.text(open.page.archived.id))
+        }
+
+    @Test
+    fun `a reading text can be heard first, sentence by sentence, and revealed`() =
+        runTest {
+            val text =
+                archive.add("es", "Schild", ReadingSource.IMAGE, FakeAiClient.SAMPLE_TEXT_READING, 3, clock.instant())
+            val viewModel = viewModel()
+
+            viewModel.open(text.id, listen = true)
+            val open = requireNotNull(viewModel.state.value.open)
+            val sentences = open.page.opened.text.sentences
+            viewModel.toggleSlow()
+            viewModel.nextSentence()
+            viewModel.reveal()
+
+            assertEquals(sentences.size, requireNotNull(open.listening).sentenceCount)
+            assertEquals(
+                sentences.take(2).map { ReadingDisplay.spoken(it.text) },
+                speech.spoken.map { it.first },
+            )
+            assertEquals(listOf(SpeechRate.NORMAL, SpeechRate.SLOW), speech.rates)
+            assertNull(
+                viewModel.state.value.open
+                    ?.listening,
+            )
+            val reading = log.stored.single()
+            assertTrue(reading.listenedFirst)
+            assertEquals(2, reading.revealedAfterSentences)
+            assertEquals(0, reading.readAlouds)
+        }
+
+    @Test
+    fun `without sound a reading text is hidden but not played`() =
+        runTest {
+            sound.setSoundOff(true)
+            val (viewModel, _) = opened()
+
+            viewModel.startListening()
+
+            assertNotNull(
+                viewModel.state.value.open
+                    ?.listening,
+            )
+            assertTrue(speech.spoken.isEmpty())
+        }
+
+    @Test
+    fun `without a voice the list and the text offer no listening`() =
+        runTest {
+            speech.availability = SpeechAvailability.NOT_SUPPORTED
+            val (viewModel, _) = opened()
+            viewModel.checkSpeech()
+
+            viewModel.startListening()
+
+            assertEquals(SpeechAvailability.NOT_SUPPORTED, viewModel.state.value.speech)
+            assertNull(
+                viewModel.state.value.open
+                    ?.listening,
+            )
+            assertFalse(log.stored.single().listenedFirst)
         }
 }

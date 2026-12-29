@@ -16,13 +16,15 @@ interface SpeechOutput {
     suspend fun availability(locale: Locale): SpeechAvailability
 
     /**
-     * Speaks [text] in [locale], replacing whatever is being spoken. Returns once the output has
-     * started, not when it has finished. Speaks only if the result [SpeechAvailability.canSpeak];
-     * otherwise nothing is played and the result tells why. Never throws.
+     * Speaks [text] in [locale] at [rate], replacing whatever is being spoken. Returns once the
+     * output has started, not when it has finished. Speaks only if the result
+     * [SpeechAvailability.canSpeak]; otherwise nothing is played and the result tells why. Never
+     * throws.
      */
     suspend fun speak(
         text: String,
         locale: Locale,
+        rate: SpeechRate = SpeechRate.NORMAL,
     ): SpeechAvailability
 
     /** Stops the current output, if any. */
@@ -34,6 +36,17 @@ interface SpeechOutput {
      * Not replayed: only errors after the start of collecting arrive.
      */
     val errors: Flow<SpeechError>
+}
+
+/**
+ * How fast a text is spoken. [SLOW] helps to follow spoken sentences in "Erst hören" (SG-127,
+ * doc-12 I3.8); [factor] is relative to the normal speed of the voice.
+ */
+enum class SpeechRate(
+    val factor: Float,
+) {
+    NORMAL(1.0f),
+    SLOW(0.7f),
 }
 
 /** Why a text was not spoken although [SpeechOutput.speak] had started it. */

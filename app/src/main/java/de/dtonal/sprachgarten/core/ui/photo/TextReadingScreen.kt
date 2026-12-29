@@ -53,11 +53,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import de.dtonal.sprachgarten.R
+import de.dtonal.sprachgarten.core.audio.SpeechAvailability
 import de.dtonal.sprachgarten.core.data.content.ArchivedReadingText
 import de.dtonal.sprachgarten.core.data.content.TextReadingBlock
 import de.dtonal.sprachgarten.core.data.photo.PendingPhoto
 import de.dtonal.sprachgarten.core.data.photo.PhotoMode
 import de.dtonal.sprachgarten.core.learner.ReadingSource
+import de.dtonal.sprachgarten.core.ui.speech.ListenFirstUnavailableHint
 import de.dtonal.sprachgarten.ui.theme.SprachgartenTheme
 import java.time.Instant
 import java.time.ZoneId
@@ -81,6 +83,7 @@ data class TextReadingActions(
     val onOpen: (String) -> Unit,
     val onDelete: (String) -> Unit,
     val onBack: () -> Unit,
+    val onListen: (String) -> Unit,
 )
 
 /** The switch between "Übungen" and "Text lesen" at the top of the area "Foto" (doc-15 T1 step 1). */
@@ -116,14 +119,17 @@ fun PhotoModeSwitch(
  * and pasted text, each needing no permission of the app; the notice before the first text; the
  * preview or the field with "Text lesen", the number of characters and the replacements; waiting
  * with "Abbrechen", the problems of T7 and the list of reading texts with "Löschen", also offline.
- * [header] shows the switch of the mode above the choice.
+ * Each text offers "Erst hören" if [speech] can speak for [locale] (T4.4). [header] shows the switch
+ * of the mode above the choice.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TextReadingScreen(
     state: TextReadingUiState,
     actions: TextReadingActions,
+    locale: Locale,
     modifier: Modifier = Modifier,
+    speech: SpeechAvailability? = null,
     gone: Boolean = false,
     header: @Composable () -> Unit = {},
 ) {
@@ -189,7 +195,7 @@ fun TextReadingScreen(
                     header()
                     Choose(state, actions)
                     if (gone) Hint(stringResource(R.string.text_reading_gone))
-                    TextList(state.texts, actions)
+                    TextList(state.texts, speech, locale, actions)
                 }
 
                 TextReadingStep.Preparing -> {
@@ -438,17 +444,32 @@ private fun unsuitableText(fromText: Boolean): Int =
 @Composable
 private fun TextList(
     texts: List<ArchivedReadingText>?,
+    speech: SpeechAvailability?,
+    locale: Locale,
     actions: TextReadingActions,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.text_reading_list_heading), style = MaterialTheme.typography.titleMedium)
         texts ?: return@Column
-        if (texts.isEmpty()) Hint(stringResource(R.string.text_reading_list_empty))
+        if (texts.isEmpty()) {
+            Hint(
+                stringResource(R.string.text_reading_list_empty),
+            )
+        } else {
+            ListenFirstUnavailableHint(speech, locale)
+        }
         val dates = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(Locale.GERMAN) }
+        val canListen = speech?.canSpeak == true
         texts.forEach { text ->
             key(text.id) {
-                TextCard(text, dates, onOpen = { actions.onOpen(text.id) }, onDelete = { actions.onDelete(text.id) })
+                TextCard(
+                    text = text,
+                    dates = dates,
+                    onOpen = { actions.onOpen(text.id) },
+                    onDelete = { actions.onDelete(text.id) },
+                    onListen = if (canListen) ({ actions.onListen(text.id) }) else null,
+                )
             }
         }
     }
@@ -460,6 +481,7 @@ private fun TextCard(
     dates: DateTimeFormatter,
     onOpen: () -> Unit,
     onDelete: () -> Unit,
+    onListen: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     Card(
@@ -484,8 +506,13 @@ private fun TextCard(
                     },
                 )
             }
-            TextButton(onClick = onDelete) {
-                Text(stringResource(R.string.text_reading_delete))
+            Column(horizontalAlignment = Alignment.End) {
+                if (onListen != null) {
+                    TextButton(onClick = onListen) { Text(stringResource(R.string.listen_first)) }
+                }
+                TextButton(onClick = onDelete) {
+                    Text(stringResource(R.string.text_reading_delete))
+                }
             }
         }
     }
@@ -517,7 +544,7 @@ private fun Notice(
 }
 
 private val previewActions =
-    TextReadingActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
+    TextReadingActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
 
 @Preview(showBackground = true)
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
@@ -545,6 +572,8 @@ private fun TextReadingScreenPreview() {
                         ),
                 ),
             actions = previewActions,
+            locale = Locale.forLanguageTag("es-ES"),
+            speech = SpeechAvailability.AVAILABLE,
             header = { PhotoModeSwitch(PhotoMode.READING, {}) },
         )
     }
@@ -562,6 +591,7 @@ private fun TextReadingPastePreview() {
                     step = TextReadingStep.Paste("Llámame al [Telefon]. Hoy abrimos a las nueve.", 3000),
                 ),
             actions = previewActions,
+            locale = Locale.forLanguageTag("es-ES"),
         )
     }
 }

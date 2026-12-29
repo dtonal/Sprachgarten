@@ -21,6 +21,9 @@ import javax.inject.Inject
  * @property requestId id of the request in the request log that delivered the text
  * @property translationsShown sentences whose translation was revealed
  * @property allTranslationsShown "Alle Übersetzungen zeigen" was used
+ * @property listenedFirst the text was heard with "Erst hören" (doc-15 T4.4)
+ * @property revealedAfterSentences after "Erst hören", the number of different sentences heard when
+ *   the text was revealed; null if it was not revealed
  */
 data class TextReading(
     val id: Long = 0,
@@ -32,6 +35,8 @@ data class TextReading(
     val translationsShown: Int = 0,
     val allTranslationsShown: Boolean = false,
     val readAlouds: Int = 0,
+    val listenedFirst: Boolean = false,
+    val revealedAfterSentences: Int? = null,
 )
 
 /**
@@ -95,6 +100,8 @@ internal data class TextReadingEntity(
     @ColumnInfo(name = "translations_shown") val translationsShown: Int,
     @ColumnInfo(name = "all_translations_shown") val allTranslationsShown: Boolean,
     @ColumnInfo(name = "read_alouds") val readAlouds: Int,
+    @ColumnInfo(name = "listened_first", defaultValue = "0") val listenedFirst: Boolean,
+    @ColumnInfo(name = "revealed_after_sentences") val revealedAfterSentences: Int?,
 )
 
 /** [entryId] and [glossaryNumber] both null: the word was found nowhere ("ohne Angabe"). */
@@ -137,7 +144,8 @@ internal interface TextReadingLogDao {
     @Query(
         "UPDATE text_reading SET active_millis = :activeMillis, scrolled_to_end = :scrolledToEnd, " +
             "translations_shown = :translationsShown, all_translations_shown = :allTranslationsShown, " +
-            "read_alouds = :readAlouds WHERE id = :id",
+            "read_alouds = :readAlouds, listened_first = :listenedFirst, " +
+            "revealed_after_sentences = :revealedAfterSentences WHERE id = :id",
     )
     suspend fun update(
         id: Long,
@@ -146,6 +154,8 @@ internal interface TextReadingLogDao {
         translationsShown: Int,
         allTranslationsShown: Boolean,
         readAlouds: Int,
+        listenedFirst: Boolean,
+        revealedAfterSentences: Int?,
     )
 
     @Insert
@@ -184,6 +194,8 @@ internal class RoomTextReadingLogRepository
                         translationsShown = reading.translationsShown,
                         allTranslationsShown = reading.allTranslationsShown,
                         readAlouds = reading.readAlouds,
+                        listenedFirst = reading.listenedFirst,
+                        revealedAfterSentences = reading.revealedAfterSentences,
                     ),
                 )
             return reading.copy(id = id)
@@ -197,6 +209,8 @@ internal class RoomTextReadingLogRepository
                 reading.translationsShown,
                 reading.allTranslationsShown,
                 reading.readAlouds,
+                reading.listenedFirst,
+                reading.revealedAfterSentences,
             )
 
         override suspend fun recordTap(tap: TextReadingTap) =
@@ -235,6 +249,8 @@ internal class RoomTextReadingLogRepository
                     translationsShown = it.translationsShown,
                     allTranslationsShown = it.allTranslationsShown,
                     readAlouds = it.readAlouds,
+                    listenedFirst = it.listenedFirst,
+                    revealedAfterSentences = it.revealedAfterSentences,
                 )
             }
 
