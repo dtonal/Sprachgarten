@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-29T10:44:46Z'
-updated_date: '2026-12-29T14:10:05Z'
+updated_date: '2026-12-29T14:11:46Z'
 labels: []
 milestone: m-5
 dependencies: []
@@ -73,20 +73,25 @@ Umsetzung:
 
 - Prüfläufe: `python -B -m unittest discover -s tools/task` (62 OK), `-s .codex/hooks` OK, `python -m unittest discover -s .claude/hooks` OK; `./gradlew --no-daemon assembleDebug testDebugUnitTest spotlessCheck lint` grün (erster Lauf im geteilten Daemon scheiterte an KSP `Could not initialize class PluginEnabler`, ohne Bezug zum Diff).
 
+- Frühere Runde: Review 2026-12-29 (Projektmanager), Stand 660c147: BESTANDEN – keine Blocker – 2 Hinweise – Folgestand 3d94a98
+
 ### Review SG-152 (Projektmanager, 2026-12-29)
 
-Geprüft: sg-152-erledigte-tasks-auslagern, Stand 660c147
-Prüfläufe: `python -B -m unittest discover -s tools/task` 62 OK, `-s .codex/hooks` OK, `python -m unittest discover -s .claude/hooks` OK, `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint` grün (gemeldet zu 660c147, Worktree sauber; Gradle wäre mangels Code- und Build-Dateien nicht nötig gewesen)
+Geprüft: sg-152-erledigte-tasks-auslagern, Stand 3d94a98, Folgerunde seit 660c147
+Prüfläufe: `python -B -m unittest discover -s tools/task` 64 OK, `task.py archive --dry-run` gegen den Hauptordner wählt 134 Tasks ohne Änderung (gemeldet zu 3d94a98, Worktree sauber); Gradle entfällt, seit 660c147 keine Code- oder Build-Dateien unter app/, gradle/
 
-ok: K1, K2, K3, K4, K6, K7, K8, K9, K10, K11
-entfällt: K5 (keine Fachlogik in core), K12 (noch kein PR; der Diff berührt die Sperrliste mit CLAUDE.md, AGENTS.md, .claude/, .codex/, also kein low-risk)
+ok: K4, K8, K11, K13
+übernommen: K1, K2, K3, K6, K7, K9, K10 (aus Stand 660c147)
+entfällt: K5 (keine Fachlogik in core), K12 (noch kein PR; der Branch berührt die Sperrliste mit CLAUDE.md, AGENTS.md, .claude/, .codex/, also kein low-risk)
 
 Blockierend:
 - keine
 
 Hinweise:
-- K13: `archivable()` entscheidet nach dem Status aus `backlog task list --json`; bei `check_active_branches: true` kann dieser Stand aus einem anderen Branch stammen. Vor dem Verschieben wird der Status der Datei auf main nicht geprüft, obwohl `tools/task/README.md` „Status Done auf main“ zusagt. Der Ausschluss lokaler Branches `sg-<nr>-*` deckt den Normalfall ab; ein billiger Schutz wäre `front_matter(matches[0])["status"] == "Done"` in `archive()` (tools/task/task.py, Schleife über `archivable(...)`). Ohne konkretes Szenario nur Hinweis.
-- K13: Scheitert `backlog task archive` oder die Zielprüfung beim n-ten Task, bleiben die zuvor verschobenen Dateien unkommittet im Hauptordner liegen (tools/task/task.py, Schleife vor `git add`). Ein späterer `archive`-Lauf findet sie nicht mehr unter `backlog/tasks/` und überspringt sie; aufräumen muss dann jemand von Hand. Die Fehlermeldung „Erst prüfen“ nennt das nicht.
+- K13: Meldet `backlog task archive` einen Fehler, obwohl die Datei schon verschoben ist, wird der Task mitcommittet, die Meldung sagt aber „SG-<nr> liegt nach ... nicht unter backlog/archive/tasks/“ (tools/task/task.py:589-600). Irreführend, kein Datenverlust.
+- K13: Scheitert nach einem Abbruch mittendrin auch der Push, überdeckt dessen TaskError den eigentlichen Abbruchgrund (tools/task/task.py:606-614); der Grund geht verloren, der Commit liegt korrekt auf main.
+
+Beide Hinweise aus dem Review zu 660c147 sind behoben: Status-Prüfung der Datei auf main (task.py:575, Test `test_status_on_main_must_be_done`) und Commit samt Push der schon verschobenen Tasks bei Abbruch (task.py:586-614, Test `test_failure_midway_commits_tasks_moved_before`).
 
 REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
