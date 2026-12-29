@@ -1,9 +1,11 @@
 ---
 id: SG-121
 title: 'Startbildschirm: Funktionen als Kacheln mit Icons'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@codex'
 created_date: '2026-12-29T06:19:22Z'
+updated_date: '2026-12-29T06:34:04Z'
 labels: []
 dependencies: []
 priority: medium
@@ -38,3 +40,9 @@ Offen bei der Umsetzung: ob weitere Einträge des Startbildschirms (z. B. „Mei
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Umfang abstimmen. StartScreen mit zweispaltigem Raster, eigenen Vektoricons und vorhandenen Texten und Aktionen gestalten. Lesezugang und Bedienungshilfen prüfen. Changelog ergänzen, Gradle-Prüfungen und Emulator in beiden Designs, Review und PR.
+<!-- SECTION:PLAN:END -->
