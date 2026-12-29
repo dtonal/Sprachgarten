@@ -1,9 +1,11 @@
 ---
 id: SG-123
 title: Grammatik-Seite zeigt den Lernstand je Thema
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@codex'
 created_date: '2026-12-29T06:19:38Z'
+updated_date: '2026-12-29T08:14:25Z'
 labels: []
 dependencies: []
 documentation:
@@ -40,3 +42,9 @@ Hintergrund: Jedes Thema hat bereits einen Lernstand (Stufe auf der Leiter, FSRS
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Bestehende Lernstände und Planungsregeln prüfen. Grammatikliste um Status, Stufe, Fälligkeit, Übersicht und Freischalthinweis ergänzen. JVM-Grenzfälle testen, Changelog aktualisieren, Projektprüfungen und Emulator mit Screenshot durchführen.
+<!-- SECTION:PLAN:END -->
