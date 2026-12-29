@@ -7,7 +7,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-29T10:43:40Z'
-updated_date: '2026-12-29T11:26:44Z'
+updated_date: '2026-12-29T11:29:30Z'
 labels: []
 milestone: m-5
 dependencies: []
@@ -111,10 +111,49 @@ Nachbesserung nach Review (BLOCKIERT, Stand 8c63c84):
 - K7: CLAUDE.md nennt im Abschnitt Secrets die Pushes und branch -D über die Werkzeug-Freigabe.
 - K10: Der Bash-Wächter des projektmanager erlaubt jetzt python -B -m unittest discover -s tools/task (mit Test), die Agentenbeschreibung nennt den Lauf.
 - tools/task: 40 Tests OK, .claude/hooks OK.
+
+### Review SG-147 (Projektmanager, 2026-12-29, Folgerunde)
+
+Geprüft: Branch sg-147-task-werkzeug, Stand 2975890 (Schwerpunkt `git diff 8c63c84..HEAD`)
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | Hinweis |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | Hinweis |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K4: Seit 8c63c84 keine Änderung unter app/, gradle/, *.gradle.kts oder .editorconfig; Gradle entfällt nach K4 (lief laut Auftrag für 8c63c84 grün). Eigener Lauf `python -m unittest discover -s .claude/hooks`: 7 Tests OK. `python -B -m unittest discover -s tools/task` blockiert der Wächter der laufenden Sitzung noch (er stammt aus dem Hauptordner, die Freigabe kommt erst mit diesem Branch); Grundlage sind der Lauf der umsetzenden Sitzung (40 OK, Notizen) und der CI-Schritt „Task tool tests“. Die neuen Tests (`test_build_file_only_blocked_for_release_parts`, `test_commits_after_merge_abort`, `test_missing_worktree_folder_aborts`, `RunnerTest`, Reihenfolge disable-auto/remove-label vor push) habe ich gelesen, sie prüfen die behobenen Fälle sinnvoll.
+- K9: Die Final Summary nennt weiterhin „35 Unit-Tests“, laut Nachbesserung sind es 40.
+- K13: `statement()` (tools/task/task.py:159-170) endet bei der Klammer, die die erste geöffnete schließt. Für `val hasReleaseSigning = listOf(...).all { !it.isNullOrBlank() }` (app/build.gradle.kts:18-24) endet der Abschnitt daher nach `listOf(...)`; der Teil `.all { ... }` in Zeile 24 enthält keinen Marker aus `RELEASE_LINES`. Szenario: `.all` wird zu `.any` geändert, `release_sections` bleibt gleich, `pr` setzt low-risk. Der Kommentar „whole blocks and statements are compared“ (Zeile 62-63) verspricht mehr. doc-5 K12 nennt `hasReleaseSigning` nicht wörtlich, deshalb nur Hinweis; Abhilfe z. B. Statement bis zum Zeilenende der schließenden Klammer bzw. bis zur nächsten Leerzeile erfassen und einen Test für Zeile 24 ergänzen.
+- K13: Die Klammerzählung in `statement()` kennt keine Strings und Kommentare. Eine unpaarige Klammer in einem Kommentar oder String innerhalb von `signingConfigs { ... }` kürzt den Abschnitt; Änderungen dahinter fielen nur noch über `RELEASE_LINES` auf. Selten, ohne konkreten Fall im heutigen Build-Skript.
+- K13: Bei bestehendem PR mit low-risk und Sperrlisten-Treffer ruft `open_pr` `gh pr merge <nr> --disable-auto` mit `check=True` auf (task.py:388). Ist Auto-Merge auf dem PR nicht (mehr) aktiv und gh meldet das als Fehler, bricht das Werkzeug vor dem Entfernen des Labels und vor dem Push ab. Der Zustand bleibt sicher (kein Push), das Label muss dann aber von Hand entfernt werden. Nicht belegt, ob gh hier fehlschlägt; `check=False` mit Meldung wäre robuster.
+- Geprüft und ohne Befund: Der blockierende Befund aus 8c63c84 ist behoben. Änderungen in den Blöcken `signingConfigs` und `buildTypes` (auch `keyAlias`, `storeFile`, Bedingung in `listOf`) führen zu unterschiedlichen `release_sections` und blockieren, reine Abhängigkeits- oder Einrückungsänderungen nicht (test_task.py:172-182). Fehlende Datei in einer Fassung ergibt "" und blockiert. `--no-renames` bei der Ahead-Prüfung (task.py:275), `OSError` wird zu `TaskError` (Zeile 79-85, deckt auch fehlenden cwd ab), Prüfung des fehlenden Worktree-Ordners vor `git status` (Zeile 481), `headRefOid`-Vergleich vor jeder Änderung in `cleanup` (Zeile 470-472), Entfernen von Auto-Merge und Label vor dem Push (Zeile 385-392), YAML-Escape im Titel (Zeile 225-229). CLAUDE.md nennt jetzt die Ausnahme für Pushes und `branch -D` über das Werkzeug (K7 erledigt), der Wächter erlaubt `python -B -m unittest discover -s tools/task` mit Test (K10 erledigt). Weiterhin kein `--admin`, keine Löschung von Worktree-Ordnern.
+
+REVIEW-ERGEBNIS: BESTANDEN
+
+Nach der bestandenen Folgerunde (Stand 2975890):
+- K13-Hinweis zu hasReleaseSigning behoben: statement() nimmt nach der schließenden Klammer den Rest der Zeile und verkettete Aufrufe auf Folgezeilen mit (.all { ... }); Test mit .all -> .any ergänzt. Am echten app/build.gradle.kts geprüft.
+- --disable-auto läuft ohne Abbruch bei Fehler, das Label wird trotzdem entfernt (Test ergänzt).
+- Offen als Hinweis: Die Klammerzählung kennt keine Strings und Kommentare (selten, kein Fall im heutigen Skript).
+- tools/task: 41 Tests OK.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-Neues Werkzeug tools/task/task.py führt Task-Start (Sync-Prüfung, Status, Commit nur der Task-Datei, Push, Branch und Worktree), PR (Push, Titel aus Task, low-risk und Auto-Merge nur ohne Treffer der K12-Sperrliste), Aufräumen nach dem Merge (MERGED-Prüfung, detach, branch -D, main aktualisieren) und eine Liste veralteter Worktrees mit Entfernungsbefehlen als je einen Befehl aus. Nie --admin, keine Umsetzungscommits auf main, keine Löschung von Worktree-Ordnern. 35 Unit-Tests in der CI, Freigaben für Claude Code und Codex, CLAUDE.md und AGENTS.md verweisen auf das Werkzeug.
+Neues Werkzeug tools/task/task.py führt Task-Start (Sync-Prüfung, Status, Commit nur der Task-Datei, Push, Branch und Worktree), PR (Push, Titel aus Task, low-risk und Auto-Merge nur ohne Treffer der K12-Sperrliste), Aufräumen nach dem Merge (MERGED- und headRefOid-Prüfung, detach, branch -D, main aktualisieren) und eine Liste veralteter Worktrees mit Entfernungsbefehlen als je einen Befehl aus. Nie --admin, keine Umsetzungscommits auf main, keine Löschung von Worktree-Ordnern. 41 Unit-Tests in der CI, Freigaben für Claude Code und Codex, CLAUDE.md und AGENTS.md verweisen auf das Werkzeug.
 <!-- SECTION:FINAL_SUMMARY:END -->

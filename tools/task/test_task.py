@@ -87,7 +87,7 @@ class Repo:
 BUILD = """val hasReleaseSigning =
     listOf(
         {cond}
-    ).all {{ it != null }}
+    ).{check} {{ it != null }}
 
 android {{
     defaultConfig {{
@@ -172,9 +172,11 @@ class BlocklistTest(unittest.TestCase):
     def test_build_file_only_blocked_for_release_parts(self):
         def blocked(old, new):
             return bool(self.reasons("app/build.gradle.kts", build=(BUILD.format(**old), BUILD.format(**new))))
-        same = dict(dep="libs.a", code="6", alias="releaseKeyAlias", cond="releaseKeyAlias,", minify="false")
+        same = dict(dep="libs.a", code="6", alias="releaseKeyAlias", cond="releaseKeyAlias,", minify="false",
+                    check="all")
         self.assertFalse(blocked(same, {**same, "dep": "libs.b"}))
-        for key, value in (("code", "7"), ("alias", '"x"'), ("cond", "null,"), ("minify", "true")):
+        for key, value in (("code", "7"), ("alias", '"x"'), ("cond", "null,"), ("minify", "true"),
+                           ("check", "any")):
             with self.subTest(key=key):
                 self.assertTrue(blocked(same, {**same, key: value}))
         self.assertTrue(self.reasons("app/build.gradle.kts", build=("", BUILD.format(**same))))
@@ -374,6 +376,14 @@ class PrTest(unittest.TestCase):
         label = runner.calls.index(runner.ran(r"^gh pr edit 5 --remove-label low-risk$")[0])
         push = runner.calls.index(runner.ran(r"push")[0])
         self.assertLess(max(disable, label), push)
+
+    def test_failing_disable_auto_still_removes_label(self):
+        existing = json.dumps([{"number": 5, "labels": [{"name": "low-risk"}]}])
+        runner = self.runner([".claude/settings.json"], existing=existing)
+        runner.rules.insert(0, (r"--disable-auto", (1, "")))
+        task.open_pr(runner, self.repo.root, None)
+        self.assertTrue(runner.ran(r"--remove-label low-risk"))
+        self.assertTrue(runner.ran(r"push"))
 
     def test_existing_low_risk_pr_stays_untouched(self):
         existing = json.dumps([{"number": 5, "labels": [{"name": "low-risk"}]}])

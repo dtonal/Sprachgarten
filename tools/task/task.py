@@ -157,8 +157,9 @@ def release_sections(text):
 
 
 def statement(text, start):
-    """Text from start up to the bracket that closes the first one opened after it."""
-    depth, opened = 0, False
+    """Text from start up to the bracket that closes the first one opened after it,
+    plus the rest of that line and chained calls on following lines (".all { ... }")."""
+    depth, opened, end = 0, False, len(text)
     for index in range(start, len(text)):
         char = text[index]
         if char in "({":
@@ -166,8 +167,18 @@ def statement(text, start):
         elif char in ")}":
             depth -= 1
             if opened and depth == 0:
-                return text[start:index + 1]
-    return text[start:]
+                end = index + 1
+                break
+    while end < len(text):
+        newline = text.find("\n", end)
+        if newline < 0:
+            return text[start:]
+        following = text[newline + 1:].lstrip(" \t")
+        if not following.startswith("."):
+            return text[start:newline]
+        end = text.find("\n", newline + 1)
+        end = len(text) if end < 0 else end
+    return text[start:end]
 
 
 # --- Helpers ----------------------------------------------------------------
@@ -385,7 +396,9 @@ def open_pr(runner, cwd, body_file=None):
         if labelled and reasons:
             # Before the push, so GitHub never merges the new commits automatically.
             pr_number = str(pr["number"])
-            runner.run(["gh", "pr", "merge", pr_number, "--disable-auto"], cwd=str(top))
+            code, _ = runner.run(["gh", "pr", "merge", pr_number, "--disable-auto"], cwd=str(top), check=False)
+            if code != 0:
+                runner.say("Hinweis: --disable-auto meldete einen Fehler (Auto-Merge war wohl nicht aktiv).")
             runner.run(["gh", "pr", "edit", pr_number, "--remove-label", "low-risk"], cwd=str(top))
             runner.say("Der PR berührt jetzt die Sperrliste (" + "; ".join(reasons)
                        + "): low-risk entfernt, Auto-Merge aus. Zeile low-risk: in der Beschreibung anpassen.")
