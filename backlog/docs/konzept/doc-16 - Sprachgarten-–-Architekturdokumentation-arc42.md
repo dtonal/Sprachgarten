@@ -11,6 +11,62 @@ tags:
 
 *Ergebnis von SG-125 · Stand: 29.12.2026, App-Version 1.5 (Build 6) plus „Noch nicht ausgeliefert“ · Gliederung nach dem arc42-Template (Version 8)*
 
+<!-- INDEX:BEGIN -->
+**Index** (Abschnitte mit Kurzinhalt; geprüft von `tools/docs/check_index.py`)
+
+- **1** Einführung und Ziele — Aufgabe, Qualitätsziele, Stakeholder
+  - **1.1** Aufgabenstellung — Kernfunktionen im Ist-Stand und Leitprinzip
+  - **1.2** Qualitätsziele — fünf Ziele nach Priorität: Datenintegrität, Offline, Datenschutz, Wartbarkeit, Lernlogik
+  - **1.3** Stakeholder — Person A und B, Entwickler, Agenten, Claude-Review, Öffentlichkeit
+- **2** Randbedingungen — technische und organisatorische Vorgaben, Konventionen
+  - **2.1** Technische Randbedingungen — Android 15, Kotlin/Compose, Hilt/KSP, Room, kein Server, APK, Python-Werkzeuge
+  - **2.2** Organisatorische Randbedingungen — Eigengebrauch, Agenten, öffentliches Repo, Task-Ablauf, Kosten, private Lexikon-Daten, Emulator-Pool
+  - **2.3** Konventionen — Sprache, Stil, Tests, Commits, Regelkennungen
+- **3** Kontextabgrenzung — Partner der App und Entwicklungsumgebung
+  - **3.1** Fachlicher Kontext — Person A, Entwickler, Claude-API, AnkiDroid, TTS, Backup, Kamera mit Ein- und Ausgaben
+  - **3.2** Technischer Kontext — Kanäle: Anthropic-SDK, ContentResolver, TTS, Backup-Regeln, Intents, Netzstatus
+  - **3.3** Entwicklungskontext — private Ablage, `tools/lexicon`, Batch-API, Repo, CI, Agenten
+- **4** Lösungsstrategie — Strategie je Qualitätsziel mit Verweis auf die Entscheidung
+- **5** Bausteinsicht — Bausteine von Repo, App und `core.data`/`core.ai`
+  - **5.1** Ebene 1: Gesamtsystem — `:app`, Werkzeuge, Agenten, Backlog, `.github`; Schema als Schnittstelle
+  - **5.2** Ebene 2: Packages der App — Packages mit Verantwortung und wichtigen Typen, Abhängigkeitsregeln
+  - **5.3** Ebene 3: `core.data` — Sub-Packages je Datenquelle mit Datei auf dem Gerät
+  - **5.4** Ebene 3: `core.ai` — `AiService`, Port `AiClient`, echter Client und Fake, Arbeitsanweisungen
+- **6** Laufzeitsicht — wichtige Abläufe Schritt für Schritt
+  - **6.1** App-Start — Hilt, Lexikon-Austausch, Startseite, Hintergrund-Erzeugung, Anki-Abholung
+  - **6.2** Trainingssitzung und eine Antwort — Sequenz von Start über Bewertung bis Speichern
+  - **6.3** KI-Lückensätze im Hintergrund — WorkManager, Anfrage, Prüfung, Satzvorrat, stiller Rückfall
+  - **6.4** Foto-Lektion — vorbereiten, senden, prüfen, vormerken oder sammeln
+  - **6.5** Übernahme aus AnkiDroid — lesen, abgleichen, übernehmen und aussetzen, Prüfliste
+  - **6.6** Neues Lexikon ausliefern — bauen, Asset wählen, ersetzen ohne Verlust von Lernständen
+- **7** Verteilungssicht — Geräte, Build-Varianten, Entwicklungsumgebung
+  - **7.1** Laufzeitumgebung — Dateien in der App-Sandbox mit Sicherung und Lebenszyklus
+  - **7.2** Build-Varianten — Debug mit Fake, Release mit echtem Client, ohne R8
+  - **7.3** Entwicklungs- und Prüfumgebung — Entwickler-PC, GitHub, Actions, Anthropic Console
+- **8** Querschnittliche Konzepte — Konzepte, die mehrere Bausteine betreffen
+  - **8.1** Domänenmodell — Eintrag, eigenes Wort, Lernstand, Antwort, Sitzung, Einheit
+  - **8.2** Persistenz, stabile IDs und Migrationen — Trennung nach Lebenszyklus, IDs, Migrationstests, Transaktionen
+  - **8.3** Datensicherung — Einschlussliste des Auto Backups, Verweis auf doc-3 E9 und E20
+  - **8.4** Offline-First und Rückfall — kein Warten aufs Netz, Rückfall auf das Lexikon
+  - **8.5** KI-Integration — Kapselung, versionierte Arbeitsanweisungen, Schema, lokale Prüfung, Melden, Protokoll
+  - **8.6** Sicherheit und Secrets — vier Secrets, App-Key verschlüsselt, Agenten- und GitHub-Schutz
+  - **8.7** Datenschutz — Rollen statt Namen, minimale Daten an die KI, private Lexikon- und Anki-Daten
+  - **8.8** Sprachmodule und Mehrsprachigkeit — `LanguageModule` nach Sprach-Tag, Hinweise je Sprache
+  - **8.9** Konfiguration und Regelversionen — Konfigurationsobjekte, Regelversion je Antwort und Sitzung
+  - **8.10** UI und Zustandsführung — `StateFlow`, Navigation in `MainActivity`, Gestaltung nach doc-9
+  - **8.11** Nebenläufigkeit — Coroutines, IO-Dispatcher, WorkManager
+  - **8.12** Testkonzept — Testebenen mit Werkzeug und Gegenstand
+  - **8.13** Entwicklungsprozess als Architekturbestandteil — Worktree, Reviews, Auto-Merge außerhalb der Sperrliste
+- **9** Architekturentscheidungen — Verweis auf doc-3 und seinen Index
+- **10** Qualitätsanforderungen — Qualitätsbaum und Szenarien
+  - **10.1** Qualitätsbaum — Unterziele der sechs Qualitäten
+  - **10.2** Qualitätsszenarien — QS-1 bis QS-14 mit Absicherung
+- **11** Risiken und technische Schulden — Befund vom 29.12.2026
+  - **11.1** Risiken — R-1 bis R-8 mit Gegenmaßnahme
+  - **11.2** Technische Schulden — TS-1 bis TS-8 mit Vorschlag
+- **12** Glossar — Begriffe von Eintrag bis Fake
+<!-- INDEX:END -->
+
 Dieses Dokument beschreibt den **Ist-Stand** der Architektur als Ganzes. Es wiederholt keine Begründungen und keine Fachregeln, sondern verweist darauf:
 
 | Thema | Maßgebliches Dokument |
@@ -79,7 +135,7 @@ Die fünf wichtigsten Qualitätsziele, nach Priorität. Die zugehörigen Szenari
 
 | Randbedingung | Erläuterung |
 |---|---|
-| Android ab 15 (`minSdk` 35), `targetSdk`/`compileSdk` 37 | Beide Zielgeräte laufen mit Android 15 (doc-3 E4). |
+| Android ab 15 (`minSdk` 35), `targetSdk`/`compileSdk` 37 | Begründung in doc-3 E4. |
 | Kotlin, Jetpack Compose, Material 3 | doc-3 E1. AGP 9 bringt Kotlin mit, kein eigenes Kotlin-Plugin. |
 | Hilt für DI, KSP statt kapt | doc-3 E3. |
 | Room (SQLite) | doc-3 E6. |
@@ -95,7 +151,7 @@ Die fünf wichtigsten Qualitätsziele, nach Priorität. Die zugehörigen Szenari
 |---|---|
 | Eigengebrauch, zwei Nutzer, ein Profil je Gerät | Keine Mandanten, keine Rollen in der App. |
 | Ein Entwickler, Umsetzung durch KI-Agenten | Claude Code und Codex arbeiten parallel nach denselben Regeln (`CLAUDE.md`, `AGENTS.md`). |
-| Öffentliches GitHub-Repository, Apache-2.0 | Free-Plan braucht ein öffentliches Repo für Rulesets und Auto-Merge (doc-3 E19). |
+| Öffentliches GitHub-Repository, Apache-2.0 | Begründung und Bedingungen in doc-3 E19. |
 | Task-Ablauf mit Backlog.md | Ein Task = ein Branch = ein Worktree = ein Squash-Merge-PR (CLAUDE.md). |
 | Kostengrenzen | KI der App: Workspace mit 10 USD/Monat und Tageslimits je Gerät (doc-3 E16); Lexikon-Anreicherung über Batch-API mit eigenem Workspace (E15). |
 | Lexikon-Daten privat | Quelldaten und echtes Lexikon außerhalb des Repos (doc-6 Q5); CI nutzt ein selbst geschriebenes Testlexikon. |
@@ -521,7 +577,7 @@ Ein Eintrag ohne Lernstand gilt als unbekannt (doc-3 E11). Die Begriffe stehen i
 
 ### 8.3 Datensicherung
 
-Auto Backup mit reiner Einschlussliste: `learner.db`, `learner.db-wal`, `personal.db`, `personal.db-wal`. Tests prüfen die Dateiliste für jeden Sicherungsweg. Auto Backup garantiert keinen gemeinsamen Stand beider Datenbanken; deshalb wird der Inhalt vor der Vormerkung gespeichert (doc-3 E9, E20).
+Auto Backup mit reiner Einschlussliste: `learner.db`, `learner.db-wal`, `personal.db`, `personal.db-wal`. Tests prüfen die Dateiliste für jeden Sicherungsweg. Regeln und Begründung, auch für die Reihenfolge „erst Inhalt, dann Vormerkung“: doc-3 E9 und E20.
 
 ### 8.4 Offline-First und Rückfall
 
@@ -595,31 +651,7 @@ Weil Agenten den Code schreiben, sind Regeln Teil der Architektur: ein Task je W
 
 ## 9. Architekturentscheidungen
 
-Alle Entscheidungen mit Begründung, Alternativen und Folgen stehen in **doc-3**. Übersicht:
-
-| Nr. | Thema | Kurzfassung |
-|---|---|---|
-| E1 | Sprache und UI | Kotlin, Jetpack Compose, Material 3 |
-| E2 | Architekturmuster | MVVM mit unidirektionalem Datenfluss, Use-Cases, Repositories |
-| E3 | DI | Hilt, Sprachmodule per Multibinding |
-| E4 | Mindestversion | `minSdk` 35 |
-| E5 | Modulstruktur | Ein Gradle-Modul, Package-Grenzen mit Architektur-Test, Schnittstelle `LanguageModule` |
-| E6 | Datenbank | Room; WorkManager für KI-Hintergrund |
-| E7 | Datentrennung | Vier Datenbanken: Lexikon, Lerner, Personal, Inhalt |
-| E8 | Lexikon-Auslieferung | Fertige SQLite-Datei als Asset, Schema als Vertrag |
-| E9 | Datensicherung | Auto Backup für Lerner- und Personal-DB |
-| E10 | Spaced Repetition | FSRS selbst implementiert, Standardparameter |
-| E11 | Lernstand | Ein FSRS-Stand, Leiterstufe und Status je Eintrag; Antwortprotokoll und Sitzungsdaten |
-| E12 | Bewertung | Automatisch aus der Antwort, keine Selbsteinschätzung |
-| E13 | Sprachausgabe | System-TTS hinter `core.audio`, später Cloud-TTS |
-| E14 | Sprachvarianten | `es-ES`, `sv-SE` |
-| E15 | KI für das Lexikon | Message-Batches-API, Modellwahl je Schritt |
-| E16 | KI in der App | Claude-API direkt, Key je Gerät, kein Backend, Fake im Debug |
-| E17 | Werkzeuge | Python unter `tools/` im selben Repo |
-| E18 | Offline | Training immer offline, KI darf Netz brauchen |
-| E19 | Öffentliches Repo | Bedingungen für Datenschutz, Lizenz, Actions |
-| E20 | Eigene Vokabeln | `personal.db`, Suche, KI-Eingabehilfe |
-| E21 | AnkiDroid | Direktzugriff über ContentProvider, Übergabe der Zuständigkeit |
+Alle Entscheidungen E1–E21 mit Begründung, Alternativen und Folgen stehen in **doc-3**; eine Übersicht mit Kurzinhalt je Entscheidung steht im Index am Anfang von doc-3.
 
 Bewusst vertagt (doc-3): Offline-Verhalten der Sprachausgabe nach dem Umstieg auf Cloud-TTS.
 
