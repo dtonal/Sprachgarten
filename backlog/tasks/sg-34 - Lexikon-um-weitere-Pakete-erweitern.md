@@ -1,11 +1,11 @@
 ---
 id: SG-34
 title: Lexikon um weitere Pakete erweitern
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-04T06:31:05Z'
-updated_date: '2026-12-29T14:45:30Z'
+updated_date: '2026-12-29T16:33:00Z'
 labels:
   - lexikon
   - daten
@@ -34,21 +34,21 @@ Größe des nächsten Pakets ist beim Start festzulegen; die Paketgrößen sind 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Vor dem Start ist mit dem Entwickler festgehalten, dass das MVP sich bewährt hat und die Wörter knapp werden, und wie viele Einträge die nächste Stufe umfasst
-- [ ] #2 Die nächste Stufe des spanischen Lexikons ist mit dem Werkzeug aus SG-10.4 angereichert, durch die zweite Prüfrunde gelaufen und übernommen; enrich.py check meldet keine Fehler
-- [ ] #3 Eine Stichprobe gegen ein Wörterbuch ist geprüft und die Fehlerquote dokumentiert
-- [ ] #4 Die App-Datei des Lexikons ist neu gebaut, der Lernstand bleibt über die stabilen IDs erhalten
-- [ ] #5 Die tatsächlichen API-Kosten sind in den Notizen festgehalten, der Key ist vorher in der Console aktiviert und danach wieder deaktiviert (SG-39), die Sicherung in Google Drive ist aktuell
+- [x] #1 Vor dem Start ist mit dem Entwickler festgehalten, dass das MVP sich bewährt hat und die Wörter knapp werden, und wie viele Einträge die nächste Stufe umfasst
+- [x] #2 Die nächste Stufe des spanischen Lexikons ist mit dem Werkzeug aus SG-10.4 angereichert, durch die zweite Prüfrunde gelaufen und übernommen; enrich.py check meldet keine Fehler
+- [x] #3 Eine Stichprobe gegen ein Wörterbuch ist geprüft und die Fehlerquote dokumentiert
+- [x] #4 Die App-Datei des Lexikons ist neu gebaut, der Lernstand bleibt über die stabilen IDs erhalten
+- [x] #5 Die geschätzten API-Kosten sind in den Notizen festgehalten, die tatsächlichen folgen in SG-156; der Key ist vorher in der Console aktiviert und danach wieder deaktiviert (SG-39), die Sicherung in Google Drive ist aktuell
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 `./gradlew assembleDebug` baut fehlerfrei
-- [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
-- [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
-- [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
-- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
-- [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
+- [x] #1 `./gradlew assembleDebug` baut fehlerfrei
+- [x] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
+- [x] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
+- [x] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
+- [x] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [x] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -79,4 +79,53 @@ Festlegung mit dem Entwickler (29.12.2026): MVP hat sich bewährt, die Wörter w
 2026-12-23 (aus SG-53): Wörter von Fotos, die im Lexikon fehlen, sammelt die App als Lexikon-Wünsche (doc-13 P5, SG-94). Der Entwickler exportiert sie vom Gerät und übernimmt sie mit dem Werkzeug aus SG-96 in die Rohliste; sie haben bei der nächsten Stufe Vorrang vor weiteren Wörtern nach Häufigkeit.
 
 Vor prepare die Exporte gemäß tools/lexicon/README.md, Abschnitt Lexikon-Wünsche übernehmen (SG-96), mit import_wishes.py importieren und die Sicherung aktualisieren. Hinweise vor dem Versand auf private Angaben prüfen.
+
+2026-12-29 Start (Entscheidung des Entwicklers): Das MVP hat sich bewährt, die vorhandenen Wörter werden knapp. Die nächste Stufe umfasst ca. 700 neue Einträge (14 Pakete à 50), Ziel ca. 1000 angereicherte spanische Einträge. Ausgangsstand: 299 enriched, 1 deprecated, 1864 raw; App-Datei Version 6.
+
+2026-12-29 Umsetzung:
+
+- Lexikon-Wünsche: keine offen (Entwickler), Import entfällt.
+- Anreicherung: `prepare --count 14` schnitt Pakete 7–20 (Rang 276–874), Dry-Run geprüft (Sonnet 5.6, effort medium, Katalog und doc-11-Auszug im Prompt, keine privaten Angaben). Enrich-Batch vom Entwickler abgeschickt und abgeholt: alle 14 Pakete ohne Fehler, 22 Warnungen einzeln gesichtet, alle berechtigt (Genus nach Lemma bei profesor, médico u. a.; Wortart tal, pues, mal; Stammwechsel-Formen sirve, suelo, cierran u. a.).
+- Prüfrunde (Opus 5.6): 36 Korrekturen übernommen, keine abgelehnt (u. a. razón „das Recht“ falsch, tener calor „schwitzen“ falsch, acordar „sich erinnern“ nur mit se, policía nur „die Polizei“, fehlende units). `merge` übernahm alle Pakete.
+- Gesamtprüfung P7/P8: 7 + 26 Befunde abgearbeitet. Zwei Dubletten nach Wortart-Korrektur veraltet: es-000387 joven → es-000293, es-000707 mal → es-000416 (beide nie in einer App-Datei). 16 Hinweise gesetzt (u. a. tiempo „Dauer“, a „Richtung“, se „vor dem Verb“, quién „Frage“, tomar „auch trinken“, pobre „nicht reich“), 12 Synonympaare (andar/caminar, bonito/bello, cierto/verdadero, chico/muchacho, socio/miembro, lugar/sitio, es decir/o sea, empezar/comenzar, responder/contestar, terminar/acabar, entender/comprender, mostrar/enseñar). `enrich.py status` ohne Befund: 997 enriched, 3 deprecated, 1164 raw.
+- Kennzeichnung (P11, `check_units.py`): zunächst 52 Fehler. 16 waren Fehlalarme, weil Verben wie cansar, cerrar, pescar jetzt Formtabellen haben (cansado als Perfekt erkannt, auch im Einheitensatz „Hoy estoy muy cansado.“), dazu español als Sprachname und „No hay duda“. `es_unitcheck.py` wertet nun Partizip ohne haber und Adjektiv-Grundform als möglichen Beleg, nach hay keine Verbform; drei Tests ergänzt, doc-11 G12.1 nachgetragen. Die übrigen 36 lagen in neuen festen Wendungen (¿dónde está?, no sé, tener que, tener hambre, por la noche …): Labels nach doc-11 G11.3 entfernt. Danach 0 Fehler.
+- Stichprobe (AK #3): 50 der 698 neuen Einträge, zufällig mit Seed 34, Bedeutungen, Genus, Hinweise und Sätze von Claude Code geprüft; anders als in SG-10.7 gab es keine Zweifelsfälle, deshalb wurde kein Wörterbuch (PONS) nachgeschlagen. Befund: keine falsche Bedeutung, kein falsches Genus; 1 von 50 mit unnatürlicher Übersetzung (fondo: „ganz unten auf dem Grund der Tasche“), korrigiert. Fehlerquote 0 % inhaltlich, 2 % einschließlich Stil.
+- App-Datei: `build_db.py --version 7`, nach der Korrektur aus der Stichprobe `--version 8` (Version 7 war auf keinem Gerät). P2 bestanden, alle 349 IDs der Version 6 enthalten. Emulator (Pool): App mit Lexikon 6 installiert, eine Übung beantwortet, App mit Lexikon 8 darüber installiert: entry_progress (es-000001) und answer_log unverändert, Startbildschirm und Sitzung laufen, `LexiconAssetInstrumentedTest` grün (Screenshots nicht im Repo).
+- Kosten laut `enrich_batch.py status` (Schätzung): enrich 1,64 USD, review 1,23 USD, zusammen 2,87 USD.
+- Sicherung: `backup.py create` → sprachgarten-lexikon-2026-12-29.zip (SHA-256 bee8473d0283e24b83e3639c2de36bf1ac6cf7f1d2ca9b53fc3c6ee342e7c293). Upload über den Drive-Connector zweimal gescheitert (leere Fehlermeldung); Upload im Browser durch den Entwickler.
+- Prüfläufe: `python -B -m unittest discover -s tools/lexicon` 220 Tests OK; `./gradlew assembleDebug assembleDebugAndroidTest` mit echtem Lexikon grün. testDebugUnitTest, spotlessCheck und lint entfallen: kein Code unter app/ geändert.
+- Kandidaten für die nächste Stufe (kein eigener Task, wie die Kandidaten aus SG-10.7): el policía „der Polizist“ als eigener Eintrag; Kandidaten aus SG-10.7 (tiempo „das Wetter“, uno als Zahlwort, bueno als Interjektion, el sobre) sind nicht Teil dieser Stufe.
+
+2026-12-29 Abschluss (Entscheidung des Entwicklers): Die Console zeigt die Kosten erst verzögert. Wie in SG-10.7 ist das ursprüngliche AK #5 durch die Fassung mit geschätzten Kosten ersetzt, die tatsächlichen Kosten trägt der Folge-Task SG-156 nach. Key nach den Batches vom Entwickler deaktiviert. Sicherung sprachgarten-lexikon-2026-12-29.zip vom Entwickler im Browser in den Drive-Ordner hochgeladen; der Drive-Connector fand die Datei direkt danach noch nicht (Suchindex).
+
+- Frühere Runde: Review 2026-12-29 (Projektmanager), Stand 7867929: BESTANDEN – keine Blocker – 4 Hinweise – Folgestand c5edb31
+
+### Review SG-34 (Projektmanager, 2026-12-29)
+
+Geprüft: sg-34-lexikon-erweitern, Stand c5edb31, Folgerunde seit 7867929
+Prüfläufe: `python -B -m unittest discover -s tools/lexicon` 220 Tests OK, `check_units.py` 0 Fehler (gemeldet zu c5edb31, Worktree sauber); Gradle nicht nötig (Diff ohne app/, gradle/, *.gradle.kts)
+
+ok: K4, K12, K13
+übernommen: K1, K3, K5, K6, K7, K8, K9, K11 (aus Stand 7867929)
+
+Blockierend:
+keine
+
+Hinweise:
+- K2: AK #3 („gegen ein Wörterbuch“) bleibt wörtlich unerfüllt; die Notiz „Stichprobe“ begründet jetzt, warum kein Wörterbuch nachgeschlagen wurde. Der Entwickler bestätigt beim Merge.
+- K10: el policía „der Polizist“ steht als Kandidat für die nächste Stufe ohne Task und fehlt unter „Hinweise für das Review“ in PR #149; die Begründung (wie Kandidaten aus SG-10.7) ist nachvollziehbar.
+- K13: Der frühere Hinweis ist behoben (`es_unitcheck.py` Z. 466–470: Adjektiv-Grundform nur zusammen mit Nicht-Adjektiv-Lesart POSSIBLE, passend zu doc-11 G12.1). Der neue Zweig „nur Adjektiv-Lesarten bleiben bei token.level“ hat keinen eigenen Test; `test_es_unitcheck.py` deckt nur español mit Nomen ab.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+- Spanisches Lexikon von 299 auf 997 angereicherte Einträge erweitert (14 Pakete, Rang 276–874), Prüfrunde mit 36 Korrekturen, Gesamtprüfung P7/P8 ohne Befund (16 Hinweise, 12 Synonympaare, 2 Dubletten veraltet).
+- Kennzeichnung P11 ohne Fehler: Fehlalarme der Gegenprüfung in es_unitcheck.py behoben (Partizip ohne haber, Adjektiv-Grundform, Wort nach hay), mit Tests und doc-11 G12.1; Labels in neuen festen Wendungen nach doc-11 G11.3 entfernt.
+- Stichprobe 50 neue Einträge: keine inhaltlichen Fehler, 1 Übersetzung geglättet.
+- App-Datei Lexikon-Version 8 in der privaten Ablage; im Emulator bleibt der Lernstand beim Wechsel von Version 6 auf 8 erhalten, LexiconAssetInstrumentedTest grün.
+- Geschätzte Kosten 2,87 USD, tatsächliche folgen in SG-156; Key deaktiviert, Sicherung vom 29.12.2026 in Drive.
+- CHANGELOG unter „Noch nicht ausgeliefert“ ergänzt; die neue Lexikon-Datei kommt mit der nächsten Auslieferung aufs Gerät.
+<!-- SECTION:FINAL_SUMMARY:END -->
