@@ -3,9 +3,11 @@ id: SG-148
 title: >-
   Grundkontext der Agenten verkleinern: CLAUDE.md straffen, selten gebrauchte
   Abläufe als Skills
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-29T10:44:08Z'
+updated_date: '2026-12-29T11:49:17Z'
 labels: []
 milestone: m-5
 dependencies:
@@ -41,3 +43,14 @@ CLAUDE.md ist auf rund 30 KB angewachsen, das sind etwa 8–9k Tokens. Sie wird 
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Bestand aufnehmen: CLAUDE.md (Größe, Abschnitte) und AGENTS.md; prüfen, welche Dokumente und Werkzeuge auf Abschnitte der CLAUDE.md verweisen.
+2. Selten gebrauchte Abläufe als Skills unter `.claude/skills/<name>/SKILL.md` auslagern, je mit kurzer Beschreibung, wann sie zu laden sind: Geräteprüfung im Emulator, Aufräumen von Branch und Worktree, Auslieferung (Verweis auf doc-10), Lexikon-Werkzeuge, Secrets und deren Wartung, Claude-Review-Workflow und Branch-Schutz, KI-Funktionen der App (Interna).
+3. CLAUDE.md auf die immer geltenden Regeln kürzen (Ziel höchstens etwa ein Drittel): Befehle, Architekturregeln, Konventionen, Grundregeln des Git-Ablaufs mit den Befehlen von `task.py`, Datenschutz, Verbote zu Secrets und Löschen, Stolperfallen in Kurzform, dazu eine Zeile je ausgelagertem Ablauf. Den CRITICAL-Block auf die Fälle beschränken, in denen die Backlog-Übersicht gebraucht wird.
+4. AGENTS.md auf Verweise umstellen: CLAUDE.md und dieselben Skill-Dateien per Pfad, keine wiederholten Regeln (Sperrliste nur noch über doc-5 K12).
+5. Gegenüberstellung alt/neu und Größe vorher/nachher in den Notizen; Probesitzungen (Claude Code und Codex) für Task-Start und Aufräumen durchführen bzw. dokumentieren.
+6. Prüfungen (Build, Tests, spotless, lint, Hook-Tests), Review mit `projektmanager`, PR ohne `low-risk` (Sperrliste: CLAUDE.md, AGENTS.md, `.claude/`).
+<!-- SECTION:PLAN:END -->
