@@ -53,6 +53,7 @@ internal class SystemSpeechOutput
         override suspend fun speak(
             text: String,
             locale: Locale,
+            rate: SpeechRate,
         ): SpeechAvailability =
             withEngine { tts ->
                 val choice = voiceFor(tts, locale)
@@ -65,7 +66,7 @@ internal class SystemSpeechOutput
                         SpeechAvailability.UNAVAILABLE
                     }
 
-                    !startSpeech(tts, text) -> {
+                    !startSpeech(tts, text, rate) -> {
                         SpeechAvailability.UNAVAILABLE
                     }
 
@@ -78,7 +79,10 @@ internal class SystemSpeechOutput
         private fun startSpeech(
             tts: TextToSpeech,
             text: String,
+            rate: SpeechRate,
         ): Boolean {
+            // The rate stays with the engine, so it is set for every text, also back to normal.
+            tts.setSpeechRate(rate.factor)
             val id = nextUtteranceId()
             sounds.speechStarted(id)
             var started = false

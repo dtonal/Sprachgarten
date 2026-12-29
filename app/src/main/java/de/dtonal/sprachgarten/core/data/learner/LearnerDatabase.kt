@@ -13,7 +13,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  * AI functions (doc-12 I11.3), reading data and reports of AI content (I11.1, I11.2), when
  * "Lesen" was unlocked (I3.6), paused or blocked entries (doc-4 R5.1) and the log of photo lessons
  * (doc-13 P10.4), the reading data of reading texts (doc-15 T9) and the links of Anki notes
- * (doc-3 E21).
+ * (doc-3 E21). Version 13 notes "Erst hören" in the reading data (SG-127).
  *
  * It is only ever changed with real migrations, never destructively: losing it would lose all
  * learning progress. To change the schema, raise [VERSION], add a migration from the previous
@@ -80,7 +80,7 @@ internal abstract class LearnerDatabase : RoomDatabase() {
     abstract fun ankiNoteLinkDao(): AnkiNoteLinkDao
 
     companion object {
-        const val VERSION = 12
+        const val VERSION = 13
 
         /** File name in the app's database folder; the backup rules refer to it. */
         const val FILE_NAME = "learner.db"
@@ -99,6 +99,7 @@ internal abstract class LearnerDatabase : RoomDatabase() {
                 Migration9To10,
                 Migration10To11,
                 Migration11To12,
+                Migration12To13,
             )
 
         /** Opens the learner database file. No destructive fallback (doc-3 E7). */
@@ -332,5 +333,19 @@ internal object Migration11To12 : Migration(11, 12) {
                 "`stage` INTEGER, `stability` REAL, `difficulty` REAL, `interval_days` INTEGER, " +
                 "`lapses` INTEGER, `suspend_confirmed` INTEGER NOT NULL, PRIMARY KEY(`guid`))",
         )
+    }
+}
+
+/**
+ * Version 13 (SG-127, doc-12 I3.8, I11.2, doc-15 T4.4, T9.2): whether a story or a reading text was
+ * heard with "Erst hören" first and after how many sentences it was revealed. Only adds columns;
+ * earlier openings were read, not heard first.
+ */
+internal object Migration12To13 : Migration(12, 13) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        listOf("story_reading", "text_reading").forEach { table ->
+            db.execSQL("ALTER TABLE `$table` ADD COLUMN `listened_first` INTEGER NOT NULL DEFAULT 0")
+            db.execSQL("ALTER TABLE `$table` ADD COLUMN `revealed_after_sentences` INTEGER")
+        }
     }
 }

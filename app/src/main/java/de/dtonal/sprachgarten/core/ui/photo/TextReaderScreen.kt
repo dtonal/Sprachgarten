@@ -64,6 +64,8 @@ import de.dtonal.sprachgarten.core.learner.ReadingWordTarget
 import de.dtonal.sprachgarten.core.learner.StoryToken
 import de.dtonal.sprachgarten.core.learner.WordInfo
 import de.dtonal.sprachgarten.core.model.LearningStatus
+import de.dtonal.sprachgarten.core.ui.reading.ListeningActions
+import de.dtonal.sprachgarten.core.ui.reading.ListeningPanel
 import de.dtonal.sprachgarten.core.ui.reading.ReportDialog
 import de.dtonal.sprachgarten.core.ui.speech.SpeechHint
 import de.dtonal.sprachgarten.ui.theme.SprachgartenTheme
@@ -88,6 +90,8 @@ data class TextReaderActions(
     val onStartDelete: () -> Unit,
     val onCancelDelete: () -> Unit,
     val onDelete: () -> Unit,
+    val onStartListening: () -> Unit,
+    val listening: ListeningActions,
 )
 
 /**
@@ -95,8 +99,8 @@ data class TextReaderActions(
  * translation and explanations come from the AI; the Spanish text in its paragraphs, sentence by
  * sentence, with the translation and explanations to reveal one by one or all at once; tappable
  * words with the card of T5.2, placeholders grey and not tappable; reading aloud; the list "Wörter
- * aus diesem Text"; "Melden" per sentence and for the text, and "Löschen". Nothing is ticked, no
- * points, no pressure.
+ * aus diesem Text"; "Melden" per sentence and for the text, and "Löschen". "Erst hören" hides the
+ * text until it is revealed, only with a voice (T4.4). Nothing is ticked, no points, no pressure.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -129,7 +133,25 @@ fun TextReaderScreen(
             }
         },
     ) { innerPadding ->
-        Reader(open, state, actions, Modifier.fillMaxSize().padding(innerPadding))
+        val listening = open.listening
+        if (listening != null) {
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(
+                            innerPadding,
+                        ).verticalScroll(rememberScrollState())
+                        .padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Hint(stringResource(sourceText(page.archived.source)) + " · " + stringResource(R.string.text_reader_ai))
+                ListeningPanel(listening, actions.listening)
+                SpeechHint(availability = state.speech, locale = state.locale)
+            }
+        } else {
+            Reader(open, state, actions, Modifier.fillMaxSize().padding(innerPadding))
+        }
         when (open.reporting) {
             is ReadingReportTarget.Sentence -> {
                 ReportDialog(
@@ -199,6 +221,11 @@ private fun Reader(
             }
             OutlinedButton(onClick = { actions.onReadAloud(null) }, modifier = Modifier.weight(1f)) {
                 Text(stringResource(R.string.text_reader_read_all))
+            }
+        }
+        if (state.speech?.canSpeak == true) {
+            OutlinedButton(onClick = actions.onStartListening, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.listen_first))
             }
         }
         SpeechHint(availability = state.speech, locale = state.locale)
@@ -572,7 +599,26 @@ private fun ReadingTextPage.word(
         ?.getOrNull(word)
 
 private val previewActions =
-    TextReaderActions({}, {}, {}, { _, _ -> }, {}, { _, _, _ -> }, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
+    TextReaderActions(
+        {},
+        {},
+        {},
+        { _, _ -> },
+        {},
+        { _, _, _ -> },
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        ListeningActions({}, {}, {}, {}, {}),
+    )
 
 @Preview(showBackground = true)
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)

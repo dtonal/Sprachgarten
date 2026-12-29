@@ -29,6 +29,7 @@ tags:
   - **I3.5** Archiv — letzte 20 Geschichten offline lesbar
   - **I3.6** Ab wann es Geschichten gibt — Freischaltung von „Lesen“ nach Wortschatz und Grammatik
   - **I3.7** Umsetzung (SG-80) — Klassen in `core.session`, `core.learner`, `core.data.content`
+  - **I3.8** Erst hören (SG-127) — Geschichte verdeckt Satz für Satz hören, langsamer, aufdecken
 - **I4** Zeitpunkt der Erzeugung und Haltbarkeit — wann Inhalte entstehen und wie lange sie bleiben
   - **I4.1** Lückensätze: vorab im Hintergrund, nie warten — nach Sitzungsende und App-Start, nur mit Netz und Key
   - **I4.2** Welche Lerngegenstände Sätze bekommen — bald fällige auf Lückenstufen, ohne pausierte und gesperrte
@@ -53,7 +54,7 @@ tags:
 - **I10** Einbau in Sitzung, Zeitbudget und Lernstand — ändert Planung nicht; zurückgenommene Antworten zählen nicht
 - **I11** Antwortprotokoll und Daten zum Nachjustieren — alles nur angehängt in der Lerner-DB
   - **I11.1** Antworten und Meldungen — Satzquelle `AI_SENTENCE`, Inhalts- und Anfrage-ID, Meldungen mit Inhalt
-  - **I11.2** Lesedaten — Lesezeit, Übersetzungen, Vorlesen und angetippte Wörter je Geschichte
+  - **I11.2** Lesedaten — Lesezeit, Übersetzungen, Vorlesen, Erst hören und angetippte Wörter je Geschichte
   - **I11.3** Anfrageprotokoll — je Anfrage Art, Anlass, Modell, Versionen, Tokens, Dauer, Ergebnis, Gründe
 - **I12** Ablage: Inhalts-DB — `content.db` als verwerfbarer Zwischenspeicher ohne Backup
 - **I13** Konfiguration — Startwerte für Prüfung, Auswahl und Erzeugung
@@ -134,7 +135,7 @@ Ohne Key, ohne Netz oder bei erreichtem Tageslimit ist „Neue Geschichte“ dea
 
 - **Antippen eines Worts** zeigt Grundform, deutsche Hauptbedeutung und bei gebeugten Formen die Zelle (*hablar · yo · Indefinido*, Anzeige durch das Sprachmodul, doc-11 G18.1). Die Angaben kommen aus dem Lexikon, wenn das Wort dort steht, sonst aus den eigenen Wörtern im Training oder mit Status „sitzt“ (doc-3 E20, dann mit dem Hinweis „Eigenes Wort“), sonst aus dem Glossar der Geschichte, dann mit dem Hinweis „Erklärung von der KI“.
 - **Übersetzung:** Antippen eines Satzes (oder ein Knopf am Satz) blendet seine deutsche Übersetzung ein und wieder aus.
-- **Vorlesen:** ganze Geschichte oder einzelner Satz per Sprachausgabe (`core.audio`, doc-3 E13). „Ohne Ton“ (doc-4 R2) verhindert nur automatisches Abspielen; in „Lesen“ spielt ohnehin nichts automatisch.
+- **Vorlesen:** ganze Geschichte oder einzelner Satz per Sprachausgabe (`core.audio`, doc-3 E13). „Ohne Ton“ (doc-4 R2) verhindert nur automatisches Abspielen; in „Lesen“ spielt von selbst nur der erste Satz von „Erst hören“ (I3.8).
 
 ### I3.4 Verständnisfragen
 
@@ -175,6 +176,20 @@ Die Planung liegt in `core.session` (`ReadingUnlock`, `StoryTargetWords`, Werte 
 - **Antippen (I3.3):** Die Wörter entstehen mit dem Formabgleich aus I7.3 und dem aktuellen Lexikon, eine Form aus mehreren Wörtern (*he hablado*) ist ein Wort. Unter mehreren Lesarten zeigt die App zuerst bekannte, unter diesen zuerst Einträge des Lexikons vor eigenen Wörtern, dann Zielwörter, dann den häufigsten Eintrag, mit allen passenden Zellen. Ein eigenes Wort, das der Lernende kennt, steht damit vor einem unbekannten Lexikon-Eintrag derselben Form (SG-89). Eigennamen und Zahlen sind nicht antippbar.
 - **Lesedaten (I11.2):** Eine Öffnung wird beim Anzeigen angelegt und bei jeder Änderung, beim Schließen und beim Wechsel in den Hintergrund nachgetragen. Aktive Lesezeit ist Zeit im Vordergrund. „Bis zum Ende gescrollt“ gilt auch, wenn die Geschichte ganz auf den Bildschirm passt. Die Antwortzeit einer Frage läuft ab dem Anzeigen der Geschichte bzw. ab der vorigen Antwort.
 - **Meldungen (I8.3, I11.1):** Tabelle `ai_report` mit Art, IDs von Inhalt und Anfrage, Inhalt als JSON und optionalem Grund; SG-79 nutzt sie für Lückensätze mit Zielgegenstand und Antwort-ID mit.
+
+### I3.8 Erst hören (SG-127)
+
+Hörverstehen von zusammenhängendem Text (doc-17 D5.1) nach der Abfolge „erst hören, dann lesen“: Wer zuerst ohne Schriftbild zuhört, muss die Wörter im Redefluss erkennen. Danach liest er den Text und sieht, was er verstanden hat. Wie „Lesen“ ändert das keinen Lernstand (I1).
+
+- **Einstieg:** „Erst hören“ steht an jeder Geschichte im Archiv und oben in der offenen Geschichte, neben „Ganze Geschichte vorlesen“. Aus dem Archiv öffnet die Geschichte gleich verdeckt. Eine neue Geschichte erscheint wie bisher lesbar (I3.1); wer sie erst hören will, wählt dort „Erst hören“.
+- **Hören:** Der Text ist verdeckt, die App zeigt nur „Satz n von m“. Beim Start spielt sie den ersten Satz. „Zurück“ und „Weiter“ springen zum vorigen und nächsten Satz und spielen ihn sofort, „Nochmal“ wiederholt ihn. Weiter geht es nur auf Wunsch, nichts läuft von selbst durch.
+- **Langsamer:** Ein Schalter spricht die folgenden Sätze langsamer (`SpeechRate.SLOW`, 0,7-fache Geschwindigkeit der Stimme). Er gilt nur beim Hören; nach dem Aufdecken liest die App in normalem Tempo vor.
+- **Aufdecken:** „Text aufdecken“ ist jederzeit möglich, danach gilt die normale Leseansicht mit Antippen, Übersetzung und Vorlesen (I3.3). Wer will, kann erneut „Erst hören“ wählen.
+- **Fragen:** Die Verständnisfragen (I3.4) stehen schon unter der Höransicht und lassen sich vor dem Aufdecken beantworten; die Antwort bleibt nach dem Aufdecken stehen.
+- **Ohne Stimme:** Kann keine Stimme sprechen (`SpeechAvailability.canSpeak`), bietet die App „Erst hören“ nicht an. Die Liste sagt kurz: „„Erst hören“ gibt es nur mit einer Stimme für Spanisch.“ In der offenen Geschichte erklärt der übliche Hinweis zur Sprachausgabe den Grund.
+- **Ohne Ton (doc-4 R2):** verhindert nur, dass der erste Satz beim Start von selbst spielt. Die Knöpfe spielen weiter, weil der Lernende sie selbst antippt.
+- **Lesedaten (I11.2):** Die Öffnung hält fest, ob „Erst hören“ gewählt wurde, und beim ersten Aufdecken, nach wie vielen verschiedenen gehörten Sätzen. Übersprungene Sätze zählen nicht. Ein Satz, der beim Hören spielt, zählt nicht als Vorlese-Aufruf.
+- **Umsetzung:** Der Zustand des Hörens ist `ListeningProgress` in `core.learner`, das Tempo ein Parameter von `SpeechOutput.speak` in `core.audio`, die Oberfläche `ListeningPanel` in `core.ui.reading`, die „Text lesen“ mitnutzt (doc-15 T4.4). Die Lerner-DB hat dafür ab Version 13 zwei Spalten in `story_reading`.
 
 ## I4 – Zeitpunkt der Erzeugung und Haltbarkeit
 
@@ -419,7 +434,7 @@ Alles in der Lerner-DB, nur angehängt, mit echter Migration. Einziger Zustand a
 
 ### I11.2 Lesedaten
 
-Je geöffneter Geschichte: ID der Geschichte und der Anfrage, Zeitpunkt, aktive Lesezeit, ob bis zum Ende gescrollt, Zahl der eingeblendeten Übersetzungen und der Vorlese-Aufrufe. Je angetipptem Wort: Form, Eintrags-ID (falls im Lexikon oder ein eigenes Wort, SG-89) und ob es ein Zielwort oder ein Glossar-Wort war. Je beantworteter Verständnisfrage: Index, gewählte Option, richtig oder falsch, Antwortzeit.
+Je geöffneter Geschichte: ID der Geschichte und der Anfrage, Zeitpunkt, aktive Lesezeit, ob bis zum Ende gescrollt, Zahl der eingeblendeten Übersetzungen und der Vorlese-Aufrufe, ob erst gehört wurde und nach wie vielen gehörten Sätzen aufgedeckt (I3.8). Je angetipptem Wort: Form, Eintrags-ID (falls im Lexikon oder ein eigenes Wort, SG-89) und ob es ein Zielwort oder ein Glossar-Wort war. Je beantworteter Verständnisfrage: Index, gewählte Option, richtig oder falsch, Antwortzeit.
 
 ### I11.3 Anfrageprotokoll
 

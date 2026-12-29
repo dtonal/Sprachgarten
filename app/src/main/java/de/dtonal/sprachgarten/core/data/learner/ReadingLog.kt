@@ -95,6 +95,10 @@ data class AiReport(
 /**
  * One opening of a story in "Lesen" (doc-12 I11.2). Created when the story is shown and brought up
  * to date while it stays open, so the counts survive the app being closed.
+ *
+ * @property listenedFirst the story was heard with "Erst hören" (doc-12 I3.8)
+ * @property revealedAfterSentences after "Erst hören", the number of different sentences heard when
+ *   the text was revealed; null if it was not revealed
  */
 data class StoryReading(
     val id: Long = 0,
@@ -105,6 +109,8 @@ data class StoryReading(
     val scrolledToEnd: Boolean = false,
     val translationsShown: Int = 0,
     val readAlouds: Int = 0,
+    val listenedFirst: Boolean = false,
+    val revealedAfterSentences: Int? = null,
 )
 
 /**
@@ -190,6 +196,8 @@ internal data class StoryReadingEntity(
     @ColumnInfo(name = "scrolled_to_end") val scrolledToEnd: Boolean,
     @ColumnInfo(name = "translations_shown") val translationsShown: Int,
     @ColumnInfo(name = "read_alouds") val readAlouds: Int,
+    @ColumnInfo(name = "listened_first", defaultValue = "0") val listenedFirst: Boolean,
+    @ColumnInfo(name = "revealed_after_sentences") val revealedAfterSentences: Int?,
 )
 
 @Entity(
@@ -263,7 +271,8 @@ internal interface ReadingLogDao {
 
     @Query(
         "UPDATE story_reading SET active_millis = :activeMillis, scrolled_to_end = :scrolledToEnd, " +
-            "translations_shown = :translationsShown, read_alouds = :readAlouds WHERE id = :id",
+            "translations_shown = :translationsShown, read_alouds = :readAlouds, " +
+            "listened_first = :listenedFirst, revealed_after_sentences = :revealedAfterSentences WHERE id = :id",
     )
     suspend fun update(
         id: Long,
@@ -271,6 +280,8 @@ internal interface ReadingLogDao {
         scrolledToEnd: Boolean,
         translationsShown: Int,
         readAlouds: Int,
+        listenedFirst: Boolean,
+        revealedAfterSentences: Int?,
     )
 
     @Insert
@@ -327,6 +338,8 @@ internal class RoomReadingLogRepository
                         scrolledToEnd = reading.scrolledToEnd,
                         translationsShown = reading.translationsShown,
                         readAlouds = reading.readAlouds,
+                        listenedFirst = reading.listenedFirst,
+                        revealedAfterSentences = reading.revealedAfterSentences,
                     ),
                 )
             return reading.copy(id = id)
@@ -339,6 +352,8 @@ internal class RoomReadingLogRepository
                 reading.scrolledToEnd,
                 reading.translationsShown,
                 reading.readAlouds,
+                reading.listenedFirst,
+                reading.revealedAfterSentences,
             )
 
         override suspend fun recordTap(tap: StoryWordTap) =
@@ -389,14 +404,16 @@ internal class RoomReadingLogRepository
         override suspend fun readings(): List<StoryReading> =
             dao.readings().map {
                 StoryReading(
-                    it.id,
-                    it.storyId,
-                    it.requestId,
-                    it.openedAt,
-                    it.activeMillis,
-                    it.scrolledToEnd,
-                    it.translationsShown,
-                    it.readAlouds,
+                    id = it.id,
+                    storyId = it.storyId,
+                    requestId = it.requestId,
+                    openedAt = it.openedAt,
+                    activeMillis = it.activeMillis,
+                    scrolledToEnd = it.scrolledToEnd,
+                    translationsShown = it.translationsShown,
+                    readAlouds = it.readAlouds,
+                    listenedFirst = it.listenedFirst,
+                    revealedAfterSentences = it.revealedAfterSentences,
                 )
             }
 

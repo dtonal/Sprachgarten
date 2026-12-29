@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-29T10:21:21Z'
-updated_date: '2026-12-29T14:37:32Z'
+updated_date: '2026-12-29T15:36:40Z'
 labels:
   - audio
   - ui
@@ -38,26 +38,26 @@ Wie „Lesen“ ändert das keinen Lernstand (doc-12 I1). Neue Lesedaten können
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Eine Geschichte in „Lesen“ lässt sich mit „Erst hören“ öffnen: Der Text ist verdeckt, die App liest Satz für Satz vor, und der Lernende kann zum vorigen und nächsten Satz springen und den Satz wiederholen
-- [ ] #2 Das Vorlesen lässt sich auf ein langsameres Tempo umschalten
-- [ ] #3 Der Text lässt sich jederzeit aufdecken; danach gilt die normale Leseansicht mit Antippen und Übersetzung (doc-12 I3.3)
-- [ ] #4 Die Verständnisfragen lassen sich vor dem Aufdecken beantworten
-- [ ] #5 Lesetexte in „Text lesen“ (doc-15) bieten denselben Modus
-- [ ] #6 Ohne verfügbare Stimme wird „Erst hören“ nicht angeboten, mit kurzem Grund; „Ohne Ton“ (doc-4 R2) verhindert nur automatisches Abspielen
-- [ ] #7 Die Lesedaten halten fest, ob erst gehört wurde und nach wie vielen Sätzen aufgedeckt wurde (doc-12 I11.2); ändert das die Lerner-DB, dann mit echter Migration, per Test geprüft
-- [ ] #8 doc-12 I3 und doc-15 T4 beschreiben den Modus
+- [x] #1 Eine Geschichte in „Lesen“ lässt sich mit „Erst hören“ öffnen: Der Text ist verdeckt, die App liest Satz für Satz vor, und der Lernende kann zum vorigen und nächsten Satz springen und den Satz wiederholen
+- [x] #2 Das Vorlesen lässt sich auf ein langsameres Tempo umschalten
+- [x] #3 Der Text lässt sich jederzeit aufdecken; danach gilt die normale Leseansicht mit Antippen und Übersetzung (doc-12 I3.3)
+- [x] #4 Die Verständnisfragen lassen sich vor dem Aufdecken beantworten
+- [x] #5 Lesetexte in „Text lesen“ (doc-15) bieten denselben Modus
+- [x] #6 Ohne verfügbare Stimme wird „Erst hören“ nicht angeboten, mit kurzem Grund; „Ohne Ton“ (doc-4 R2) verhindert nur automatisches Abspielen
+- [x] #7 Die Lesedaten halten fest, ob erst gehört wurde und nach wie vielen Sätzen aufgedeckt wurde (doc-12 I11.2); ändert das die Lerner-DB, dann mit echter Migration, per Test geprüft
+- [x] #8 doc-12 I3 und doc-15 T4 beschreiben den Modus
 - [ ] #9 Im Emulator für eine Geschichte und einen Lesetext geprüft und per Screenshot belegt
-- [ ] #10 CHANGELOG.md unter „Noch nicht ausgeliefert“ ergänzt
+- [x] #10 CHANGELOG.md unter „Noch nicht ausgeliefert“ ergänzt
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 `./gradlew assembleDebug` baut fehlerfrei
-- [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
-- [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
+- [x] #1 `./gradlew assembleDebug` baut fehlerfrei
+- [x] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
+- [x] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
 - [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
-- [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
+- [x] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -73,3 +73,30 @@ Wie „Lesen“ ändert das keinen Lernstand (doc-12 I1). Neue Lesedaten können
 8. Emulator: Geschichte und Lesetext im Hörmodus, Screenshots.
 PR berührt Schema/Migration → Sperrliste, kein `low-risk`, Merge durch den Entwickler.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Umsetzung:
+- `core.audio`: `SpeechOutput.speak` hat jetzt ein Tempo (`SpeechRate.NORMAL`/`SLOW` = 0,7); `SystemSpeechOutput` setzt `setSpeechRate` vor jedem Text, auch zurück auf normal.
+- `core.learner.ListeningProgress`: aktueller Satz, gehörte Sätze (verschiedene, übersprungene zählen nicht), langsam; JVM-Tests.
+- Lerner-DB Version 13 (`Migration12To13`, nur `ALTER TABLE … ADD COLUMN`): `story_reading` und `text_reading` mit `listened_first` (NOT NULL DEFAULT 0) und `revealed_after_sentences` (NULL = nicht aufgedeckt). Schema 13 exportiert; Migrationstest mit Öffnungen aus Version 12. Der PR berührt damit Schema und Migration (Sperrliste doc-5 K12): kein `low-risk`, Merge durch den Entwickler.
+- `ReadingViewModel`/`TextReaderViewModel`: `open(id, listen)`, `startListening`, `next/previous/repeatSentence`, `toggleSlow`, `reveal`; `SoundSetting` injiziert. Erster Satz spielt beim Start nur ohne „Ohne Ton“, die Knöpfe spielen immer. Stimmenprüfung in `refresh` bzw. `checkSpeech`, ohne Stimme kein Start. Aufdecken schreibt einmal je Öffnung die Zahl gehörter Sätze; Sätze aus „Erst hören“ zählen nicht als Vorlese-Aufruf.
+- UI: gemeinsames `ListeningPanel` (Satz n von m, Fortschritt, Abspielen/Nochmal, Zurück/Weiter, Langsamer, Text aufdecken); „Erst hören“ an jedem Archiv- bzw. Listeneintrag und oben in der offenen Ansicht; Fragen der Geschichte unter der Höransicht; `ListenFirstUnavailableHint` mit kurzem Grund.
+- Entscheidung in der Umsetzung: Eine frisch erzeugte Geschichte bzw. ein neuer Lesetext öffnet wie bisher lesbar; „Erst hören“ steht dann oben in der Ansicht. Beschrieben in doc-12 I3.8.
+- Doku: doc-12 I3.8 (neu), I3.3 und I11.2; doc-15 T4.4 (neu) und T9.2; Indizes nachgetragen. CHANGELOG ergänzt.
+
+Prüfläufe: `assembleDebug`, `testDebugUnitTest` (inkl. neue Tests `ListeningProgressTest`, `ListeningScreenshotTest`, ViewModel- und Migrationstest), `spotlessCheck`, `lint`, `python -B tools/docs/check_index.py` grün.
+
+Screenshot-Test: `app/src/test/screenshots/reading_listening/` (Start und Satz 2 langsam mit beantworteter Frage, hell und dunkel), angesehen. Erste Fassung brach „Abspielen“ um; danach Abspielen breit, Zurück/Weiter darunter.
+
+Emulator (Pool, Debug-Build, Geschichte und Lesetext per sqlite3 in content.db angelegt, kein Key): Der Pool-Emulator hat keine spanische Stimme (Google TTS ohne es-ES-Daten, Snapshot verwirft Nachladen). Belegt ist der Fall ohne Stimme: Archiv ohne „Erst hören“ mit „„Erst hören“ gibt es nur mit einer Stimme für Spanisch.“ (`captures/sg-127/01-lesen-archiv.png`; danach Sprachname von Gerätesprache auf Deutsch umgestellt). Die Höransicht mit echter Stimme prüft der Entwickler auf dem Handy (Entscheidung des Entwicklers vom 29.12.2026), deshalb bleiben AC #9 und DoD #4 offen.
+
+Befund aus der Geräteprüfung: Beim Start ANR, weil `RoomLexiconRepository.entriesByRank` die Lexikon-Zeilen im Dispatcher des Aufrufers (Main) umwandelt; nicht durch SG-127, Folge-Task SG-154 (Priorität high). Außerdem lief ein Emulator außerhalb des Pools (`Pixel_8_API_35`, seit 07:34) und lastete die CPU aus; dem Entwickler gemeldet.
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+„Erst hören“ für Geschichten in „Lesen“ und Lesetexte in „Text lesen“ (doc-17 D5.1, doc-12 I3.8, doc-15 T4.4): Text verdeckt, Satz für Satz vorlesen mit Zurück, Nochmal, Weiter und Langsamer, jederzeit aufdecken; Verständnisfragen schon vorher. Ohne Stimme nicht angeboten, mit kurzem Grund; „Ohne Ton“ verhindert nur das Abspielen des ersten Satzes. Lesedaten halten fest, ob erst gehört wurde und nach wie vielen Sätzen aufgedeckt (Lerner-DB Version 13, echte Migration mit Test). Tempo als Parameter von `SpeechOutput`. Offen: Prüfung mit echter Stimme auf dem Handy durch den Entwickler (AC #9, DoD #4), da der Emulator keine spanische Stimme hat. Schema/Migration: Merge durch den Entwickler.
+<!-- SECTION:FINAL_SUMMARY:END -->

@@ -366,6 +366,18 @@
     <string name="reading_archive_empty">Noch keine Geschichte gelesen.</string>
     <string name="reading_reported">Die Geschichte ist gemeldet und aus der Liste entfernt.</string>
     <string name="reading_read_all">Ganze Geschichte vorlesen</string>
+    <!-- "Erst hören": a story or reading text heard sentence by sentence before reading (SG-127, doc-12 I3.8) -->
+    <string name="listen_first">Erst hören</string>
+    <string name="listen_first_unavailable">„Erst hören“ gibt es nur mit einer Stimme für %1$s.</string>
+    <string name="listen_intro">Hör erst nur zu. Der Text bleibt verdeckt, bis du ihn aufdeckst.</string>
+    <string name="listen_sentence_of">Satz %1$d von %2$d</string>
+    <string name="listen_previous">Zurück</string>
+    <string name="listen_play">Abspielen</string>
+    <string name="listen_repeat">Nochmal</string>
+    <string name="listen_next">Weiter</string>
+    <string name="listen_slow">Langsamer</string>
+    <string name="listen_reveal">Text aufdecken</string>
+    <string name="listen_questions_hint">Du kannst die Fragen schon jetzt beantworten, bevor du den Text liest.</string>
     <string name="reading_read_sentence">Satz vorlesen</string>
     <string name="reading_show_translation">Übersetzung</string>
     <string name="reading_hide_translation">Übersetzung ausblenden</string>
