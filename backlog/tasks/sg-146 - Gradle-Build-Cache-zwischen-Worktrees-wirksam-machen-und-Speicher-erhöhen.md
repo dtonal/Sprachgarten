@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-29T10:43:36Z'
-updated_date: '2026-12-29T11:31:18Z'
+updated_date: '2026-12-29T11:32:25Z'
 labels: []
 milestone: m-5
 dependencies: []
@@ -69,7 +69,7 @@ Nur `gradle.properties` geändert:
 | Erster `assembleDebug` im zweiten frischen Worktree auf demselben Stand, nachher | neu, Cache gefüllt | 0:38 (27 von 43 Tasks FROM-CACHE) |
 | Kalter Build ohne Cache (`clean`, `--no-build-cache`) | alt, warmer Daemon | 3:20 |
 | Kalter Build ohne Cache | neu, frisch gestarteter Daemon | 4:36 |
-| Kalter Build ohne Cache | neu, warmer Daemon | 2:29 |
+| Kalter Build ohne Cache | neu, warmer Daemon | 2:27 |
 
 Die 16 Tasks, die im zweiten Worktree noch laufen, sind die nicht cachebaren Paketierungsschritte (`packageDebug`, `mergeDebugAssets`, `checkDebugDuplicateClasses` usw.). Kotlin-Kompilierung, KSP, Dex und Ressourcen kommen aus dem Cache, die Cache-Schlüssel sind also zwischen verschiedenen Worktree-Pfaden verschiebbar. Ein frisch gestarteter Daemon ist beim ersten Build langsamer, weil die JIT-Kompilierung noch nicht warm ist. Mit den neuen jvmargs startet jede Sitzung einmal einen neuen Daemon, danach wird er geteilt.
 
@@ -86,6 +86,43 @@ Die Aussage „Gradle-Daemon und Build-Cache werden geteilt“ stimmt jetzt. Der
 `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint` grün, ohne Speicherfehler. DoD #4 entfällt: keine UI-Änderung. DoD #2: keine neue Fachlogik. Messprotokolle liegen in `captures/sg-146/` (nicht im Repo).
 
 Zum Aufräumen für den Entwickler: Für die Messung gibt es einen zweiten, losgelösten Worktree `../Sprachgarten-worktrees/sg-146-cache-probe` (ohne eigenen Branch), der per Hand entfernt werden kann.
+
+### Review SG-146 (Projektmanager, 2026-12-29)
+
+Geprüft: Branch sg-146-build-cache, Stand 269a370
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | Hinweis |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | Hinweis |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | entfällt |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K2 (AC #2): `kotlin.daemon.jvmargs=-Xmx3g` ersetzt die bisher vom Gradle-Daemon geerbten Argumente vollständig. Der Kotlin-Daemon läuft damit ohne `-Dfile.encoding=UTF-8` und ohne Metaspace-Grenze. Der Kotlin-Compiler liest Quellen ohnehin als UTF-8, ein konkreter Fehler ist nicht belegt; zur Gleichförmigkeit wäre `-Xmx3g -Dfile.encoding=UTF-8` denkbar (gradle.properties, Zeile mit `kotlin.daemon.jvmargs`).
+- K2 (AC #3): Die Tabelle nennt für den kalten Build mit neuen Einstellungen und warmem Daemon 2:29, das Protokoll `captures/sg-146/06-cold-new-settings-2.log` zeigt `BUILD SUCCESSFUL in 2m 27s`. Unerheblich für die Aussage, nur zur Genauigkeit. Die übrigen Werte stimmen mit den Protokollen überein (01: 3m 11s, 03: 38s mit 27 from cache, 04: 4m 36s, 05: 3m 20s).
+- K2 (AC #4): `ci.yml` ist unverändert und setzt `cache-read-only: github.ref != refs/heads/main` (Zeile 35). Dass die CI grün bleibt, ist erst mit den PR-Checks belegt; lokal ist der Lauf grün (siehe K4).
+- K10 (AC #5): Der Vorschlag für den Folgesatz in CLAUDE.md (Sperrliste) steht nur in den Notizen. Der Entwickler entscheidet, ob er ihn selbst übernimmt oder dafür einen Task auf `main` anlegt.
+
+Belege:
+- K4: `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` im Worktree: BUILD SUCCESSFUL in 9s, 69 actionable tasks: 5 executed, 64 up-to-date. Hook- und Lexikon-Tests entfallen (keine Änderung unter `.claude/hooks/`, `.codex/hooks/`, `tools/lexicon/`).
+- K8: Diff enthält nur `gradle.properties` und die Task-Datei; `git log` zeigt nur die zwei SG-146-Commits ab dem Start-Commit 26b33af. `git status` sauber.
+- K11: Keine privaten Angaben oder Secrets im Diff. Für einen späteren PR: `gradle.properties` steht nicht auf der Sperrliste aus doc-5 K12, das Label `low-risk` ist damit zulässig.
+- K13: Der Diff enthält keinen Programmcode (nur Gradle-Properties und Backlog-Text).
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
