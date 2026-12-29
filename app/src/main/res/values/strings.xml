@@ -201,6 +201,9 @@
     <string name="training_word_meaning_hint">%1$s – %2$s (%3$s)</string>
     <string name="training_your_answer">Deine Antwort: %1$s</string>
     <string name="training_no_answer">Keine Eingabe</string>
+    <string name="training_chosen_other_word">Du hast „%1$s“ gewählt, das ist %2$s.</string>
+    <string name="training_typed_other_word">%1$s heißt „%2$s“.</string>
+    <string name="training_listen_word">%1$s anhören</string>
     <string name="training_near_miss_diacritic">Achte auf die Akzente und Sonderzeichen.</string>
     <string name="training_near_miss_typo">Ein kleiner Tippfehler.</string>
     <string name="training_near_miss_article_missing">Der Artikel fehlt.</string>
@@ -241,6 +244,9 @@
     <string name="grammar_passed">Check bestanden</string>
     <string name="grammar_practice">Grammatik braucht noch Übung</string>
     <string name="grammar_lemma">Grundform: %1$s</string>
+    <string name="grammar_your_choice">Deine Wahl: %1$s</string>
+    <string name="grammar_sought_form">Gesucht: %1$s</string>
+    <string name="grammar_form_cell">%1$s: %2$s · %3$s</string>
     <string name="grammar_step">Check · %1$d/%2$d</string>
     <string name="grammar_choose">Wähle die passende Form.</string>
     <string name="grammar_type">Schreibe die passende Form.</string>

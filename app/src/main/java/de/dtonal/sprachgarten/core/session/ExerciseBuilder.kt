@@ -7,6 +7,7 @@ import de.dtonal.sprachgarten.core.learner.ExerciseRules
 import de.dtonal.sprachgarten.core.learner.Grade
 import de.dtonal.sprachgarten.core.learner.LadderRules
 import de.dtonal.sprachgarten.core.learner.SentenceVisibility
+import de.dtonal.sprachgarten.core.model.AnswerResult
 import de.dtonal.sprachgarten.core.model.EntryProgress
 import de.dtonal.sprachgarten.core.model.ExampleSentence
 import de.dtonal.sprachgarten.core.model.FormCell
@@ -15,6 +16,33 @@ import de.dtonal.sprachgarten.core.model.ListeningMode
 import de.dtonal.sprachgarten.lang.api.LanguageModule
 import javax.inject.Inject
 import kotlin.random.Random
+
+/**
+ * Another entry named in the feedback to a wrong answer (doc-17 D3): the distractor chosen in
+ * stages 1 and 2, or the other word typed in stage 3.
+ *
+ * @property word display form, e.g. *el perro*
+ * @property wordSpeech the word as speech output reads it
+ * @property meaning German main meaning
+ */
+data class OtherWord(
+    val entryId: String,
+    val word: String,
+    val wordSpeech: String,
+    val meaning: String,
+) {
+    companion object {
+        fun of(
+            entry: LexiconEntry,
+            language: LanguageModule,
+        ) = OtherWord(
+            entryId = entry.id,
+            word = language.displayForm(entry.lemma, entry.partOfSpeech, entry.genders, entry.articles),
+            wordSpeech = language.speechText(entry.lemma, entry.partOfSpeech, entry.genders, entry.articles),
+            meaning = entry.mainMeaning,
+        )
+    }
+}
 
 /**
  * One exercise as the training screens show it (doc-2 #6, doc-4 R7–R9): what is asked, how it is
@@ -43,6 +71,7 @@ sealed interface ExerciseTask {
      *   a voice or with the sound switched off, shown like stage 1 and still graded as stage 2
      *   (doc-4 R2)
      * @property offersKnownAlready "kenne ich schon" is offered: stage 1, first contact (doc-4 R4)
+     * @property distractors the entries behind the wrong [options], to name a chosen one (doc-17 D3)
      */
     data class Choice(
         override val exercise: Exercise,
@@ -54,6 +83,7 @@ sealed interface ExerciseTask {
         val options: List<String>,
         val listening: ListeningMode?,
         val offersKnownAlready: Boolean,
+        val distractors: List<OtherWord> = emptyList(),
     ) : ExerciseTask {
         /** The correct option, the main meaning of the entry. */
         val correctOption: String get() = entry.mainMeaning
@@ -190,6 +220,7 @@ class ExerciseBuilder
                         listening = if (stage == STAGE_LISTEN) listening(speechAvailable, soundOff) else null,
                         offersKnownAlready =
                             stage == STAGE_RECOGNIZE && progress == null && exercise.newWordContact == 1,
+                        distractors = picked.map { OtherWord.of(it, language) },
                     )
                 }
 
@@ -243,6 +274,36 @@ class ExerciseBuilder
                 is ExerciseTask.Recall -> grader.gradeRecall(task.entry, input, lexicon)
                 is ExerciseTask.Gap -> grader.gradeGap(task.entry, task.sentence, input, lexicon, task.wordCells)
             }
+
+        /**
+         * The other words behind a wrong answer to [task] (doc-17 D3): in stages 1 and 2 the entry
+         * whose meaning was chosen, in stage 3 the entries the typed text names (doc-4 R6.2 step 3).
+         * Empty for any other answer and in the gap of stage 4. Only explains, never changes [grade].
+         */
+        fun confusedWith(
+            task: ExerciseTask,
+            input: String,
+            grade: Grade,
+            lexicon: AnswerLexicon,
+        ): List<OtherWord> {
+            if (grade.result != AnswerResult.WRONG) return emptyList()
+            return when (task) {
+                is ExerciseTask.Choice -> {
+                    task.distractors.filter { it.meaning == input }
+                }
+
+                is ExerciseTask.Recall -> {
+                    grader
+                        .otherEntries(task.entry, input, lexicon)
+                        .map { OtherWord.of(it, lexicon.language) }
+                        .distinctBy { it.word to it.meaning }
+                }
+
+                is ExerciseTask.Gap -> {
+                    emptyList()
+                }
+            }
+        }
 
         /** The learner's choice comes first: with the sound off, a voice would not be used anyway. */
         private fun listening(

@@ -65,6 +65,14 @@ Bei „fast richtig“ wird zusätzlich festgehalten, welche Abweichungen vorlag
 
 Nach jeder Antwort zeigt die App das Ergebnis. Bei „fast richtig“, „falsch“ und „anderes passendes Wort“ zeigt sie die gesuchte Lösung (Darstellung in SG-26).
 
+**Gegenüberstellung nach einer Verwechslung (SG-126, doc-17 D3):** Ist eine Antwort „falsch“ und gehört sie zu einem anderen Eintrag, nennt die Rückmeldung diesen Eintrag neben der Lösung:
+
+- **Stufe 1 und 2:** die gewählte deutsche Bedeutung mit dem spanischen Wort, zu dem sie gehört, z. B. „Du hast „aber“ gewählt, das ist pero.“ und darunter „Lösung: el perro – der Hund“.
+- **Stufe 3** (auch als Ersatz für Stufe 4): Ist die Eingabe Lemma oder Alternative eines anderen Eintrags (R6.2 Schritt 3), nennt sie dessen Hauptbedeutung, z. B. „pero heißt „aber““. Trifft die Eingabe mehrere Einträge, stehen alle da, häufigere zuerst.
+- Beide Wörter lassen sich in der Rückmeldung einzeln anhören, nur auf Knopfdruck; mit „Ohne Ton“ spielt nichts automatisch (R2).
+
+Die Gegenüberstellung erklärt nur. Ergebnis, Leiter (R2), FSRS-Bewertung (R3) und Antwortprotokoll (R12) bleiben unverändert. Der Lückensatz der Stufe 4 bekommt sie nicht.
+
 ## R2 – Auf- und Abstieg auf der Übungsleiter
 
 | Ergebnis | Stufe |

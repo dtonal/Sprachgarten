@@ -345,4 +345,51 @@ class ExerciseBuilderTest {
         val bare = Es.rojo.copy(examples = emptyList())
         assertEquals(3, build(bare, progress(bare, 4), extra = extra).finalStage)
     }
+
+    @Test
+    fun `a wrong choice names the chosen distractor with its word and leaves the grade as it is`() {
+        val task = build(Es.perro) as ExerciseTask.Choice
+        val chosen = task.distractors.first()
+
+        val grade = builder.grade(task, chosen.meaning, lexicon)
+
+        assertEquals(AnswerResult.WRONG, grade.result)
+        assertEquals(task.options.toSet() - task.correctOption, task.distractors.map { it.meaning }.toSet())
+        assertEquals(listOf(chosen), builder.confusedWith(task, chosen.meaning, grade, lexicon))
+        val right = builder.grade(task, task.correctOption, lexicon)
+        assertTrue(builder.confusedWith(task, task.correctOption, right, lexicon).isEmpty())
+    }
+
+    @Test
+    fun `the distractors of a choice carry display form and speech text of their entries`() {
+        val task = build(Es.perro) as ExerciseTask.Choice
+        assertTrue(task.distractors.isNotEmpty())
+        task.distractors.forEach { other ->
+            val entry = Es.all.single { it.id == other.entryId }
+            assertEquals(OtherWord.of(entry, language), other)
+        }
+        assertEquals(OtherWord(Es.casa.id, "la casa", "la casa", "das Haus"), OtherWord.of(Es.casa, language))
+    }
+
+    @Test
+    fun `typing another entry in stage 3 names its main meaning, a near miss or nonsense names nothing`() {
+        val task = build(Es.perro, progress(Es.perro, 3)) as ExerciseTask.Recall
+
+        val wrong = builder.grade(task, "pero", lexicon)
+        assertEquals(AnswerResult.WRONG, wrong.result)
+        assertEquals(
+            listOf(OtherWord(Es.pero.id, "pero", "pero", "aber")),
+            builder.confusedWith(task, "pero", wrong, lexicon),
+        )
+        val withArticle = builder.grade(task, "el pero", lexicon)
+        assertEquals(listOf(Es.pero.id), builder.confusedWith(task, "el pero", withArticle, lexicon).map { it.entryId })
+
+        val nearMiss = builder.grade(task, "el perrro", lexicon)
+        assertEquals(AnswerResult.NEAR_MISS, nearMiss.result)
+        assertTrue(builder.confusedWith(task, "el perrro", nearMiss, lexicon).isEmpty())
+        val nonsense = builder.grade(task, "xyz", lexicon)
+        assertTrue(builder.confusedWith(task, "xyz", nonsense, lexicon).isEmpty())
+        val empty = builder.grade(task, "", lexicon)
+        assertTrue(builder.confusedWith(task, "", empty, lexicon).isEmpty())
+    }
 }

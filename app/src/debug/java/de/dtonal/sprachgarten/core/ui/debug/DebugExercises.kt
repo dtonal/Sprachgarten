@@ -152,4 +152,12 @@ class DebugExercises
             lexicon: AnswerLexicon,
             feedback: DebugFeedback,
         ): Grade = feedback.forced ?: builder.grade(task, input, lexicon)
+
+        /** The other words behind a wrong answer, as the training names them (doc-17 D3). */
+        fun confusedWith(
+            task: ExerciseTask,
+            input: String,
+            grade: Grade,
+            lexicon: AnswerLexicon,
+        ) = builder.confusedWith(task, input, grade, lexicon)
     }

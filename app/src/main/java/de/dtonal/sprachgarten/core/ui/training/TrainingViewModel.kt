@@ -50,6 +50,8 @@ import de.dtonal.sprachgarten.core.session.ActiveTimeTracker
 import de.dtonal.sprachgarten.core.session.Exercise
 import de.dtonal.sprachgarten.core.session.ExerciseBuilder
 import de.dtonal.sprachgarten.core.session.ExerciseTask
+import de.dtonal.sprachgarten.core.session.FormContrast
+import de.dtonal.sprachgarten.core.session.OtherWord
 import de.dtonal.sprachgarten.core.session.SessionRules
 import de.dtonal.sprachgarten.core.session.SessionStarter
 import de.dtonal.sprachgarten.core.session.SessionSummary
@@ -58,6 +60,7 @@ import de.dtonal.sprachgarten.core.session.TrainingSession
 import de.dtonal.sprachgarten.core.session.UnitExercise
 import de.dtonal.sprachgarten.core.session.UnitExercises
 import de.dtonal.sprachgarten.core.session.WordHolds
+import de.dtonal.sprachgarten.core.session.formContrast
 import de.dtonal.sprachgarten.core.ui.LearningLanguage
 import de.dtonal.sprachgarten.lang.api.LanguageModule
 import de.dtonal.sprachgarten.lang.api.LanguageModules
@@ -163,12 +166,18 @@ sealed interface TrainingUiState {
  * The graded answer to an exercise (doc-4 R1).
  *
  * @property input the chosen option or the typed text
+ * @property others after a wrong answer of the word ladder, the other words chosen or typed
+ *   (doc-17 D3)
+ * @property forms after a wrong form choice of a grammar unit, chosen and sought form with their
+ *   cells (doc-17 D3, doc-11 G14.3)
  */
 data class Feedback(
     val input: String,
     val grade: Grade,
     val ai: Boolean = false,
     val bloom: Boolean = false,
+    val others: List<OtherWord> = emptyList(),
+    val forms: FormContrast? = null,
 )
 
 /**
@@ -226,7 +235,9 @@ class TrainingViewModel
             fun feedback(
                 input: String,
                 grade: Grade,
-            ) = Feedback(input, grade, pending != null, streak.record(grade.result))
+                others: List<OtherWord> = emptyList(),
+                forms: FormContrast? = null,
+            ) = Feedback(input, grade, pending != null, streak.record(grade.result), others, forms)
 
             var index: FormIndex? = null
             var selected: PooledGapSentence? = null
@@ -325,6 +336,16 @@ class TrainingViewModel
         }
 
         fun readExample(text: String) = speak(text)
+
+        /**
+         * Reads a word of the feedback aloud on request (doc-17 D3), the sought or the confused one;
+         * also with the sound off, like reading aloud (doc-4 R2).
+         */
+        fun readWord(text: String) {
+            val question = mutableState.value as? TrainingUiState.Question ?: return
+            if (question.feedback == null || question.speech?.canSpeak == false) return
+            speak(text)
+        }
 
         private class Pending(
             val sentence: PooledGapSentence,
@@ -545,7 +566,13 @@ class TrainingViewModel
                         }
                     }
                     if (run !== current) return@launch
-                    val feedback = current.feedback(input, grade)
+                    val forms =
+                        if (choice && state.unit.ladder != UnitLadder.SYNTAX) {
+                            item.formContrast(input, grade, language)
+                        } else {
+                            null
+                        }
+                    val feedback = current.feedback(input, grade, forms = forms)
                     display(current, state.copy(feedback = feedback))
                     playFeedback(feedback, item.sentence?.plainText)
                 }
@@ -728,7 +755,8 @@ class TrainingViewModel
                     if (run !== current) return@launch
                     // On the current state: the sound may have been switched or the voice checked
                     // while the answer was stored (SG-51).
-                    val feedback = current.feedback(input, grade)
+                    val others = builder.confusedWith(task, input, grade, current.answerLexicon)
+                    val feedback = current.feedback(input, grade, others)
                     mutableState.update { state ->
                         (state as? TrainingUiState.Question ?: question).copy(feedback = feedback)
                     }

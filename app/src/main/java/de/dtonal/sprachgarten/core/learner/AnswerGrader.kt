@@ -6,6 +6,7 @@ import de.dtonal.sprachgarten.core.model.ExampleSentence
 import de.dtonal.sprachgarten.core.model.FormCell
 import de.dtonal.sprachgarten.core.model.LexiconEntry
 import de.dtonal.sprachgarten.core.model.comparisonKey
+import de.dtonal.sprachgarten.lang.api.ArticleSplit
 import de.dtonal.sprachgarten.lang.api.LanguageModule
 import javax.inject.Inject
 
@@ -77,12 +78,9 @@ class AnswerGrader
             lexicon: AnswerLexicon,
         ): Grade {
             val language = lexicon.language
-            val given = TextNormalizer.normalize(input, language, entry.partOfSpeech)
-            if (given.isEmpty()) return Grade.WRONG
+            val typed = typedRecall(entry, input, language) ?: return Grade.WRONG
+            val (given, word, split) = typed
             val accepted = AnswerLexicon.lemmaForms(entry, language)
-
-            val split = if (entry.isNoun) language.splitLeadingArticle(given) else null
-            val word = split?.rest ?: given
             val articleCategory = split?.let { articleCategory(entry, it.article, language) }
 
             // R6.2 step 1
@@ -97,6 +95,42 @@ class AnswerGrader
             // R6.2 steps 4 and 5
             val wordCategories = tolerance.closest(word, accepted, language) ?: return Grade.WRONG
             return Grade(AnswerResult.NEAR_MISS, wordCategories + setOfNotNull(articleCategory))
+        }
+
+        /**
+         * Entries other than [entry] that the stage-3 [input] names by lemma or alternative (R6.2
+         * steps 2 and 3), most frequent first; empty if the input is no other word. Used to explain
+         * a wrong answer (doc-17 D3); it never changes the grade.
+         */
+        fun otherEntries(
+            entry: LexiconEntry,
+            input: String,
+            lexicon: AnswerLexicon,
+        ): List<LexiconEntry> {
+            val language = lexicon.language
+            val (given, word) = typedRecall(entry, input, language) ?: return emptyList()
+            return matchedOtherEntries(listOf(given, word), AnswerLexicon.lemmaForms(entry, language), entry, lexicon)
+                .mapNotNull(lexicon::entry)
+                .sortedWith(compareBy({ it.rank }, { it.id }))
+        }
+
+        /** A stage-3 answer normalized (R6.1), with a noun's leading article split off (R7.2). */
+        private data class TypedRecall(
+            val given: String,
+            val word: String,
+            val split: ArticleSplit?,
+        )
+
+        /** [input] as [gradeRecall] and [otherEntries] both read it; null if nothing is left. */
+        private fun typedRecall(
+            entry: LexiconEntry,
+            input: String,
+            language: LanguageModule,
+        ): TypedRecall? {
+            val given = TextNormalizer.normalize(input, language, entry.partOfSpeech)
+            if (given.isEmpty()) return null
+            val split = if (entry.isNoun) language.splitLeadingArticle(given) else null
+            return TypedRecall(given, split?.rest ?: given, split)
         }
 
         /**

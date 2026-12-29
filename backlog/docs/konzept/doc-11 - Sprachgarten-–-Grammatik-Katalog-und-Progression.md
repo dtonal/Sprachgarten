@@ -576,6 +576,8 @@ Bei Kongruenz heißt die Kategorie in Schritt 2 `AGREEMENT_CONFUSION` (*roja* st
 
 Auswahl und Satzpuzzle kennen kein „fast richtig“.
 
+**Rückmeldung nach falscher Formauswahl (SG-126, doc-17 D3):** Bei der Auswahl einer Form (Form, Kontrast, Kongruenz) nennt die Rückmeldung die gewählte Form mit Grundform und Zelle neben der gesuchten, z. B. „Deine Wahl: hablo: hablar · yo · Präsens“ und „Lösung: habló: hablar · él / ella / usted · Indefinido“. Die Zelle der gewählten Form ist die, die das Antwortprotokoll schon speichert; die Bezeichnung liefert das Sprachmodul (`cellLabel`). Bei einer Übung mit Satz bleibt der ganze Satz die Lösung, darunter steht „Gesucht: …“ mit Grundform und Zelle. Eine Kontrastform ohne Zelle in der Formtabelle des Worts wird nur mit ihrem Text genannt. Bewertung und Protokoll ändern sich dadurch nicht.
+
 ### G14.4 Lückensatz der Wortleiter
 
 doc-4 R8 bleibt für die Wortleiter gültig (Nomen, Adjektive, Wendungen und Verben mit Infinitiv im Satz) mit einer Ergänzung: Tippt der Lernende eine **andere Form desselben Worts** aus dessen Formtabelle (*casa* statt *casas*), ist die Antwort **fast richtig** mit der Kategorie `OTHER_FORM_OF_WORD`. Das Wort ist abgerufen; die Form prüft die Einheit. Das entspricht dem heutigen `LEMMA_INSTEAD_OF_FORM`.

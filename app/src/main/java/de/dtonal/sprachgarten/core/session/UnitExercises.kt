@@ -2,6 +2,7 @@ package de.dtonal.sprachgarten.core.session
 
 import de.dtonal.sprachgarten.core.learner.CheckedGapSentence
 import de.dtonal.sprachgarten.core.learner.FormTask
+import de.dtonal.sprachgarten.core.learner.Grade
 import de.dtonal.sprachgarten.core.learner.SentenceVisibility
 import de.dtonal.sprachgarten.core.learner.gapHint
 import de.dtonal.sprachgarten.core.model.AiSentenceRef
@@ -44,6 +45,46 @@ data class UnitExercise(
                 source == SentenceSource.UNIT_SENTENCE ||
                     (record.entryId == form.entry?.id && record.expectedCell == form.expectedCell)
             )
+}
+
+/**
+ * A form as the feedback to a form choice names it (doc-11 G14.3): the form, and if it has a cell in
+ * the form table of the word its base form and the learner-facing [cell], e.g. *hablo: hablar · yo
+ * · Präsens*. A contrast form of another word has neither.
+ */
+data class FormLabel(
+    val form: String,
+    val lemma: String? = null,
+    val cell: String? = null,
+)
+
+/** The chosen and the sought form after a wrong form choice (doc-17 D3). */
+data class FormContrast(
+    val chosen: FormLabel,
+    val expected: FormLabel,
+)
+
+/**
+ * Chosen and sought form of a wrong form choice ([UnitExercise.options], ladders form, contrast and
+ * agreement); null for a right answer and for other exercises. Uses the cell the grade has found
+ * (doc-11 G14.3), never grades again.
+ */
+fun UnitExercise.formContrast(
+    input: String,
+    grade: Grade,
+    language: LanguageModule,
+): FormContrast? {
+    if (options.isEmpty() || puzzle != null || grade.result != AnswerResult.WRONG) return null
+
+    fun label(
+        text: String,
+        cell: String?,
+    ) = if (cell == null || form.entry == null) {
+        FormLabel(text)
+    } else {
+        FormLabel(text, form.entry.lemma, language.cellLabel(cell))
+    }
+    return FormContrast(label(input, grade.givenCell), label(form.expectedForm, form.expectedCell))
 }
 
 /** A session's used items, including the items of failed checks (G9.4). */

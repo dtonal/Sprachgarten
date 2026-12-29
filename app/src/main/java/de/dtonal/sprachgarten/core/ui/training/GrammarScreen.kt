@@ -28,6 +28,7 @@ import de.dtonal.sprachgarten.R
 import de.dtonal.sprachgarten.core.model.AnswerResult
 import de.dtonal.sprachgarten.core.model.UnitCard
 import de.dtonal.sprachgarten.core.model.UnitLadder
+import de.dtonal.sprachgarten.core.session.FormLabel
 import de.dtonal.sprachgarten.core.session.SentencePuzzle
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -232,9 +233,23 @@ internal fun GrammarScreen(
                             },
                     )
                 }
-                Text(feedback.input)
-                val solution = if (alternative) R.string.puzzle_other_order else R.string.training_solution
-                Text(stringResource(solution, item.sentence?.plainText ?: item.form.expectedForm))
+                val forms = feedback.forms
+                if (forms == null) {
+                    Text(feedback.input)
+                    val solution = if (alternative) R.string.puzzle_other_order else R.string.training_solution
+                    Text(stringResource(solution, item.sentence?.plainText ?: item.form.expectedForm))
+                } else {
+                    // doc-17 D3, doc-11 G14.3: the chosen form with its cell next to the sought one.
+                    Text(stringResource(R.string.grammar_your_choice, formLabel(forms.chosen)))
+                    val sentence = item.sentence?.plainText
+                    if (sentence == null) {
+                        Text(stringResource(R.string.training_solution, formLabel(forms.expected)))
+                    } else {
+                        // The whole sentence stays the solution; the sought form comes with its cell.
+                        Text(stringResource(R.string.training_solution, sentence))
+                        Text(stringResource(R.string.grammar_sought_form, formLabel(forms.expected)))
+                    }
+                }
                 if (feedback.ai) SentenceReport(state.locale, actions)
                 feedback.grade.categories.forEach { Text(stringResource(categoryHint(it))) }
                 if (state.checking && item.stage == state.checkSize &&
@@ -263,6 +278,15 @@ internal fun GrammarScreen(
         }
     }
 }
+
+/** A form as the feedback names it, with base form and cell if it has one (doc-11 G14.3). */
+@Composable
+private fun formLabel(label: FormLabel): String =
+    if (label.lemma == null || label.cell == null) {
+        label.form
+    } else {
+        stringResource(R.string.grammar_form_cell, label.form, label.lemma, label.cell)
+    }
 
 @Composable
 private fun Puzzle(
