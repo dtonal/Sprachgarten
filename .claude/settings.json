@@ -28,7 +28,8 @@
       "Bash(python tools/task/task.py:*)",
       "Bash(python -B tools/task/task.py:*)",
       "PowerShell(python tools/task/task.py:*)",
-      "Bash(python -B -m unittest discover -s tools/task)"
+      "Bash(python -B -m unittest discover -s tools/task)",
+      "Bash(python -B -m unittest discover -s tools/docs)"
     ],
     "deny": [
       "Bash(gh pr merge --admin*)",
