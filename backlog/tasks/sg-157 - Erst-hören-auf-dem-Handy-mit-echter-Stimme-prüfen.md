@@ -4,11 +4,13 @@ title: Erst hören auf dem Handy mit echter Stimme prüfen
 status: To Do
 assignee: []
 created_date: '2026-12-29T16:00:09Z'
+updated_date: '2026-12-29T17:13:52Z'
 labels:
   - audio
   - ui
 dependencies:
   - SG-127
+  - SG-159
 priority: medium
 type: task
 ordinal: 160000
