@@ -1,10 +1,11 @@
 ---
 id: SG-34
 title: Lexikon um weitere Pakete erweitern
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-04T06:31:05Z'
-updated_date: '2026-12-27T19:21:06Z'
+updated_date: '2026-12-29T14:45:30Z'
 labels:
   - lexikon
   - daten
@@ -49,6 +50,20 @@ Größe des nächsten Pakets ist beim Start festzulegen; die Paketgrößen sind 
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Festlegung mit dem Entwickler (29.12.2026): MVP hat sich bewährt, die Wörter werden knapp. Nächste Stufe: ca. 700 neue Einträge (14 Pakete à 50), Ziel ca. 1000 angereicherte spanische Einträge. Die 299 angereicherten Einträge und der veraltete Eintrag bleiben mit ID und Inhalt erhalten.
+
+1. Lexikon-Wünsche: Falls der Entwickler Exporte vom Gerät liefert, unter `wishes/` der privaten Ablage ablegen, mit `import_wishes.py` übernehmen, Hinweise auf private Angaben prüfen, Sicherung aktualisieren. Ohne Exporte entfällt der Schritt.
+2. `enrich_batch.py prepare --count 14` (zuerst Wünsche, dann nach Rang), `submit --kind enrich --dry-run`, Anfragen und Kostenschätzung prüfen.
+3. Entwickler aktiviert den Key (SG-39) und führt `submit --kind enrich` und `collect` in eigenem Terminal aus. Ergebnisse und Warnungen auswerten, fehlgeschlagene Pakete erneut senden lassen.
+4. Entwickler führt `submit --kind review` und `collect` aus. Korrekturen sichten, `merge`, `status` (P7/P8, Synonyme über Paketgrenzen), `check_units.py`, Sicherung.
+5. Stichprobe von 50 neuen Einträgen (mit Seed) gegen ein Wörterbuch, Fehlerquote dokumentieren, Fehler korrigieren.
+6. App-Datei mit `build_db.py --version 7` neu bauen (P2 sichert die IDs der Version 6), Debug-Build mit echtem Lexikon, Gerät/Emulator-Prüfung: Training läuft, Lernstand bleibt erhalten.
+7. Kosten laut `status` und Console notieren, Entwickler deaktiviert den Key, Sicherung in Google Drive aktualisieren. CHANGELOG unter „Noch nicht ausgeliefert“ ergänzen.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
