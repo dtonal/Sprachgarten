@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-29T06:19:34Z'
-updated_date: '2026-12-29T07:04:29Z'
+updated_date: '2026-12-29T07:06:02Z'
 labels: []
 dependencies: []
 priority: high
@@ -57,6 +57,38 @@ Umsetzung: Bedeutungen sind in SearchTerm mit dem Merker german angelegt und hab
 Prüfung: assembleDebug, testDebugUnitTest (inkl. drei neuer Tests in VocabularySearchTest), spotlessCheck und lint grün.
 
 Emulator (Pixel_8_API_35, Debug-Build mit echtem Lexikon): „Haus“ und „Hau“ zeigen „casa“ mit „Treffer für „das Haus““ (captures/sg-122/02-suche-haus.png, 03-suche-hau.png). Vorher lag im Emulator der Release-Build 1.5 aus SG-119; er wurde nach Freigabe durch den Entwickler deinstalliert.
+
+### Review SG-122 (Projektmanager, 2026-12-29)
+
+Geprüft: Branch sg-122-suche-ohne-artikel, Stand 8a499b5
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | ok |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K13: Der Artikel wird bei jeder deutschen Bedeutung entfernt, die mit der/die/das und einem Leerzeichen beginnt, also auch bei Wendungen wie „das heißt“ oder „der Meinung sein“. Eine Suche nach „heißt“ zählt dann als ganzer Treffer (Rang 0) auf „das heißt“. Das ist ein Grenzfall ohne falsches Ergebnis (der Treffer ist sachlich passend), nur eventuell zu hoch einsortiert (VocabularySearch.kt:43, :59).
+- K13: `distinctBy { it.text }` behält bei gleichem Text den spanischen Eintrag ohne Variante ohne Artikel. Das betrifft nur den theoretischen Fall, dass eine Bedeutung wörtlich gleich einer Grundform, Form oder Alternative ist und mit der/die/das beginnt; praktisch ohne Folgen (VocabularySearch.kt:16-19).
+- K13: Logik, Rangfolge (Minimum über beide Varianten, Abbruch bei Rang 0) und Leereingabe geprüft und ohne Befund. Der Index wird in VocabularyIndex einmal aufgebaut, die zusätzliche Regex läuft nicht je Tastendruck über das Lexikon.
+
+Prüfung: `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` im Worktree: BUILD SUCCESSFUL. `git status` sauber, noch kein PR (K12 entfällt). Die Sperrliste wird nicht berührt (Diff: CHANGELOG.md, VocabularySearch.kt, VocabularySearchTest.kt, Task-Datei), damit ist `low-risk` zulässig.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
