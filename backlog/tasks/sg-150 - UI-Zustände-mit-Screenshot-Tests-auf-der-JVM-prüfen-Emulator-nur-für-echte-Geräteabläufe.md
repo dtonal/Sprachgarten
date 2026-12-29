@@ -7,7 +7,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-29T10:44:40Z'
-updated_date: '2026-12-29T12:14:46Z'
+updated_date: '2026-12-29T12:17:00Z'
 labels: []
 milestone: m-5
 dependencies:
@@ -113,6 +113,38 @@ Nachtrag nach dem Review:
 - AC #4 belegt: CI-Run 52516955301 (PR #142, Stand d5b1c7c, ubuntu-latest) hat die 12 unter Windows aufgenommenen Referenzbilder im Verify-Modus (roborazzi.test.verify=true) ohne Neuaufnahme verglichen, Build, Tests, Lint grün. Lokal unter Windows auf demselben Stand ebenfalls grün.
 - Review-Hinweise umgesetzt: README-Wortlaut zum Farbabstand präzisiert, Hinweis auf relative Pfade (Arbeitsverzeichnis app/) ergänzt, Kommentar zum Qualifier de korrigiert (legt die Locale unabhängig vom Host fest).
 - Folge zur PR-Vorlage (.github/pull_request_template.md nennt nur den Emulator): als Hinweis für den Entwickler im PR genannt.
+
+### Review SG-150 (Projektmanager, 2026-12-29)
+
+Geprüft: Branch sg-150-screenshot-tests (PR #142), Stand 81e0a0b
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | Hinweis |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | Hinweis |
+| K13 Code-Qualität und Korrektheit (nur lokal) | ok |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K12: Die PR-Beschreibung von #142 zeigt AC #4 weiter als offen („Linux-Nachweis über diesen PR“), die Task-Datei hakt es jetzt ab (gh pr view 142 --json body). Beim nächsten Push die Beschreibung angleichen und den CI-Run nennen. Der rote Check `Claude Review` (Run 52516955248) gehört zum Stand d5b1c7c mit damals offenem Task und muss nach dem Push neu laufen.
+- K10: Weiterhin kein Folge-Task auf main für die Angleichung von `.github/pull_request_template.md` (nennt nur den Emulator als UI-Nachweis); `backlog search pull_request_template` findet keinen offenen Task. Im PR unter „Hinweise für das Review“ genannt, damit nicht blockierend.
+- K4: Gradle meldet weiter `Configuration debugCompileClasspath/debugRuntimeClasspath was resolved during configuration time` (Performance-Warnung, kein Fehler).
+
+Geprüft ohne Befund: Seit d5b1c7c ändert 81e0a0b nur einen KDoc-Kommentar in app/src/test/java/de/dtonal/sprachgarten/core/ui/Screenshots.kt (Zeile 24), app/src/test/screenshots/README.md (Wortlaut Farbabstand, Hinweis auf Arbeitsverzeichnis app/) und die Task-Datei; die drei K13-Hinweise des letzten Reviews sind damit umgesetzt, keine Logik geändert. AC #4 belegt durch `gh pr checks 142`: `Build, Tests, Lint` pass (Run 52516955301, Stand d5b1c7c), Referenzbilder unverändert seit d5b1c7c. Eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` auf 81e0a0b: BUILD SUCCESSFUL, testDebugUnitTest und lint neu ausgeführt. Status Done, AC #1-#7 und DoD #1-#3, #5, #6 abgehakt, DoD #4 in den Notizen als entfällt begründet, Final Summary vorhanden. PR ohne Label `low-risk`, korrekt wegen Sperrliste (CLAUDE.md, backlog/config.yml, doc-5). Arbeitsbaum sauber, ein Commit noch nicht gepusht.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
