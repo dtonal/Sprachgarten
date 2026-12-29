@@ -8,6 +8,7 @@ import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.model.SentenceSource
 import de.dtonal.sprachgarten.core.model.UnitProgress
 import de.dtonal.sprachgarten.core.srs.FsrsCard
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -25,7 +26,7 @@ internal class UnitProgressRepositoryTest : LearnerDatabaseTest() {
     @Before
     fun createRepositories() {
         units = RoomUnitProgressRepository(database)
-        entries = RoomLearningProgressRepository(database)
+        entries = RoomLearningProgressRepository(database, Dispatchers.Unconfined)
         answerLog = RoomAnswerLogRepository(database)
     }
 

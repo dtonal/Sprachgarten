@@ -1,5 +1,6 @@
 package de.dtonal.sprachgarten.core.data.lexicon
 
+import de.dtonal.sprachgarten.core.data.DataDispatcher
 import de.dtonal.sprachgarten.core.model.FormCell
 import de.dtonal.sprachgarten.core.model.GrammarUnit
 import de.dtonal.sprachgarten.core.model.LexiconEntry
@@ -7,6 +8,8 @@ import de.dtonal.sprachgarten.core.model.LexiconSource
 import de.dtonal.sprachgarten.core.model.PartOfSpeech
 import de.dtonal.sprachgarten.core.model.UnitCard
 import de.dtonal.sprachgarten.core.model.UnitSentence
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 data class WordSummary(
@@ -100,10 +103,15 @@ interface LexiconRepository {
     suspend fun formTables(entryIds: Collection<String>): Map<String, List<FormCell>>
 }
 
+/**
+ * Queries run on Room's executor; rows are turned into models on [dispatcher], never in the caller's
+ * context, which is the main thread for view models (SG-154).
+ */
 internal class RoomLexiconRepository
     @Inject
     constructor(
         database: LexiconDatabase,
+        @param:DataDispatcher private val dispatcher: CoroutineDispatcher,
     ) : LexiconRepository {
         private val dao = database.lexiconDao()
 
@@ -115,36 +123,40 @@ internal class RoomLexiconRepository
             offset: Int,
         ): List<LexiconEntry> {
             require(limit >= 0 && offset >= 0) { "limit and offset must not be negative." }
-            return dao.byRank(language, limit, offset).map { it.toModel() }
+            return mapped { dao.byRank(language, limit, offset).map { it.toModel() } }
         }
 
-        override suspend fun summaries(language: String) = dao.summaries(language).map { it.summary() }
+        override suspend fun summaries(language: String) = mapped { dao.summaries(language).map { it.summary() } }
 
-        override suspend fun entry(id: String): LexiconEntry? = dao.get(id)?.toModel()
+        override suspend fun entry(id: String): LexiconEntry? = mapped { dao.get(id)?.toModel() }
 
         override suspend fun entries(ids: Collection<String>): Map<String, LexiconEntry> =
-            chunked(ids) { dao.getAll(it) }.associate { it.entry.id to it.toModel() }
+            mapped { chunked(ids) { dao.getAll(it) }.associate { it.entry.id to it.toModel() } }
 
         override suspend fun deprecated(ids: Collection<String>): Map<String, String?> =
-            chunked(ids) { dao.deprecated(it) }.associate { it.id to it.replacedBy }
+            mapped { chunked(ids) { dao.deprecated(it) }.associate { it.id to it.replacedBy } }
 
-        override suspend fun sources(): List<LexiconSource> = dao.sources().map { it.toModel() }
+        override suspend fun sources(): List<LexiconSource> = mapped { dao.sources().map { it.toModel() } }
 
         override suspend fun grammarUnits(language: String): List<GrammarUnit> =
-            dao.units(language).map { it.toModel() }
+            mapped { dao.units(language).map { it.toModel() } }
 
         override suspend fun deprecatedUnits(ids: Collection<String>): Set<String> =
-            chunked(ids) { dao.deprecatedUnits(it) }.toSet()
+            mapped { chunked(ids) { dao.deprecatedUnits(it) }.toSet() }
 
-        override suspend fun unitCard(unitId: String): UnitCard? = dao.card(unitId)?.toModel()
+        override suspend fun unitCard(unitId: String): UnitCard? = mapped { dao.card(unitId)?.toModel() }
 
         override suspend fun unitSentences(unitId: String): List<UnitSentence> =
-            dao.unitSentences(unitId).map { it.toModel() }
+            mapped { dao.unitSentences(unitId).map { it.toModel() } }
 
         override suspend fun formTables(entryIds: Collection<String>): Map<String, List<FormCell>> =
-            chunked(entryIds) { dao.formCells(it) }
-                .groupBy({ it.entryId }, { it.toModel() })
-                .mapValues { (_, cells) -> cells.sortedBy { it.cell } }
+            mapped {
+                chunked(entryIds) { dao.formCells(it) }
+                    .groupBy({ it.entryId }, { it.toModel() })
+                    .mapValues { (_, cells) -> cells.sortedBy { it.cell } }
+            }
+
+        private suspend fun <T> mapped(block: suspend () -> T): T = withContext(dispatcher) { block() }
 
         // SQLite allows a limited number of bound parameters per statement.
         private suspend fun <T> chunked(

@@ -2,6 +2,7 @@ package de.dtonal.sprachgarten.core.data.learner
 
 import de.dtonal.sprachgarten.core.model.EntryHold
 import de.dtonal.sprachgarten.core.model.HoldKind
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -58,7 +59,7 @@ internal class EntryHoldRepositoryTest : LearnerDatabaseTest() {
     @Test
     fun `releasing removes only that entry and leaves the learning progress alone`() =
         runTest {
-            val learning = RoomLearningProgressRepository(database)
+            val learning = RoomLearningProgressRepository(database, Dispatchers.Unconfined)
             database.entryProgressDao().upsert(progress("es-000001").toEntity())
             holds.hold(pause)
             holds.hold(block)

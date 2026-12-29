@@ -12,6 +12,7 @@ import de.dtonal.sprachgarten.core.model.LexiconEntry
 import de.dtonal.sprachgarten.core.model.PartOfSpeech
 import de.dtonal.sprachgarten.core.model.PersonalWord
 import de.dtonal.sprachgarten.core.session.FakeLexicon
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -51,11 +52,11 @@ internal class VocabularyRepositoryTest {
     @Test
     fun quickModeRejectsOtherSensesAndKeepsTheOriginalReservation() =
         runBlocking {
-            val repo = VocabularyRepository(db, learner, FakeLexicon(listOf(entry)))
+            val repo = VocabularyRepository(db, learner, FakeLexicon(listOf(entry)), Dispatchers.Unconfined)
             val other = word.copy(lemma = " CASA ", meanings = listOf("die Wohnung"))
             assertEquals(SaveResult.Existing(entry.id), repo.create(other, requireNewLemma = true))
             val id = (repo.create(other) as SaveResult.Saved).id
-            val privateOnly = VocabularyRepository(db, learner, FakeLexicon(emptyList()))
+            val privateOnly = VocabularyRepository(db, learner, FakeLexicon(emptyList()), Dispatchers.Unconfined)
             assertEquals(SaveResult.Existing(id), privateOnly.create(word, requireNewLemma = true))
             assertEquals(listOf(id), repo.reservedIds())
             assertEquals(mapOf(id to other.validated()), repo.personalWords())
@@ -71,7 +72,7 @@ internal class VocabularyRepositoryTest {
     fun restoreAndAssetReplacementKeepBothIdentities() =
         runBlocking {
             val empty = FakeLexicon(emptyList())
-            val original = VocabularyRepository(db, learner, empty)
+            val original = VocabularyRepository(db, learner, empty, Dispatchers.Unconfined)
             val id = (original.create(word) as SaveResult.Saved).id
             assertTrue(id.startsWith("personal:es:"))
             assertEquals(4, UUID.fromString(id.removePrefix("personal:es:")).version())
@@ -81,14 +82,14 @@ internal class VocabularyRepositoryTest {
             val asset = FakeLexicon(listOf(entry))
             val missingDb = Room.inMemoryDatabaseBuilder(context, PersonalDatabase::class.java).build()
             try {
-                val partial = VocabularyRepository(missingDb, learner, asset)
+                val partial = VocabularyRepository(missingDb, learner, asset, Dispatchers.Unconfined)
                 assertEquals(setOf(id), partial.resolve(partial.reservedIds()).missing)
                 partial.reserve(entry.id)
             } finally {
                 missingDb.close()
             }
             db = PersonalDatabase.open(context)
-            val restored = VocabularyRepository(db, learner, asset)
+            val restored = VocabularyRepository(db, learner, asset, Dispatchers.Unconfined)
             restored.reserve(id)
             assertEquals(listOf(id, entry.id), restored.reservedIds())
             val result = restored.resolve(restored.reservedIds())
@@ -100,7 +101,7 @@ internal class VocabularyRepositoryTest {
             val corrected = word.copy(hint = "Gebäude")
             assertEquals(SaveResult.Saved(id), restored.correct(id, corrected))
             restored.cancel(id)
-            val replaced = VocabularyRepository(db, learner, empty)
+            val replaced = VocabularyRepository(db, learner, empty, Dispatchers.Unconfined)
             assertEquals(setOf(entry.id), replaced.resolve(replaced.reservedIds()).missing)
             assertEquals(mapOf(id to corrected), replaced.personalWords())
             assertEquals(listOf(entry.id), restored.reservedIds())
@@ -109,7 +110,7 @@ internal class VocabularyRepositoryTest {
     @Test
     fun duplicatesAndAmbiguityAcrossSources() =
         runBlocking {
-            val repo = VocabularyRepository(db, learner, FakeLexicon(listOf(entry)))
+            val repo = VocabularyRepository(db, learner, FakeLexicon(listOf(entry)), Dispatchers.Unconfined)
             assertEquals(SaveResult.Existing(entry.id), repo.create(word.copy(lemma = " CASA ")))
             val other = word.copy(lemma = "vivienda")
             assertEquals(SaveResult.NeedsHint, repo.create(other))
@@ -127,7 +128,7 @@ internal class VocabularyRepositoryTest {
     @Test
     fun sameGermanPromptCannotTransferIdentity() =
         runBlocking {
-            val repo = VocabularyRepository(db, learner, FakeLexicon(emptyList()))
+            val repo = VocabularyRepository(db, learner, FakeLexicon(emptyList()), Dispatchers.Unconfined)
             val castle = PersonalWord("castillo", PartOfSpeech.NOUN, listOf("das Schloss"), Gender.MASCULINE, "el")
             val id = (repo.create(castle) as SaveResult.Saved).id
             val lock = castle.copy(lemma = "cerradura", gender = Gender.FEMININE, article = "la", hint = "Tür")

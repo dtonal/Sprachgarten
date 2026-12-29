@@ -2,6 +2,7 @@ package de.dtonal.sprachgarten.core.data.lexicon
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -21,7 +22,7 @@ internal class LexiconAssetInstrumentedTest {
             val context = InstrumentationRegistry.getInstrumentation().targetContext
             val database = LexiconDatabase.open(context)
             try {
-                val repository = RoomLexiconRepository(database)
+                val repository = RoomLexiconRepository(database, Dispatchers.Unconfined)
 
                 assertTrue(repository.version() >= 1)
                 assertEquals(LexiconDatabase.VERSION, database.openHelper.readableDatabase.version)

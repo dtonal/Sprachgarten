@@ -23,6 +23,7 @@ import de.dtonal.sprachgarten.core.model.UnitProgress
 import de.dtonal.sprachgarten.core.model.UnitType
 import de.dtonal.sprachgarten.core.session.SessionRules
 import de.dtonal.sprachgarten.lang.es.SpanishLanguageModule
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -38,7 +39,7 @@ internal class AnswerLogRepositoryTest : LearnerDatabaseTest() {
 
     @Before
     fun createRepositories() {
-        progressRepository = RoomLearningProgressRepository(database)
+        progressRepository = RoomLearningProgressRepository(database, Dispatchers.Unconfined)
         answerLog = RoomAnswerLogRepository(database)
         sessions = RoomSessionRepository(database)
     }
