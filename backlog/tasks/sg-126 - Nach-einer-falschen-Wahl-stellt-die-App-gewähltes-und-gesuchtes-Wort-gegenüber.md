@@ -1,10 +1,11 @@
 ---
 id: SG-126
 title: Nach einer falschen Wahl stellt die App gewähltes und gesuchtes Wort gegenüber
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-29T10:20:43Z'
-updated_date: '2026-12-29T12:35:43Z'
+updated_date: '2026-12-29T14:37:05Z'
 labels:
   - lernlogik
   - ui
@@ -60,3 +61,14 @@ Bewertung, Leiter und FSRS ändern sich nicht. Alle nötigen Daten sind vorhande
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Kern (JVM, ohne Android): `ExerciseTask.Choice` bekommt die Ablenker als `OtherWord` (Eintrag, Anzeigeform, Sprechtext, Hauptbedeutung), gebaut im `ExerciseBuilder`. `ExerciseBuilder.confusedWith(task, input, grade, lexicon)` liefert nach einer falschen Antwort das Gegenwort: Stufe 1/2 den Ablenker zur gewählten Bedeutung, Stufe 3 (auch Ersatz für Stufe 4) die anderen Lexikon-Einträge, die die Eingabe trifft (neue Hilfsfunktion `AnswerGrader.otherEntries` nach doc-4 R6.2 Schritt 3).
+2. Grammatik: reine Funktion zu `UnitExercise`, die bei einer falschen Formauswahl gewählte und gesuchte Form mit Grundform und Zelle (`LanguageModule.cellLabel`) liefert; Formen ohne Zelle nur als Text (doc-11 G14.3).
+3. `Feedback` trägt Gegenwörter und Formzellen; der ViewModel füllt sie nach der Bewertung. Bewertung, Aufzeichnung und Protokoll bleiben unverändert.
+4. UI: Rückmeldung in `TrainingScreen` („Du hast „aber“ gewählt, das ist pero.“, bei Stufe 3 „pero heißt „aber““) mit Knöpfen „<Wort> anhören“ für gewähltes und gesuchtes Wort, nur auf Knopfdruck (doc-4 R2); in `GrammarScreen` Zelle neben gewählter und gesuchter Form. Neue Texte in strings.xml.
+5. Tests: ExerciseBuilderTest, AnswerGrader-Test, UnitExercises-Test, TrainingViewModelTest (Protokoll und Lernstand unverändert, Feedback enthält Gegenwort), Screenshot-Tests für die Rückmeldung.
+6. doc-4 R1 und doc-11 G14.3 ergänzen, CHANGELOG, Emulator-Nachweis Stufe 1, Stufe 3, Formauswahl.
+<!-- SECTION:PLAN:END -->
