@@ -62,7 +62,7 @@ Jedes Akzeptanzkriterium ist abgehakt **und** durch den Diff oder einen nachvoll
 
 Die DoD-Punkte des Tasks sind abgehakt oder in den Notizen als „entfällt“ begründet.
 
-- B: Ein zutreffender DoD-Punkt ist nicht erfüllt (z. B. UI-Änderung ohne Emulator-Nachweis).
+- B: Ein zutreffender DoD-Punkt ist nicht erfüllt (z. B. UI-Änderung ohne Nachweis per Screenshot-Test oder Emulator nach CLAUDE.md).
 - H: Nicht zutreffende Punkte sind weder abgehakt noch als „entfällt“ vermerkt.
 - H: Dem Task fehlen die DoD-Punkte aus `backlog/config.yml`.
 

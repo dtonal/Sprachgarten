@@ -41,7 +41,10 @@ Android-App zum Vokabellernen (Spanisch `es-ES`, Schwedisch `sv-SE`) für den Ei
 ./gradlew spotlessCheck          # Formatierung/Stil prüfen (ktlint + Compose-Regeln)
 ./gradlew spotlessApply          # Formatierung automatisch korrigieren
 ./gradlew lint                   # Android Lint
+./gradlew recordRoborazziDebug   # Referenzbilder der Screenshot-Tests neu aufnehmen
 ```
+
+Screenshot-Tests (SG-150): Compose-Screens werden in `testDebugUnitTest` mit Robolectric und Roborazzi gerendert und mit den Referenzbildern unter `app/src/test/screenshots/` verglichen; eine Abweichung lässt den Lauf fehlschlagen. Neue Tests nutzen `Screenshots.captureScreen` (`core.ui`) und decken je Zustand helles und dunkles Erscheinungsbild ab. Nach `recordRoborazziDebug` die geänderten Bilder ansehen, sie sind der Nachweis im PR. Einzelheiten in `app/src/test/screenshots/README.md`.
 
 Für die gesamte Geräteprüfung genau einen Prozess im Task-Worktree starten.
 Bei zwei belegten Geräten den Aufruf weiterlaufen lassen und warten.
@@ -67,7 +70,9 @@ auswerten. Kein geräteübergreifendes `connectedDebugAndroidTest` im Parallelbe
 
 Screenshots kommen in den Worktree des Tasks unter `captures/sg-<nr>/`, nummeriert und mit sprechendem Namen, nie ins Temp-Verzeichnis: Dateien außerhalb der Arbeitsordner lösen bei jedem Lesen eine Rückfrage aus. `/captures` steht in `.gitignore`, die Bilder landen also nicht im Repo.
 
-UI-Änderungen gelten erst als fertig, wenn sie im Emulator gelaufen sind, nicht schon nach grünem Build.
+UI-Änderungen gelten erst als fertig, wenn sie nachgewiesen sind, nicht schon nach grünem Build:
+- Screenshot-Test reicht für Layout, Texte und Zustände eines einzelnen Screens (z. B. leer, gefüllt, Fehler) in hell und dunkel, wenn der Screen nur aus übergebenem Zustand rendert.
+- Emulator bleibt nötig für Abläufe über mehrere Screens (Navigation, Zurück, Zustand nach Neustart), Audio und Sprachausgabe, Kamera und Fotos, Hintergrundarbeit (WorkManager, Benachrichtigungen), Anbindung an andere Apps (Teilen, AnkiDroid, Dateiauswahl), Berechtigungen, Tastatur und Eingabe, Animationen sowie alles, was an der echten Datenbank oder an Geräteeinstellungen hängt.
 
 Auslieferung einer neuen APK auf die Geräte: doc-10 (`backlog/docs/workflow/`), mit Prüfliste zur Verträglichkeit mit dem Datenstand (Lerner-DB, Eintrags-IDs, `rulesVersion`). Nur der Task einer Auslieferung erhöht `versionCode` und `versionName`. Ändert ein Task auf dem Gerät etwas spürbar, ergänzt er `CHANGELOG.md` unter „Noch nicht ausgeliefert“.
 

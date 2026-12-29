@@ -18,6 +18,6 @@ definition_of_done:
   - "`./gradlew assembleDebug` baut fehlerfrei"
   - "`./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt"
   - "`./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler"
-  - "UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)"
+  - "UI-Änderungen sind nachgewiesen: Zustände einzelner Screens per Screenshot-Test (Referenzbilder angesehen); Abläufe über mehrere Screens, Audio, Kamera, Hintergrundarbeit und Anbindung an andere Apps im Emulator (Screenshot als Nachweis, nicht im Repo; Abgrenzung in CLAUDE.md)"
   - "Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert"
   - "Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)"
