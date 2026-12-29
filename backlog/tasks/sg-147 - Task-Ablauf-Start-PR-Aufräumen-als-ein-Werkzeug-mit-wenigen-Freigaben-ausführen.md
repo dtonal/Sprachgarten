@@ -7,7 +7,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-29T10:43:40Z'
-updated_date: '2026-12-29T11:29:30Z'
+updated_date: '2026-12-29T11:30:01Z'
 labels: []
 milestone: m-5
 dependencies: []
@@ -150,6 +150,36 @@ Nach der bestandenen Folgerunde (Stand 2975890):
 - --disable-auto läuft ohne Abbruch bei Fehler, das Label wird trotzdem entfernt (Test ergänzt).
 - Offen als Hinweis: Die Klammerzählung kennt keine Strings und Kommentare (selten, kein Fall im heutigen Skript).
 - tools/task: 41 Tests OK.
+
+### Review SG-147 (Projektmanager, 2026-12-29, zweite Folgerunde)
+
+Geprüft: Branch sg-147-task-werkzeug, Stand 4059940 (nur `git diff 2975890..HEAD`)
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | ok |
+| K3 Definition of Done | ok |
+| K4 Build, Tests, Stil | Hinweis |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | ok |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | entfällt |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K4: Der Diff ändert nur tools/task/task.py, tools/task/test_task.py und die Task-Datei; Gradle entfällt. `python -B -m unittest discover -s tools/task` blockiert der Wächter der laufenden Sitzung weiterhin (er stammt aus dem Hauptordner); Grundlage sind der Lauf der umsetzenden Sitzung (41 OK) und der CI-Schritt. Arbeitsbaum sauber.
+- K13: `statement()` (tools/task/task.py:159-181) nimmt nach der schließenden Klammer den Rest der Zeile und Folgezeilen mit, die mit `.` beginnen, jeweils nur bis zu deren Zeilenende. Für das heutige app/build.gradle.kts:24 (`).all { !it.isNullOrBlank() }` in einer Zeile) ist der frühere Befund damit behoben, der Test mit `check` all/any deckt ihn ab. Grenze: Ein mehrzeiliger Lambda-Block im verketteten Aufruf (z. B. `).all {` mit Rumpf auf den Folgezeilen) würde nach der ersten Zeile abgeschnitten. Kein Fall im heutigen Skript, deshalb nur Hinweis; zusammen mit dem offenen Punkt zur Klammerzählung ohne Strings und Kommentare ein Kandidat für eine spätere Härtung.
+- Geprüft und ohne Befund: Schleifenlogik in `statement()` terminiert (end wächst je Durchlauf oder es wird zurückgegeben), Text ohne abschließenden Zeilenumbruch liefert den Rest. `--disable-auto` läuft mit `check=False` und Meldung, das Label wird danach entfernt und erst dann gepusht; der neue Test `test_failing_disable_auto_still_removes_label` belegt das. Final Summary nennt jetzt 41 Tests und die headRefOid-Prüfung (K9 aus der Vorrunde erledigt).
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
