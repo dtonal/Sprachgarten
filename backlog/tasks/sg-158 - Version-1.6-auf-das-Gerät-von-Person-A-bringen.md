@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-29T17:13:29Z'
-updated_date: '2026-12-29T18:25:03Z'
+updated_date: '2026-12-29T18:25:30Z'
 labels:
   - release
 milestone: m-4
@@ -82,23 +82,26 @@ Emulator-Test (Pool, Snapshot golden):
 
 Nach dem Merge folgt SG-159 (Release-APK vom gemergten main, Tag v1.6, private Ablage als sprachgarten-1.6.apk, Installation durch den Entwickler).
 
+- Frühere Runde: Review 2026-12-29 (Projektmanager), Stand 3104d0c: BESTANDEN – keine Blocker – 1 Hinweise – Folgestand 9b81f5d
+
+Nach Review-Hinweis K7: doc-10 A4 D4 auf Stand 1.6 gebracht, SharedPreferences anki_import ergänzt.
+
 ### Review SG-158 (Projektmanager, 2026-12-29)
 
-Geprüft: sg-158-release-1-6, Stand 3104d0c
-Prüfläufe: assembleDebug, assembleRelease, testDebugUnitTest, spotlessCheck (--rerun-tasks), lint ohne Fehler, gemeldet zu 3104d0c (Worktree sauber); Python-Tests entfallen (keine Hooks oder Tools im Diff)
+Geprüft: sg-158-release-1-6, Stand 9b81f5d, Folgerunde seit 3104d0c
+Prüfläufe: entfällt für den neuen Diff (nur doc-10 und Task-Datei, kein Code); gemeldet zu 9b81f5d: python -B tools/docs/check_index.py ohne Befund; Worktree sauber
 
-ok: K1, K2, K3, K4, K6, K8, K9, K10, K11
-entfällt: K5 (keine Fachlogik im Diff), K12 (noch kein PR; Diff ändert versionCode/versionName und berührt damit die Sperrliste, kein low-risk nach doc-10 A1), K13 (kein Programmcode, nur Versionswerte in app/build.gradle.kts und CHANGELOG.md)
+ok: K7, K8, K9, K11
+übernommen: K1, K2, K3, K4, K6, K10 (aus Stand 3104d0c)
+entfällt: K5 (keine Fachlogik im Diff), K12 (noch kein PR; Diff ändert versionCode/versionName und berührt damit die Sperrliste, kein low-risk nach doc-10 A1), K13 (kein Programmcode im Branch)
 
 Blockierend:
 - keine
 
 Hinweise:
-- K7: doc-10 A4 D4 führt die SharedPreferences mit „Stand 28.12.2026 (1.5)“; das neue `anki_import` (SG-81.4, in den Notizen unter D4 belegt, `git log -G` v1.5..HEAD zeigt nur fbc34d8) steht dort noch nicht. Die Liste könnte bei dieser Auslieferung auf 1.6 nachgezogen werden, kein Widerspruch zu einer Entscheidung.
+- keine
 
 REVIEW-ERGEBNIS: BESTANDEN
-
-Nach Review-Hinweis K7: doc-10 A4 D4 auf Stand 1.6 gebracht, SharedPreferences anki_import ergänzt.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
