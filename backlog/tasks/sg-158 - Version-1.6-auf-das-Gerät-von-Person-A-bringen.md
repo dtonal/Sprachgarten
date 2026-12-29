@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-29T17:13:29Z'
-updated_date: '2026-12-29T18:23:44Z'
+updated_date: '2026-12-29T18:25:03Z'
 labels:
   - release
 milestone: m-4
@@ -81,6 +81,24 @@ Emulator-Test (Pool, Snapshot golden):
 - assembleDebug, assembleRelease, testDebugUnitTest, spotlessCheck, lint fehlerfrei. Der erste Lauf scheiterte am Speicher des geteilten Gradle-Daemons (OutOfMemoryError beim Dexen bzw. in ktlint), danach die Aufgaben einzeln bzw. mit `--no-daemon` und `spotlessCheck --rerun-tasks` ausgeführt.
 
 Nach dem Merge folgt SG-159 (Release-APK vom gemergten main, Tag v1.6, private Ablage als sprachgarten-1.6.apk, Installation durch den Entwickler).
+
+### Review SG-158 (Projektmanager, 2026-12-29)
+
+Geprüft: sg-158-release-1-6, Stand 3104d0c
+Prüfläufe: assembleDebug, assembleRelease, testDebugUnitTest, spotlessCheck (--rerun-tasks), lint ohne Fehler, gemeldet zu 3104d0c (Worktree sauber); Python-Tests entfallen (keine Hooks oder Tools im Diff)
+
+ok: K1, K2, K3, K4, K6, K8, K9, K10, K11
+entfällt: K5 (keine Fachlogik im Diff), K12 (noch kein PR; Diff ändert versionCode/versionName und berührt damit die Sperrliste, kein low-risk nach doc-10 A1), K13 (kein Programmcode, nur Versionswerte in app/build.gradle.kts und CHANGELOG.md)
+
+Blockierend:
+- keine
+
+Hinweise:
+- K7: doc-10 A4 D4 führt die SharedPreferences mit „Stand 28.12.2026 (1.5)“; das neue `anki_import` (SG-81.4, in den Notizen unter D4 belegt, `git log -G` v1.5..HEAD zeigt nur fbc34d8) steht dort noch nicht. Die Liste könnte bei dieser Auslieferung auf 1.6 nachgezogen werden, kein Widerspruch zu einer Entscheidung.
+
+REVIEW-ERGEBNIS: BESTANDEN
+
+Nach Review-Hinweis K7: doc-10 A4 D4 auf Stand 1.6 gebracht, SharedPreferences anki_import ergänzt.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
