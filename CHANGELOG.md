@@ -6,6 +6,7 @@ Jeder Task, der auf dem Gerät etwas spürbar ändert, trägt das unter „Noch 
 
 ## Noch nicht ausgeliefert
 
+- Unter „Grammatik“ siehst du, wie viele Themen schon sitzen, auf welcher Stufe du bist und wann du jedes Thema wiederholst. Ein Hinweis erklärt, wann neue Themen dazukommen (SG-123).
 - Die Vokabelsuche findet Wörter jetzt auch über die deutsche Bedeutung ohne Artikel: „Haus“ oder „Hau“ findet „la casa“ („das Haus“). Mit Artikel klappt die Suche wie bisher (SG-122).
 - Auf dem Startbildschirm findest du „Vokabeln suchen“, „Grammatik“, „Lesen“ und „Foto“ jetzt als vier Kacheln mit eigenen Symbolen (SG-121).
 

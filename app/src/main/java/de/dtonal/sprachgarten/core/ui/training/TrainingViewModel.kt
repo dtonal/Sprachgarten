@@ -75,10 +75,21 @@ import java.time.Instant
 import java.util.Locale
 import javax.inject.Inject
 
+data class GrammarTopic(
+    val name: String,
+    val card: UnitCard,
+    val progress: UnitProgress,
+) {
+    val mastered: Boolean get() = progress.status == LearningStatus.MASTERED
+
+    fun dueNow(now: Instant): Boolean = progress.card.due <= now
+}
+
 /** What the training shows: nothing, the start of a session, one exercise or the end. */
 sealed interface TrainingUiState {
     data class Rules(
-        val cards: List<Pair<String, UnitCard>>,
+        val cards: List<GrammarTopic>,
+        val now: Instant,
     ) : TrainingUiState
 
     data class Grammar(
@@ -301,13 +312,15 @@ class TrainingViewModel
             if (mutableState.value != TrainingUiState.Idle) return
             mutableState.value = TrainingUiState.Starting
             viewModelScope.launch {
-                val unlocked = unitProgress.allProgress().map { it.unitId }.toSet()
+                val unlocked = unitProgress.allProgress().associateBy { it.unitId }
                 val cards =
                     lexicon
                         .grammarUnits(language.locale.language)
                         .filter { it.id in unlocked }
-                        .mapNotNull { unit -> lexicon.unitCard(unit.id)?.let { unit.name to it } }
-                mutableState.value = TrainingUiState.Rules(cards)
+                        .mapNotNull { unit ->
+                            lexicon.unitCard(unit.id)?.let { GrammarTopic(unit.name, it, unlocked.getValue(unit.id)) }
+                        }
+                mutableState.value = TrainingUiState.Rules(cards, clock.instant())
             }
         }
 
