@@ -465,7 +465,7 @@ Die Kennzeichnung entsteht bei der Anreicherung und beim Erzeugen der Sätze je 
 
 Das Werkzeug zerlegt den Satz in Wörter, nimmt feste Wendungen aus (G11.3) und sucht:
 
-1. **Formen aus den Formtabellen** aller Einträge (G15), auch Formen aus zwei Wörtern (*he hablado*, *me ducho*). Jede gefundene Form liefert die Einheiten ihrer Zelle. Gehört ein Wort zu mehreren Zellen mit unterschiedlichen Einheiten (*hablamos*: Präsens oder Indefinido), muss mindestens eine dieser Einheiten in der Liste stehen.
+1. **Formen aus den Formtabellen** aller Einträge (G15), auch Formen aus zwei Wörtern (*he hablado*, *me ducho*). Jede gefundene Form liefert die Einheiten ihrer Zelle. Gehört ein Wort zu mehreren Zellen mit unterschiedlichen Einheiten (*hablamos*: Präsens oder Indefinido), muss mindestens eine dieser Einheiten in der Liste stehen. Ein Partizip ohne *haber* (*estoy cansado*), die Grundform eines Adjektivs, die zugleich ein Nomen ist (*hablo español*), und ein Nomen im Singular ohne Artikel sind nur ein möglicher Beleg und lösen keinen Fehler aus; nach *hay* gilt ein Wort nicht als Verbform (*no hay duda*), SG-34.
 2. **Signalwörter und Satzzeichen**, z. B. `¿…?` (Frage; mit Fragewort am Anfang `es.frage.wort`, sonst `es.frage.janein`), *no* vor einem Verb, *nada/nadie/nunca/ni*, *hay*, *más/menos … que*, *usted*, Formen von *ir a* + Infinitiv, *tener que/hay que* + Infinitiv, *estar* + Gerundium.
 3. **Artikel und Begleiter** aus festen Listen (*el, la, un, una*; *los, las, unos, unas*; Possessiva, Demonstrativa, Mengenwörter). *la, los, las* direkt vor einer Verbform aus einer Formtabelle gelten nicht als Artikel, sondern als Kandidat für `es.pron.direkt` (Hinweis), damit *La compro mañana.* keinen Fehler bei den Artikel-Einheiten auslöst.
 

@@ -123,6 +123,25 @@ class SentenceTest(unittest.TestCase):
             [],
             "labelling a possible unit is no error either",
         )
+        # SG-34: a participle without haber stays possible evidence when the verb has a table; with
+        # haber it is the perfect and certain.
+        enriched = [*ENTRIES, word("es-000013", "cansar", "verb", paradigm="ar")]
+        with_table = build_lexicon({"entries": enriched}, tables_of(enriched))
+        errors, _ = check_sentence("Hoy [[hablo]] muy cansado.", [BASE, "es.praes.ar"], with_table, self.catalog)
+        self.assertEqual(errors, [])
+        errors, _ = check_sentence("[[Hablo]] y he cansado.", [BASE, "es.praes.ar"], with_table, self.catalog)
+        self.assertEqual(errors, ["P11: es.perf.regular recognised at 'he cansado', but not labelled"])
+        # A language name is a noun and the base form of the adjective: no certain article.
+        languages = [*ENTRIES, word("es-000014", "español", "adjective", paradigm="adjective", patterns=["fem-a"])]
+        languages.append(word("es-000015", "español", "noun", paradigm="noun"))
+        with_language = build_lexicon({"entries": languages}, tables_of(languages))
+        errors, _ = check_sentence("[[Hablo]] español.", [BASE, "es.praes.ar"], with_language, self.catalog)
+        self.assertEqual(errors, [])
+        # After hay comes no finite verb: duda is the noun, not a form of dudar.
+        doubts = [*ENTRIES, word("es-000016", "duda", "noun", paradigm="noun"), word("es-000017", "dudar", "verb", paradigm="ar")]
+        with_doubt = build_lexicon({"entries": doubts}, tables_of(doubts))
+        errors, _ = check_sentence("No hay [[duda]].", [BASE, "es.neg.no", "es.verb.hay"], with_doubt, self.catalog)
+        self.assertEqual(errors, [])
         # Without the raw verb and the adverb the same forms stay certain evidence.
         strict = build_lexicon({"entries": entries[:-1]}, tables_of(entries))
         errors, _ = check_sentence("[[Como]] mucho.", [BASE, "es.praes.er-ir"], strict, self.catalog)

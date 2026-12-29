@@ -7,6 +7,7 @@ Jeder Task, der auf dem Gerät etwas spürbar ändert, trägt das unter „Noch 
 ## Noch nicht ausgeliefert
 
 - Geschichten in „Lesen“ und Lesetexte in „Text lesen“ kannst du jetzt mit „Erst hören“ öffnen: Der Text bleibt verdeckt, die App liest Satz für Satz vor. Du springst vor und zurück, hörst einen Satz nochmal, schaltest auf langsamer und deckst den Text auf, wann du willst. Die Fragen zur Geschichte kannst du schon vorher beantworten (SG-127).
+- Das spanische Lexikon wächst von 299 auf 997 Wörter und Wendungen, mit Beispielsätzen, Grammatik-Angaben und zweiter Prüfrunde. Dein Lernstand bleibt erhalten. Einige bekannte Wörter haben einen neuen kurzen Hinweis, damit sie sich von neuen Wörtern mit gleicher Bedeutung unterscheiden lassen, zum Beispiel *tiempo* „die Zeit (Dauer)“ neben *época* (SG-34).
 - Unter „AnkiDroid“ siehst du, wann und wie viele Vokabeln zuletzt übernommen wurden. Mit „Jetzt übernehmen“ kannst du direkt nach der Stapelwahl starten (SG-81.4).
 - Die Trainingsklänge folgen jetzt der Medienlautstärke wie die Sprachausgabe. Vorher blieben sie stumm, wenn „Nicht stören“ an oder das Handy auf lautlos oder Vibration stand (SG-108.1).
 - Unter „Grammatik“ siehst du, wie viele Themen schon sitzen, auf welcher Stufe du bist und wann du jedes Thema wiederholst. Ein Hinweis erklärt, wann neue Themen dazukommen (SG-123).

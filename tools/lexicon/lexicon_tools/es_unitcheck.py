@@ -402,8 +402,9 @@ class SentenceCheck:
                 or previous.text in DEMONSTRATIVES
                 or previous.text in QUANTIFIERS
                 or previous.text in PREPOSITIONS
+                or previous.text == "hay"
             ):
-                token.readings = others  # en casa, el trabajo: no finite verb after these
+                token.readings = others  # en casa, el trabajo, hay duda: no finite verb after these
             if token.text in FUNCTION_WORDS and any(r.finite for r in token.readings):
                 token.level = POSSIBLE  # como, para, entre: also function words
 
@@ -457,8 +458,15 @@ class SentenceCheck:
             # A singular noun shows gender and article only together with one (casa in en casa).
             # Forms derived for raw entries and words that are also an entry without form table
             # are homographs as well (cansado, tarde, mucho as adverb, gracias): doc-11 G12.
+            # A participle without haber (the perfect is a form of two words) is mostly used as an
+            # adjective (estoy cansado, está cerrado), also once its verb has a table. The base form of
+            # an adjective shows no agreement, so a noun of the same form stays possible (hablo
+            # español): SG-34.
             level = token.level
-            if all(r.pos == "noun" and r.cell == "sg" for r in token.readings):
+            if all(
+                (r.pos == "noun" and r.cell == "sg") or r.cell == "part" or (r.pos == "adjective" and r.cell == "m.sg")
+                for r in token.readings
+            ) and not all(r.pos == "adjective" for r in token.readings):
                 level = POSSIBLE
             elif all(r.derived for r in token.readings) or (index + 1 == token.span_end and token.text in self.lexicon.plain_words):
                 level = POSSIBLE
