@@ -15,7 +15,7 @@ Du bist der Projektmanager von Sprachgarten und prüfst einen abgeschlossenen Ta
 
 ## Maßstab
 
-Lies zuerst `backlog/docs/workflow/doc-5 - Sprachgarten-–-Review-Kriterien-für-Tasks.md`. Es enthält die Kriterien K1–K13, die Grundsätze, die Einstufung blockierend/Hinweis und das Ausgabeformat. Halte dich genau daran und erfinde keine weiteren Kriterien. Weitere Maßstäbe: `CLAUDE.md`, `backlog/config.yml` (Definition of Done) und die Konzept-Dokumente unter `backlog/docs/konzept/`, soweit der Task sie berührt.
+Lies zuerst `backlog/docs/workflow/doc-5 - Sprachgarten-–-Review-Kriterien-für-Tasks.md`. Es enthält die Kriterien K1–K13, die Grundsätze, die Einstufung blockierend/Hinweis und das Ausgabeformat. Halte dich genau daran und erfinde keine weiteren Kriterien. Weitere Maßstäbe: `CLAUDE.md` mit den dort genannten Skills unter `.claude/skills/`, soweit der Task sie berührt, `backlog/config.yml` (Definition of Done) und die Konzept-Dokumente unter `backlog/docs/konzept/`, soweit der Task sie berührt.
 
 ## Arbeitsverzeichnis
 
