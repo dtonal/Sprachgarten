@@ -19,7 +19,9 @@
 ## Zusammenarbeit
 
 - Folge „Arbeitsablauf pro Task“ in `CLAUDE.md`. Verwende für eigene Tasks
-  `@codex`. Übernimm laufende Aufgaben nur nach vereinbarter Übergabe.
+  `@codex`. Start, PR und Aufräumen laufen über `tools/task/task.py`
+  (`start <nr> <kurztitel> --agent codex --plan-file <datei>`, `pr --body-file <datei>`,
+  `cleanup <nr>`, `stale`), freigegeben in `.codex/rules/task.rules`; keine Einzelbefehle. Übernimm laufende Aufgaben nur nach vereinbarter Übergabe.
   Vergib IDs ausschließlich über Backlog.md im synchronisierten Hauptordner.
   Koordiniere Starts auf main, prüfe vor dem Commit erneut Status und Zuständigkeit
   und stage nur die eigenen Dateien. Bei abgewiesenem Push keine Umsetzung starten.
@@ -43,6 +45,7 @@
   `backlog task edit <nr> --append-notes` im Task-Worktree an. Bei Blockern
   nachbessern und neu prüfen. Ohne unabhängiges Review keinen Freigabestatus behaupten.
 - Auto-Merge mit `low-risk` ist der Normalfall (SG-98, Sperrliste in doc-5 K12).
+  Label und Auto-Merge setzt `task.py pr` nach dieser Liste.
   Kein `low-risk` für Agentenanweisungen und Hooks, `.github/`, Schema und
   Migrationen der dauerhaften Datenbanken, Signierung und Version, Manifest,
   Gradle-Wrapper und Lizenz.
@@ -55,7 +58,7 @@ Der Hook blockiert typische gefährliche Aufrufe zusätzlich. Er ersetzt weder S
 noch Berechtigungen und erfasst keine beliebig verschleierten Befehle.
 Keine Schutzregel umgehen. Bei blockierten Löschaktionen den Entwickler übernehmen lassen.
 
-Nach dem Merge Codex im vertrauenswürdigen Projekt neu öffnen. Prüfe den Hook
+Nach dem Merge Codex im vertrauenswürdigen Projekt neu öffnen. Prüfe die Regeln unter `.codex/rules/` und den Hook
 in den Einstellungen unter Hooks bzw. mit `/hooks` und bestätige ihn nach Sichtung.
 Prüfe mit `/mcp` den Server backlog und mit einer lesenden Abfrage den richtigen Task.
 Voraussetzungen sind Git, Python 3 und die installierte Backlog.md-CLI im PATH.

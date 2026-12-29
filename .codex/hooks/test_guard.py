@@ -20,7 +20,8 @@ class GuardTest(unittest.TestCase):
 
     def test_normal_operations(self):
         for command in ("git status -sb", "git worktree list", "gh pr checks 9",
-                        "backlog.cmd task view 69 --plain", r".\gradlew.bat lint"):
+                        "backlog.cmd task view 69 --plain", r".\gradlew.bat lint",
+                        "python tools/task/task.py cleanup 69", "python tools/task/task.py stale"):
             self.assertFalse(blocked(dict(tool_name="Bash", tool_input=dict(command=command))))
 
     def test_patch(self):
