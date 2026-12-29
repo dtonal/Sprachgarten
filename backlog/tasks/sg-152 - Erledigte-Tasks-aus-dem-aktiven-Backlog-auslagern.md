@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-29T10:44:46Z'
-updated_date: '2026-12-29T14:08:30Z'
+updated_date: '2026-12-29T14:10:05Z'
 labels: []
 milestone: m-5
 dependencies: []
@@ -72,6 +72,23 @@ Umsetzung:
 - DoD #4 entfällt: keine UI-Änderung.
 
 - Prüfläufe: `python -B -m unittest discover -s tools/task` (62 OK), `-s .codex/hooks` OK, `python -m unittest discover -s .claude/hooks` OK; `./gradlew --no-daemon assembleDebug testDebugUnitTest spotlessCheck lint` grün (erster Lauf im geteilten Daemon scheiterte an KSP `Could not initialize class PluginEnabler`, ohne Bezug zum Diff).
+
+### Review SG-152 (Projektmanager, 2026-12-29)
+
+Geprüft: sg-152-erledigte-tasks-auslagern, Stand 660c147
+Prüfläufe: `python -B -m unittest discover -s tools/task` 62 OK, `-s .codex/hooks` OK, `python -m unittest discover -s .claude/hooks` OK, `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint` grün (gemeldet zu 660c147, Worktree sauber; Gradle wäre mangels Code- und Build-Dateien nicht nötig gewesen)
+
+ok: K1, K2, K3, K4, K6, K7, K8, K9, K10, K11
+entfällt: K5 (keine Fachlogik in core), K12 (noch kein PR; der Diff berührt die Sperrliste mit CLAUDE.md, AGENTS.md, .claude/, .codex/, also kein low-risk)
+
+Blockierend:
+- keine
+
+Hinweise:
+- K13: `archivable()` entscheidet nach dem Status aus `backlog task list --json`; bei `check_active_branches: true` kann dieser Stand aus einem anderen Branch stammen. Vor dem Verschieben wird der Status der Datei auf main nicht geprüft, obwohl `tools/task/README.md` „Status Done auf main“ zusagt. Der Ausschluss lokaler Branches `sg-<nr>-*` deckt den Normalfall ab; ein billiger Schutz wäre `front_matter(matches[0])["status"] == "Done"` in `archive()` (tools/task/task.py, Schleife über `archivable(...)`). Ohne konkretes Szenario nur Hinweis.
+- K13: Scheitert `backlog task archive` oder die Zielprüfung beim n-ten Task, bleiben die zuvor verschobenen Dateien unkommittet im Hauptordner liegen (tools/task/task.py, Schleife vor `git add`). Ein späterer `archive`-Lauf findet sie nicht mehr unter `backlog/tasks/` und überspringt sie; aufräumen muss dann jemand von Hand. Die Fehlermeldung „Erst prüfen“ nennt das nicht.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
