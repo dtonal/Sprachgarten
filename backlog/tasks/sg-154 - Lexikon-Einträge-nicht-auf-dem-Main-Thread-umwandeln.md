@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-29T15:32:13Z'
-updated_date: '2026-12-29T17:25:27Z'
+updated_date: '2026-12-29T17:26:47Z'
 labels:
   - daten
   - lexikon
@@ -75,6 +75,22 @@ Messung im Emulator (Pool, Snapshot golden, Debug-Build mit vollem Lexikon, je 5
 - Stack-Proben des Main-Threads nach der Änderung (jede Sekunde, zwei Starts, `debuggerd -j`): nur Compose-Aufbau, Messen und Zeichnen, keine Umwandlung von Lexikon-Zeilen mehr. Die übrigen Sekunden bis zum ersten Frame sind Compose im Debug-Build auf dem Software-gerenderten Emulator, nicht Teil dieses Tasks.
 
 Prüfläufe: `assembleDebug`, `assembleDebugAndroidTest`, `testDebugUnitTest`, `spotlessCheck`, `lint` ohne Fehler.
+
+### Review SG-154 (Projektmanager, 2026-12-29)
+
+Geprüft: sg-154-lexikon-hintergrund, Stand 96ebd5e
+Prüfläufe: assembleDebug, testDebugUnitTest, spotlessCheck, lint ohne Fehler; assembleDebugAndroidTest ohne Fehler; Gegenprobe ohne withContext in entriesByRank rot (1 von 14) (gemeldet zu 96ebd5e, Worktree sauber)
+
+ok: K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11
+entfällt: K12 (noch kein PR)
+
+Blockierend:
+- keine
+
+Hinweise:
+- K13: `VocabularyIndex.personal()` wandelt die eigenen Wörter nach `personalWords()` im Kontext des Aufrufers in `SearchWord` um (VocabularyIndex.kt:51-67); bei Hunderten Wörtern billig, aber uneinheitlich zu `bundled()`. Der neue Test belegt den Dispatcher nur indirekt über die Zahl der Dispatches (>= 2, LexiconRepositoryTest); würde Room in Tests ohne Suspendieren antworten, schlüge er trotz korrekter Umsetzung fehl.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
