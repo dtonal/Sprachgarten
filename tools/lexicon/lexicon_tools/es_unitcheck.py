@@ -466,7 +466,7 @@ class SentenceCheck:
             if all(
                 (r.pos == "noun" and r.cell == "sg") or r.cell == "part" or (r.pos == "adjective" and r.cell == "m.sg")
                 for r in token.readings
-            ):
+            ) and not all(r.pos == "adjective" for r in token.readings):
                 level = POSSIBLE
             elif all(r.derived for r in token.readings) or (index + 1 == token.span_end and token.text in self.lexicon.plain_words):
                 level = POSSIBLE

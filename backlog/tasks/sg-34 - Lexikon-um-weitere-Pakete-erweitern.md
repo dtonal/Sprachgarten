@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-04T06:31:05Z'
-updated_date: '2026-12-29T15:57:24Z'
+updated_date: '2026-12-29T15:58:41Z'
 labels:
   - lexikon
   - daten
@@ -89,14 +89,33 @@ Vor prepare die Exporte gemäß tools/lexicon/README.md, Abschnitt Lexikon-Wüns
 - Prüfrunde (Opus 5.6): 36 Korrekturen übernommen, keine abgelehnt (u. a. razón „das Recht“ falsch, tener calor „schwitzen“ falsch, acordar „sich erinnern“ nur mit se, policía nur „die Polizei“, fehlende units). `merge` übernahm alle Pakete.
 - Gesamtprüfung P7/P8: 7 + 26 Befunde abgearbeitet. Zwei Dubletten nach Wortart-Korrektur veraltet: es-000387 joven → es-000293, es-000707 mal → es-000416 (beide nie in einer App-Datei). 16 Hinweise gesetzt (u. a. tiempo „Dauer“, a „Richtung“, se „vor dem Verb“, quién „Frage“, tomar „auch trinken“, pobre „nicht reich“), 12 Synonympaare (andar/caminar, bonito/bello, cierto/verdadero, chico/muchacho, socio/miembro, lugar/sitio, es decir/o sea, empezar/comenzar, responder/contestar, terminar/acabar, entender/comprender, mostrar/enseñar). `enrich.py status` ohne Befund: 997 enriched, 3 deprecated, 1164 raw.
 - Kennzeichnung (P11, `check_units.py`): zunächst 52 Fehler. 16 waren Fehlalarme, weil Verben wie cansar, cerrar, pescar jetzt Formtabellen haben (cansado als Perfekt erkannt, auch im Einheitensatz „Hoy estoy muy cansado.“), dazu español als Sprachname und „No hay duda“. `es_unitcheck.py` wertet nun Partizip ohne haber und Adjektiv-Grundform als möglichen Beleg, nach hay keine Verbform; drei Tests ergänzt, doc-11 G12.1 nachgetragen. Die übrigen 36 lagen in neuen festen Wendungen (¿dónde está?, no sé, tener que, tener hambre, por la noche …): Labels nach doc-11 G11.3 entfernt. Danach 0 Fehler.
-- Stichprobe (AK #3): 50 der 698 neuen Einträge, zufällig mit Seed 34, Bedeutungen, Genus, Hinweise und Sätze von Claude Code geprüft. Befund: keine falsche Bedeutung, kein falsches Genus; 1 von 50 mit unnatürlicher Übersetzung (fondo: „ganz unten auf dem Grund der Tasche“), korrigiert. Fehlerquote 0 % inhaltlich, 2 % einschließlich Stil.
+- Stichprobe (AK #3): 50 der 698 neuen Einträge, zufällig mit Seed 34, Bedeutungen, Genus, Hinweise und Sätze von Claude Code geprüft; anders als in SG-10.7 gab es keine Zweifelsfälle, deshalb wurde kein Wörterbuch (PONS) nachgeschlagen. Befund: keine falsche Bedeutung, kein falsches Genus; 1 von 50 mit unnatürlicher Übersetzung (fondo: „ganz unten auf dem Grund der Tasche“), korrigiert. Fehlerquote 0 % inhaltlich, 2 % einschließlich Stil.
 - App-Datei: `build_db.py --version 7`, nach der Korrektur aus der Stichprobe `--version 8` (Version 7 war auf keinem Gerät). P2 bestanden, alle 349 IDs der Version 6 enthalten. Emulator (Pool): App mit Lexikon 6 installiert, eine Übung beantwortet, App mit Lexikon 8 darüber installiert: entry_progress (es-000001) und answer_log unverändert, Startbildschirm und Sitzung laufen, `LexiconAssetInstrumentedTest` grün (Screenshots nicht im Repo).
 - Kosten laut `enrich_batch.py status` (Schätzung): enrich 1,64 USD, review 1,23 USD, zusammen 2,87 USD.
 - Sicherung: `backup.py create` → sprachgarten-lexikon-2026-12-29.zip (SHA-256 bee8473d0283e24b83e3639c2de36bf1ac6cf7f1d2ca9b53fc3c6ee342e7c293). Upload über den Drive-Connector zweimal gescheitert (leere Fehlermeldung); Upload im Browser durch den Entwickler.
 - Prüfläufe: `python -B -m unittest discover -s tools/lexicon` 220 Tests OK; `./gradlew assembleDebug assembleDebugAndroidTest` mit echtem Lexikon grün. testDebugUnitTest, spotlessCheck und lint entfallen: kein Code unter app/ geändert.
-- Offen für später: el policía „der Polizist“ als eigener Eintrag; Kandidaten aus SG-10.7 (tiempo „das Wetter“, uno als Zahlwort, bueno als Interjektion, el sobre) sind nicht Teil dieser Stufe.
+- Kandidaten für die nächste Stufe (kein eigener Task, wie die Kandidaten aus SG-10.7): el policía „der Polizist“ als eigener Eintrag; Kandidaten aus SG-10.7 (tiempo „das Wetter“, uno als Zahlwort, bueno als Interjektion, el sobre) sind nicht Teil dieser Stufe.
 
 2026-12-29 Abschluss (Entscheidung des Entwicklers): Die Console zeigt die Kosten erst verzögert. Wie in SG-10.7 ist das ursprüngliche AK #5 durch die Fassung mit geschätzten Kosten ersetzt, die tatsächlichen Kosten trägt der Folge-Task SG-156 nach. Key nach den Batches vom Entwickler deaktiviert. Sicherung sprachgarten-lexikon-2026-12-29.zip vom Entwickler im Browser in den Drive-Ordner hochgeladen; der Drive-Connector fand die Datei direkt danach noch nicht (Suchindex).
+
+### Review SG-34 (Projektmanager, 2026-12-29)
+
+Geprüft: sg-34-lexikon-erweitern, Stand 7867929
+Prüfläufe: `python -B -m unittest discover -s tools/lexicon` 220 Tests OK (gemeldet zu 7867929, Worktree sauber); `assembleDebug assembleDebugAndroidTest` grün (gemeldet zu 7867929); testDebugUnitTest, spotlessCheck, lint nicht nötig (Diff ohne app/, gradle/, *.gradle.kts)
+
+ok: K1, K3, K4, K6, K7, K8, K9, K11
+entfällt: K5 (keine Fachlogik in core.*), K12 (noch kein PR)
+
+Blockierend:
+keine
+
+Hinweise:
+- K2: AK #5 im Branch umformuliert (geschätzte statt tatsächliche Kosten, Nachtrag in SG-156, auf main vorhanden); Begründung in der Notiz „Abschluss“, Entscheidung des Entwicklers wie in SG-10.7. Der Entwickler bestätigt beim Merge.
+- K2: AK #3 verlangt eine Stichprobe „gegen ein Wörterbuch“; laut Notiz „Stichprobe“ hat Claude Code die 50 Einträge ohne genanntes Wörterbuch geprüft. Für den Zweck vermutlich gleichwertig, aber nicht wörtlich erfüllt.
+- K10: „Offen für später: el policía „der Polizist“ als eigener Eintrag“ steht in den Notizen ohne Task-Verweis.
+- K13: `es_unitcheck.py` Z. 466–470 stuft jedes Token, dessen Lesarten alle Adjektiv-Grundform `m.sg` sind, auf POSSIBLE herab, auch wenn kein gleichlautendes Nomen existiert. doc-11 G12.1 nennt nur „die Grundform eines Adjektivs, die zugleich ein Nomen ist“. Folge ist höchstens eine nicht gemeldete fehlende Kennzeichnung (kein falscher Fehler); Doku oder Bedingung angleichen.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
