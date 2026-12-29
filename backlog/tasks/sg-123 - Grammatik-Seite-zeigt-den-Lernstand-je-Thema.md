@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@codex'
 created_date: '2026-12-29T06:19:38Z'
-updated_date: '2026-12-29T08:46:13Z'
+updated_date: '2026-12-29T08:48:05Z'
 labels: []
 dependencies: []
 documentation:
@@ -55,6 +55,34 @@ Bestehende Lernstände und Planungsregeln prüfen. Grammatikliste um Status, Stu
 Abweichung im Aufgabentext zu doc-11 G8 und UnitLadderPolicy: Für Sitzt zählt LearningStatus.MASTERED. Das einmalige Ankommen (settledAt) steuert die Freischaltung, auch nach bestandenem Check. Die Ansicht nutzt den Stand beim Öffnen, den exakten FSRS-Termin und die lokale Zeitzone.
 
 assembleDebug, testDebugUnitTest, spotlessCheck, lint erfolgreich. Python-Tests für Lexikon (mit lokal installiertem jsonschema), Hooks und Emulatorpool bestanden. Android 35 mit synthetischen Testdaten: 2 freigeschaltet, davon 1 sitzt (Stufe 3, Datum und Uhrzeit), 1 in Übung (Stufe 1, jetzt fällig). Umlautfehler im ersten Durchlauf korrigiert und erneut geprüft. Nachweis lokal unter captures/sg-123/02-lernstand.png. Diff auf Datenschutz geprüft.
+
+### Review SG-123 (Projektmanager, 2026-12-29)
+
+Geprüft: sg-123-grammatik, Stand 75b2795
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok – Branch und einziger Commit seit 3830cd8 gehören zu SG-123 |
+| K2 Akzeptanzkriterien erfüllt | ok – alle sechs belegt durch RulesScreen, JVM-Test, CHANGELOG.md und captures/sg-123/02-lernstand.png |
+| K3 Definition of Done | ok – alle sechs Punkte abgehakt und nachgewiesen |
+| K4 Build, Tests, Stil | ok – assembleDebug, testDebugUnitTest, spotlessCheck und lint laut captures/sg-123/final.log erfolgreich |
+| K5 Tests für Fachlogik | ok – TrainingViewModelTest prüft Status und Zeitpunkte vor, auf und nach der Fälligkeit |
+| K6 Architekturregeln | ok – bestehende Repositories, StateFlow und strings.xml, offline nutzbar |
+| K7 Konsistenz mit Konzept-Dokumenten | ok – MASTERED und Ankommen gemäß doc-11 G8 und G13.3 getrennt |
+| K8 Kein Scope Creep | ok – sechs unmittelbar zugehörige Dateien |
+| K9 Task-Dokumentation | ok – Done, @codex, Plan, Entscheidungsnotiz und Abschluss vorhanden |
+| K10 Folge-Tasks | entfällt – keine verschobenen Punkte |
+| K11 Datenschutz, Secrets, Sicherheit | ok – Diff und Commit-Nachricht ohne private Daten, Secrets oder Fremdmaterial |
+| K12 PR-Beschreibung und Label | entfällt – vor PR-Erstellung. low-risk zulässig nach Ablage dieses Reviews, keine Sperrlistentreffer oder Testlockerungen |
+| K13 Code-Qualität und Korrektheit (nur lokal) | ok – Zuordnung über Einheiten-ID, inklusive Fälligkeitsgrenze beim Öffnen, konsistente Zählung und weiterhin erreichbare Regelkarten |
+
+Blockierend:
+keine
+
+Hinweise:
+keine
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
