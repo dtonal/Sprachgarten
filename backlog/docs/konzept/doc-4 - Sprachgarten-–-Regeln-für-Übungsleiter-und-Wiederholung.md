@@ -11,6 +11,36 @@ tags:
 
 *Ergebnis von SG-11 · Grundlage: doc-1 (8.1), doc-2 (#4–#6), doc-3 (E10–E12) · Status: entschieden als Startstand (02.12.2026), wird nach den ersten Wochen Nutzung nachjustiert; ergänzt um die Grammatik-Einheiten aus doc-11 (SG-48, 18.12.2026) und um KI-Lückensätze aus doc-12 (SG-41, 21.12.2026), um Pausieren und Sperren (SG-75, 23.12.2026), um die Übernahme aus AnkiDroid (SG-81, 28.12.2026)*
 
+<!-- INDEX:BEGIN -->
+**Index** (Abschnitte mit Kurzinhalt; bei Widerspruch gilt der Abschnitt; geprüft von `tools/docs/check_index.py`)
+
+- **R1** Ergebnis einer Antwort — fünf Ergebnisklassen: richtig, fast richtig, falsch, anderes passendes Wort, kenne ich schon
+- **R2** Auf- und Abstieg auf der Übungsleiter — eine Stufe hoch oder runter; Endstufe 3 oder 4, Verben, eigene Wörter, Stufe 2 ohne Ton
+  - **R2.1** Übernahme aus AnkiDroid (SG-81, doc-3 E21) — Stufe und FSRS-Stand aus Erkenn- und Abrufkarte, Status „im Training“, kein Protokoll
+- **R3** Abbildung auf die FSRS-Bewertung — Good, Hard, Again, Easy je Ergebnis; Antwortzeit zählt nicht; Erstkontakt ohne Einführung
+- **R4** „kenne ich schon“ — nur Stufe 1 beim ersten Kontakt: direkt Stufe 3 mit Easy
+- **R5** Status — unbekannt, im Training, sitzt (Endstufe und Stabilität ≥ 21 Tage), ignoriert reserviert
+  - **R5.1** Pausieren und Sperren (SG-75) — Markierung neben dem Status, nur im Vokabeltraining, Lernstand bleibt unverändert
+- **R6** Bewertung getippter Antworten (Stufe 3 und 4) — Normalisierung, Prüfreihenfolge, Toleranz, Aufteilung Kern/Sprachmodul
+  - **R6.1** Normalisierung (immer, gilt als „richtig“) — NFC, Leerzeichen, Groß/klein, Satzzeichen, Regeln des Sprachmoduls
+  - **R6.2** Reihenfolge der Prüfung — akzeptiert, anderes passendes Wort, anderer Eintrag (falsch), Toleranz, sonst falsch
+  - **R6.3** Toleranz: „fast richtig“ — Kategorien DIACRITIC, TYPO, ARTICLE_*, LEMMA_INSTEAD_OF_FORM, OTHER_FORM_OF_WORD
+  - **R6.4** Aufteilung zwischen Kern und Sprachmodul — Kern vergleicht; Locale, Akzentfaltung, Artikel liefert `lang.api`
+- **R7** Stufe 3: Abrufen — deutsche Bedeutung zeigen, Lemma tippen
+  - **R7.1** Aufgabe — Hauptbedeutung mit Hinweis; Lemma und Alternativen sind richtig
+  - **R7.2** Artikel bei Nomen — Artikel ist Pflicht, fehlt er oder ist falsch: fast richtig
+  - **R7.3** Mehrere richtige Zielwörter (Synonyme) — Synonyme und passende Einträge zählen als „anderes passendes Wort“
+- **R8** Stufe 4: Im Kontext (Lückensatz) — Lückensatz mit Übersetzung, getippt wird die Form im Satz
+  - **R8.1** Aufgabe — Grundform als Hinweis, brauchbare und sichtbare Sätze, Vorlesen erst nach der Antwort
+  - **R8.2** Eingabe und Bewertung — markierte und weitere Formen richtig; Lemma oder andere Form fast richtig
+- **R9** Stufe 1 und 2: Antwortoptionen (Ablenker) — drei Ablenker: eindeutig falsch, gleiche Wortart, ähnlich aussehend, ähnlicher Rang
+- **R10** Feste Wendungen — eigene Einträge auf derselben Leiter, Besonderheiten je Stufe
+- **R11** Konfiguration — alle Schwellwerte mit Startwert in `core.learner`, `rulesVersion` 5
+- **R12** Antwortprotokoll als Grundlage zum Nachjustieren — Felder je Antwort und typische Auswertungen
+- **R13** Anforderungen an das Lexikon-Format (an SG-10.2) — neun Pflichten an Austauschformat und Aufbereitung
+- **R14** Bewusst nicht im MVP, Muster für später — kein LLM als Prüfer zur Laufzeit, Einspruch und Gutschrift später
+<!-- INDEX:END -->
+
 Dieses Dokument legt fest, was nach einer einzelnen Antwort mit einem Lexikon-Eintrag passiert und wie die Übungen der Stufen 1–4 bewertet werden. Umgesetzt wird es in SG-23 (`core.learner`), die sprachspezifischen Teile in SG-19 (`lang.api`). Die Zusammenstellung ganzer Sitzungen (Zeitbudget, Mischung, Wiederholung innerhalb einer Sitzung, Dosierung) regelt SG-18 in doc-8 „Regeln für Sitzungsplanung und Dosierung“.
 
 Alle Zahlen sind Startwerte. Sie stehen als benannte Konfiguration in R11 und lassen sich ohne Änderung der Logik anpassen.

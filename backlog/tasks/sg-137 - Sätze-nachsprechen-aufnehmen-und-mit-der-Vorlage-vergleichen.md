@@ -4,6 +4,7 @@ title: Sätze nachsprechen, aufnehmen und mit der Vorlage vergleichen
 status: To Do
 assignee: []
 created_date: '2026-12-29T10:24:18Z'
+updated_date: '2026-12-29T12:35:55Z'
 labels:
   - audio
   - ui
@@ -36,6 +37,8 @@ Angeboten wird es an Sätzen in „Lesen“ und „Text lesen“ und in der Rüc
 Die Mikrofonberechtigung ändert `AndroidManifest.xml`. Der PR steht damit auf der Sperrliste (doc-5 K12), bekommt kein Label `low-risk`, und der Entwickler merged selbst.
 
 Braucht SG-128. Dieser Task liefert die Regeln für Mikrofon, Aufnahmen und Datenschutz.
+
+**Abschnitte:** doc-17 D6; doc-2 Abschnitt 4 und 5; doc-3 E13, E19; doc-5 K12
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

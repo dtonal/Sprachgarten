@@ -4,6 +4,7 @@ title: Passende Reaktion im Gespräch wählen
 status: To Do
 assignee: []
 created_date: '2026-12-29T10:26:00Z'
+updated_date: '2026-12-29T12:36:03Z'
 labels:
   - lernlogik
   - ui
@@ -37,6 +38,8 @@ Wer die Wendungen einzeln kennt, reagiert im Gespräch trotzdem oft nicht schnel
 Übung: Eine Äußerung wird gezeigt und vorgelesen, der Lernende wählt aus drei Reaktionen die passende. Das ist eine Vorstufe zu den Dialogen, die doc-12 I15 für später vorsieht.
 
 Braucht SG-134. Dieser Task liefert die Reaktionspaare im Lexikon.
+
+**Abschnitte:** doc-17 D7.6; doc-4 R10; doc-8 S2; doc-12 I15
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

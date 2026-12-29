@@ -4,6 +4,7 @@ title: Neue Wörter beginnen mit einer kurzen Einführung statt mit Raten
 status: To Do
 assignee: []
 created_date: '2026-12-29T10:24:56Z'
+updated_date: '2026-12-29T12:35:57Z'
 labels:
   - lernlogik
   - ui
@@ -37,6 +38,8 @@ Die erste Übung kommt erst nach einigen anderen Übungen. Sonst fragt sie nur a
 Hat das neue Wort einen bekannten Verwandten in der Wortfamilie, empfiehlt doc-17 diesen als Hinweis zum Erschließen statt der fertigen Bedeutung. Das gehört zu SG-143.
 
 Braucht SG-131. Dort entscheidet der Entwickler anhand des Antwortprotokolls, ob die Einführung kommt. Fällt die Entscheidung dagegen, wird dieser Task archiviert.
+
+**Abschnitte:** doc-17 D4; doc-4 R2, R3, R4, R14; doc-8 S1, S4.1, S5, S5.2; doc-11 G11.2
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

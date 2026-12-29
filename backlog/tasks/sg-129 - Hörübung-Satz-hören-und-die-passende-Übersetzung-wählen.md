@@ -4,6 +4,7 @@ title: 'Hörübung: Satz hören und die passende Übersetzung wählen'
 status: To Do
 assignee: []
 created_date: '2026-12-29T10:22:08Z'
+updated_date: '2026-12-29T12:35:46Z'
 labels:
   - lernlogik
   - audio
@@ -30,6 +31,8 @@ ordinal: 132000
 doc-17 D5.2. Wörter, die schon auf Stufe 3 oder höher stehen, hört der Lernende nie wieder. Satz-Hörverstehen fehlt ganz (doc-17 D1.2 Punkt 1). Die Übung spielt nur das Audio eines Satzes und bietet drei deutsche Übersetzungen zur Wahl, genau eine ist richtig. Sie nutzt die Beispielsätze aus dem Lexikon und den Satzvorrat (doc-12 I2.4). Die Sprachausgabe ist vorhanden.
 
 Braucht SG-128. Dieser Task liefert die Regeln für Ort, Lerngegenstand, Lernstand, Dosierung, „Ohne Ton“ und Satzauswahl. Vorher ist nicht entschieden, ob und wofür die Übung einen Lernstand ändert.
+
+**Abschnitte:** doc-17 D1.2, D5.2; doc-4 R2 (Stufe 2 ohne Sprachausgabe), R9, R12; doc-8 S2, S5; doc-12 I2.4
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

@@ -4,6 +4,7 @@ title: Geschichten und Lesetexte lassen sich erst nur hören, dann lesen
 status: To Do
 assignee: []
 created_date: '2026-12-29T10:21:21Z'
+updated_date: '2026-12-29T12:35:44Z'
 labels:
   - audio
   - ui
@@ -30,6 +31,8 @@ doc-17 D5.1. Gesprochene Sätze zu verstehen übt die App bisher nicht: Gehört 
 Geschichten in „Lesen“ (doc-12 I3) und Lesetexte in „Text lesen“ (doc-15) haben das Vorlesen schon. Die klassische Abfolge „erst hören, dann lesen“ nutzt sie fürs Hörverstehen: Wer zuerst ohne Schriftbild zuhört, muss Wörter im Redefluss erkennen. Danach liest er den Text und sieht, was er verstanden hat.
 
 Wie „Lesen“ ändert das keinen Lernstand (doc-12 I1). Neue Lesedaten können das Schema der Lerner-DB ändern. Der PR steht dann auf der Sperrliste (doc-5 K12), bekommt kein Label `low-risk`, und der Entwickler merged selbst.
+
+**Abschnitte:** doc-17 D1.2, D5.1; doc-12 I1, I3.1–I3.5, I11.2; doc-15 T4; doc-4 R2; doc-2 Abschnitt 2
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

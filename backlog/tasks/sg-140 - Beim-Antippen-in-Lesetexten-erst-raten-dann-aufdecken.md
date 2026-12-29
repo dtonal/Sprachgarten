@@ -4,6 +4,7 @@ title: Beim Antippen in Lesetexten erst raten, dann aufdecken
 status: To Do
 assignee: []
 created_date: '2026-12-29T10:25:00Z'
+updated_date: '2026-12-29T12:35:58Z'
 labels:
   - ui
 milestone: m-4
@@ -27,6 +28,8 @@ ordinal: 143000
 doc-17 D8.3. Beim Lesen echter Texte ist die wichtigste Strategie, die Bedeutung eines Worts aus dem Zusammenhang zu erschließen. Heute zeigt ein Tipp auf ein Wort in „Lesen“ oder „Text lesen“ sofort die Bedeutung (doc-12 I3.3, doc-15 T4.2). Wer gleich nachschaut, übt das Erschließen nicht.
 
 Auf Wunsch fragt die App deshalb zuerst „Was könnte es heißen?“ und deckt die Bedeutung erst beim zweiten Tippen auf. Der Lernende tippt dabei nichts ein, und nichts wird bewertet. Der Modus ist ein Schalter, damit das Nachschlagen für alle, die es eilig haben, schnell bleibt.
+
+**Abschnitte:** doc-17 D8.3; doc-12 I3.3, I11.2; doc-15 T4.2
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

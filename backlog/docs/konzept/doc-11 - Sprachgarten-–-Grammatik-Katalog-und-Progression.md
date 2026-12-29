@@ -11,6 +11,59 @@ tags:
 
 *Ergebnis von SG-54 (G1–G7) und SG-48 (G8–G18) · Grundlage: doc-1 (5, 8.6, 10), doc-2 (2, 5), doc-4, doc-6, doc-7, doc-8 · Status: Katalog für Spanisch bis A2 entschieden (18.12.2026); Modell der Lerneinheiten entschieden als Startstand (18.12.2026), wird nach den ersten Wochen Nutzung nachjustiert; Gegenprüfung zur Laufzeit für KI-Inhalte entschieden in SG-41 (21.12.2026, doc-12 I7.3)*
 
+<!-- INDEX:BEGIN -->
+**Index** (Abschnitte mit Kurzinhalt; bei Widerspruch gilt der Abschnitt; geprüft von `tools/docs/check_index.py`; Begriffe stehen vor G1)
+
+- **G1** Aufbau einer Einheit — Felder einer Einheit: ID `<sprache>.<bereich>.<muster>`, Name, Typ (Form, Satzbau, Kongruenz), Niveau, Voraussetzungen
+- **G2** Quellen und Lizenzen — Quellen nur zur Orientierung, alle Texte selbst formuliert
+- **G3** Katalog Spanisch bis A2 — 50 Einheiten (33 A1, 17 A2) mit Nummer, ID, Typ, Niveau, Voraussetzungen, Beispiel
+- **G4** Progression — Reihenfolge aus G3 und ihre drei Begründungen
+- **G5** Auswertung des Startpakets und Basis-Einheiten — Zählung der Einheiten in den Sätzen des Startpakets, 42 Basis-Einheiten
+- **G6** Folgen für andere Tasks — was SG-48, das Lexikonformat und weitere Tasks übernehmen
+- **G7** Offene Fragen aus SG-54 und ihre Antworten — Kaltstart und drei weitere entschiedene Fragen
+- **G8** Lernstand einer Einheit — Stufe, FSRS-Stand, Status, Freischaltung; „angekommen“ als einmaliges Ereignis
+- **G9** Leiter je Typ — Stufen und Übungsstoff je Leiter
+  - **G9.1** Stufen — Leitern Form, Kontrast, Satzbau, Kongruenz mit Endstufe; Grundform als Hinweis
+  - **G9.2** Übungsstoff je Stufe — Formtabellen, Sätze je Einheit und Beispielsätze je Leiter und Stufe
+  - **G9.3** Mehrere Einheiten in einer Form — nur Formen mit freigeschalteten übrigen Einheiten; Antwort zählt für die geübte
+  - **G9.4** Auswahl innerhalb einer Einheit — neu je Übung, zuletzt falsche bevorzugt
+- **G10** Einführungskarte und „kenne ich schon“ — Karte am Anfang, Check statt Selbstauskunft, Herstellung
+  - **G10.1** Einführungskarte — Titel, Regel, Tabelle, Beispiele; immer zu Beginn einer Einheit
+  - **G10.2** „Kenne ich schon“ mit kurzem Check — eine Übung je Stufe; bestanden: Endstufe mit Easy, sonst Stufe 1 mit Again
+  - **G10.3** Herstellung von Karten und Sätzen je Einheit — vorab per LLM im Werkzeug, Grundvorrat, Prüfung
+- **G11** Kennzeichnung der Sätze und Sichtbarkeit — `units` je Satz und wann ein Satz erscheint
+  - **G11.1** Kennzeichnung — jeder Satz nennt alle Einheiten, die er voraussetzt
+  - **G11.2** Sichtbarkeitsregel — ein Satz erscheint nur, wenn alle seine Einheiten freigeschaltet sind
+  - **G11.3** Feste Wendungen — Vokabeln ohne Einheit; Muster in Wendungen zählen nicht
+  - **G11.4** Folgen für die Wortleiter — Verben enden bei Stufe 3, außer mit Infinitiv-Satz
+- **G12** Automatische Gegenprüfung der Kennzeichnung — Werkzeug prüft die Kennzeichnung mit sprachspezifischen Regeln
+  - **G12.1** Erkennung — Formen aus Formtabellen und Muster im Satz finden
+  - **G12.2** Strenge und Hinweise — Klassen „streng“ (Fehler) und „Hinweis“ (Warnung) je Einheit
+- **G13** Freischaltung und Sitzungsplanung — wie neue Einheiten in Sitzungen kommen
+  - **G13.1** Nächste Einheit — erste in der Progression mit angekommenen Voraussetzungen und genug Stoff
+  - **G13.2** Stoff — mindestens 3 bekannte Wörter (ab Stufe 2) und 5 Sätze je Stufe
+  - **G13.3** Wann eine neue Einheit kommt — vorige angekommen, Trefferquote ≥ 80 %, keine Überlast; Anlaufphase bis 10 Einheiten
+  - **G13.4** Einbau in die Sitzung — vor neuen Wörtern, Karte nach 3 Übungen, Kontakte, Zusammenfassung
+- **G14** Bewertung und Antwortprotokoll — wie Antworten zu Einheiten bewertet und protokolliert werden
+  - **G14.1** Grundsatz — jede Antwort ändert genau einen Lernstand
+  - **G14.2** Bewertung getippter Formen — Prüfreihenfolge nach doc-4 R6.2 mit Formverwechslung als falsch
+  - **G14.3** Weitere Übungsarten — Bewertung von Form-, Satz- und Kongruenzauswahl mit Kategorien
+  - **G14.4** Lückensatz der Wortleiter — andere Form desselben Worts ist fast richtig (`OTHER_FORM_OF_WORD`)
+  - **G14.5** Antwortprotokoll — zusätzlich Lerngegenstand, Übungsart, Herkunft des Satzes, Zellen
+- **G15** Daten im Lexikon — Überblick über Kennzeichnung, Formen und Grammatik-Datei (Format in doc-7 F10)
+  - **G15.1** Was das Lexikon liefert — Daten, Datei und Inhalt; Zellen der Formtabellen
+  - **G15.2** Herkunft der Formen — regelmäßige nach Regeln, Abweichungen aus `inflection`, Abgleich mit Fremdquelle
+- **G16** Übergang — Wechsel auf Formatversion 2 und neues Lernermodell
+  - **G16.1** Lexikon — Startpaket auf Version 2 heben, Nachanreicherung
+  - **G16.2** Lerner-DB — nur hinzufügende Migration, keine Einheit freigeschaltet
+  - **G16.3** Einträge auf Stufe 4 — wirksame Stufe = Minimum aus gespeicherter Stufe und Endstufe
+  - **G16.4** Auslieferung — Lexikon und App in derselben Version, Prüfliste doc-10
+- **G17** Konfiguration — Schwellwerte für Einheiten in `core.learner` und `core.session`
+- **G18** Aufteilung und Umsetzung — Aufgaben von Kern, Sprachmodul und Lexikon, Umsetzungs-Tasks
+  - **G18.1** Kern, Sprachmodul und Lexikon — was welcher Teil übernimmt
+  - **G18.2** Umsetzungs-Tasks (Meilenstein m-2) — SG-57 bis SG-65
+<!-- INDEX:END -->
+
 Bisher lernt die App nur Wörter. Sätze setzen aber Grammatik voraus: Zeitformen, Verneinung, Fragen, Wortstellung, Kongruenz. Die erste Nutzung (SG-28) hat gezeigt, dass Lückensätze Formen verlangten, die nie eingeführt waren (Übergangslösung SG-47). doc-1 und doc-2 sehen Grammatik als eigene Wissenseinheiten mit einem Katalog pro Sprachmodul vor. Der erste Teil dieses Dokuments (G1–G7) legt den Katalog für Spanisch bis A2 fest: welche Einheiten es gibt, wie sie aufeinander aufbauen und in welcher Reihenfolge sie drankommen. Der zweite Teil (G8–G18) legt fest, wie eine Einheit im Lernermodell geführt, eingeführt, geübt, bewertet und freigeschaltet wird, welche Sätze die App zeigen darf und welche Daten das Lexikon dafür liefert.
 
 Wie in doc-4 und doc-8 sind alle Zahlen Startwerte. Sie stehen als benannte Konfiguration in G17.

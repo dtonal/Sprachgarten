@@ -4,6 +4,7 @@ title: Minimalpaare und Betonung hören und unterscheiden
 status: To Do
 assignee: []
 created_date: '2026-12-29T10:24:14Z'
+updated_date: '2026-12-29T12:35:54Z'
 labels:
   - audio
   - sprachmodul
@@ -40,6 +41,8 @@ Ein Lernender, der den Unterschied nicht hört, versteht im Gespräch das falsch
 Voraussetzung ist, dass die Sprachausgabe die Formen hörbar verschieden ausspricht. Das prüft der Task zuerst, im Emulator und mit dem Entwickler auf dem Gerät von Person A.
 
 Braucht SG-128. Dieser Task liefert Ort, Lernstand und Dosierung der Hörübungen.
+
+**Abschnitte:** doc-17 D5.4; doc-4 R9; doc-11 G15; doc-8 S2, S4
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

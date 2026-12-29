@@ -4,6 +4,7 @@ title: Wortfamilien zeigen und neue Wörter aus bekannten erschließen
 status: To Do
 assignee: []
 created_date: '2026-12-29T10:25:56Z'
+updated_date: '2026-12-29T12:36:02Z'
 labels:
   - lernlogik
   - ui
@@ -35,6 +36,8 @@ Heute steht jedes Wort für sich. Dieser Task zeigt die Wortfamilie an zwei Stel
 Außerdem nutzt er sie beim Erstkontakt: Hat ein neues Wort einen bekannten Verwandten, kann der Erstkontakt zum Erschließen werden statt zum Raten. Zum Beispiel: „Du kennst *trabajar*. Was heißt *el trabajador*?“ Ob und wie das die Regeln für den Erstkontakt ändert, stimmt der Task mit SG-139 und doc-4 R3 ab.
 
 Braucht SG-134. Dieser Task liefert die Wortfamilien im Lexikon.
+
+**Abschnitte:** doc-17 D7.2; doc-4 R3; doc-15 T4.2, T5.5
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

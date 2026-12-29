@@ -12,6 +12,56 @@ tags:
 
 *Ergebnis von SG-41 · Grundlage: doc-1 (3, 8.1, 9), doc-2 (5, 8), doc-3 (E16, E18), doc-4 (R6, R8, R12, R14), doc-8, doc-11 (G6, G9, G11, G12, G14) · Status: entschieden als Startstand (21.12.2026, Entscheidungen des Entwicklers), wird nach den ersten Wochen Nutzung nachjustiert*
 
+<!-- INDEX:BEGIN -->
+**Index** (Abschnitte mit Kurzinhalt; bei Widerspruch gilt der Abschnitt; geprüft von `tools/docs/check_index.py`)
+
+- **I1** Inhaltsarten im ersten Ausbau — KI-Lückensatz in der Sitzung, Mini-Geschichte unter „Lesen“, Wirkung auf den Lernstand
+- **I2** KI-Lückensätze — weitere Sätze für Lückenstufen von Wörtern und Einheiten
+  - **I2.1** Wofür — Wortleiter Stufe 4 (Verben nur mit Infinitiv) und Lückenstufen der Einheiten
+  - **I2.2** Ablauf und Bewertung — wie ein Satz aus dem Lexikon, Bewertung nach doc-4 und doc-11
+  - **I2.3** Auswahl in der Übung — gleichberechtigt unter allen sichtbaren Sätzen, KI-Satz vor Ersatzübung
+  - **I2.4** Satzvorrat — geprüfte Sätze bleiben, höchstens 6 je Lerngegenstand
+- **I3** Mini-Geschichte im Bereich „Lesen“ — Geschichte auf Wunsch, nur mit bekanntem Wortschatz
+  - **I3.1** Ablauf — „Neue Geschichte“ startet eine Anfrage, keine Vorbereitung im Hintergrund
+  - **I3.2** Aufbau — 6 bis 10 Sätze (anfangs 4 bis 6), Titel, Zielwörter, Glossar
+  - **I3.3** Antippen, Übersetzung, Vorlesen — Grundform, Bedeutung und Zelle beim Antippen, Übersetzung je Satz
+  - **I3.4** Verständnisfragen — 2 bis 3 Fragen mit 4 Optionen, ohne Lernstand
+  - **I3.5** Archiv — letzte 20 Geschichten offline lesbar
+  - **I3.6** Ab wann es Geschichten gibt — Freischaltung von „Lesen“ nach Wortschatz und Grammatik
+  - **I3.7** Umsetzung (SG-80) — Klassen in `core.session`, `core.learner`, `core.data.content`
+- **I4** Zeitpunkt der Erzeugung und Haltbarkeit — wann Inhalte entstehen und wie lange sie bleiben
+  - **I4.1** Lückensätze: vorab im Hintergrund, nie warten — nach Sitzungsende und App-Start, nur mit Netz und Key
+  - **I4.2** Welche Lerngegenstände Sätze bekommen — bald fällige auf Lückenstufen, ohne pausierte und gesperrte
+  - **I4.3** Haltbarkeit — Satzvorrat bleibt, Prüfung vor jeder Anzeige, keine Neuinstallation überlebt
+  - **I4.4** Umsetzung (SG-78) — `GapSentenceGenerator`, Kandidaten, Auslöser, Grenzen
+- **I5** Daten für die Erzeugung — genaue Liste, was in eine Anfrage geht
+- **I6** Ausgabeformat — JSON nach Schema mit `formatVersion`, Markierung `[[…]]`, Einheiten
+- **I7** Automatische Prüfung — jeder Inhalt wird vor dem Speichern geprüft, nur durchgefallene Teile entfallen
+  - **I7.1** Schema — gültiges JSON, bekannte Version, Pflichtfelder, angefragte Zielgegenstände
+  - **I7.2** Zerlegung — Sprachmodul zerlegt in Wörter; Zahlen und Namen zählen nicht
+  - **I7.3** Formabgleich: Wörter und Grammatik — jedes Wort gegen das Lexikon; Lückensatz alles bekannt, Geschichte ≥ 95 %
+  - **I7.4** Zielform und akzeptierte Antworten (Lückensätze) — markierte Form passt zum Ziel, weitere Formen geprüft
+  - **I7.5** Zielwörter (Geschichte) — Mindestzahl der Zielwörter in bekannter Form
+  - **I7.6** Erneute Prüfung vor jeder Anzeige — mit aktuellem Lexikon und Lernstand, durchgefallene Sätze entfallen
+  - **I7.7** Umsetzung (SG-77) — `AiContentChecker`, `FormIndex`, `FormMatcher`, Gründe
+- **I8** Melden und Zurücknehmen — Meldungen von Sätzen und Geschichten
+  - **I8.1** Lückensatz melden — nur direkt nach der Antwort; Bewertung wird zurückgenommen, Satz entfernt
+  - **I8.2** Warum nur direkt nach der Antwort — sonst müssten Folgeantworten nachgerechnet werden
+  - **I8.3** Geschichte melden — Geschichte verschwindet aus dem Archiv
+  - **I8.4** Meldungen auswerten — vollständiger Inhalt in der Lerner-DB für den Entwickler
+- **I9** Rückfall — Verhalten ohne Key, ohne Netz, bei Limit, Fehlern und ungültiger Antwort
+- **I10** Einbau in Sitzung, Zeitbudget und Lernstand — ändert Planung nicht; zurückgenommene Antworten zählen nicht
+- **I11** Antwortprotokoll und Daten zum Nachjustieren — alles nur angehängt in der Lerner-DB
+  - **I11.1** Antworten und Meldungen — Satzquelle `AI_SENTENCE`, Inhalts- und Anfrage-ID, Meldungen mit Inhalt
+  - **I11.2** Lesedaten — Lesezeit, Übersetzungen, Vorlesen und angetippte Wörter je Geschichte
+  - **I11.3** Anfrageprotokoll — je Anfrage Art, Anlass, Modell, Versionen, Tokens, Dauer, Ergebnis, Gründe
+- **I12** Ablage: Inhalts-DB — `content.db` als verwerfbarer Zwischenspeicher ohne Backup
+- **I13** Konfiguration — Startwerte für Prüfung, Auswahl und Erzeugung
+- **I14** Aufteilung — Aufgaben von `core.ai`, `core.learner`, `core.session`, `core.data`, Sprachmodul
+- **I15** Bewusst nicht im ersten Ausbau — Dialoge, KI-Sätze für Satzbau und weitere spätere Punkte
+- **I16** Umsetzungs-Tasks (Meilenstein m-2) — SG-77 bis SG-80
+<!-- INDEX:END -->
+
 Die App erzeugt nach dem MVP Inhalte per KI, die zum Lernstand passen (doc-2 Abschnitt 8). Dieses Dokument legt fest, welche Inhalte das im ersten Ausbau sind, wann sie entstehen, was in die Erzeugung eingeht, wie die App sie prüft, was bei Fehlern passiert und wie sie in Sitzung, Lernstand und Antwortprotokoll eingehen. Wie die App den Dienst anspricht (Claude-API direkt, Key je Gerät, Sonnet 5.5, Tageslimit), regelt doc-3 E16; umgesetzt wird es in SG-74.
 
 Grundsatz aus doc-4 R14: Das LLM erzeugt eine Übung zusammen mit den akzeptierten Antworten. Die App prüft und speichert beides und bewertet offline nach denselben Regeln wie die Übungen aus dem Lexikon. **KI-Inhalte ergänzen das Training, sie ersetzen es nie.** Ohne Netz, ohne Key oder bei Fehlern läuft das Training vollständig mit dem Lexikon (I9).

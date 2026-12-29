@@ -4,6 +4,7 @@ title: Fehlstarts beim Erstkontakt neuer Wörter im Antwortprotokoll auswerten
 status: To Do
 assignee: []
 created_date: '2026-12-29T10:22:28Z'
+updated_date: '2026-12-29T12:35:48Z'
 labels:
   - lernlogik
   - daten
@@ -27,6 +28,8 @@ doc-17 D4. Ein neues Wort beginnt heute direkt mit der Auswahl aus vier Optionen
 Dieser Task erhebt die Zahlen und bereitet die Entscheidung des Entwicklers vor. Von ihm hängt SG-139 ab, die Einführung beim Erstkontakt.
 
 Das Repo ist öffentlich. Ins Backlog kommen nur zusammengefasste Zahlen, keine Wortlisten und keine Daten, die auf Person A schließen lassen. Wie die Daten vom Gerät kommen, klärt der Task mit dem Entwickler.
+
+**Abschnitte:** doc-17 D4; doc-4 R3 (Hinweis zum ersten Kontakt), R12
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

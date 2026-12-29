@@ -12,6 +12,46 @@ tags:
 
 *Ergebnis von SG-97 · Grundlage: doc-2 (2, 8), doc-3 (E9, E16, E20), doc-4 (R5.1, R6.1), doc-8 (S4.3), doc-11 (G18.1), doc-12 (I3.3, I3.5, I7.3, I8, I9, I11, I12), doc-13 (P1, P3, P4, P5, P8, P9) · Status: entschieden als Startstand (28.12.2026, Entscheidungen des Entwicklers), wird nach den ersten Wochen Nutzung nachjustiert*
 
+<!-- INDEX:BEGIN -->
+**Index** (Abschnitte mit Kurzinhalt; bei Widerspruch gilt der Abschnitt; geprüft von `tools/docs/check_index.py`)
+
+- **T1** Ablauf aus Sicht von Person A — Modus „Text lesen“ im Bereich „Foto“: Foto, Screenshot, geteilter oder eingefügter Text
+  - **T1.1** Abgrenzung zur Foto-Lektion (doc-13) — Ziel, Quelle, Inhalt und Wirkung beider Modi im Vergleich
+- **T2** Anfrage und Ausgabeformat — Inhalt der Anfrage und der Antwort
+  - **T2.1** Was in die Anfrage geht — Arbeitsanweisung, aufbereitetes Bild oder Text, bekannter Wortschatz
+  - **T2.2** Was die KI liefert — Status, Titel, Sätze mit Übersetzung und Erklärungen, Glossar
+  - **T2.3** Ausgabeformat, Grenzen, Wartezeit und Kosten — JSON nach Schema, höchstens 40 Sätze, Schätzung von Dauer und Kosten
+- **T3** Prüfung der Antwort — offline vor jeder Anzeige: Schema, Sätze, Glossar
+- **T4** Anzeige und Lesehilfe — Leseansicht, Antippen, offline lesbar
+  - **T4.1** Leseansicht — Titel, Quelle, Text in Absätzen, Übersetzung je Satz zum Aufdecken
+  - **T4.2** Antippen eines Worts — Angaben aus Lexikon, eigenen Wörtern oder Glossar wie in „Lesen“
+  - **T4.3** Offline wieder lesbar — alles Angezeigte liegt in `content.db`
+- **T5** Wörter in Vormerkung, Sammelliste und eigene Wörter — Person A wählt einzeln, was sie lernen will
+  - **T5.1** Grundsatz — nichts kommt automatisch ins Training, kein Lernstand
+  - **T5.2** Aktionen je Wort — Karte je Stand: vormerken, sammeln, als eigenes Wort übernehmen
+  - **T5.3** Als eigenes Wort übernehmen — Formular vorbefüllt aus dem Glossar, ohne weitere Anfrage
+  - **T5.4** Zurücknehmen — eigene Vormerkungen und Funde dieses Texts zurücknehmen
+  - **T5.5** Vorschläge „Wörter aus diesem Text“ — bis zu 8 neue Lexikonwörter und Glossar-Wörter, nichts vorausgewählt
+  - **T5.6** Lerner-DB ohne Wortinhalte — nur IDs, Nummern und Merkmale
+- **T6** Datenschutz — was gesendet wird, Platzhalter, was bleibt, Hinweis
+  - **T6.1** Was an den Anbieter geht — nur bestätigte Bilder oder Texte; Bilder ohne Metadaten, aber vollständig
+  - **T6.2** Platzhalter — App ersetzt E-Mail und Telefon vor dem Senden, KI ersetzt Namen im Ergebnis
+  - **T6.3** Was auf dem Gerät bleibt — Bild nach der Verarbeitung gelöscht
+  - **T6.4** Hinweis für Person A — Text des einmaligen Hinweises vor dem ersten Lesetext
+- **T7** Ohne Netz und bei Fehlern — Verhalten ohne Key, ohne Netz, bei Limit und Fehlern
+- **T8** Ablage und Archiv — Bild im Cache, Lesetexte in `content.db`, Vormerkungen und Protokolle in der Lerner-DB
+- **T9** Protokolle, Melden und Einbau — Anfrageprotokoll, Lesedaten, Melden, Sitzung
+  - **T9.1** Anfrageprotokoll (doc-12 I11.3) — neue Art „Text lesen“ mit Zahlen ohne Text
+  - **T9.2** Lesedaten (wie doc-12 I11.2) — je Öffnung und je angetipptem Wort, ohne Wortinhalte
+  - **T9.3** Melden — je Satz und für den ganzen Text, gemeldeter Satz bleibt markiert stehen
+  - **T9.4** Einbau in Sitzung und Lernstand — außerhalb der Sitzung, neue Wörter nur über Vormerkungen
+- **T10** Datenquellen in der App — Teilen aus anderen Apps (Manifest), Zwischenablage nur auf Tippen, Lexikon-Wünsche mit Herkunft `text`
+- **T11** Konfiguration — Startwerte wie Bildgröße 2048 px, 3000 Zeichen, 40 Sätze
+- **T12** Aufteilung — Aufgaben von `core.ai`, `core.learner`, `core.data`, `core.ui`, Sprachmodul und `tools/lexicon`
+- **T13** Bewusst nicht im ersten Ausbau — Texterkennung auf dem Gerät, mehrere Bilder und weitere spätere Punkte
+- **T14** Umsetzungs-Tasks (Meilenstein m-2) — SG-112 bis SG-116
+<!-- INDEX:END -->
+
 Person A will echte spanische Texte lesen: eine Speisekarte, ein Schild, eine Buchseite, einen Artikel im Netz. Sie fotografiert den Text, macht einen Screenshot oder teilt den Text aus einer anderen App, und die App zeigt ihn satzweise mit Übersetzung, kurzen Erklärungen, Antippen und Vorlesen. Dabei kann Person A Wörter aus dem Text ins Training übernehmen. **Verstehen und Wörter sammeln sind gleichwertige Ziele** (Entscheidung des Entwicklers). Das führt direkt zum Ziel „Texte lesen“ (doc-2 Abschnitt 2), mit echten Texten statt erzeugter Geschichten.
 
 Dieses Dokument regelt, was gegenüber der Foto-Lektion aus doc-13 und den Geschichten aus doc-12 anders ist. Was dort steht, gilt weiter, soweit hier nichts anderes steht: Anbindung über `core.ai` und `AiService` mit Key und Tageslimit (doc-3 E16), Aufbereitung des Bilds ohne Metadaten (doc-13 P9.1), Formabgleich und Antippen (doc-12 I3.3, I7.3), Vormerkungen, eigene Wörter und Sammelliste (doc-13 P3.3 bis P5), Inhalts-DB als Zwischenspeicher (doc-12 I12). **Gelesene Texte ergänzen das Training, sie ersetzen es nie.** Ohne Netz, ohne Key oder bei Fehlern läuft das Training unverändert.

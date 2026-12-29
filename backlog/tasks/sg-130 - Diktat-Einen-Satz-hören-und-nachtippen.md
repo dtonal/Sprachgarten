@@ -4,6 +4,7 @@ title: 'Diktat: Einen Satz hören und nachtippen'
 status: To Do
 assignee: []
 created_date: '2026-12-29T10:22:18Z'
+updated_date: '2026-12-29T12:35:47Z'
 labels:
   - lernlogik
   - audio
@@ -34,6 +35,8 @@ doc-17 D5.3. Beim Diktat hört der Lernende einen Satz und tippt ihn nach. Das �
 Für das Ziel „Gespräche führen“ (doc-2 Abschnitt 2) ist das zentral. Der Stoff sind die Beispielsätze aus dem Lexikon und der Satzvorrat. Bewertet wird offline, Wort für Wort, mit der Normalisierung aus doc-4 R6.1.
 
 Braucht SG-128. Dieser Task liefert die Regeln für Ort, Lernstand, die Toleranz beim Diktat (Akzente, Tippfehler, Satzzeichen, Zahlen), die Höchstlänge der Sätze und die Dosierung.
+
+**Abschnitte:** doc-17 D5.3; doc-4 R6.1, R6.3, R12; doc-8 S1, S2; doc-2 Abschnitt 2
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

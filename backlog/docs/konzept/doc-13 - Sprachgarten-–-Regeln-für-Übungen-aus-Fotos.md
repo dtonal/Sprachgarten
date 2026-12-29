@@ -12,6 +12,56 @@ tags:
 
 *Ergebnis von SG-53 · Grundlage: doc-3 (E7, E9, E16, E20), doc-4 (R5, R6, R7, R9, R14), doc-8 (S4.3), doc-11 (G11.2, G13, G18.1), doc-12 (I3, I5–I12) · Status: entschieden als Startstand (23.12.2026, Entscheidungen des Entwicklers), wird nach den ersten Wochen Nutzung nachjustiert*
 
+<!-- INDEX:BEGIN -->
+**Index** (Abschnitte mit Kurzinhalt; bei Widerspruch gilt der Abschnitt; geprüft von `tools/docs/check_index.py`)
+
+- **P1** Ablauf aus Sicht von Person A — Bereich „Foto“: aufnehmen oder wählen, senden, Liste prüfen, Lektion üben
+- **P2** Anfrage und Ausgabeformat — Inhalt der Anfrage und der Antwort
+  - **P2.1** Was in die Anfrage geht — Arbeitsanweisung, verkleinertes Foto, bekannter Wortschatz, freigeschaltete Einheiten
+  - **P2.2** Was die KI liefert — Szene, bis zu 12 Wörter, Texte vom Foto, Sätze
+  - **P2.3** Ausgabeformat — JSON nach Schema mit `formatVersion`, Status `ok`, `nothing_found` oder `unsuitable`
+- **P3** Zuordnung zum Lexikon und Weg in den Lernzyklus — Prüfung, eigene Zuordnung, Vormerken
+  - **P3.1** Prüfung der Antwort — Schema, Wörter, Sätze offline vor jeder Anzeige
+  - **P3.2** Zuordnung — App ordnet selbst zu: Form vor Grundform, Lexikon und eigene Wörter
+  - **P3.3** Vormerken statt Lernstand — Lektion ändert keinen Lernstand, gefundene Wörter auf die Warteliste
+- **P4** Wörter ohne Lexikon-Eintrag — üben, sammeln oder als eigenes Wort übernehmen
+  - **P4.1** Einmalig üben — Angaben der KI nur in der Lektion, kein Lernstand
+  - **P4.2** Sammeln — Häkchen „Für das Lexikon sammeln“ legt einen Lexikon-Wunsch an
+  - **P4.3** Als eigenes Wort übernehmen — Formular aus SG-84 vorbefüllt, Regeln aus doc-3 E20
+- **P5** Sammelliste und Weg in die Lexikon-Erweiterung — Lexikon-Wünsche bis in die Rohliste
+  - **P5.1** Ablage — Wünsche in `personal.db`, Lerner-DB bleibt ohne Wortinhalte
+  - **P5.2** Ansicht — „Lexikon-Wünsche“ unter „Meine Wörter“: löschen, übernehmen, exportieren
+  - **P5.3** Export — JSON-Datei über das Teilen-Menü, die App lädt nichts hoch
+  - **P5.4** Übernahme in die Rohliste (SG-34) — Datei in der privaten Ablage, Werkzeug prüft und führt zusammen
+  - **P5.5** Umsetzung (SG-94) — Normalisierung, Dubletten, Abgleich mit dem Lexikon
+- **P6** Fotos ohne Text und Formen, die Person A noch nicht gelernt hat — Umgang mit Bildern und unbekannter Grammatik
+  - **P6.1** Fotos mit wenig oder ohne Text — Dinge in der Grundform benennen, Herkunft `image`
+  - **P6.2** Texte vom Foto: lesen, nicht bewerten — Übersetzung, Vorlesen und Antippen ohne Bewertung
+  - **P6.3** Bewertete Sätze nur mit bekannter Grammatik — Prüfung wie KI-Lückensätze, Wörter der Lektion gelten als bekannt
+  - **P6.4** Grammatik-Einheiten — Fotos schalten keine Einheiten frei und üben keine
+- **P7** Die Foto-Lektion — Übungen, Reihenfolge, Abbruch, Melden
+  - **P7.1** Übungen je Wort — Erkennen, Abrufen, Satz; Ablenker aus der Lektion
+  - **P7.2** Reihenfolge — erst alle Erkennen-Übungen, dann gemischt mit Abstand
+  - **P7.3** Abbrechen und wiederholen — jederzeit beenden, beim nächsten Öffnen von vorn
+  - **P7.4** Melden — Gründe wie bei KI-Lückensätzen, nichts zurückzunehmen
+- **P8** Ohne Netz und bei Fehlern — Verhalten ohne Key, ohne Netz, bei Limit und Fehlern
+- **P9** Datenschutz — was gesendet wird, was bleibt, Hinweis, Arbeitsanweisung
+  - **P9.1** Was an den Anbieter geht — nur das bestätigte Foto, verkleinert und ohne Metadaten
+  - **P9.2** Was auf dem Gerät bleibt — Foto wird nach der Verarbeitung gelöscht
+  - **P9.3** Hinweis für Person A — Text des einmaligen Hinweises vor dem ersten Foto
+  - **P9.4** Arbeitsanweisung — keine Personen beschreiben, keine personenbezogenen Angaben, sonst `unsuitable`
+- **P10** Einbau in Sitzung, Zeitbudget und Protokolle — außerhalb der Sitzung, Kontingent und Protokolle
+  - **P10.1** Sitzungsplanung und Zeitbudget (doc-8) — kein Budget, zählt nicht für Trefferquote, Regler und Tageslimit
+  - **P10.2** Abgleich mit doc-12 — gemeinsames Kontingent von 20 Anfragen je Lerntag
+  - **P10.3** Anfrageprotokoll (doc-12 I11.3) — neue Art „Foto-Lektion“ mit Zahlen je Herkunft
+  - **P10.4** Protokoll der Lektionen — je Lektion und Wort nur IDs und Entscheidungen, keine Wortinhalte
+- **P11** Ablage — Foto im Cache, Lektionen in `content.db` (letzte 20), Wünsche in `personal.db`
+- **P12** Konfiguration — Startwerte wie Bildgröße 1568 px, 12 Wörter, Zeitgrenze 45 s
+- **P13** Aufteilung — Aufgaben von `core.ai`, `core.learner`, `core.session`, `core.data`, `core.ui`
+- **P14** Bewusst nicht im ersten Ausbau — Fotos später verarbeiten, Foto behalten und weitere verworfene Punkte
+- **P15** Umsetzungs-Tasks (Meilenstein m-2) — SG-92 bis SG-96
+<!-- INDEX:END -->
+
 Person A soll im Alltag auf Spanisch Erlebtes direkt zum Lernstoff machen: Sie fotografiert ein Plakat, eine Speisekarte oder einen Marktstand, und die App stellt per KI eine kurze Lektion daraus zusammen. Dieses Dokument regelt, was dabei anders ist als bei den KI-Inhalten aus doc-12: Die Eingabe kommt von außen, sie ist ein Bild statt des eigenen Wortschatzes, sie enthält unbekannte Wörter und Formen, und Person A löst sie selbst aus, nicht der Sitzungsplaner.
 
 Was doc-12 regelt, gilt weiter, soweit hier nichts anderes steht: Grundsatz aus doc-4 R14 (die KI liefert Übungen mit akzeptierten Antworten, die App prüft und bewertet offline), Anbindung über `core.ai` und `AiService` mit Key und Tageslimit (doc-3 E16), Formabgleich (I7.3), Anfrageprotokoll (I11.3), Inhalts-DB als Zwischenspeicher (I12). **Fotos ergänzen das Training, sie ersetzen es nie.** Ohne Netz, ohne Key oder bei Fehlern läuft das Training unverändert.

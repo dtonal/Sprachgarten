@@ -4,6 +4,7 @@ title: Regeln für Hör- und Sprechübungen festlegen
 status: To Do
 assignee: []
 created_date: '2026-12-29T10:21:32Z'
+updated_date: '2026-12-29T12:35:45Z'
 labels:
   - konzept
   - lernlogik
@@ -43,6 +44,8 @@ doc-17 nennt dazu Empfehlungen. Die Entscheidungen trifft der Entwickler.
 Ein eigener Hörstand berührt doc-3 E11, also einen FSRS-Stand je Eintrag. Er würde später das Schema der Lerner-DB ändern.
 
 Das Ergebnis ist ein Konzept ohne Code. Es liefert die Regeln für SG-129, SG-130, SG-136 und SG-137.
+
+**Abschnitte:** doc-17 D5.2–D5.5, D6; doc-4 R1–R3, R6, R11, R12; doc-8 S1, S2, S4, S5, S9; doc-3 E11
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-29T10:23:27Z'
+updated_date: '2026-12-29T12:35:51Z'
 labels:
   - lexikon
   - daten
@@ -39,6 +40,8 @@ doc-17 D7. Das Lexikon kennt Wörter, Formen, Beispielsätze und feste Wendungen
 Sechs Umsetzungs-Tasks brauchen diese Daten: SG-135, SG-138, SG-141, SG-142, SG-143 und SG-144.
 
 Die Angaben entstehen bei der Lexikon-Aufbereitung per LLM nach dem Muster aus doc-3 E15. Abgestimmt mit SG-34 (weitere Pakete) wird jeder Eintrag nur einmal angereichert. Die Befehle mit API-Zugriff (`enrich_batch.py submit` und `collect`) führt nur der Entwickler aus (CLAUDE.md, Secrets). Ändert sich das Room-Schema der Lexikon-DB, werden im selben PR das Werkzeug angepasst und das Testlexikon neu gebaut. Quelldaten und das echte Lexikon bleiben privat (doc-6 Q5).
+
+**Abschnitte:** doc-17 D7; doc-7 F2, F7, F8; doc-6 Q3, Q5; doc-3 E8, E15
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

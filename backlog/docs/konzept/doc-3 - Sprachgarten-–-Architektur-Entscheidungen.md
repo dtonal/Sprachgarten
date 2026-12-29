@@ -12,6 +12,41 @@ tags:
 
 *Ergebnis von SG-2 · Grundlage: doc-1 (Konzeptentwurf), doc-2 (Vision & MVP) · Status: entschieden (Stand 01.12.2026, E19 ergänzt am 02.12.2026, Verweis auf doc-6 und Lizenz in E19 am 03.12.2026, Antwortprotokoll und Sitzungsdaten in E7/E11 am 03.12.2026, E15 geändert am 03.12.2026, Startpaket in E15 und Folgerung in E16 am 04.12.2026, E16 entschieden am 21.12.2026, Verweise auf doc-12 in E16 am 21.12.2026, Bild-Anfrage in E16 am 23.12.2026, Modellwahl in E15 am 27.12.2026, E21 Übernahme aus AnkiDroid am 28.12.2026)*
 
+<!-- INDEX:BEGIN -->
+**Index** (Abschnitte mit Kurzinhalt; bei Widerspruch gilt der Abschnitt; geprüft von `tools/docs/check_index.py`)
+
+- Rahmen aus SG-1 (doc-2) — Android per APK, MVP lokal ohne LLM und Backend, nur Spanisch, ein Profil
+- **E1** Sprache und UI — Kotlin, Jetpack Compose, Material 3
+- **E2** Architekturmuster — MVVM mit unidirektionalem Datenfluss, Logik in Use-Cases, Daten in Repositories
+- **E3** Dependency Injection — Hilt, Sprachmodule per Multibinding
+- **E4** Mindest-Android-Version — `minSdk` 35 (Android 15)
+- **E5** Modulstruktur — ein Modul `:app`, Packages, Abhängigkeitsregel, Schnittstelle `LanguageModule`
+- **E6** Datenbank — Room; vier Datenbanken, KI-Lückensätze per WorkManager
+- **E7** Trennung von Lexikon und Lernerdaten — Lexikon-DB, Lerner-DB, `personal.db`, `content.db`; Lerner-DB nur mit IDs; Migrationen, Austausch des Lexikons
+- **E8** Auslieferung des Lexikons — SQLite aus dem Austauschformat als Asset, Room-Schema als Vertrag mit `build_db.py`
+- **E9** Datensicherung — Auto Backup nur für `learner.db` und `personal.db` samt WAL, `content.db` nicht
+- **E10** Spaced-Repetition-Algorithmus — FSRS selbst implementiert in `core.srs`, Standardparameter
+- **E11** Lernstand pro Eintrag — ein FSRS-Stand, Leiterstufe und Status je Eintrag; Antwortprotokoll und Sitzungsdaten
+- **E12** Automatische Bewertung — Bewertung aus der Antwort, keine Selbsteinschätzung; Regeln in doc-4
+- **E13** Sprachausgabe (TTS) — System-TTS im MVP, später Cloud-TTS, beides hinter `core.audio`
+- **E14** Sprachvarianten — `es-ES` mit *vosotros*, `sv-SE`
+- **E15** KI für die Lexikon-Aufbereitung (MVP) — Claude-API mit Message-Batches, Modellwahl, Key nur beim Entwickler
+- **E16** KI-Funktionen und Backend nach dem MVP — Claude-API direkt mit Key je Gerät, Kostenbremse, gesendete Daten, Fake, Umsetzung `core.ai`
+- **E17** Aufbereitungs-Tools und Repository-Struktur — Python-Werkzeuge unter `tools/` im selben Repo
+- **E18** Offline-Anforderungen — Training und Fortschritt immer offline, KI darf Netz voraussetzen
+- **E19** Öffentliches GitHub-Repository — öffentlich wegen Free-Plan; Bedingungen zu Datenschutz, Lizenzen, Builds, Actions, Apache-2.0
+- Bewusst vertagt — offene und inzwischen entschiedene Punkte
+- **E20** Eigene spanische Vokabeln nach dem MVP (SG-76) — Zielbild für Suche, eigene Wörter, `personal.db` und KI-Hilfe
+  - Suchen und auswählen (SG-84) — Offline-Suche über Lexikon und eigene Wörter, Vormerken
+  - Von Hand ergänzen (SG-84) — Pflichtfelder, Dublettenprüfung, Vormerkung beim Speichern
+  - Dauerhafte Daten und Sicherung (SG-83) — `personal:es:<UUIDv4>`, Vormerkungen nur als ID, Backup, Sammelliste (SG-94)
+  - Optionale KI-Hilfe (SG-86) — Freigabe, Schnellmodus, Deutsch → Spanisch, Prüfung der Vorschläge
+- **E21** Vokabeln aus AnkiDroid übernehmen (SG-81) — direkter Zugriff über `FlashCardsContract`, Sprachgarten übernimmt und setzt Karten aus
+  - Schnittstelle und Voraussetzungen — AnkiDroid ab 2.24.0, Spalten, Recht, Verhalten ohne Anki
+  - Ablauf — Abholen beim Start, eindeutige Notizen automatisch, übrige in der Prüfliste
+  - Daten — Tabelle der Zuordnungen nur mit IDs und Zahlen, Aussetzen bestätigen
+<!-- INDEX:END -->
+
 Jede Entscheidung folgt dem Muster „Wir nehmen X, weil Y“. Bewusst vertagte Punkte stehen am Ende.
 
 ---
