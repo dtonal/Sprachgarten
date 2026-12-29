@@ -26,6 +26,7 @@ Backlog.md: Die Übersicht (`backlog://workflow/overview` bzw. `get_backlog_inst
 ./gradlew lint                   # Android Lint
 ./gradlew recordRoborazziDebug   # Referenzbilder der Screenshot-Tests neu aufnehmen
 python -B -m unittest discover -s tools/task      # Task-Werkzeug
+python -B -m unittest discover -s tools/docs      # Index der Konzeptdokumente
 python -m unittest discover -s .claude/hooks      # Hook projektmanager
 python -B -m unittest discover -s .codex/hooks    # Hook Codex
 ```
@@ -53,6 +54,7 @@ python -B -m unittest discover -s .codex/hooks    # Hook Codex
 ## Konventionen
 
 - Code, Bezeichner und Kommentare auf Englisch. Backlog, Dokumente und diese Datei auf Deutsch.
+- Tasks, Notizen und Reviews verweisen auf Abschnitte (`doc-12 I4.1`, `doc-16 8.2`), nicht auf ganze Dokumente; das gilt auch für neue Tasks. Konzeptdokumente über 20 KB beginnen mit einem Index der Abschnitte: erst dort nachsehen, dann nur den Abschnitt lesen. Neue oder umbenannte Überschriften im Index nachtragen (`tools/docs/check_index.py`).
 - UI-Texte nur über `strings.xml`. Versionen und Abhängigkeiten nur über `gradle/libs.versions.toml`.
 - Kotlin-Stil: ktlint (`ktlint_official`) mit Compose-Regeln, konfiguriert in `.editorconfig`. Unit-Tests mit JUnit 4, Coroutines mit `kotlinx-coroutines-test`.
 

@@ -132,10 +132,16 @@ def check_document(path: str) -> list[str]:
     return errors
 
 
+def size_with_lf(path: str) -> int:
+    """Size in bytes with LF line endings, so Windows and CI agree near the limit."""
+    with open(path, "rb") as handle:
+        return len(handle.read().replace(b"\r\n", b"\n"))
+
+
 def documents_to_check(directory: str) -> list[str]:
     names = sorted(name for name in os.listdir(directory) if name.endswith(".md"))
     paths = [os.path.join(directory, name) for name in names]
-    return [path for path in paths if os.path.getsize(path) > SIZE_LIMIT]
+    return [path for path in paths if size_with_lf(path) > SIZE_LIMIT]
 
 
 def main(argv: list[str]) -> int:

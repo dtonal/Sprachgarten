@@ -132,6 +132,14 @@ class DocumentsToCheckTest(unittest.TestCase):
             write(directory, "large.txt", "x" * (check_index.SIZE_LIMIT + 1))
             self.assertEqual(check_index.documents_to_check(directory), [large])
 
+    def test_size_ignores_carriage_returns(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "crlf.md")
+            with open(path, "wb") as handle:
+                handle.write(b"x\r\n" * (check_index.SIZE_LIMIT // 2))
+            self.assertEqual(check_index.size_with_lf(path), check_index.SIZE_LIMIT)
+            self.assertEqual(check_index.documents_to_check(directory), [])
+
 
 class RepositoryTest(unittest.TestCase):
     """Runs the check against the real concept documents, so CI fails on drift."""

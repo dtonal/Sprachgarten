@@ -517,7 +517,7 @@ Release-Builds laufen ohne R8-Optimierung (`optimization.enable = false`).
 |---|---|
 | Entwickler-PC (Windows) | Hauptordner auf `main`, ein Worktree je Task unter `../Sprachgarten-worktrees/`, geteilter Gradle-Daemon und Build-Cache, zwei Emulator-Plätze (Ports 5560/5562) über `pool.py`, private Lexikon-Ablage als Geschwisterordner. |
 | GitHub | Öffentliches Repo, Ruleset `main-schutz` (Squash-Merge, Pflicht-Checks), Auto-Merge bei Label `low-risk`. |
-| GitHub Actions | `ci.yml`: Build, Unit-Tests, Spotless, Lint, Hook-Tests, Lexikon-Tool-Tests, ohne Secrets und ohne APK-Upload. `claude-review.yml`: Review nach doc-5 mit dem einzigen Repo-Secret, nur für PRs des Repo-Besitzers. |
+| GitHub Actions | `ci.yml`: Build, Unit-Tests, Spotless, Lint, Hook-Tests, Tests von Task-Werkzeug und Dokument-Index, Lexikon-Tool-Tests, ohne Secrets und ohne APK-Upload. `claude-review.yml`: Review nach doc-5 mit dem einzigen Repo-Secret, nur für PRs des Repo-Besitzers. |
 | Anthropic Console | Zwei getrennte Workspaces: Lexikon-Anreicherung und App, jeweils mit Ausgabenlimit. |
 
 ---
@@ -639,7 +639,7 @@ Kotlin Coroutines und Flow; Datenbank- und Schlüsselzugriffe auf einem injizier
 | Architektur | Konsist | Abhängigkeitsregeln (Abschnitt 5.2) |
 | Gerät | Instrumented-Tests (`am instrument` im reservierten Emulator), Compose-UI-Tests | Lexikon-Asset im APK, ausgewählte Abläufe |
 | Manuell | Emulator mit Screenshots unter `captures/sg-<nr>/` | Jede UI-Änderung vor Abschluss (DoD) |
-| Werkzeuge | `unittest` | `tools/lexicon`, `tools/emulator`, Hooks unter `.claude` und `.codex` |
+| Werkzeuge | `unittest` | `tools/lexicon`, `tools/emulator`, `tools/task`, `tools/docs` (Index der Konzeptdokumente), Hooks unter `.claude` und `.codex` |
 
 Größenordnung am 29.12.2026: rund 39.000 Zeilen Kotlin in `src/main`, 147 Testdateien unter `src/test`, 10 unter `src/androidTest`.
 
