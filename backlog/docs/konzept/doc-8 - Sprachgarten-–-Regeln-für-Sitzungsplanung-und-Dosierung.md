@@ -11,6 +11,34 @@ tags:
 
 *Ergebnis von SG-18 · Grundlage: doc-1 (9), doc-2 (#8–#10), doc-3 (E10–E12), doc-4 · Status: entschieden als Startstand (03.12.2026), wird nach den ersten Wochen Nutzung nachjustiert; ergänzt um die Grammatik-Einheiten aus doc-11 (SG-48, 18.12.2026); KI-Inhalte aus doc-12 ändern die Regeln nicht (SG-41, 21.12.2026); ergänzt um pausierte und gesperrte Wörter (SG-75, 23.12.2026) und um die Übernahme aus AnkiDroid (SG-81, 28.12.2026)*
 
+<!-- INDEX:BEGIN -->
+**Index** (Abschnitte mit Kurzinhalt; geprüft von `tools/docs/check_index.py`; Begriffe wie „Lerntag“ stehen vor S1)
+
+- **S1** Zeitbudget und Länge der Sitzung — 5 bis 30 Minuten, Plan mit Schätzdauern und 15 % Reserve, Ende nach echter aktiver Zeit
+- **S2** Zusammensetzung und Reihenfolge — was eingeplant wird und wie es gemischt wird
+  - **S2.1** Was eingeplant wird — fällige Wiederholungen nach Abrufwahrscheinlichkeit, neue Einheit, neue Wörter
+  - **S2.2** Mischung — neue Wörter in die ersten zwei Drittel, mindestens 3 Übungen Abstand je Eintrag
+  - **S2.3** Pausierte und gesperrte Wörter (SG-75) — gelten beim Planen als nicht vorhanden, wirken sofort, Lücken rücken nach
+- **S3** Mehr fällige Wiederholungen als Budget (Überlast) — Rest bleibt fällig; ab 80 % Wiederholungen keine neuen Wörter
+- **S4** Dosierung neuer Wörter — Trefferquote steuert einen Regler, daraus die Zahl neuer Wörter
+  - **S4.1** Eingangsgröße: Trefferquote — letzte 100 auswertbare Antworten, Ausnahmen, fast richtig zählt als Treffer
+  - **S4.2** Regler — neue Wörter pro 10 Minuten, Start 5, ±1 nach Quote, Grenzen 0 bis 10
+  - **S4.3** Zahl neuer Wörter in einer Sitzung — Minimum aus Regler, Tageslimit 20, Platz und Vorrat; Vormerkungen zuerst
+  - **S4.4** „kenne ich schon“ — zählt nicht als neues Wort, Platz wird nachgefüllt, höchstens 15-mal je Sitzung
+  - **S4.5** Übernahme aus AnkiDroid (SG-81, doc-3 E21) — übernommene Wörter sind keine neuen, Fälligkeit auf 20 je Lerntag verteilt
+- **S5** Ein Eintrag kommt in derselben Sitzung noch einmal — Wiederholung nach 3 bis 5 anderen Übungen eingefügt
+  - **S5.1** Nach „falsch“ — höchstens 2 Wiederholungen je Eintrag und Sitzung
+  - **S5.2** Neue Wörter — bis zu 3 Kontakte in der ersten Sitzung
+  - **S5.3** Nach „anderes passendes Wort“ — einmal auf derselben Stufe
+  - **S5.4** Nach „richtig“ und „fast richtig“ — keine weitere Wiederholung außer bei neuen Wörtern
+  - **S5.5** Zusammenspiel mit FSRS (an SG-22) — jede Antwort geht an FSRS, keine eigenen Lernschritte
+- **S6** Ende und Abbruch einer Sitzung — sofort speichern, Ende nach Zeit, Nutzer oder 10 Minuten Hintergrund; Zusammenfassung
+- **S7** Budget übrig, aber nichts mehr geplant — liegengebliebene fällige, dann vorziehen, dann „Fertig für heute“
+- **S8** Sitzungsdaten zum Nachjustieren (an SG-21) — Daten je Sitzung und je Antwort samt Anlass
+- **S9** Konfiguration — alle Schwellwerte in `core.session`, `sessionRulesVersion` 5
+- **S10** Bewusst nicht im MVP — Lastvorschau, Fortsetzen, weitere Bausteine, Tagesform
+<!-- INDEX:END -->
+
 Dieses Dokument legt fest, wie aus einem Zeitbudget eine Sitzung wird: welche Einträge in welcher Reihenfolge drankommen, wie viele neue Wörter dazukommen und was bei Fehlern, Überlast und Abbruch passiert. Umgesetzt wird es in SG-25 (`core.session`). Was nach einer einzelnen Antwort mit einem Eintrag passiert (Leiterstufe, FSRS-Bewertung, Status), regelt doc-4. Jede Antwort in einer Sitzung, auch eine Wiederholung in derselben Sitzung, wird nach doc-4 R2 und R3 verarbeitet.
 
 Grundprinzip aus doc-1: Der Lernende wählt nur die Dauer, die App entscheidet, was dran ist. Alle Zahlen sind Startwerte. Sie stehen als benannte Konfiguration in S9 und lassen sich ohne Änderung der Logik anpassen.

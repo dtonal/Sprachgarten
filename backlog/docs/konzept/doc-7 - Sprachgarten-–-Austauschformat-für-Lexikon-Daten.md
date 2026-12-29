@@ -11,6 +11,24 @@ tags:
 
 *Ergebnis von SG-10.2 · Grundlage: doc-2, doc-3 (E7, E8, E14, E15), doc-4 (R13), doc-6 · Status: entschieden (03.12.2026), Formatversion 1, P2 um zurückgestufte Einträge ergänzt mit SG-52 (17.12.2026); Formatversion 2 festgelegt mit SG-48 und umgesetzt mit SG-57 (18.12.2026, F10)*
 
+<!-- INDEX:BEGIN -->
+**Index** (Abschnitte mit Kurzinhalt; geprüft von `tools/docs/check_index.py`)
+
+- **F1** Dateiaufbau — eine JSON-Datei je Sprache in NFC mit `formatVersion`, `language`, `variant`, `sources`, `entries`
+- **F2** Felder eines Eintrags — alle Felder mit Typ und Regel aus doc-4; unbekannte Felder verboten
+- **F3** Bearbeitungsstände und Pflichtfelder — `raw`, `enriched`, `deprecated` und ihre Pflichtfelder; nur `enriched` kommt in die App
+- **F4** Stabile Eintrags-IDs — `es-000123`, fortlaufend vergeben, nie wiederverwendet; Regeln für Ändern, Aufteilen, Zusammenführen
+- **F5** Lemma und Schreibweisen — Grundformen je Wortart und für Wendungen
+- **F6** Beispielsätze und Markierung des Zielworts — `text` mit genau einer Markierung `[[…]]`, `translation`, `otherForms`, `units`
+- **F7** Versionierung — ganzzahlige Formatversion, ein Schema je Version, Lexikon-Version entsteht beim Bauen
+- **F8** Prüfregeln außerhalb des Schemas — P1 bis P9 im Bautool, Fehler oder Warnung
+- **F9** Ablage — Schema und Beispiele im Repo, echte Lexikon- und Grammatik-Dateien in der privaten Ablage
+- **F10** Formatversion 2 (festgelegt mit SG-48, umgesetzt mit SG-57) — `units` und `inflection`, Katalog-, Grammatik- und Formtabellen-Dateien, P10 bis P15, Übergang, Lexikon-DB
+- Beispiele — Auszüge aus den Beispieldateien unter `tools/lexicon/examples/`
+- Abbildung der Anforderungen aus doc-4 R13 — welches Feld welche Anforderung aus doc-4 R13 erfüllt
+- Änderungen — Änderungen am Format je Version und Task
+<!-- INDEX:END -->
+
 Das Austauschformat ist die Schnittstelle zwischen der Lexikon-Aufbereitung außerhalb der App (SG-10.3, SG-10.4) und dem Tool, das daraus die SQLite-Datei für die App baut (SG-10.5, doc-3 E8). Die App liest kein JSON. Wie die App das Lexikon intern speichert (Room-Schema, SG-20), regelt dieses Dokument nicht.
 
 Aktuell ist die Formatversion 2 (F10). Zum Format gehören diese Dateien im Repository:
