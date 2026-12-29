@@ -1,9 +1,11 @@
 ---
 id: SG-152
 title: Erledigte Tasks aus dem aktiven Backlog auslagern
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-29T10:44:46Z'
+updated_date: '2026-12-29T13:47:58Z'
 labels: []
 milestone: m-5
 dependencies: []
@@ -36,3 +38,14 @@ ordinal: 155000
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Verhalten von `backlog task archive` (1.57.4) prüfen: Ziel `backlog/archive/tasks/`, Lesbarkeit mit `task view`, Verweise (parent, dependencies), Wirkung von `check_active_branches` mit älteren Branches.
+2. `tools/task/task.py archive`: im Hauptordner auf `main`; holt origin wie `start`, wählt Tasks mit Status Done ohne lokalen Branch `sg-<nr>-*`, die weder Eltern eines offenen Tasks noch Abhängigkeit eines offenen Tasks sind und keine lokalen Änderungen haben; lagert sie per `backlog task archive` aus, committet nur diese Pfade als `Backlog: erledigte Tasks auslagern` und pusht. Option `--dry-run`. Unit-Tests in `tools/task/test_task.py`.
+3. `cleanup` ruft nach dem Merge `archive` auf (wer: der aufräumende Agent, wann: nach jedem Merge). `task_file` meldet ausgelagerte Tasks verständlich.
+4. Doku: `tools/task/README.md`, Skill `aufraeumen`, README.md.
+5. Erste Auslagerung im Branch, Dateien und Größe von `backlog/tasks/` vorher/nachher in den Notizen.
+6. Rücksicht auf SG-149.1: `.github/` (v. a. `claude-review.yml`) bleibt unverändert, damit der neue Claude-Review an diesem PR läuft; danach Laufzeit und Umfang für SG-149.1 festhalten.
+<!-- SECTION:PLAN:END -->
