@@ -9,7 +9,7 @@ tags:
 ---
 # Sprachgarten – Review-Kriterien für Tasks
 
-*Ergebnis von SG-13 · Grundlage: CLAUDE.md (Arbeitsablauf, Architekturregeln, Datenschutz), `backlog/config.yml` (Definition of Done), doc-3 E19 · Status: Startstand (02.12.2026), K12 um das Label `low-risk` erweitert mit SG-16 (03.12.2026), K6 an doc-3 E15 angeglichen (04.12.2026), K13 Code-Qualität (nur lokal) mit SG-45 (06.12.2026), Codex-Reviewer als Verweis ergänzt mit SG-70 (21.12.2026), K4 um die Codex-Hook-Tests ergänzt mit SG-71 (21.12.2026), `low-risk` in K12 auf eine Sperrliste umgestellt mit SG-98 (23.12.2026), Skills als Maßstab ergänzt mit SG-148 (29.12.2026), schlankere Reviews mit SG-149 (29.12.2026): K4 aus gemeldeten Prüfläufen, Folgerunden nur für Änderungen, kompaktes Format, Umfang des PR-Reviews*
+*Ergebnis von SG-13 · Grundlage: CLAUDE.md (Arbeitsablauf, Architekturregeln, Datenschutz), `backlog/config.yml` (Definition of Done), doc-3 E19 · Status: Startstand (02.12.2026), K12 um das Label `low-risk` erweitert mit SG-16 (03.12.2026), K6 an doc-3 E15 angeglichen (04.12.2026), K13 Code-Qualität (nur lokal) mit SG-45 (06.12.2026), Codex-Reviewer als Verweis ergänzt mit SG-70 (21.12.2026), K4 um die Codex-Hook-Tests ergänzt mit SG-71 (21.12.2026), `low-risk` in K12 auf eine Sperrliste umgestellt mit SG-98 (23.12.2026), Skills als Maßstab ergänzt mit SG-148 (29.12.2026), schlankere Reviews mit SG-149 (29.12.2026): K4 aus gemeldeten Prüfläufen, Folgerunden nur für Änderungen, kompaktes Format, Umfang des PR-Reviews, K4 um die Tests unter `tools/docs` ergänzt mit SG-151.1 (29.12.2026)*
 
 Dieses Dokument legt fest, was das Review eines Tasks prüft und welche Befunde einen Merge blockieren. Es ist die einzige Quelle für die Prüfkriterien. Drei Stellen verweisen darauf und wiederholen die Kriterien nicht:
 
@@ -74,7 +74,7 @@ Grundlage im lokalen Review (SG-149): Die aufrufende Sitzung hat die Prüfungen 
 
 - B: Einer der Befehle schlägt fehl, oder es gibt für eine Code-Änderung weder gemeldeten noch eigenen Lauf auf dem geprüften Stand.
 - H: Neue Lint-Warnungen ohne Fehler.
-- Ändert der Diff `.claude/hooks/`, gilt dasselbe für `python -m unittest discover -s .claude/hooks`, ändert er `.codex/hooks/`, für `python -B -m unittest discover -s .codex/hooks`, ändert er `tools/task/`, für `python -B -m unittest discover -s tools/task`, ändert er `tools/lexicon/`, für `python -m unittest discover -s tools/lexicon`.
+- Ändert der Diff `.claude/hooks/`, gilt dasselbe für `python -m unittest discover -s .claude/hooks`, ändert er `.codex/hooks/`, für `python -B -m unittest discover -s .codex/hooks`, ändert er `tools/task/`, für `python -B -m unittest discover -s tools/task`, ändert er `tools/lexicon/`, für `python -m unittest discover -s tools/lexicon`, ändert er `tools/docs/`, für `python -B -m unittest discover -s tools/docs`.
 - Entfällt bei Diffs ohne Code- und Build-Dateien.
 
 ### K5 – Tests für Fachlogik

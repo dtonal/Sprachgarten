@@ -32,13 +32,14 @@ GH_PR_READ_SUBCOMMANDS = {"view", "diff", "checks", "list"}
 GRADLE_TASKS = {"assembleDebug", "testDebugUnitTest", "spotlessCheck", "lint", "lintDebug"}
 GRADLE_OPTIONS = {"-q", "--quiet", "--console=plain", "--offline", "--continue", "--stacktrace"}
 
-# The guard's own tests, the Codex hook tests, the task tool tests and the
-# lexicon tool tests (see CLAUDE.md); no other Python.
+# The guard's own tests, the Codex hook tests, the task tool tests, the
+# lexicon tool tests and the document index tests (see CLAUDE.md); no other Python.
 PYTHON_TEST_COMMANDS = (
     ["-m", "unittest", "discover", "-s", ".claude/hooks"],
     ["-B", "-m", "unittest", "discover", "-s", ".codex/hooks"],
     ["-m", "unittest", "discover", "-s", "tools/lexicon"],
     ["-B", "-m", "unittest", "discover", "-s", "tools/task"],
+    ["-B", "-m", "unittest", "discover", "-s", "tools/docs"],
 )
 
 WORKTREES_FOLDER = "Sprachgarten-worktrees"
@@ -180,6 +181,18 @@ def is_allowed(command: str, cwd: str | None = None) -> bool:
     return False
 
 
+BLOCKED_MESSAGE = (
+    "Blocked: the projektmanager reviewer may only run single read-only commands "
+    "(git status/diff/log/show/rev-parse/merge-base/ls-files, gh pr view/diff/checks/list, "
+    "backlog task view/list, backlog doc view/list, backlog search, ./gradlew check tasks, "
+    "python -m unittest discover -s .claude/hooks or -s tools/lexicon, "
+    "python -B -m unittest discover -s .codex/hooks, -s tools/task or -s tools/docs) "
+    "and `backlog task edit <nr> --append-notes '<review>'`, the latter only inside a task worktree. "
+    "Allowed prefix: `cd <path to ../Sprachgarten-worktrees/<branch>> && `. "
+    "No other chaining, redirection, `$` or backticks."
+)
+
+
 def main() -> int:
     try:
         payload = json.load(sys.stdin)
@@ -190,17 +203,7 @@ def main() -> int:
         return 2
     if is_allowed(command, cwd if isinstance(cwd, str) else None):
         return 0
-    print(
-        "Blocked: the projektmanager reviewer may only run single read-only commands "
-        "(git status/diff/log/show/rev-parse/merge-base/ls-files, gh pr view/diff/checks/list, "
-        "backlog task view/list, backlog doc view/list, backlog search, ./gradlew check tasks, "
-        "python -m unittest discover -s .claude/hooks or -s tools/lexicon, "
-        "python -B -m unittest discover -s .codex/hooks or -s tools/task) "
-        "and `backlog task edit <nr> --append-notes '<review>'`, the latter only inside a task worktree. "
-        "Allowed prefix: `cd <path to ../Sprachgarten-worktrees/<branch>> && `. "
-        "No other chaining, redirection, `$` or backticks.",
-        file=sys.stderr,
-    )
+    print(BLOCKED_MESSAGE, file=sys.stderr)
     return 2
 
 
