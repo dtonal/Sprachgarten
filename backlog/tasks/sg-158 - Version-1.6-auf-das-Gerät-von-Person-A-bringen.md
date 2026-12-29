@@ -1,9 +1,11 @@
 ---
 id: SG-158
 title: Version 1.6 auf das Gerät von Person A bringen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-29T17:13:29Z'
+updated_date: '2026-12-29T17:38:16Z'
 labels:
   - release
 milestone: m-4
@@ -43,3 +45,15 @@ Den PR merged der Entwickler, weil er app/build.gradle.kts ändert (doc-10 A1). 
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Worktree anlegen, `local.properties` mitkopieren (echtes Lexikon, doc-10 A5 Schritt 1).
+2. Prüfliste doc-10 A4 D1 bis D5 auf `v1.5..HEAD` anwenden, Ergebnisse in die Notizen; D2: Lexikon-Version, P2 gegen Version 6 (aus SG-34) und Zahl veralteter Einträge aus der Lexikon-Datei des Builds bestätigen.
+3. `versionCode` 7, `versionName` 1.6 in `app/build.gradle.kts`.
+4. `CHANGELOG.md`: Abschnitt „1.6 (Build 7) – 29.12.2026“ aus „Noch nicht ausgeliefert“, Lexikon 8 mit Zahl der Wörter, darüber leerer Abschnitt „Noch nicht ausgeliefert“.
+5. Emulator (Pool): `sprachgarten-1.5.apk` installieren, eine Sitzung, dann Release-APK 1.6 als Update: Lernstand, „Über die App“ (1.6, Wortschatz 8), „Neu in Version …“, „Was ist neu?“, Start ohne ANR, Sitzung durch.
+6. `apksigner verify`, `aapt dump permissions` gegen doc-10 A5 Schritt 6.
+7. Build, Tests, spotlessCheck, lint; Review, PR ohne low-risk (Merge durch den Entwickler).
+<!-- SECTION:PLAN:END -->
