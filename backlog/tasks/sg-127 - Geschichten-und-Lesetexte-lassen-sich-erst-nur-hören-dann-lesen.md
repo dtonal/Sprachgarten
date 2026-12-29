@@ -1,10 +1,11 @@
 ---
 id: SG-127
 title: Geschichten und Lesetexte lassen sich erst nur hören, dann lesen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-29T10:21:21Z'
-updated_date: '2026-12-29T12:35:44Z'
+updated_date: '2026-12-29T14:37:32Z'
 labels:
   - audio
   - ui
@@ -58,3 +59,17 @@ Wie „Lesen“ ändert das keinen Lernstand (doc-12 I1). Neue Lesedaten können
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. `core.audio`: `SpeechOutput.speak` bekommt ein Tempo (`SpeechRate.NORMAL`/`SLOW`, Standard normal); `SystemSpeechOutput` setzt `setSpeechRate` vor jedem Sprechen. `FakeSpeechOutput` merkt sich das Tempo.
+2. `core.learner`: reine Logik `ListeningProgress` (aktueller Satz, gehörte Sätze, vor/zurück, langsam) mit JVM-Unit-Tests.
+3. Lerner-DB Version 13: `story_reading` und `text_reading` bekommen `listened_first` (NOT NULL DEFAULT 0) und `revealed_after_sentences` (NULL = nicht aufgedeckt). `Migration12To13` nur mit `ALTER TABLE … ADD COLUMN`, Schema 13 exportieren, Migrationstest mit Daten aus Version 12. Repositories und Modelle `StoryReading`/`TextReading` ergänzen.
+4. `ReadingViewModel` und `TextReaderViewModel`: Modus „Erst hören“ (`startListening`, `next`, `previous`, `repeat`, `toggleSlow`, `reveal`); spielt beim Start den ersten Satz automatisch, außer bei „Ohne Ton“ (`SoundSetting`). Stimmenprüfung schon in der Übersicht/Liste; ohne Stimme kein „Erst hören“, kurzer Grund. Aufdecken schreibt „nach wie vielen Sätzen“ (Zahl verschiedener gehörter Sätze) in die Lesedaten.
+5. UI: In der Geschichtenliste von „Lesen“ und der Liste von „Text lesen“ je Eintrag „Erst hören“; in der offenen Ansicht oben ebenfalls „Erst hören“ (für frisch erzeugte Inhalte). Höransicht: „Satz n von m“, Zurück/Nochmal/Weiter, „Langsamer“, „Text aufdecken“; bei Geschichten darunter die Verständnisfragen. Texte über `strings.xml`.
+6. Tests: ViewModel-Tests für beide Ansichten (Autoplay, Ohne Ton, Tempo, Aufdecken, Lesedaten), Repository-Tests, Screenshot-Test der Höransicht hell/dunkel.
+7. Doku: doc-12 I3 (neuer Abschnitt I3.8 + I11.2), doc-15 T4 (T4.4) und T9.2, Index nachtragen; CHANGELOG.
+8. Emulator: Geschichte und Lesetext im Hörmodus, Screenshots.
+PR berührt Schema/Migration → Sperrliste, kein `low-risk`, Merge durch den Entwickler.
+<!-- SECTION:PLAN:END -->
