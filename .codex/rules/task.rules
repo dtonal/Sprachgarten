@@ -1,0 +1,16 @@
+# Task workflow tool (SG-147): start, pr, cleanup and stale run without a prompt.
+# The tool itself never merges with --admin, never deletes worktree folders and
+# pushes to main only the backlog commit that starts a task.
+prefix_rule(
+    pattern = ["python", "tools/task/task.py", ["start", "pr", "cleanup", "stale"]],
+    decision = "allow",
+    justification = "Task workflow from CLAUDE.md, checked by tools/task/test_task.py",
+    match = [
+        "python tools/task/task.py start 147 task-werkzeug --agent codex",
+        "python tools/task/task.py cleanup 147",
+    ],
+    not_match = [
+        "python tools/task/other.py stale",
+        "python -c print(1)",
+    ],
+)

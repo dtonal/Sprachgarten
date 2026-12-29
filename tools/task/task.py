@@ -1,0 +1,533 @@
+"""Run the per-task Git workflow from CLAUDE.md as single commands (SG-147).
+
+    python tools/task/task.py start <nr> <short-title> [--agent claude|codex] [--plan-file F]
+    python tools/task/task.py pr [--body-file F]
+    python tools/task/task.py cleanup <nr>
+    python tools/task/task.py stale
+
+The tool never merges with --admin, never deletes worktree folders and never
+pushes anything to main except the backlog commit that starts a task.
+"""
+
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+WORKTREES_SUFFIX = "-worktrees"
+LOCAL_FILES = ("local.properties", "CLAUDE.local.md")
+SHORT_TITLE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+TASK_NUMBER = re.compile(r"\d+(?:\.\d+)*")
+BRANCH = re.compile(r"sg-(\d+(?:\.\d+)*)-[a-z0-9]+(?:-[a-z0-9]+)*")
+LOW_RISK_LINE = re.compile(r"(?m)^low-risk:.*$")
+PR_URL = re.compile(r"/pull/(\d+)")
+
+# Blocklist of doc-5 K12: a pull request touching any of these is merged by the developer.
+BLOCKED_EXACT = {
+    "CLAUDE.md": "Regeln und Agenten (CLAUDE.md)",
+    "AGENTS.md": "Regeln und Agenten (AGENTS.md)",
+    "backlog/config.yml": "Regeln und Agenten (backlog/config.yml)",
+    "gradlew": "Build-Werkzeug (gradlew)",
+    "gradlew.bat": "Build-Werkzeug (gradlew.bat)",
+    "LICENSE": "Lizenz (LICENSE)",
+    "NOTICE": "Lizenz (NOTICE)",
+    "app/src/main/res/xml/backup_rules.xml": "Backup-Regeln",
+    "app/src/main/res/xml/data_extraction_rules.xml": "Backup-Regeln",
+}
+BLOCKED_PREFIXES = {
+    ".claude/": "Regeln und Agenten (.claude/)",
+    ".codex/": "Regeln und Agenten (.codex/)",
+    ".github/": "GitHub (.github/)",
+    "gradle/wrapper/": "Build-Werkzeug (gradle/wrapper/)",
+    "app/schemas/de.dtonal.sprachgarten.core.data.learner.LearnerDatabase/": "Schema der Lerner-DB",
+    "app/schemas/de.dtonal.sprachgarten.core.data.personal.PersonalDatabase/": "Schema von personal.db",
+}
+DOC5 = re.compile(r"backlog/docs/(?:.+/)?doc-5 - [^/]*\.md")
+DURABLE_DATA_DIRS = (
+    "app/src/main/java/de/dtonal/sprachgarten/core/data/learner/",
+    "app/src/main/java/de/dtonal/sprachgarten/core/data/personal/",
+)
+DURABLE_DATA_FILES = {"LearnerDatabase.kt", "PersonalDatabase.kt"}
+DURABLE_DATA_MODULE = re.compile(
+    r"app/src/main/java/de/dtonal/sprachgarten/di/(?:Learner|Personal)\w*DatabaseModule\.kt"
+)
+# Room annotations whose change alters the stored schema or how values are stored.
+SCHEMA_MARKERS = re.compile(r"@(?:Entity|Database|DatabaseView|TypeConverter|Fts4)\b|\bMigration\b")
+BUILD_FILE = "app/build.gradle.kts"
+RELEASE_MARKERS = re.compile(r"signingConfig|versionCode|versionName|SPRACHGARTEN_")
+
+
+class TaskError(Exception):
+    """A precondition failed; nothing after the failing step was done."""
+
+
+class Runner:
+    """Runs external commands; tests replace it with a scripted fake."""
+
+    def run(self, args, cwd=None, check=True):
+        result = subprocess.run(
+            resolve(args), cwd=cwd, capture_output=True, text=True,
+            encoding="utf-8", errors="replace",
+        )
+        if check and result.returncode != 0:
+            raise TaskError(
+                f"Befehl fehlgeschlagen ({result.returncode}): {' '.join(args)}\n"
+                f"{result.stderr.strip() or result.stdout.strip()}"
+            )
+        return result.stdout if check else (result.returncode, result.stdout)
+
+    def say(self, text):
+        print(text, flush=True)
+
+
+def resolve(args):
+    """Call npm's backlog shim through node, so cmd.exe never re-parses arguments."""
+    if args[0] != "backlog" or os.name != "nt":
+        return args
+    shim = shutil.which("backlog")
+    script = Path(shim).parent / "node_modules" / "backlog.md" / "cli.js" if shim else None
+    if script and script.is_file():
+        return ["node", str(script), *args[1:]]
+    return args
+
+
+# --- Blocklist (doc-5 K12) -------------------------------------------------
+
+
+def blocked_reasons(paths, read_versions=lambda path: (), build_diff=""):
+    """Return the K12 blocklist entries a diff touches; empty means low-risk.
+
+    read_versions(path) yields the file's contents before and after the change,
+    build_diff is the unified diff of app/build.gradle.kts.
+    """
+    reasons = []
+    for path in paths:
+        reason = blocked_reason(path, read_versions)
+        if reason and reason not in reasons:
+            reasons.append(reason)
+    if BUILD_FILE in paths and touches_release(build_diff):
+        reasons.append("Signierung und Version (app/build.gradle.kts)")
+    return reasons
+
+
+def blocked_reason(path, read_versions):
+    name = path.rsplit("/", 1)[-1]
+    if path in BLOCKED_EXACT:
+        return BLOCKED_EXACT[path]
+    for prefix, reason in BLOCKED_PREFIXES.items():
+        if path.startswith(prefix):
+            return reason
+    if DOC5.fullmatch(path):
+        return "Regeln und Agenten (doc-5)"
+    if name == "AndroidManifest.xml":
+        return "Berechtigungen (AndroidManifest.xml)"
+    if DURABLE_DATA_MODULE.fullmatch(path):
+        return f"Dauerhafte Daten ({name})"
+    if path.startswith(DURABLE_DATA_DIRS):
+        if name in DURABLE_DATA_FILES or any(
+            SCHEMA_MARKERS.search(text) for text in read_versions(path)
+        ):
+            return f"Dauerhafte Daten ({name})"
+    return None
+
+
+def touches_release(diff):
+    return any(
+        line[:1] in "+-" and not line.startswith(("+++", "---")) and RELEASE_MARKERS.search(line)
+        for line in diff.splitlines()
+    )
+
+
+# --- Helpers ----------------------------------------------------------------
+
+
+class Git:
+    def __init__(self, runner, cwd):
+        self.runner = runner
+        self.cwd = str(cwd)
+
+    def __call__(self, *args, check=True):
+        return self.runner.run(["git", "-c", "core.quotepath=off", *args], cwd=self.cwd, check=check)
+
+    def text(self, *args):
+        return self(*args).strip()
+
+
+def main_root(runner, cwd):
+    common = Git(runner, cwd).text("rev-parse", "--path-format=absolute", "--git-common-dir")
+    return Path(common).parent
+
+
+def worktree_dir(root, branch):
+    return root.parent / f"{root.name}{WORKTREES_SUFFIX}" / branch
+
+
+def task_file(root, number):
+    matches = sorted((root / "backlog" / "tasks").glob(f"sg-{number} - *.md"))
+    if len(matches) != 1:
+        raise TaskError(f"Task-Datei für SG-{number} nicht eindeutig gefunden ({len(matches)} Treffer).")
+    return matches[0]
+
+
+def front_matter(path):
+    """Read title, status and assignees from a Backlog.md task file."""
+    lines = path.read_text(encoding="utf-8").split("\n")
+    if not lines or lines[0].strip() != "---":
+        raise TaskError(f"{path.name} hat keinen Kopfbereich.")
+    fields, key = {}, None
+    for line in lines[1:]:
+        line = line.rstrip("\r")
+        if line.strip() == "---":
+            break
+        if line[:1] in (" ", "\t") and key:
+            fields[key].append(line.strip())
+            continue
+        key, _, value = line.partition(":")
+        fields[key] = [value.strip()] if value.strip() else []
+    title = fields.get("title", [])
+    if title and title[0] in (">-", ">", "|", "|-"):
+        title = title[1:]
+    assignees = [item.lstrip("- ").strip("'\"") for item in fields.get("assignee", [])]
+    if assignees == ["[]"]:
+        assignees = []
+    return {
+        "title": " ".join(title).strip().strip("'\""),
+        "status": " ".join(fields.get("status", [])).strip(),
+        "assignees": [a for a in assignees if a],
+    }
+
+
+def ahead_behind(git, local, remote):
+    left, right = git.text("rev-list", "--left-right", "--count", f"{local}...{remote}").split()
+    return int(left), int(right)
+
+
+def require_main_checkout(git, root):
+    top = Path(git.text("rev-parse", "--show-toplevel"))
+    if top.resolve() != root.resolve():
+        raise TaskError(f"Nur im Hauptordner ausführen ({root}), nicht in einem Worktree.")
+    if git.text("branch", "--show-current") != "main":
+        raise TaskError("Der Hauptordner steht nicht auf main.")
+
+
+# --- start ------------------------------------------------------------------
+
+
+def start(runner, cwd, number, short_title, agent="claude", plan=None):
+    if not TASK_NUMBER.fullmatch(number):
+        raise TaskError(f"Ungültige Task-Nummer: {number}")
+    if not SHORT_TITLE.fullmatch(short_title):
+        raise TaskError("Kurztitel nur aus Kleinbuchstaben, Ziffern und Bindestrichen, ohne Umlaute.")
+    root = main_root(runner, cwd)
+    git = Git(runner, root)
+    require_main_checkout(git, root)
+    branch = f"sg-{number}-{short_title}"
+    target = worktree_dir(root, branch)
+    if git("rev-parse", "--verify", "--quiet", f"refs/heads/{branch}", check=False)[0] == 0:
+        raise TaskError(f"Branch {branch} gibt es schon.")
+    if target.exists():
+        raise TaskError(f"Worktree-Ordner {target} gibt es schon.")
+
+    git("fetch", "--quiet", "origin")
+    ahead, behind = ahead_behind(git, "main", "origin/main")
+    if ahead and behind:
+        raise TaskError(
+            f"main ist von origin abgewichen ({ahead} vor, {behind} zurück). Den Entwickler fragen."
+        )
+    if ahead:
+        changed = [p for p in git("diff", "--name-only", "-z", "origin/main", "main").split("\0") if p]
+        if any(not path.startswith("backlog/") for path in changed):
+            raise TaskError("main hat ungepushte Commits außerhalb von backlog/. Den Entwickler fragen.")
+        runner.say(f"Pushe {ahead} Backlog-Commit(s) von main.")
+        git("push", "--quiet", "origin", "main:main")
+    if behind:
+        git("pull", "--quiet", "--ff-only")
+
+    file = task_file(root, number)
+    info = front_matter(file)
+    me = f"@{agent}"
+    if info["status"] == "Done":
+        raise TaskError(f"SG-{number} ist schon Done.")
+    if info["status"] == "In Progress" and info["assignees"] and me not in info["assignees"]:
+        raise TaskError(
+            f"SG-{number} ist In Progress bei {', '.join(info['assignees'])}. Übernahme nur nach Übergabe."
+        )
+    relative = file.relative_to(root).as_posix()
+    if git("status", "--porcelain", "--", relative).strip():
+        raise TaskError(f"{relative} hat schon lokale Änderungen. Erst prüfen.")
+
+    edit = ["backlog", "task", "edit", number, "-s", "In Progress", "-a", me]
+    if plan:
+        edit += ["--plan", plan]
+    runner.run(edit, cwd=str(root))
+    file = task_file(root, number)
+    relative = file.relative_to(root).as_posix()
+    if git("status", "--porcelain", "--", relative).strip():
+        git("add", "--", relative)
+        git("commit", "--quiet", "-m", f"Backlog: SG-{number} starten", "--", relative)
+        git("push", "--quiet", "origin", "main:main")
+        runner.say(f"SG-{number} auf main gestartet und gepusht.")
+    else:
+        runner.say(f"SG-{number} war schon gestartet, kein Commit nötig.")
+
+    git("worktree", "add", "--quiet", str(target), "-b", branch, "main")
+    for name in LOCAL_FILES:
+        if (root / name).is_file():
+            shutil.copy2(root / name, target / name)
+    runner.say(f"Worktree: {target}\nBranch: {branch}")
+    return target
+
+
+# --- pr ---------------------------------------------------------------------
+
+
+def changed_paths(git, base):
+    out = git("diff", "--name-only", "--no-renames", "-z", base, "HEAD")
+    return [path for path in out.split("\0") if path]
+
+
+def file_versions(git, base):
+    def read(path):
+        for rev in (base, "HEAD"):
+            code, text = git("show", f"{rev}:{path}", check=False)
+            if code == 0:
+                yield text
+    return read
+
+
+def decide_low_risk(git, base):
+    paths = changed_paths(git, base)
+    build_diff = git("diff", base, "HEAD", "--", BUILD_FILE) if BUILD_FILE in paths else ""
+    return paths, blocked_reasons(paths, file_versions(git, base), build_diff)
+
+
+def with_low_risk_line(body, reasons):
+    line = "low-risk: ja" if not reasons else "low-risk: nein (" + "; ".join(reasons) + ")"
+    if LOW_RISK_LINE.search(body):
+        return LOW_RISK_LINE.sub(line, body, count=1)
+    return body.rstrip("\n") + f"\n\n## Auto-Merge\n\n{line}\n"
+
+
+def outside(path, roots):
+    resolved = path.resolve()
+    return not any(resolved == r.resolve() or r.resolve() in resolved.parents for r in roots)
+
+
+def open_pr(runner, cwd, body_file=None):
+    git = Git(runner, cwd)
+    root = main_root(runner, cwd)
+    top = Path(git.text("rev-parse", "--show-toplevel"))
+    branch = git.text("branch", "--show-current")
+    match = BRANCH.fullmatch(branch)
+    if branch == "main" or not match:
+        raise TaskError(f"Nur in einem Task-Branch sg-<nr>-<kurztitel> ausführen, nicht auf {branch or 'detached HEAD'}.")
+    number = match.group(1)
+    if git("status", "--porcelain").strip():
+        raise TaskError("Der Worktree hat nicht committete Änderungen. Erst committen.")
+    info = front_matter(task_file(top, number))
+    if info["status"] != "Done":
+        runner.say(f"Hinweis: SG-{number} steht im Branch auf {info['status']}, nicht Done.")
+
+    git("fetch", "--quiet", "origin")
+    base = git.text("merge-base", "origin/main", "HEAD")
+    paths, reasons = decide_low_risk(git, base)
+    if not paths:
+        raise TaskError("Der Branch enthält keine Änderungen gegenüber origin/main.")
+
+    existing = json.loads(runner.run(
+        ["gh", "pr", "list", "--head", branch, "--state", "open", "--json", "number,labels"], cwd=str(top)
+    ) or "[]")
+    if existing:
+        git("push", "--quiet", "-u", "origin", f"HEAD:refs/heads/{branch}")
+        pr = existing[0]
+        labelled = any(label.get("name") == "low-risk" for label in pr.get("labels", []))
+        runner.say(f"PR #{pr['number']} gibt es schon; Branch gepusht.")
+        if labelled and reasons:
+            runner.say("Achtung: Der PR trägt low-risk, berührt aber die Sperrliste: "
+                       + "; ".join(reasons) + ". Label entfernen und --disable-auto ausführen.")
+        elif not labelled and not reasons:
+            runner.say("Der PR hat kein low-risk, wäre aber zulässig (Label nur nach Regel in CLAUDE.md nachtragen).")
+        return pr["number"]
+
+    if body_file is None:
+        raise TaskError("Für einen neuen PR --body-file <datei außerhalb des Repos> angeben.")
+    body_path = Path(body_file)
+    if not outside(body_path, [root, top]):
+        raise TaskError("Die PR-Beschreibung muss außerhalb des Repos liegen (Scratchpad).")
+    body = with_low_risk_line(body_path.read_text(encoding="utf-8"), reasons)
+    title = f"SG-{number}: {info['title']}"
+
+    git("push", "--quiet", "-u", "origin", f"HEAD:refs/heads/{branch}")
+    with tempfile.TemporaryDirectory() as scratch:
+        final = Path(scratch) / "pr-body.md"
+        final.write_text(body, encoding="utf-8")
+        create = ["gh", "pr", "create", "--base", "main", "--head", branch,
+                  "--title", title, "--body-file", str(final)]
+        if not reasons:
+            create += ["--label", "low-risk"]
+        out = runner.run(create, cwd=str(top))
+    found = PR_URL.search(out)
+    if not found:
+        raise TaskError(f"PR-Nummer nicht erkannt: {out.strip()}")
+    pr = found.group(1)
+    if reasons:
+        runner.say(f"PR #{pr} ohne low-risk erstellt; der Entwickler merged. Grund: " + "; ".join(reasons))
+    else:
+        runner.run(["gh", "pr", "merge", pr, "--auto", "--squash"], cwd=str(top))
+        runner.say(f"PR #{pr} mit low-risk erstellt, Auto-Merge (Squash) ist aktiv.")
+    return int(pr)
+
+
+# --- cleanup ----------------------------------------------------------------
+
+
+def worktrees(git):
+    entries, current = [], None
+    for line in git("worktree", "list", "--porcelain").splitlines() + [""]:
+        if line.startswith("worktree "):
+            current = {"path": Path(line[len("worktree "):]), "branch": None, "detached": False}
+        elif current is None:
+            continue
+        elif line.startswith("branch refs/heads/"):
+            current["branch"] = line[len("branch refs/heads/"):]
+        elif line == "detached":
+            current["detached"] = True
+        elif line.startswith("prunable"):
+            current["prunable"] = True
+        elif not line:
+            entries.append(current)
+            current = None
+    return entries
+
+
+def find_branch(git, number):
+    names = git("branch", "--list", "--format=%(refname:short)", f"sg-{number}-*").split()
+    if len(names) != 1:
+        raise TaskError(f"Lokaler Branch zu SG-{number} nicht eindeutig: {names or 'keiner'}.")
+    return names[0]
+
+
+def cleanup(runner, cwd, number):
+    if not TASK_NUMBER.fullmatch(number):
+        raise TaskError(f"Ungültige Task-Nummer: {number}")
+    root = main_root(runner, cwd)
+    git = Git(runner, root)
+    branch = find_branch(git, number)
+    prs = json.loads(runner.run(
+        ["gh", "pr", "list", "--head", branch, "--state", "all", "--json", "number,state"], cwd=str(root)
+    ) or "[]")
+    if not any(pr.get("state") == "MERGED" for pr in prs):
+        states = ", ".join(f"#{pr['number']} {pr['state']}" for pr in prs) or "kein PR"
+        raise TaskError(f"Der PR zu {branch} ist nicht MERGED ({states}).")
+    if git.text("branch", "--show-current") != "main":
+        raise TaskError("Der Hauptordner steht nicht auf main.")
+
+    for entry in worktrees(git):
+        if entry["branch"] != branch:
+            continue
+        if entry["path"].resolve() == root.resolve():
+            raise TaskError(f"{branch} ist im Hauptordner ausgecheckt.")
+        tree = Git(runner, entry["path"])
+        if tree("status", "--porcelain").strip():
+            raise TaskError(f"{entry['path']} hat nicht committete Änderungen. Den Entwickler fragen.")
+        tree("switch", "--quiet", "--detach")
+    git("branch", "-D", branch)
+    git("pull", "--quiet", "--ff-only")
+    git("fetch", "--quiet", "--prune")
+    runner.say(f"Branch {branch} gelöscht, main aktualisiert. Worktree-Ordner bleiben liegen (`task.py stale`).")
+
+
+# --- stale ------------------------------------------------------------------
+
+
+def stale(runner, cwd):
+    root = main_root(runner, cwd)
+    git = Git(runner, root)
+    try:
+        merged = {pr["headRefName"] for pr in json.loads(runner.run(
+            ["gh", "pr", "list", "--state", "merged", "--limit", "500", "--json", "headRefName"],
+            cwd=str(root),
+        ) or "[]")}
+    except TaskError as error:
+        runner.say(f"Hinweis: gemergte PRs nicht abrufbar, nur losgelöste Worktrees werden gezeigt.\n{error}")
+        merged = set()
+    found = []
+    for entry in worktrees(git):
+        path = entry["path"]
+        if path.resolve() == root.resolve():
+            continue
+        if entry.get("prunable"):
+            why = "Ordner fehlt"
+        elif entry["detached"]:
+            why = "Branch gelöst (aufgeräumt)"
+        elif entry["branch"] in merged:
+            why = f"{entry['branch']} ist gemergt"
+        else:
+            continue
+        dirty = "" if entry.get("prunable") or not Git(runner, path)("status", "--porcelain").strip() \
+            else " – ACHTUNG: nicht committete Änderungen"
+        found.append((path, why + dirty))
+    if not found:
+        runner.say("Keine Worktrees zum Aufräumen.")
+        return found
+    runner.say("Zum Entfernen im Hauptordner ausführen (Entwickler, nicht im Worktree stehend):")
+    for path, why in found:
+        try:
+            shown = Path(os.path.relpath(path, root)).as_posix()
+        except ValueError:
+            shown = path.as_posix()
+        runner.say(f"  git worktree remove {shown}    # {why}")
+    if any(entry.get("prunable") for entry in worktrees(git)):
+        runner.say("  git worktree prune")
+    return found
+
+
+# --- CLI --------------------------------------------------------------------
+
+
+def parse(argv):
+    parser = argparse.ArgumentParser(prog="task.py", description=__doc__.splitlines()[0])
+    sub = parser.add_subparsers(dest="command", required=True)
+    s = sub.add_parser("start", help="Task auf main starten und Worktree anlegen")
+    s.add_argument("number")
+    s.add_argument("short_title")
+    s.add_argument("--agent", choices=("claude", "codex"), default="claude")
+    s.add_argument("--plan-file", help="Plan als Datei (UTF-8), ersetzt den Plan im Task")
+    p = sub.add_parser("pr", help="Branch pushen, PR erstellen, low-risk und Auto-Merge nach K12")
+    p.add_argument("--body-file", help="PR-Beschreibung nach Vorlage, außerhalb des Repos")
+    c = sub.add_parser("cleanup", help="Branch nach dem Merge aufräumen")
+    c.add_argument("number")
+    sub.add_parser("stale", help="Worktree-Ordner zum Entfernen auflisten")
+    return parser.parse_args(argv)
+
+
+def main(argv=None, runner=None, cwd=None):
+    args = parse(sys.argv[1:] if argv is None else argv)
+    runner = runner or Runner()
+    cwd = Path(cwd or os.getcwd())
+    try:
+        if args.command == "start":
+            plan = Path(args.plan_file).read_text(encoding="utf-8").strip() if args.plan_file else None
+            start(runner, cwd, args.number, args.short_title, args.agent, plan)
+        elif args.command == "pr":
+            open_pr(runner, cwd, args.body_file)
+        elif args.command == "cleanup":
+            cleanup(runner, cwd, args.number)
+        else:
+            stale(runner, cwd)
+    except TaskError as error:
+        print(f"Abbruch: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+        sys.stderr.reconfigure(encoding="utf-8")
+    sys.exit(main())
