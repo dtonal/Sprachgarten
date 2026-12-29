@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@codex'
 created_date: '2026-12-29T07:22:43Z'
-updated_date: '2026-12-29T07:56:15Z'
+updated_date: '2026-12-29T08:00:29Z'
 labels: []
 dependencies: []
 ordinal: 126000
@@ -74,6 +74,36 @@ Hinweise:
 REVIEW-ERGEBNIS: BLOCKIERT
 
 Nachbesserung: Windows-Jobobjekt mit KILL_ON_JOB_CLOSE vor dem Start der Kindprozesse, gemeinsamer ADB-Server vorab gestartet. Neuer Test beendet den Besitzer bei aktivem Kindprozess und prüft das Schließen der geerbten Pipe. Alle vier Pooltests bestanden.
+
+### Review SG-124 (Projektmanager, 2026-12-29)
+
+Geprüft: sg-124-emulatoren, Stand e3410d8
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok – drei Commits zu SG-124 seit d8eb86a |
+| K2 Akzeptanzkriterien erfüllt | ok – zwei Geräte, wartende dritte Sitzung, Freigabe und Abbruch getestet |
+| K3 Definition of Done | ok – DoD 4 begründet entfallen |
+| K4 Build, Tests, Stil | ok – assembleDebug, testDebugUnitTest, spotlessCheck, lint, 4 Pooltests, 12 Hooktests und 220 Lexikontests grün |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok – separates Python-Werkzeug ohne App-Änderung |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok – Pool, Tests, Anleitungen und Task |
+| K9 Task-Dokumentation | ok – Done, Zuständigkeit, Plan, Nachbesserung und Zusammenfassung vorhanden |
+| K10 Folge-Tasks | entfällt |
+| K11 Datenschutz, Secrets, Sicherheit | ok – Diff und Commit-Nachrichten unauffällig |
+| K12 PR-Beschreibung und Label | entfällt – vor PR, kein low-risk wegen AGENTS.md und CLAUDE.md |
+| K13 Code-Qualität und Korrektheit (nur lokal) | ok – Windows-Jobobjekt bindet Kindprozesse an den Besitzer, Abbruchtest mit aktivem Kind bestanden |
+
+Blockierend:
+- keine
+
+Hinweise:
+- K4: Der erste reale Lauf belegt die Übergabe an Sitzung drei (`build/sg124-pool.log`, Zeilen 1–9, 234–235, 252 und 367). Zum Zeitpunkt der Nachprüfung lief die Wiederholung mit dem Jobobjekt noch.
+
+REVIEW-ERGEBNIS: BESTANDEN
+
+Wiederholung mit Jobobjekt bestanden. Beide Geräte gleichzeitig belegt, dritte Sitzung wartet und übernimmt 5560. Alle drei Seriennummern durch adb bestätigt.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
