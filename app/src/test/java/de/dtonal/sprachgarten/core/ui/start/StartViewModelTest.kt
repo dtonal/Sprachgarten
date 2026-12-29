@@ -2,6 +2,7 @@ package de.dtonal.sprachgarten.core.ui.start
 
 import de.dtonal.sprachgarten.core.audio.SoundSetting
 import de.dtonal.sprachgarten.core.audio.SpeechAvailability
+import de.dtonal.sprachgarten.core.data.anki.AnkiImportStatus
 import de.dtonal.sprachgarten.core.data.anki.AnkiImportTrigger
 import de.dtonal.sprachgarten.core.data.learner.AiRequestOccasion
 import de.dtonal.sprachgarten.core.model.EntryProgress
@@ -196,8 +197,9 @@ internal class StartViewModelTest {
             ankiImport =
                 object : AnkiImportTrigger {
                     override val pending = ankiPending
+                    override val status = MutableStateFlow(AnkiImportStatus())
 
-                    override fun onAppStart() {
+                    override fun start() {
                         ankiStarts++
                     }
                 },

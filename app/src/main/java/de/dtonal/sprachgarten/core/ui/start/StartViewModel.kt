@@ -82,7 +82,7 @@ class StartViewModel
             // Gap sentences for the next sessions, in the background (doc-12 I4.1).
             aiContent.onOccasion(LearningLanguage.TAG, AiRequestOccasion.APP_START)
             // New notes from AnkiDroid, in the background and only if switched on (doc-3 E21).
-            ankiImport.onAppStart()
+            ankiImport.start()
             // Notes from AnkiDroid waiting for the review list (SG-81.3).
             viewModelScope.launch {
                 ankiImport.pending.collect { count -> mutableState.update { it.copy(ankiPending = count) } }

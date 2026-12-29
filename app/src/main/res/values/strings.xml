@@ -68,6 +68,10 @@
     <string name="show_ai_settings">KI-Funktionen</string>
     <!-- Link to AnkiDroid (SG-81.1, doc-3 E21) -->
     <string name="show_anki_settings">AnkiDroid</string>
+    <string name="anki_import_now">Jetzt übernehmen</string>
+    <string name="anki_import_running">Übernahme läuft …</string>
+    <string name="anki_import_schedule">Noch keine Übernahme. Sobald die Verbindung aktiv ist und du Stapel gewählt hast, übernimmt der Sprachgarten neue Vokabeln bei jedem App-Start oder auf Knopfdruck.</string>
+    <string name="anki_import_summary">Letzte Übernahme am %1$s\n\nMit Lernstand übernommen: %2$d\nVorgemerkt: %3$d\nSchon vorhanden: %4$d\nBitte prüfen: %5$d\nAuf spätere Lerntage verschoben: %6$d\nIn AnkiDroid nicht ausgesetzt: %7$d</string>
     <string name="anki_settings_title">AnkiDroid</string>
     <string name="anki_settings_intro">Spanische Vokabeln, die du in AnkiDroid anlegst, kann der Sprachgarten samt Lernstand übernehmen. Übernommene Karten setzt er in AnkiDroid aus, damit jedes Wort nur in einer App geübt wird.</string>
     <string name="anki_enabled">Mit AnkiDroid verbinden</string>
@@ -80,7 +84,7 @@
     <string name="anki_hint_no_decks">In AnkiDroid gibt es keinen Stapel, der sich wählen lässt.</string>
     <string name="anki_hint_choose_deck">Wähle mindestens einen Stapel. Übernommen werden nur Vokabeln aus den gewählten Stapeln.</string>
     <string name="anki_hint_failed">AnkiDroid konnte gerade nicht gelesen werden. Öffne AnkiDroid einmal und versuch es dann noch mal.</string>
-    <string name="anki_settings_privacy">Der Sprachgarten merkt sich nur, welche Stapel gewählt sind, und nie den Inhalt deiner Karten. Training und Fortschritt laufen auch ohne AnkiDroid vollständig.</string>
+    <string name="anki_settings_privacy">Zur letzten Übernahme speichert der Sprachgarten nur Zeitpunkt und Zahlen. Karteninhalte aus AnkiDroid speichert er nicht. Training und Fortschritt laufen auch ohne AnkiDroid vollständig.</string>
     <plurals name="anki_review_waiting">
         <item quantity="one">Aus Anki: %d Vokabel bitte prüfen</item>
         <item quantity="other">Aus Anki: %d Vokabeln bitte prüfen</item>

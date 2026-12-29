@@ -26,8 +26,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import java.time.Clock
 import java.time.Instant
 import javax.inject.Inject
@@ -38,7 +36,9 @@ interface AnkiImportTrigger {
     /** Notes waiting for the review list (SG-81.3), as of the last takeover or review. */
     val pending: StateFlow<Int>
 
-    fun onAppStart()
+    val status: StateFlow<AnkiImportStatus>
+
+    fun start()
 }
 
 /** The review list of notes the takeover could not link on its own (doc-3 E21, SG-81.3). */
@@ -157,29 +157,49 @@ class AnkiImporter
         sessionRules: SessionRules,
         scheduler: FsrsScheduler,
         private val clock: Clock,
+        private val history: AnkiImportHistory,
     ) : AnkiImportTrigger,
         AnkiReview {
         private val learningState = AnkiLearningState(ladderRules, scheduler)
         private val spreader = AnkiDueSpreader(sessionRules, scheduler)
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-        private val running = Mutex()
+        private val mutableStatus = MutableStateFlow(AnkiImportStatus())
+        override val status = mutableStatus.asStateFlow()
         private val mutablePending = MutableStateFlow(0)
         override val pending: StateFlow<Int> = mutablePending.asStateFlow()
 
-        override fun onAppStart() {
+        override fun start() {
+            val previous = mutableStatus.value
+            val active = previous.copy(running = true, failure = null)
+            if (previous.running || !mutableStatus.compareAndSet(previous, active)) return
             scope.launch {
-                // One run at a time; a start while one runs adds nothing.
-                if (!running.tryLock()) return@launch
-                try {
-                    run()
-                } catch (e: RuntimeException) {
-                    // A failure of the learner database (SQLiteException) or of a note must not take
-                    // down the start of the app; the next start tries again, nothing is half written
-                    // (one transaction per note).
-                    Log.w(TAG, "Takeover from AnkiDroid failed", e)
-                } finally {
-                    running.unlock()
-                }
+                // Restore before the first run so a late read cannot overwrite its result.
+                var restored = previous
+                mutableStatus.value =
+                    try {
+                        if (previous.last == null) {
+                            restored = previous.copy(last = history.load())
+                            mutableStatus.value = active.copy(last = restored.last)
+                        }
+                        when (val result = run()) {
+                            is AnkiImportResult.Done -> {
+                                val summary = AnkiImportSummary(clock.instant(), result)
+                                history.save(summary)
+                                AnkiImportStatus(last = summary)
+                            }
+
+                            is AnkiImportResult.Failed -> {
+                                restored.copy(failure = result.reason)
+                            }
+
+                            AnkiImportResult.NotRun -> {
+                                restored.copy(failure = null)
+                            }
+                        }
+                    } catch (_: RuntimeException) {
+                        Log.w(TAG, "Takeover from AnkiDroid failed")
+                        restored.copy(failure = AnkiFailure.FAILED)
+                    }
             }
         }
 
