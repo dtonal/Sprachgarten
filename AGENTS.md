@@ -20,7 +20,7 @@
 
 - Assignee `@codex`; beim Start `python tools/task/task.py start <nr> <kurztitel> --agent codex --plan-file <datei>`.
   Die Befehle von `task.py` sind in `.codex/rules/task.rules` freigegeben; keine Einzelbefehle
-  statt `start`, `pr`, `cleanup` und `stale`. Bei abgewiesenem Push keine Umsetzung starten.
+  statt `start`, `pr`, `cleanup`, `stale` und `archive`. Bei abgewiesenem Push keine Umsetzung starten.
 - MCP ist auf Lesezugriffe begrenzt. Prüfe dessen Projektwurzel vor der Nutzung. Änderungen
   am Backlog nur mit der CLI im verifizierten Checkout (`git rev-parse --show-toplevel`,
   Branch prüfen), unter Windows z. B. `backlog.cmd task view 69 --plain`. Keine manuellen

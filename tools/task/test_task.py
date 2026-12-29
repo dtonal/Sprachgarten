@@ -417,6 +417,8 @@ class CleanupTest(unittest.TestCase):
             (r"gh pr list", json.dumps(prs)),
             (r"worktree list --porcelain", listing),
             (r"git status --porcelain", dirty),
+            (r"rev-list --left-right --count", "0\t0"),
+            (r"backlog task list --json", json.dumps({"tasks": []})),
         ])
 
     def test_merged_pr_detaches_deletes_and_updates(self):
@@ -428,6 +430,17 @@ class CleanupTest(unittest.TestCase):
                  (r"switch --quiet --detach", r"branch -D sg-7-kurz", r"pull --quiet --ff-only", r"fetch --quiet --prune")]
         self.assertEqual(order, sorted(order))
         self.assertFalse(runner.ran(r"worktree remove|rm "))
+        self.assertTrue(runner.ran(r"backlog task list --json"))
+        self.assertGreater(runner.calls.index(runner.ran(r"backlog task list --json")[0]),
+                           runner.calls.index(runner.ran(r"branch -D sg-7-kurz")[0]))
+
+    def test_failing_archive_does_not_fail_cleanup(self):
+        self.tree.mkdir(parents=True)
+        runner = self.runner([{"number": 3, "state": "MERGED", "headRefOid": "abc"}])
+        runner.rules.insert(0, (r"rev-list --left-right --count", "1\t1"))
+        task.cleanup(runner, self.repo.root, "7")
+        self.assertTrue(runner.ran(r"branch -D sg-7-kurz"))
+        self.assertIn("nicht ausgelagert", runner.messages[-1])
 
     def test_open_pr_aborts(self):
         runner = self.runner([{"number": 3, "state": "OPEN"}])
@@ -464,6 +477,144 @@ class CleanupTest(unittest.TestCase):
             task.cleanup(self.runner([], branches="sg-7-a\nsg-7-b\n"), self.repo.root, "7")
         with self.assertRaisesRegex(task.TaskError, "nicht eindeutig"):
             task.cleanup(self.runner([], branches=""), self.repo.root, "7")
+
+
+def item(nr, status="Done", parent=None, deps=(), archived=False):
+    return {"id": f"SG-{nr}", "status": status, "parentTaskId": parent and f"SG-{parent}",
+            "dependencies": [f"SG-{dep}" for dep in deps], "archived": archived}
+
+
+class ArchivableTest(unittest.TestCase):
+    def test_done_tasks_without_open_links(self):
+        tasks = [item("1"), item("2", "To Do"), item("10"), item("3", "In Progress")]
+        self.assertEqual(task.archivable(tasks, set()), ["1", "10"])
+
+    def test_parent_of_open_subtask_stays(self):
+        tasks = [item("4"), item("4.1", "To Do", parent="4"), item("5"), item("5.1", parent="5")]
+        self.assertEqual(task.archivable(tasks, set()), ["5", "5.1"])
+
+    def test_dependency_of_open_task_stays(self):
+        tasks = [item("6"), item("7"), item("8", "To Do", deps=("6",)), item("9", deps=("7",))]
+        self.assertEqual(task.archivable(tasks, set()), ["7", "9"])
+
+    def test_task_with_local_branch_stays(self):
+        self.assertEqual(task.archivable([item("11"), item("12")], {"11"}), ["12"])
+
+    def test_numeric_order_and_lower_case_ids(self):
+        tasks = [item("10.2"), item("2"), item("10.10"), {"id": "sg-3", "status": "Done"}]
+        self.assertEqual(task.archivable(tasks, set()), ["2", "3", "10.2", "10.10"])
+
+    def test_already_archived_is_ignored(self):
+        self.assertEqual(task.archivable([item("1", archived=True)], set()), [])
+
+
+class ArchiveTest(unittest.TestCase):
+    def setUp(self):
+        self.repo = Repo(status="Done", nr="7")
+        self.addCleanup(self.repo.close)
+        tasks = self.repo.root / "backlog" / "tasks"
+        (tasks / "sg-8 - Offen.md").write_text("---\nid: SG-8\ntitle: Offen\nstatus: To Do\n---\n", encoding="utf-8")
+        (tasks / "sg-9 - Auch-erledigt.md").write_text("---\nid: SG-9\ntitle: Auch erledigt\nstatus: Done\n---\n", encoding="utf-8")
+        self.listing = {"tasks": [item("7"), item("8", "To Do"), item("9"), item("20")]}
+
+    def runner(self, branches="", dirty="", push=(0, ""), ahead="0\t0"):
+        runner = FakeRunner([
+            *self.repo.rules(),
+            (r"rev-list --left-right --count", ahead),
+            (r"backlog task list --json", json.dumps(self.listing)),
+            (r"branch --list", branches),
+            (r"git status --porcelain", dirty),
+            (r"git push", push),
+        ])
+        archive_dir = self.repo.root / "backlog" / "archive" / "tasks"
+
+        def move(nr):
+            def hook():
+                archive_dir.mkdir(parents=True, exist_ok=True)
+                source = next((self.repo.root / "backlog" / "tasks").glob(f"sg-{nr} - *.md"))
+                source.rename(archive_dir / source.name)
+            return hook
+        runner.hooks = {r"backlog task archive SG-7$": move("7"), r"backlog task archive SG-9$": move("9")}
+        return runner
+
+    def test_moves_commits_only_archived_paths_and_pushes(self):
+        runner = self.runner()
+        self.assertEqual(task.archive(runner, self.repo.root), ["7", "9"])
+        self.assertFalse(runner.ran(r"archive SG-8|archive SG-20"))
+        commit = runner.ran(r"git commit")[0]
+        self.assertIn("Backlog: 2 erledigte Tasks auslagern", commit)
+        for path in ("backlog/tasks/sg-7 - Ein-langer-Titel.md", "backlog/archive/tasks/sg-7 - Ein-langer-Titel.md",
+                     "backlog/tasks/sg-9 - Auch-erledigt.md", "backlog/archive/tasks/sg-9 - Auch-erledigt.md"):
+            self.assertIn(path, commit.split(" -- ", 1)[1])
+        self.assertNotIn("sg-8", commit)
+        self.assertTrue(runner.ran(r"git push --quiet origin main:main"))
+
+    def test_dry_run_changes_nothing(self):
+        runner = self.runner()
+        self.assertEqual(task.archive(runner, self.repo.root, dry_run=True), ["7", "9"])
+        self.assertFalse(runner.ran(r"backlog task archive|git add|git commit|git push"))
+        self.assertIn("SG-7, SG-9", runner.messages[-1])
+
+    def test_branch_and_local_changes_keep_task(self):
+        runner = self.runner(branches="sg-9-noch-offen\nfeature\n",
+                             dirty=" M backlog/tasks/sg-7 - Ein-langer-Titel.md\0")
+        self.assertEqual(task.archive(runner, self.repo.root), [])
+        self.assertFalse(runner.ran(r"backlog task archive|git commit"))
+        self.assertTrue(any("SG-7 übersprungen" in message for message in runner.messages))
+
+    def test_main_folder_must_be_on_main(self):
+        with self.assertRaisesRegex(task.TaskError, "Hauptordner"):
+            task.archive(FakeRunner(self.repo.rules(top=self.repo.base / "wt")), self.repo.root)
+        with self.assertRaisesRegex(task.TaskError, "nicht auf main"):
+            task.archive(FakeRunner(self.repo.rules(branch="sg-7-x")), self.repo.root)
+
+    def test_diverged_main_aborts_before_archiving(self):
+        runner = self.runner(ahead="1\t2")
+        with self.assertRaisesRegex(task.TaskError, "abgewichen"):
+            task.archive(runner, self.repo.root)
+        self.assertFalse(runner.ran(r"backlog task"))
+
+    def test_rejected_push_reports_local_commit(self):
+        runner = self.runner(push=(1, ""))
+        with self.assertRaisesRegex(task.TaskError, "Push abgelehnt"):
+            task.archive(runner, self.repo.root)
+        self.assertTrue(runner.ran(r"git commit"))
+
+    def test_missing_target_aborts_before_commit(self):
+        runner = self.runner()
+        runner.hooks = {}
+        with self.assertRaisesRegex(task.TaskError, "nicht unter backlog/archive/tasks"):
+            task.archive(runner, self.repo.root)
+        self.assertFalse(runner.ran(r"git commit"))
+
+    def test_failure_midway_commits_tasks_moved_before(self):
+        runner = self.runner()
+        del runner.hooks[r"backlog task archive SG-9$"]
+        runner.rules.insert(0, (r"backlog task archive SG-9$", (1, "")))
+        with self.assertRaisesRegex(task.TaskError, "SG-9 liegt nach"):
+            task.archive(runner, self.repo.root)
+        commit = runner.ran(r"git commit")[0]
+        self.assertIn("Backlog: 1 erledigte Tasks auslagern", commit)
+        self.assertIn("sg-7", commit)
+        self.assertNotIn("sg-9", commit)
+        self.assertTrue(runner.ran(r"git push"))
+
+    def test_status_on_main_must_be_done(self):
+        self.listing["tasks"].append(item("8"))  # Done only in another branch's copy
+        runner = self.runner()
+        self.assertEqual(task.archive(runner, self.repo.root), ["7", "9"])
+        self.assertFalse(runner.ran(r"archive SG-8"))
+
+
+class TaskFileTest(unittest.TestCase):
+    def test_archived_task_names_restore(self):
+        repo = Repo(nr="7")
+        self.addCleanup(repo.close)
+        archived = repo.root / "backlog" / "archive" / "tasks"
+        archived.mkdir(parents=True)
+        repo.task.rename(archived / repo.task.name)
+        with self.assertRaisesRegex(task.TaskError, "ausgelagert.*backlog task restore SG-7"):
+            task.task_file(repo.root, "7")
 
 
 class StaleTest(unittest.TestCase):
