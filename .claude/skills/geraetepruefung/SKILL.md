@@ -5,7 +5,7 @@ description: Geräteprüfung im Emulator für Sprachgarten (Emulator-Pool, APK i
 
 # Geräteprüfung im Emulator
 
-UI-Änderungen gelten erst als fertig, wenn sie im Emulator gelaufen sind, nicht schon nach grünem Build.
+UI-Änderungen gelten erst als fertig, wenn sie nachgewiesen sind, nicht schon nach grünem Build. Zustände eines einzelnen Screens weist ein Screenshot-Test nach (SG-150, CLAUDE.md unter „Befehle“). Der Emulator ist nötig für Abläufe über mehrere Screens (Navigation, Zurück, Zustand nach Neustart), Audio und Sprachausgabe, Kamera und Fotos, Hintergrundarbeit (WorkManager, Benachrichtigungen), Anbindung an andere Apps (Teilen, AnkiDroid, Dateiauswahl), Berechtigungen, Tastatur und Eingabe, Animationen sowie alles, was an der echten Datenbank oder an Geräteeinstellungen hängt.
 
 ## Ablauf
 

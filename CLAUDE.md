@@ -24,12 +24,15 @@ Backlog.md: Die Übersicht (`backlog://workflow/overview` bzw. `get_backlog_inst
 ./gradlew spotlessCheck          # Formatierung/Stil prüfen (ktlint + Compose-Regeln)
 ./gradlew spotlessApply          # Formatierung automatisch korrigieren
 ./gradlew lint                   # Android Lint
+./gradlew recordRoborazziDebug   # Referenzbilder der Screenshot-Tests neu aufnehmen
 python -B -m unittest discover -s tools/task      # Task-Werkzeug
 python -m unittest discover -s .claude/hooks      # Hook projektmanager
 python -B -m unittest discover -s .codex/hooks    # Hook Codex
 ```
 
-- UI-Änderungen sind erst fertig, wenn sie im Emulator gelaufen sind, nicht schon nach grünem Build (Skill `geraetepruefung`, nur über `tools/emulator/pool.py`).
+- UI-Änderungen sind erst fertig, wenn sie nachgewiesen sind, nicht schon nach grünem Build:
+  - Screenshot-Test (SG-150) reicht für Layout, Texte und Zustände eines einzelnen Screens in hell und dunkel, wenn der Screen nur aus übergebenem Zustand rendert. `testDebugUnitTest` vergleicht mit `app/src/test/screenshots/` (Hilfe `Screenshots.captureScreen` in `core.ui`, Einzelheiten im README dort); nach `recordRoborazziDebug` die geänderten Bilder ansehen.
+  - Emulator (Skill `geraetepruefung`, nur über `tools/emulator/pool.py`) bleibt nötig für Abläufe über mehrere Screens, Audio und Sprachausgabe, Kamera und Fotos, Hintergrundarbeit, Anbindung an andere Apps, Berechtigungen, Tastatur und Eingabe, Animationen sowie alles, was an der echten Datenbank oder an Geräteeinstellungen hängt.
 - Projektweite Definition of Done: `definition_of_done` in `backlog/config.yml`; vor dem Abschluss eines Tasks alle Punkte prüfen.
 - Ändert ein Task auf dem Gerät etwas spürbar, ergänzt er `CHANGELOG.md` unter „Noch nicht ausgeliefert“. Nur der Task einer Auslieferung erhöht die Version.
 - CI (`.github/workflows/ci.yml`) führt dieselben Prüfungen aus; Status mit `gh pr checks`. Sie nutzt keine Secrets und lädt keine APK hoch.
