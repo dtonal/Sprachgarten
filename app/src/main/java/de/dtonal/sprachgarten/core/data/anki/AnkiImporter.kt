@@ -163,7 +163,7 @@ class AnkiImporter
         private val learningState = AnkiLearningState(ladderRules, scheduler)
         private val spreader = AnkiDueSpreader(sessionRules, scheduler)
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-        private val mutableStatus = MutableStateFlow(AnkiImportStatus(history.load()))
+        private val mutableStatus = MutableStateFlow(AnkiImportStatus())
         override val status = mutableStatus.asStateFlow()
         private val mutablePending = MutableStateFlow(0)
         override val pending: StateFlow<Int> = mutablePending.asStateFlow()
@@ -173,8 +173,14 @@ class AnkiImporter
             val active = previous.copy(running = true, failure = null)
             if (previous.running || !mutableStatus.compareAndSet(previous, active)) return
             scope.launch {
+                // Restore before the first run so a late read cannot overwrite its result.
+                var restored = previous
                 mutableStatus.value =
                     try {
+                        if (previous.last == null) {
+                            restored = previous.copy(last = history.load())
+                            mutableStatus.value = active.copy(last = restored.last)
+                        }
                         when (val result = run()) {
                             is AnkiImportResult.Done -> {
                                 val summary = AnkiImportSummary(clock.instant(), result)
@@ -183,16 +189,16 @@ class AnkiImporter
                             }
 
                             is AnkiImportResult.Failed -> {
-                                previous.copy(failure = result.reason)
+                                restored.copy(failure = result.reason)
                             }
 
                             AnkiImportResult.NotRun -> {
-                                previous.copy(failure = null)
+                                restored.copy(failure = null)
                             }
                         }
                     } catch (_: RuntimeException) {
                         Log.w(TAG, "Takeover from AnkiDroid failed")
-                        previous.copy(failure = AnkiFailure.FAILED)
+                        restored.copy(failure = AnkiFailure.FAILED)
                     }
             }
         }

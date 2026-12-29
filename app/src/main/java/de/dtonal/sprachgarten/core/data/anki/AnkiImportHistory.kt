@@ -23,7 +23,7 @@ class AnkiImportHistory
     constructor(
         @ApplicationContext context: Context,
     ) {
-        private val preferences = context.getSharedPreferences("anki_import", Context.MODE_PRIVATE)
+        private val preferences by lazy { context.getSharedPreferences("anki_import", Context.MODE_PRIVATE) }
 
         fun load(): AnkiImportSummary? {
             if (!preferences.contains("finished")) return null

@@ -60,7 +60,10 @@ class AnkiSettingsViewModel
         init {
             viewModelScope.launch {
                 importer.status.collect { status ->
-                    mutableState.update { it.copy(takeover = status, availability = anki.availability()) }
+                    mutableState.update {
+                        val availability = if (it.availability == null) null else anki.availability()
+                        it.copy(takeover = status, availability = availability)
+                    }
                 }
             }
         }
