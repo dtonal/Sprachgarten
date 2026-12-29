@@ -3,9 +3,11 @@ id: SG-151
 title: >-
   Konzeptdokumente gezielt lesbar machen: Regel-Index je Dokument und
   Abschnittsverweise in Tasks
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-29T10:44:43Z'
+updated_date: '2026-12-29T12:26:08Z'
 labels: []
 milestone: m-5
 dependencies:
@@ -40,3 +42,15 @@ Die Konzeptdokumente unter `backlog/docs/konzept/` umfassen rund 520 KB, das sin
 - [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Index-Format festlegen: direkt nach Titel und Statuszeile ein Block zwischen `<!-- INDEX:BEGIN -->` und `<!-- INDEX:END -->`, je Überschrift (`##`, `###` eingerückt) eine Zeile `- **ID** Titel — Kurzinhalt`; Überschriften ohne ID ohne Fettdruck.
+2. Prüfskript `tools/docs/check_index.py` mit Unit-Tests: findet alle Konzeptdokumente über 20 KB, verlangt den Index und prüft, dass Einträge, Ebenen und Reihenfolge genau den Überschriften entsprechen. CI-Schritt in `.github/workflows/ci.yml`, Befehl in `CLAUDE.md`.
+3. Index für doc-3, doc-4, doc-7, doc-8, doc-11, doc-12, doc-13, doc-15, doc-16 schreiben; Kurzinhalt aus dem Abschnitt, ohne Regeltext zu ändern.
+4. doc-16 gegen doc-3 prüfen; doppelte Begründungen in doc-16 durch Verweise auf die E-Nummern ersetzen, Ist-Stand-Aussagen bleiben.
+5. `CLAUDE.md` (Konventionen): Verweise in Tasks und Reviews auf Abschnitte statt ganze Dokumente, Index oben nutzen.
+6. Offene m-4-Tasks (SG-126 bis SG-145): je Task eine Zeile „Abschnitte:“ mit den konkreten Abschnitten zu den verlinkten Dokumenten.
+7. Prüfung: Prüfskript und seine Tests, Gradle-Prüfungen der DoD; kein UI, Emulator entfällt.
+<!-- SECTION:PLAN:END -->
