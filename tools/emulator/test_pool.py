@@ -11,6 +11,18 @@ import pool
 
 
 class PoolTest(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.binary = self.root / "emulator.exe"
+        self.image = self.root / "image"
+        self.image.mkdir()
+        for path in (self.binary, self.image / "source.properties", self.image / "system.img"):
+            path.write_text("v1")
+        self.config = self.root / "config.ini"
+        self.config.write_text("hw.ramSize=2048")
+
     @unittest.skipUnless(sys.platform == "win32", "Windows job objects")
     def test_killing_owner_stops_active_child(self):
         child = "import time; print('active', flush=True); time.sleep(20)"
@@ -61,18 +73,6 @@ class PoolTest(unittest.TestCase):
                 pool.stop_stale("emulator-5560", "Sprachgarten_35_5560")
             self.assertEqual(adb.call_count, 2)
 
-    def setUp(self):
-        temp = tempfile.TemporaryDirectory()
-        self.addCleanup(temp.cleanup)
-        self.root = Path(temp.name)
-        self.binary = self.root / "emulator.exe"
-        self.image = self.root / "image"
-        self.image.mkdir()
-        for path in (self.binary, self.image / "source.properties", self.image / "system.img"):
-            path.write_text("v1")
-        self.config = self.root / "config.ini"
-        self.config.write_text("hw.ramSize=2048")
-
     def test_snapshot_key_follows_profile_emulator_and_image(self):
         key = pool.snapshot_key(self.binary, self.image, self.config)
         self.assertEqual(key, pool.snapshot_key(self.binary, self.image, self.config))
@@ -98,7 +98,7 @@ class PoolTest(unittest.TestCase):
             pool.sync_clock("emulator-5560")
         adb.assert_called_once_with("-s", "emulator-5560", "shell", "su 0 date -u 122909052026.07")
 
-    def run_session(self, has_snapshot, loaded=True):
+    def run_session(self, has_snapshot, loaded=True, create_error=None):
         name = "Sprachgarten_35_5562"
         data = self.root / (name + ".avd")
         data.mkdir()
@@ -109,7 +109,7 @@ class PoolTest(unittest.TestCase):
                 patch.object(pool, "profile", return_value=self.root), \
                 patch.object(pool, "snapshot_key", return_value="key"), \
                 patch.object(pool, "has_snapshot", return_value=has_snapshot), \
-                patch.object(pool, "create_snapshot") as create, \
+                patch.object(pool, "create_snapshot", side_effect=create_error) as create, \
                 patch.object(pool, "launch") as launch, \
                 patch.object(pool, "wait_ready") as ready, \
                 patch.object(pool, "sync_clock") as clock, \
@@ -119,11 +119,15 @@ class PoolTest(unittest.TestCase):
             reserve.return_value = (5562, lock)
             process = launch.return_value
             process.poll.return_value = None
-            adb.side_effect = ["key" if loaded else "", name, "OK"]
+            adb.side_effect = ([] if create_error else ["key" if loaded else ""]) + [name, "OK"]
             self.assertEqual(pool.run(["check"]), 7)
-            self.assertIn("-read-only", launch.call_args.args[4])
-            self.assertIn(pool.SNAPSHOT, launch.call_args.args[4])
-            adb.assert_any_call("-s", "emulator-5562", "shell", "getprop", pool.MARKER)
+            options = launch.call_args.args[4]
+            self.assertIn("-read-only", options)
+            if create_error:
+                self.assertIn("-no-snapshot", options)
+            else:
+                self.assertIn(pool.SNAPSHOT, options)
+                adb.assert_any_call("-s", "emulator-5562", "shell", "getprop", pool.MARKER)
             ready.assert_called_once_with(process, "emulator-5562", name)
             clock.assert_called_once_with("emulator-5562")
             self.assertEqual(command.call_args.kwargs["env"]["ANDROID_SERIAL"], "emulator-5562")
@@ -144,6 +148,10 @@ class PoolTest(unittest.TestCase):
     def test_failed_load_keeps_session_and_forces_rebuild(self):
         _, data = self.run_session(has_snapshot=True, loaded=False)
         self.assertFalse((data / pool.KEY_FILE).exists())
+
+    def test_failed_creation_falls_back_to_cold_boot(self):
+        create, _ = self.run_session(has_snapshot=False, create_error=RuntimeError("full disk"))
+        create.assert_called_once()
 
     def test_create_snapshot_saves_and_writes_key_last(self):
         name = "Sprachgarten_35_5560"

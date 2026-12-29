@@ -205,14 +205,19 @@ def run(command):
         home = profile(avd)
         data = home / (avd + ".avd")
         key = snapshot_key(binary, image, data / "config.ini")
-        if not has_snapshot(data, key):
-            create_snapshot(binary, home, avd, port, serial, key)
+        snapshot = has_snapshot(data, key)
+        if not snapshot:
+            try:
+                create_snapshot(binary, home, avd, port, serial, key)
+                snapshot = True
+            except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+                print(f"Snapshot creation failed on {serial} ({error}), cold boot", flush=True)
         print(f"Starting {serial}", flush=True)
-        process = launch(binary, home, avd, port,
-                         ["-read-only", "-snapshot", SNAPSHOT, "-no-snapshot-save"])
+        options = ["-snapshot", SNAPSHOT, "-no-snapshot-save"] if snapshot else ["-no-snapshot"]
+        process = launch(binary, home, avd, port, ["-read-only", *options])
         try:
             wait_ready(process, serial, avd)
-            if adb("-s", serial, "shell", "getprop", MARKER) != key[:16]:
+            if snapshot and adb("-s", serial, "shell", "getprop", MARKER) != key[:16]:
                 # The emulator fell back to a cold boot; rebuild next time.
                 print(f"Snapshot not loaded on {serial}, will be recreated", flush=True)
                 (data / KEY_FILE).unlink(missing_ok=True)
