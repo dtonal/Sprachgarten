@@ -9,7 +9,7 @@ tags:
 ---
 # Sprachgarten – Review-Kriterien für Tasks
 
-*Ergebnis von SG-13 · Grundlage: CLAUDE.md (Arbeitsablauf, Architekturregeln, Datenschutz), `backlog/config.yml` (Definition of Done), doc-3 E19 · Status: Startstand (02.12.2026), K12 um das Label `low-risk` erweitert mit SG-16 (03.12.2026), K6 an doc-3 E15 angeglichen (04.12.2026), K13 Code-Qualität (nur lokal) mit SG-45 (06.12.2026), Codex-Reviewer als Verweis ergänzt mit SG-70 (21.12.2026), K4 um die Codex-Hook-Tests ergänzt mit SG-71 (21.12.2026), `low-risk` in K12 auf eine Sperrliste umgestellt mit SG-98 (23.12.2026)*
+*Ergebnis von SG-13 · Grundlage: CLAUDE.md (Arbeitsablauf, Architekturregeln, Datenschutz), `backlog/config.yml` (Definition of Done), doc-3 E19 · Status: Startstand (02.12.2026), K12 um das Label `low-risk` erweitert mit SG-16 (03.12.2026), K6 an doc-3 E15 angeglichen (04.12.2026), K13 Code-Qualität (nur lokal) mit SG-45 (06.12.2026), Codex-Reviewer als Verweis ergänzt mit SG-70 (21.12.2026), K4 um die Codex-Hook-Tests ergänzt mit SG-71 (21.12.2026), `low-risk` in K12 auf eine Sperrliste umgestellt mit SG-98 (23.12.2026), Skills als Maßstab ergänzt mit SG-148 (29.12.2026)*
 
 Dieses Dokument legt fest, was das Review eines Tasks prüft und welche Befunde einen Merge blockieren. Es ist die einzige Quelle für die Prüfkriterien. Drei Stellen verweisen darauf und wiederholen die Kriterien nicht:
 
@@ -29,7 +29,7 @@ Geprüft wird ein Task-Branch (`sg-<nr>-<kurztitel>`) bzw. sein PR gegen `main`:
 - die Task-Datei `backlog/tasks/sg-<nr> - <Titel>.md` im Stand des Branches,
 - bei einem PR zusätzlich Titel, Beschreibung und Checks (`gh pr view`, `gh pr checks`).
 
-Maßstab sind CLAUDE.md, die Definition of Done in `backlog/config.yml` und die Konzept-Dokumente (doc-2 Vision/MVP, doc-3 Architektur, doc-4 Lernregeln sowie spätere Dokumente unter `backlog/docs/`).
+Maßstab sind CLAUDE.md mit den dort genannten Skills unter `.claude/skills/`, die Definition of Done in `backlog/config.yml` und die Konzept-Dokumente (doc-2 Vision/MVP, doc-3 Architektur, doc-4 Lernregeln sowie spätere Dokumente unter `backlog/docs/`).
 
 ## Grundsätze
 
@@ -224,7 +224,7 @@ Die letzte Zeile steht immer genau so da. SG-14 lässt den Job anhand dieser Zei
 
 ### Wann
 
-Nach Schritt 4 des Arbeitsablaufs (Task abgeschlossen und committet), vor Push und PR (Schritt 5). Claude Code macht diesen Schritt laut CLAUDE.md von sich aus; der Entwickler kann ihn jederzeit selbst anstoßen.
+Nach Schritt 3 des Arbeitsablaufs (Task abgeschlossen und committet), vor Push und PR (Schritt 4). Claude Code macht diesen Schritt laut CLAUDE.md von sich aus; der Entwickler kann ihn jederzeit selbst anstoßen.
 
 ### Ablauf
 
