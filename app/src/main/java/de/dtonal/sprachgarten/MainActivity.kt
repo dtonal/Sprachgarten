@@ -161,6 +161,7 @@ class MainActivity : ComponentActivity() {
                                     onChoose = viewModel::choose,
                                     onIntroduce = viewModel::introduce,
                                     onExample = viewModel::readExample,
+                                    onReadWord = viewModel::readWord,
                                     onKnownAlready = viewModel::knownAlready,
                                     onSubmit = viewModel::submit,
                                     onNext = viewModel::next,

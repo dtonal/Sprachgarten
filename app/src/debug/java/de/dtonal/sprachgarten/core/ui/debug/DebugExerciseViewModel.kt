@@ -173,6 +173,12 @@ class DebugExerciseViewModel
             speak(text)
         }
 
+        /** Reads a word of the feedback aloud (doc-17 D3). */
+        fun readWord(text: String) {
+            val question = mutableTraining.value as? TrainingUiState.Question ?: return
+            if (question.feedback != null) speak(text)
+        }
+
         /** Back to the picker. */
         fun end() {
             speech.stop()
@@ -192,7 +198,8 @@ class DebugExerciseViewModel
                 val data = loaded.await()
                 val task = question.task
                 val grade = exercises.grade(task, input, data.answerLexicon, mutablePicker.value.feedback)
-                mutableTraining.value = question.copy(feedback = Feedback(input, grade))
+                val others = exercises.confusedWith(task, input, grade, data.answerLexicon)
+                mutableTraining.value = question.copy(feedback = Feedback(input, grade, others = others))
                 if (task is ExerciseTask.Gap) speak(task.sentence.plainText)
             }
         }

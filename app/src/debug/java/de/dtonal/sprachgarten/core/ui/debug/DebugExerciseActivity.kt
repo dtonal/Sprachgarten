@@ -54,6 +54,7 @@ class DebugExerciseActivity : ComponentActivity() {
                                 onSubmit = viewModel::submit,
                                 onNext = viewModel::next,
                                 onReadAloud = viewModel::readAloud,
+                                onReadWord = viewModel::readWord,
                                 onEnd = viewModel::end,
                                 onClose = viewModel::end,
                             ),

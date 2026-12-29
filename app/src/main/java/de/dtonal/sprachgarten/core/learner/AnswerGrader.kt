@@ -100,6 +100,26 @@ class AnswerGrader
         }
 
         /**
+         * Entries other than [entry] that the stage-3 [input] names by lemma or alternative (R6.2
+         * steps 2 and 3), most frequent first; empty if the input is no other word. Used to explain
+         * a wrong answer (doc-17 D3); it never changes the grade.
+         */
+        fun otherEntries(
+            entry: LexiconEntry,
+            input: String,
+            lexicon: AnswerLexicon,
+        ): List<LexiconEntry> {
+            val language = lexicon.language
+            val given = TextNormalizer.normalize(input, language, entry.partOfSpeech)
+            if (given.isEmpty()) return emptyList()
+            val split = if (entry.isNoun) language.splitLeadingArticle(given) else null
+            val word = split?.rest ?: given
+            return matchedOtherEntries(listOf(given, word), AnswerLexicon.lemmaForms(entry, language), entry, lexicon)
+                .mapNotNull(lexicon::entry)
+                .sortedWith(compareBy({ it.rank }, { it.id }))
+        }
+
+        /**
          * Stage 4: the form typed into the gap of [sentence] (R8.2, R10). [wordCells] is the form
          * table of [entry] (doc-11 G15.1), empty if it has none; another form from it is a near miss
          * (doc-11 G14.4).

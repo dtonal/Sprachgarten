@@ -3,6 +3,7 @@ package de.dtonal.sprachgarten.core.session
 import de.dtonal.sprachgarten.core.learner.AiTarget
 import de.dtonal.sprachgarten.core.learner.AiTargetKind
 import de.dtonal.sprachgarten.core.learner.CheckedGapSentence
+import de.dtonal.sprachgarten.core.learner.FormTask
 import de.dtonal.sprachgarten.core.learner.GapSentenceDraft
 import de.dtonal.sprachgarten.core.learner.LadderRules
 import de.dtonal.sprachgarten.core.learner.UnitAnswerGrader
@@ -19,6 +20,7 @@ import de.dtonal.sprachgarten.core.model.UnitSentence
 import de.dtonal.sprachgarten.core.model.UnitType
 import de.dtonal.sprachgarten.lang.es.SpanishLanguageModule
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
@@ -223,5 +225,28 @@ class UnitExercisesTest {
         assertEquals(SentenceSource.AI_SENTENCE, item.source)
         exercises.remember(unit, item)
         assertEquals(null, select().aiSentence)
+    }
+
+    @Test
+    fun `a wrong form choice names both forms with their cells, a form of another word only as text`() {
+        val grader = UnitAnswerGrader(LadderRules.DEFAULT)
+        val hablar = LexiconEntry("h", EntryKind.WORD, "hablar", null, 1, meanings = listOf("sprechen"))
+        val table = listOf(FormCell("pres.1sg", "hablo", setOf("u")), FormCell("indef.3sg", "habló", setOf("u")))
+        val form = FormTask("habló", expectedCell = "indef.3sg", entry = hablar, wordCells = table)
+        val item = UnitExercise(1, form, options = listOf("habló", "hablo", "es"))
+        val language = SpanishLanguageModule
+
+        val confused = grader.gradeFormChoice(form, "hablo")
+        assertEquals(
+            FormContrast(
+                FormLabel("hablo", "hablar", "yo · Präsens"),
+                FormLabel("habló", "hablar", "él / ella / usted · Indefinido"),
+            ),
+            item.formContrast("hablo", confused, language),
+        )
+        val other = grader.gradeFormChoice(form, "es")
+        assertEquals(FormLabel("es"), item.formContrast("es", other, language)?.chosen)
+        assertNull(item.formContrast("habló", grader.gradeFormChoice(form, "habló"), language))
+        assertNull(item.copy(options = emptyList()).formContrast("hablo", confused, language))
     }
 }

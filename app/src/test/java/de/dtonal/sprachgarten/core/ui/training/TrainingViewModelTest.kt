@@ -9,6 +9,7 @@ import de.dtonal.sprachgarten.core.learner.AnswerRecorder
 import de.dtonal.sprachgarten.core.learner.DistractorPicker
 import de.dtonal.sprachgarten.core.learner.Es
 import de.dtonal.sprachgarten.core.learner.ExerciseRules
+import de.dtonal.sprachgarten.core.learner.Grade
 import de.dtonal.sprachgarten.core.learner.LadderPolicy
 import de.dtonal.sprachgarten.core.learner.LadderRules
 import de.dtonal.sprachgarten.core.learner.UnitAnswerGrader
@@ -40,6 +41,7 @@ import de.dtonal.sprachgarten.core.session.FakeLexicon
 import de.dtonal.sprachgarten.core.session.FakeProgress
 import de.dtonal.sprachgarten.core.session.FakeSessions
 import de.dtonal.sprachgarten.core.session.FakeUnitProgress
+import de.dtonal.sprachgarten.core.session.FormLabel
 import de.dtonal.sprachgarten.core.session.NOW
 import de.dtonal.sprachgarten.core.session.NewWordDosageController
 import de.dtonal.sprachgarten.core.session.SessionPlanner
@@ -315,6 +317,26 @@ internal class TrainingViewModelTest {
     }
 
     @Test
+    fun `a wrong form choice names chosen and sought form with their cells`() {
+        val vm = startUnit()
+        vm.introduce(true)
+        val first = checkNotNull(vm.grammar.item)
+        val wrong = first.options.first { it != first.form.expectedForm }
+
+        vm.choose(wrong)
+
+        val feedback = checkNotNull(vm.grammar.feedback)
+        val forms = checkNotNull(feedback.forms)
+        val chosenCell =
+            first.form.wordCells
+                .single { it.form == wrong }
+                .cell
+        assertEquals(FormLabel(wrong, "trabajar", chosenCell), forms.chosen)
+        assertEquals(FormLabel(first.form.expectedForm, "trabajar", first.form.expectedCell), forms.expected)
+        assertEquals(chosenCell, feedback.grade.givenCell)
+    }
+
+    @Test
     fun `understood unlocks without grading`() {
         val vm = startUnit()
         vm.introduce(false)
@@ -393,6 +415,58 @@ internal class TrainingViewModelTest {
         )
         assertEquals(wrong, viewModel.question.feedback?.input)
         assertEquals(1, progress.log.size)
+    }
+
+    @Test
+    fun `a wrong choice names the chosen word, stores the answer unchanged and plays nothing more`() {
+        soundSetting.setSoundOff(true)
+        val viewModel = viewModel()
+        viewModel.start(5)
+        val task = viewModel.question.task as ExerciseTask.Choice
+        val chosen = task.distractors.first()
+
+        viewModel.choose(chosen.meaning)
+
+        val feedback = checkNotNull(viewModel.question.feedback)
+        assertEquals(Grade.WRONG, feedback.grade)
+        assertEquals(listOf(chosen), feedback.others)
+        val logged = progress.log.single()
+        assertEquals(chosen.meaning, logged.input)
+        assertEquals(AnswerResult.WRONG, logged.result)
+        assertTrue(logged.categories.isEmpty())
+        assertEquals(1, progress.stored.getValue(task.entry.id).stage)
+        assertTrue(speech.spoken.isEmpty())
+
+        viewModel.readWord(chosen.wordSpeech)
+        viewModel.readWord(task.wordSpeech)
+        assertEquals(listOf(chosen.wordSpeech to spanish, task.wordSpeech to spanish), speech.spoken)
+    }
+
+    @Test
+    fun `stage 3 names the meaning of another word typed, the grade stays wrong`() {
+        onlyDue(3, Es.perro)
+        val viewModel = viewModel()
+        viewModel.start(5)
+
+        viewModel.submit("el pero")
+
+        val feedback = checkNotNull(viewModel.question.feedback)
+        assertEquals(AnswerResult.WRONG, feedback.grade.result)
+        assertEquals(listOf("aber"), feedback.others.map { it.meaning })
+        assertEquals("el pero", progress.log.single().input)
+        assertEquals(AnswerResult.WRONG, progress.log.single().result)
+        assertEquals(2, progress.stored.getValue(Es.perro.id).stage)
+    }
+
+    @Test
+    fun `a word of the feedback is read only after the answer`() {
+        val viewModel = viewModel()
+        viewModel.start(5)
+        speech.spoken.clear()
+
+        viewModel.readWord("pero")
+
+        assertTrue(speech.spoken.isEmpty())
     }
 
     @Test

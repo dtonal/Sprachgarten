@@ -82,6 +82,7 @@ import de.dtonal.sprachgarten.core.model.PartOfSpeech
 import de.dtonal.sprachgarten.core.model.SessionEndReason
 import de.dtonal.sprachgarten.core.session.Exercise
 import de.dtonal.sprachgarten.core.session.ExerciseTask
+import de.dtonal.sprachgarten.core.session.OtherWord
 import de.dtonal.sprachgarten.core.session.SessionSummary
 import de.dtonal.sprachgarten.core.session.SummaryWord
 import de.dtonal.sprachgarten.core.ui.garden.Blossom
@@ -103,6 +104,8 @@ data class TrainingActions(
     val onClose: () -> Unit,
     val onIntroduce: (Boolean) -> Unit = {},
     val onExample: (String) -> Unit = {},
+    /** Reads a word of the feedback aloud (doc-17 D3). */
+    val onReadWord: (String) -> Unit = {},
     val onReport: (AiReportReason?) -> Unit = {},
     /** Switches "ohne Ton" (SG-51); without it the switch is not shown. */
     val onSetSoundOff: ((Boolean) -> Unit)? = null,
@@ -302,7 +305,13 @@ private fun Question(
             is ExerciseTask.Gap -> GapExercise(task, state, actions)
         }
         state.feedback?.let { feedback ->
-            FeedbackPanel(state.task, feedback, animations)
+            FeedbackPanel(
+                task = state.task,
+                feedback = feedback,
+                animations = animations,
+                canSpeak = state.speech?.canSpeak != false,
+                onReadWord = actions.onReadWord,
+            )
             if (feedback.ai) SentenceReport(state.locale, actions)
             Button(
                 onClick = actions.onNext,
@@ -563,12 +572,17 @@ internal fun OptionButton(
     }
 }
 
-/** Result and, unless the answer was right, the solution (doc-4 R1). */
+/**
+ * Result and, unless the answer was right, the solution (doc-4 R1). After a wrong answer that names
+ * another word, the panel sets it against the sought one, each to be heard on request (doc-17 D3).
+ */
 @Composable
 private fun FeedbackPanel(
     task: ExerciseTask,
     feedback: Feedback,
     animations: Boolean,
+    canSpeak: Boolean,
+    onReadWord: (String) -> Unit,
 ) {
     val result = feedback.grade.result
     Surface(
@@ -618,7 +632,13 @@ private fun FeedbackPanel(
                     val input = feedback.input.ifBlank { stringResource(R.string.training_no_answer) }
                     Text(stringResource(R.string.training_your_answer, input))
                 }
+                feedback.others.forEach { other ->
+                    OtherWordLine(task, feedback.input, other, canSpeak, onReadWord)
+                }
                 Text(stringResource(R.string.training_solution, solution(task)), fontWeight = FontWeight.Bold)
+                if (feedback.others.isNotEmpty()) {
+                    ListenWordButton(task.word, canSpeak) { onReadWord(task.wordSpeech) }
+                }
                 feedback.grade.categories.sortedBy { it.ordinal }.forEach {
                     Text(
                         stringResource(categoryHint(it)),
@@ -642,6 +662,39 @@ private fun FeedbackPanel(
                 Text(stringResource(R.string.training_word_meaning, task.word, task.correctOption))
             }
         }
+    }
+}
+
+/** The other word chosen or typed, with its meaning (doc-17 D3). */
+@Composable
+private fun OtherWordLine(
+    task: ExerciseTask,
+    input: String,
+    other: OtherWord,
+    canSpeak: Boolean,
+    onReadWord: (String) -> Unit,
+) {
+    Column {
+        Text(
+            if (task is ExerciseTask.Choice) {
+                stringResource(R.string.training_chosen_other_word, input, other.word)
+            } else {
+                stringResource(R.string.training_typed_other_word, other.word, other.meaning)
+            },
+        )
+        ListenWordButton(other.word, canSpeak) { onReadWord(other.wordSpeech) }
+    }
+}
+
+/** Plays [word] on request only, also with the sound off (doc-4 R2). */
+@Composable
+private fun ListenWordButton(
+    word: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    TextButton(onClick = onClick, enabled = enabled) {
+        Text(stringResource(R.string.training_listen_word, word))
     }
 }
 
