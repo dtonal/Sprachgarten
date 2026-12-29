@@ -49,20 +49,18 @@ internal class VocabularyIndex
             }
 
         suspend fun personal() =
-            vocabulary.personalWords().map { (id, word) ->
-                SearchWord(
-                    id,
-                    word.lemma,
-                    word.partOfSpeech,
-                    word.meanings,
-                    word.hint,
-                    listOfNotNull(
-                        word.article,
-                    ),
-                    word.alternatives,
-                    word.forms.map {
-                        it.form
-                    },
-                )
+            withContext(dispatcher) {
+                vocabulary.personalWords().map { (id, word) ->
+                    SearchWord(
+                        id,
+                        word.lemma,
+                        word.partOfSpeech,
+                        word.meanings,
+                        word.hint,
+                        listOfNotNull(word.article),
+                        word.alternatives,
+                        word.forms.map { it.form },
+                    )
+                }
             }
     }

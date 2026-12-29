@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-29T15:32:13Z'
-updated_date: '2026-12-29T17:26:47Z'
+updated_date: '2026-12-29T17:31:00Z'
 labels:
   - daten
   - lexikon
@@ -91,6 +91,8 @@ Hinweise:
 - K13: `VocabularyIndex.personal()` wandelt die eigenen Wörter nach `personalWords()` im Kontext des Aufrufers in `SearchWord` um (VocabularyIndex.kt:51-67); bei Hunderten Wörtern billig, aber uneinheitlich zu `bundled()`. Der neue Test belegt den Dispatcher nur indirekt über die Zahl der Dispatches (>= 2, LexiconRepositoryTest); würde Room in Tests ohne Suspendieren antworten, schlüge er trotz korrekter Umsetzung fehl.
 
 REVIEW-ERGEBNIS: BESTANDEN
+
+Nach Review-Hinweis K13: VocabularyIndex.personal() wandelt die eigenen Wörter ebenfalls auf dem injizierten Dispatcher um. assembleDebug, testDebugUnitTest, spotlessCheck, lint ohne Fehler.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
