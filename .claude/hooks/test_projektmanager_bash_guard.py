@@ -4,7 +4,7 @@ import os
 import tempfile
 import unittest
 
-from projektmanager_bash_guard import is_allowed, native_path
+from projektmanager_bash_guard import BLOCKED_MESSAGE, PYTHON_TEST_COMMANDS, is_allowed, native_path
 
 ALLOWED = [
     "git status",
@@ -27,6 +27,7 @@ ALLOWED = [
     "python -m unittest discover -s tools/lexicon",
     "python -B -m unittest discover -s .codex/hooks",
     "python -B -m unittest discover -s tools/task",
+    "python -B -m unittest discover -s tools/docs",
 ]
 
 BLOCKED = [
@@ -63,6 +64,9 @@ BLOCKED = [
     "python -B -m unittest discover -s .codex",
     "python -B -c 'print(1)'",
     "python -B -m unittest discover -s .codex/hooks -p '*.py'",
+    "python -m unittest discover -s tools/docs",
+    "python -B -m unittest discover -s tools/docs -p '*.py'",
+    "python -B tools/docs/check_index.py",
     "echo hi > file",
     "",
     "git status 'unterminated",
@@ -79,6 +83,7 @@ ALLOWED_IN_WORKTREE = [
     "cd {wt} && python -m unittest discover -s tools/lexicon",
     "cd {wt} && python -m unittest discover -s .claude/hooks",
     "cd {wt} && python -B -m unittest discover -s .codex/hooks",
+    "cd {wt} && python -B -m unittest discover -s tools/docs",
     "cd {wt} && backlog task view 35 --plain",
     "cd {wt} && " + REVIEW,
     "cd '{wt}' && git log --oneline -3",
@@ -155,6 +160,12 @@ class GuardTest(unittest.TestCase):
         self.assertFalse(is_allowed(REVIEW, cwd=self.main))
         self.assertTrue(is_allowed("git status", cwd=self.main))
         self.assertTrue(is_allowed("backlog task view 35 --plain", cwd=self.main))
+
+    def test_blocked_message_names_every_test_directory(self):
+        for command in PYTHON_TEST_COMMANDS:
+            with self.subTest(directory=command[-1]):
+                self.assertIn("-s " + command[-1], BLOCKED_MESSAGE)
+        self.assertIn("python -B -m unittest discover -s .codex/hooks, -s tools/task or -s tools/docs", BLOCKED_MESSAGE)
 
     @unittest.skipUnless(os.name == "nt", "Git Bash drive paths exist only on Windows")
     def test_git_bash_drive_path(self):
