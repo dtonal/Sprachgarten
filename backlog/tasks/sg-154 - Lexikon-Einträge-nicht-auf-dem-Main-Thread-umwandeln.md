@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-29T15:32:13Z'
-updated_date: '2026-12-29T17:31:00Z'
+updated_date: '2026-12-29T17:31:24Z'
 labels:
   - daten
   - lexikon
@@ -76,23 +76,26 @@ Messung im Emulator (Pool, Snapshot golden, Debug-Build mit vollem Lexikon, je 5
 
 Prüfläufe: `assembleDebug`, `assembleDebugAndroidTest`, `testDebugUnitTest`, `spotlessCheck`, `lint` ohne Fehler.
 
+- Frühere Runde: Review 2026-12-29 (Projektmanager), Stand 96ebd5e: BESTANDEN – keine Blocker – 1 Hinweise – Folgestand 5ecc4a4
+
+Nach Review-Hinweis K13: VocabularyIndex.personal() wandelt die eigenen Wörter ebenfalls auf dem injizierten Dispatcher um. assembleDebug, testDebugUnitTest, spotlessCheck, lint ohne Fehler.
+
 ### Review SG-154 (Projektmanager, 2026-12-29)
 
-Geprüft: sg-154-lexikon-hintergrund, Stand 96ebd5e
-Prüfläufe: assembleDebug, testDebugUnitTest, spotlessCheck, lint ohne Fehler; assembleDebugAndroidTest ohne Fehler; Gegenprobe ohne withContext in entriesByRank rot (1 von 14) (gemeldet zu 96ebd5e, Worktree sauber)
+Geprüft: sg-154-lexikon-hintergrund, Stand 5ecc4a4, Folgerunde seit 96ebd5e
+Prüfläufe: assembleDebug, testDebugUnitTest, spotlessCheck, lint ohne Fehler (gemeldet zu 5ecc4a4, Worktree sauber)
 
-ok: K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11
+ok: K4, K8, K11, K13
+übernommen: K1, K2, K3, K5, K6, K7, K9, K10 (aus Stand 96ebd5e)
 entfällt: K12 (noch kein PR)
 
 Blockierend:
 - keine
 
 Hinweise:
-- K13: `VocabularyIndex.personal()` wandelt die eigenen Wörter nach `personalWords()` im Kontext des Aufrufers in `SearchWord` um (VocabularyIndex.kt:51-67); bei Hunderten Wörtern billig, aber uneinheitlich zu `bundled()`. Der neue Test belegt den Dispatcher nur indirekt über die Zahl der Dispatches (>= 2, LexiconRepositoryTest); würde Room in Tests ohne Suspendieren antworten, schlüge er trotz korrekter Umsetzung fehl.
+- K13: Der erste Teil des Hinweises aus 96ebd5e ist umgesetzt, `personal()` wandelt jetzt in `withContext(dispatcher)` um (VocabularyIndex.kt:51-65), einheitlich zu `bundled()`. Offen bleibt der zweite Teil: Der Test belegt den Dispatcher weiter nur indirekt über die Zahl der Dispatches (>= 2, LexiconRepositoryTest). Bleibt als Hinweis stehen und blockiert nicht.
 
 REVIEW-ERGEBNIS: BESTANDEN
-
-Nach Review-Hinweis K13: VocabularyIndex.personal() wandelt die eigenen Wörter ebenfalls auf dem injizierten Dispatcher um. assembleDebug, testDebugUnitTest, spotlessCheck, lint ohne Fehler.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
