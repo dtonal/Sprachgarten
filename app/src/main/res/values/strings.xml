@@ -245,6 +245,7 @@
     <string name="grammar_practice">Grammatik braucht noch Übung</string>
     <string name="grammar_lemma">Grundform: %1$s</string>
     <string name="grammar_your_choice">Deine Wahl: %1$s</string>
+    <string name="grammar_sought_form">Gesucht: %1$s</string>
     <string name="grammar_form_cell">%1$s: %2$s · %3$s</string>
     <string name="grammar_step">Check · %1$d/%2$d</string>
     <string name="grammar_choose">Wähle die passende Form.</string>

@@ -241,7 +241,14 @@ internal fun GrammarScreen(
                 } else {
                     // doc-17 D3, doc-11 G14.3: the chosen form with its cell next to the sought one.
                     Text(stringResource(R.string.grammar_your_choice, formLabel(forms.chosen)))
-                    Text(stringResource(R.string.training_solution, formLabel(forms.expected)))
+                    val sentence = item.sentence?.plainText
+                    if (sentence == null) {
+                        Text(stringResource(R.string.training_solution, formLabel(forms.expected)))
+                    } else {
+                        // The whole sentence stays the solution; the sought form comes with its cell.
+                        Text(stringResource(R.string.training_solution, sentence))
+                        Text(stringResource(R.string.grammar_sought_form, formLabel(forms.expected)))
+                    }
                 }
                 if (feedback.ai) SentenceReport(state.locale, actions)
                 feedback.grade.categories.forEach { Text(stringResource(categoryHint(it))) }

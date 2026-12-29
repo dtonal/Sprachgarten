@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-29T10:20:43Z'
-updated_date: '2026-12-29T16:38:39Z'
+updated_date: '2026-12-29T16:43:29Z'
 labels:
   - lernlogik
   - ui
@@ -95,6 +95,24 @@ Bewertung, Leiter und FSRS ändern sich nicht. Alle nötigen Daten sind vorhande
 - Stufe 3 im Debug-Übungsmodus: *casa* abgefragt, *pero* getippt, Rückmeldung „pero heißt „aber““, Lösung „la casa“; Anhören-Knöpfe ausgegraut, weil der Emulator keine spanische Stimme hat (gewolltes Verhalten).
 - Stufe 1 im echten Training: *de*, gewählt „nach“, Rückmeldung „Du hast „nach“ gewählt, das ist a.“, Lösung „de – von“.
 - Formauswahl einer Einheit: auf dem frischen Gerät kommt zuerst die Satzbau-Einheit „Aussagesatz“, eine Form-Einheit erst nach mehreren Sitzungen. Der Grammatik-Screen rendert nur aus übergebenem Zustand; Nachweis daher über `TrainingFeedbackScreenshotTest` (form_choice_cells, hell und dunkel) und `TrainingViewModelTest` (Formauswahl mit Zellen), nach CLAUDE.md „Befehle“ ausreichend. Abweichung von AC #8 für diesen Teil hiermit begründet.
+
+### Review SG-126 (Projektmanager, 2026-12-29)
+
+Geprüft: sg-126-kontrastive-rueckmeldung, Stand 35a9594
+Prüfläufe: assembleDebug, spotlessCheck grün (gemeldet zu 35a9594); testDebugUnitTest und lint grün (eigener Lauf auf 35a9594, BUILD SUCCESSFUL, weil zu 35a9594 nur ein Teil der Unit-Tests und kein lint gemeldet war)
+
+ok: K1, K3, K4, K5, K6, K7, K8, K9, K10, K11
+entfällt: K12 (noch kein PR; Diff berührt die Sperrliste nicht)
+
+Blockierend:
+- keine
+
+Hinweise:
+- K2: AC #8 verlangt den Emulator auch für eine Formauswahl einer Einheit; belegt ist sie nur per `TrainingFeedbackScreenshotTest` (form_choice_cells) und `TrainingViewModelTest`. Die Abweichung ist in den Notizen begründet (Abschnitt Emulator); der Entwickler entscheidet.
+- K13: `GrammarScreen.kt` Z. 236-245: Nach einer falschen Formauswahl in einem Lückensatz ersetzt „Lösung: <Form>: <Grundform> · <Zelle>“ die bisherige Lösung `item.sentence?.plainText`. Der vollständige Satz mit der richtigen Form steht dann nicht mehr da; mit „Ohne Ton“ liest ihn auch `playFeedback` nicht vor. Bei richtiger Antwort bleibt der Satz sichtbar. Vermutlich ungewollt, doc-11 G14.3 (neuer Absatz) nennt den Satz nicht.
+- K13: `AnswerGrader.otherEntries` wiederholt Normalisierung, Artikeltrennung und `matchedOtherEntries`-Aufruf aus `gradeRecall` (Z. 79-91 und 112-117); eine gemeinsame private Hilfsfunktion hielte beide Wege gleich.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

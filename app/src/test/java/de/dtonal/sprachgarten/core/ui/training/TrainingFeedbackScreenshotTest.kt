@@ -15,6 +15,7 @@ import de.dtonal.sprachgarten.core.model.LexiconEntry
 import de.dtonal.sprachgarten.core.model.PartOfSpeech
 import de.dtonal.sprachgarten.core.model.UnitCard
 import de.dtonal.sprachgarten.core.model.UnitLadder
+import de.dtonal.sprachgarten.core.model.UnitSentence
 import de.dtonal.sprachgarten.core.model.UnitType
 import de.dtonal.sprachgarten.core.session.Exercise
 import de.dtonal.sprachgarten.core.session.ExerciseTask
@@ -137,6 +138,47 @@ class TrainingFeedbackScreenshotTest(
                             ),
                     ),
                 cell = "él / ella / usted · Indefinido",
+            ),
+        )
+    }
+
+    @Test
+    fun formChoiceInASentenceKeepsTheSentence() {
+        val hablar =
+            LexiconEntry("es-000010", EntryKind.WORD, "hablar", PartOfSpeech.VERB, 10, meanings = listOf("sprechen"))
+        val unit =
+            GrammarUnit("es.verb.indefinido", "es", "Indefinido", UnitType.FORM, UnitLadder.FORM, "A2", 30)
+        val form = FormTask("habló", expectedCell = "indef.3sg", entry = hablar)
+        capture(
+            "form_choice_sentence",
+            TrainingUiState.Grammar(
+                unit = unit,
+                card = UnitCard(unit.id, "Rule"),
+                locale = spanish,
+                specialCharacters = emptyList(),
+                item =
+                    UnitExercise(
+                        3,
+                        form,
+                        options = listOf("habló", "hablo", "hablé", "hablaba"),
+                        sentence =
+                            UnitSentence(
+                                "Ayer Ana [[habló]] con su madre.",
+                                "Gestern sprach Ana mit ihrer Mutter.",
+                                setOf(unit.id),
+                            ),
+                    ),
+                checkSize = 0,
+                feedback =
+                    Feedback(
+                        "hablo",
+                        Grade(AnswerResult.WRONG, setOf(AnswerCategory.FORM_CONFUSION), "pres.1sg"),
+                        forms =
+                            FormContrast(
+                                FormLabel("hablo", "hablar", "yo · Präsens"),
+                                FormLabel("habló", "hablar", "él / ella / usted · Indefinido"),
+                            ),
+                    ),
             ),
         )
     }
