@@ -17,9 +17,11 @@ Je Screen ein Unterordner, je Zustand ein Bild in hellem und dunklem Erscheinung
 - Schlägt ein Vergleich fehl, liegen Vergleichsbilder (Referenz, neu, Unterschied) unter
   `app/build/outputs/roborazzi/` als `<zustand>_<light|dark>_compare.png`.
 - Nach dem Aufnehmen die geänderten Bilder ansehen und nur gewollte Änderungen committen.
-- Verglichen wird mit der Voreinstellung von Roborazzi: Kein Pixel darf sich ändern, kleine
-  Farbabstände (Kantenglättung) sind erlaubt. So sind die Bilder unter Windows und in der CI unter
-  Linux gleich.
+- Verglichen wird mit der Voreinstellung von Roborazzi: Kein Pixel darf um mehr als einen kleinen
+  Farbabstand abweichen (Spielraum für Kantenglättung). So sind die Bilder unter Windows und in der
+  CI unter Linux gleich.
+- Die Pfade sind relativ zum Modulordner `app/`, dem Arbeitsverzeichnis der Tests unter Gradle.
+  Tests aus der IDE deshalb mit dem Modul als Arbeitsverzeichnis starten.
 - Inhalte nur aus dem Testlexikon oder erfundene Werte, keine privaten Daten (öffentliches Repo).
   Datumswerte auf 12 Uhr UTC legen, damit der Tag in jeder Zeitzone gleich ist.
 - Keine laufenden Animationen (z. B. Fortschrittsanzeigen) aufnehmen, sie machen die Bilder

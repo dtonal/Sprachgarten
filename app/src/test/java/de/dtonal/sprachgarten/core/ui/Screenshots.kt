@@ -21,7 +21,7 @@ enum class Appearance(
  * writes new references (see `app/src/test/screenshots/README.md`).
  */
 object Screenshots {
-    /** Phone in portrait with the density of most devices; `de` gives the German UI texts. */
+    /** Phone in portrait with the density of most devices; `de` fixes the locale apart from the host. */
     const val DEVICE = "de-w411dp-h891dp-port-xhdpi"
 
     /**

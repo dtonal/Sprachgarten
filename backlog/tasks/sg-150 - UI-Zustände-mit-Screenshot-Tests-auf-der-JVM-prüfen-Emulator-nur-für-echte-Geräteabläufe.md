@@ -3,11 +3,11 @@ id: SG-150
 title: >-
   UI-Zustände mit Screenshot-Tests auf der JVM prüfen, Emulator nur für echte
   Geräteabläufe
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-29T10:44:40Z'
-updated_date: '2026-12-29T12:06:04Z'
+updated_date: '2026-12-29T12:14:46Z'
 labels: []
 milestone: m-5
 dependencies:
@@ -28,7 +28,7 @@ Heute gilt jede UI-Änderung erst als fertig, wenn sie im Emulator gelaufen ist.
 - [x] #1 Compose-Screens lassen sich in den JVM-Unit-Tests als Screenshot rendern und gegen eine Referenz vergleichen; eine Abweichung lässt `testDebugUnitTest` fehlschlagen
 - [x] #2 Referenzbilder werden mit einem dokumentierten Befehl erzeugt oder aktualisiert
 - [x] #3 Mindestens zwei bestehende Screens mit mehreren Zuständen (z. B. leer, gefüllt, Fehler) sind beispielhaft abgedeckt, einschließlich hellem und dunklem Erscheinungsbild
-- [ ] #4 Die Tests laufen stabil in der CI unter Linux und lokal unter Windows mit identischem Ergebnis
+- [x] #4 Die Tests laufen stabil in der CI unter Linux und lokal unter Windows mit identischem Ergebnis
 - [x] #5 Die erzeugten Bilder enthalten keine privaten Daten und nur Inhalte aus dem Testlexikon
 - [x] #6 Die Definition of Done in `backlog/config.yml` und CLAUDE.md legen fest, wann Screenshot-Tests als Nachweis reichen und wann der Emulator weiter nötig ist (mindestens: Abläufe über mehrere Screens, Audio, Kamera, Hintergrundarbeit, Anbindung an andere Apps)
 - [x] #7 Die Laufzeit von `testDebugUnitTest` steigt um höchstens einen in den Notizen begründeten Betrag
@@ -40,7 +40,7 @@ Heute gilt jede UI-Änderung erst als fertig, wenn sie im Emulator gelaufen ist.
 - [x] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
 - [x] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
 - [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
-- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [x] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [x] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
 
@@ -72,6 +72,47 @@ Umsetzung (SG-150):
 - Abhängigkeit SG-146 (Build-Cache) ist noch In Progress; für diese Umsetzung nicht nötig. Beide ändern `gradle.properties` an verschiedenen Stellen, beim späteren Merge ggf. rebasen.
 - Sperrliste: CLAUDE.md, `backlog/config.yml`, doc-5 → kein `low-risk`, der Entwickler merged.
 - DoD 4 (Emulator) entfällt: Die App-UI ändert sich nicht, nur Tests und Doku.
+
+### Review SG-150 (Projektmanager, 2026-12-29)
+
+Geprüft: Branch sg-150-screenshot-tests (PR #142), Stand d5b1c7c
+
+| Kriterium | Ergebnis |
+|---|---|
+| K1 Task-Bezug | ok |
+| K2 Akzeptanzkriterien erfüllt | blockiert |
+| K3 Definition of Done | blockiert |
+| K4 Build, Tests, Stil | ok |
+| K5 Tests für Fachlogik | entfällt |
+| K6 Architekturregeln | ok |
+| K7 Konsistenz mit Konzept-Dokumenten | ok |
+| K8 Kein Scope Creep | ok |
+| K9 Task-Dokumentation | blockiert |
+| K10 Folge-Tasks | ok |
+| K11 Datenschutz, Secrets, Sicherheit | ok |
+| K12 PR-Beschreibung und Label | ok |
+| K13 Code-Qualität und Korrektheit (nur lokal) | Hinweis |
+
+Blockierend:
+- K2: AC #4 (stabil in der CI unter Linux und lokal unter Windows mit identischem Ergebnis) ist nicht abgehakt, und die Implementation Notes begründen das nicht; nur die PR-Beschreibung nennt den ausstehenden Linux-Nachweis. Zum Prüfzeitpunkt steht `Build, Tests, Lint` von PR #142 auf pending (`gh pr checks 142`), der Nachweis fehlt also noch. Behebung: grüne CI abwarten, AC #4 abhaken und das Ergebnis (Run, identisch ohne Neuaufnahme) in den Notizen festhalten.
+- K3: DoD #5 (Akzeptanzkriterien abgehakt, Abschlusszusammenfassung aktualisiert) ist nicht abgehakt und folgt direkt aus AC #4. DoD #4 (Emulator) ist in den Notizen als entfällt begründet und plausibel (keine Änderung unter app/src/main, nur Tests und Doku).
+- K9: Status ist In Progress statt Done (Task-Datei, Frontmatter `status: In Progress`). Laut Auftrag bewusst bis zur grünen CI zurückgehalten; nach doc-5 trotzdem blockierend. Nach dem Nachtrag ist ein erneutes Review nötig, das danach nur noch Backlog-Änderungen sieht.
+
+Hinweise:
+- K4: Eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` im Worktree: BUILD SUCCESSFUL; `testDebugUnitTest` war UP-TO-DATE, also mit identischen Eingaben schon grün gelaufen. Die Ausgabe meldet `Configuration debugCompileClasspath was resolved during configuration time` (Performance-Warnung von Gradle); ob sie mit dem Roborazzi-Plugin neu hinzukommt, habe ich nicht gegen main verglichen.
+- K13: `Screenshots.captureScreen` (app/src/test/java/de/dtonal/sprachgarten/core/ui/Screenshots.kt, Zeile 40) nutzt den relativen Pfad `src/test/screenshots/...`. Das stimmt nur, solange das Arbeitsverzeichnis des Tests der Modulordner `app/` ist (Gradle-Standard). Ein Testlauf mit anderem Arbeitsverzeichnis (z. B. IDE-Konfiguration auf Projektwurzel) findet die Referenz nicht bzw. schreibt sie an den falschen Ort. Kein Fehler im dokumentierten Ablauf, eventuell im README erwähnen.
+- K13: README app/src/test/screenshots/README.md formuliert „Kein Pixel darf sich ändern, kleine Farbabstände (Kantenglättung) sind erlaubt“; das liest sich widersprüchlich. Gemeint ist: kein Pixel über einem kleinen Farbabstand. Nur Wortlaut.
+- K13: Das Qualifier-Präfix `de` in `Screenshots.DEVICE` ist wirkungslos, solange die Standard-Strings in `values/strings.xml` ohnehin deutsch sind; harmlos, aber der Kommentar suggeriert eine Wirkung.
+- K10: Die Vorlage `.github/pull_request_template.md` nennt weiter nur den Emulator als UI-Nachweis. Im PR unter „Hinweise für das Review“ genannt (damit K10 erfüllt), ein Folge-Task auf main wäre für die spätere Angleichung sinnvoll.
+
+Geprüft ohne Befund: Abhängigkeiten nur über libs.versions.toml (Roborazzi 1.84.0, Plugin per alias); keine Imports aus lang.es/lang.sv; Testinhalte (el coche, el agua) stehen in tools/lexicon/testlexicon/es.json; drei Referenzbilder angesehen (lexicon_wishes/load_failed_light, lexicon_wishes/filled_dark, ai_settings/key_rejected_light): keine privaten Daten, kein Key-Wert; Roborazzi ist nur testImplementation und landet nicht in der APK, daher kein Eintrag in den Lizenzhinweisen nötig; kein Test gelöscht oder gelockert; PR ohne Label `low-risk`, korrekt wegen Sperrliste (CLAUDE.md, backlog/config.yml, doc-5); Arbeitsbaum sauber.
+
+REVIEW-ERGEBNIS: BLOCKIERT
+
+Nachtrag nach dem Review:
+- AC #4 belegt: CI-Run 52516955301 (PR #142, Stand d5b1c7c, ubuntu-latest) hat die 12 unter Windows aufgenommenen Referenzbilder im Verify-Modus (roborazzi.test.verify=true) ohne Neuaufnahme verglichen, Build, Tests, Lint grün. Lokal unter Windows auf demselben Stand ebenfalls grün.
+- Review-Hinweise umgesetzt: README-Wortlaut zum Farbabstand präzisiert, Hinweis auf relative Pfade (Arbeitsverzeichnis app/) ergänzt, Kommentar zum Qualifier de korrigiert (legt die Locale unabhängig vom Host fest).
+- Folge zur PR-Vorlage (.github/pull_request_template.md nennt nur den Emulator): als Hinweis für den Entwickler im PR genannt.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
