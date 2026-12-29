@@ -1,6 +1,7 @@
 package de.dtonal.sprachgarten.core.data.personal
 
 import androidx.room.withTransaction
+import de.dtonal.sprachgarten.core.data.DataDispatcher
 import de.dtonal.sprachgarten.core.data.learner.LearnerDatabase
 import de.dtonal.sprachgarten.core.data.learner.Reservation
 import de.dtonal.sprachgarten.core.data.lexicon.LexiconRepository
@@ -9,7 +10,7 @@ import de.dtonal.sprachgarten.core.model.LexiconEntry
 import de.dtonal.sprachgarten.core.model.PersonalWord
 import de.dtonal.sprachgarten.core.model.WordKey
 import de.dtonal.sprachgarten.core.model.comparisonKey
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import java.util.UUID
 import javax.inject.Inject
@@ -41,6 +42,7 @@ internal class VocabularyRepository
         private val personal: PersonalDatabase,
         learner: LearnerDatabase,
         private val lexicon: LexiconRepository,
+        @param:DataDispatcher private val dispatcher: CoroutineDispatcher,
     ) : TrainingVocabulary {
         override suspend fun load() = TrainingWords(personalWords(), reservedIds())
 
@@ -53,7 +55,8 @@ internal class VocabularyRepository
             return Vocabulary(bundled, words, ids.toSet() - words.keys - bundled.keys)
         }
 
-        suspend fun personalWords() = personal.words().all().associate { it.id to it.word() }
+        suspend fun personalWords() =
+            withContext(dispatcher) { personal.words().all().associate { it.id to it.word() } }
 
         suspend fun reservedIds() = reservations.ids()
 
@@ -86,7 +89,7 @@ internal class VocabularyRepository
             id: String?,
             requireNewLemma: Boolean = false,
         ): SaveResult =
-            withContext(Dispatchers.Default) {
+            withContext(dispatcher) {
                 val key = word.key()
                 val bundledWords = lexicon.summaries("es")
                 if (requireNewLemma) {

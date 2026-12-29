@@ -11,6 +11,7 @@ import de.dtonal.sprachgarten.core.model.GrammarUnit
 import de.dtonal.sprachgarten.core.model.LexiconSource
 import de.dtonal.sprachgarten.core.model.PartOfSpeech
 import de.dtonal.sprachgarten.core.model.UnitLadder
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -43,7 +44,7 @@ internal class TestLexiconAssetTest {
         val asset = File("testlexicon-assets/${LexiconDatabase.ASSET_PATH}")
         assertTrue("Build it with tools/lexicon/build_db.py --test-lexicon: $asset", asset.isFile)
         database = LexiconDatabase.open(context, "test-lexicon-asset.db", "install-1") { FileInputStream(asset) }
-        repository = RoomLexiconRepository(database)
+        repository = RoomLexiconRepository(database, Dispatchers.Unconfined)
     }
 
     @After

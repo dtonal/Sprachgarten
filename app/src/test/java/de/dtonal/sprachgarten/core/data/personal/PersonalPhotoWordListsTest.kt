@@ -11,6 +11,7 @@ import de.dtonal.sprachgarten.core.model.LexiconEntry
 import de.dtonal.sprachgarten.core.model.PartOfSpeech
 import de.dtonal.sprachgarten.core.model.PersonalWord
 import de.dtonal.sprachgarten.core.session.FakeLexicon
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -36,7 +37,7 @@ internal class PersonalPhotoWordListsTest {
                 LexiconEntry("es-2", EntryKind.WORD, "coche", PartOfSpeech.NOUN, 1, meanings = listOf("das Auto")),
             ),
         )
-    private val vocabulary = VocabularyRepository(db, learner, lexicon)
+    private val vocabulary = VocabularyRepository(db, learner, lexicon, Dispatchers.Unconfined)
     private val wishes = LexiconWishRepository(db, lexicon, Clock.fixed(now, ZoneOffset.UTC))
     private val lists = PersonalPhotoWordLists(vocabulary, wishes)
 

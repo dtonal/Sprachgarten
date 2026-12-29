@@ -8,14 +8,23 @@ import de.dtonal.sprachgarten.core.model.Gender
 import de.dtonal.sprachgarten.core.model.LexiconEntry
 import de.dtonal.sprachgarten.core.model.LexiconSource
 import de.dtonal.sprachgarten.core.model.PartOfSpeech
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.coroutines.CoroutineContext
 
 @RunWith(RobolectricTestRunner::class)
 internal class LexiconRepositoryTest {
@@ -89,7 +98,7 @@ internal class LexiconRepositoryTest {
                     ),
             )
         database = LexiconDatabase.open(context, "lexicon-test.db", installation = "1", source = source)
-        repository = RoomLexiconRepository(database)
+        repository = RoomLexiconRepository(database, Dispatchers.Unconfined)
     }
 
     @After
@@ -223,7 +232,7 @@ internal class LexiconRepositoryTest {
             val source = LexiconFile(context).build(name = "no-sources.db", version = 1, entries = emptyList())
             val empty = LexiconDatabase.open(context, "lexicon-no-sources.db", installation = "1", source = source)
             try {
-                assertEquals(emptyList<LexiconSource>(), RoomLexiconRepository(empty).sources())
+                assertEquals(emptyList<LexiconSource>(), RoomLexiconRepository(empty, Dispatchers.Unconfined).sources())
             } finally {
                 empty.close()
             }
@@ -237,4 +246,36 @@ internal class LexiconRepositoryTest {
             assertEquals(5, repository.entries(ids).size)
             assertEquals(2, repository.deprecated(ids).size)
         }
+
+    @Test
+    fun `entries by rank are mapped on the injected dispatcher, not the caller's`() =
+        runBlocking {
+            val mapping = CountingDispatcher(Dispatchers.Default)
+            val background = RoomLexiconRepository(database, mapping)
+            val caller = Executors.newSingleThreadExecutor { Thread(it, "caller") }.asCoroutineDispatcher()
+            try {
+                val entries = withContext(caller) { background.entriesByRank("es") }
+
+                assertEquals(repository.entriesByRank("es"), entries)
+                // Room resumes after the query in the context it was called from; for the mapping
+                // after it to run off the caller, that context must be the injected dispatcher.
+                assertTrue("dispatches: ${mapping.dispatches.get()}", mapping.dispatches.get() >= 2)
+            } finally {
+                caller.close()
+            }
+        }
+
+    private class CountingDispatcher(
+        private val delegate: CoroutineDispatcher,
+    ) : CoroutineDispatcher() {
+        val dispatches = AtomicInteger()
+
+        override fun dispatch(
+            context: CoroutineContext,
+            block: Runnable,
+        ) {
+            dispatches.incrementAndGet()
+            delegate.dispatch(context, block)
+        }
+    }
 }

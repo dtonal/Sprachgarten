@@ -4,6 +4,7 @@ import de.dtonal.sprachgarten.core.model.AnswerCategory
 import de.dtonal.sprachgarten.core.model.AnswerResult
 import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.srs.FsrsCard
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -18,7 +19,7 @@ internal class LearningProgressRepositoryTest : LearnerDatabaseTest() {
 
     @Before
     fun createRepositories() {
-        repository = RoomLearningProgressRepository(database)
+        repository = RoomLearningProgressRepository(database, Dispatchers.Unconfined)
         answerLog = RoomAnswerLogRepository(database)
     }
 

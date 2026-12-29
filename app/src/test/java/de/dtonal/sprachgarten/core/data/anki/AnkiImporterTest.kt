@@ -14,6 +14,7 @@ import de.dtonal.sprachgarten.core.model.PartOfSpeech
 import de.dtonal.sprachgarten.core.model.SearchWord
 import de.dtonal.sprachgarten.core.session.SessionRules
 import de.dtonal.sprachgarten.core.srs.FsrsScheduler
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
@@ -37,7 +38,7 @@ internal class AnkiImporterTest {
     private val zone = ZoneId.of("Europe/Berlin")
     private val database = LearnerDatabase.inMemory(ApplicationProvider.getApplicationContext())
     private val links = RoomAnkiNoteLinkRepository(database)
-    private val progress = RoomLearningProgressRepository(database)
+    private val progress = RoomLearningProgressRepository(database, Dispatchers.Unconfined)
     private val anki = MemoryAnki()
     private val store =
         object : AnkiSettingsStore {

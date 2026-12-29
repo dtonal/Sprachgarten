@@ -1,19 +1,24 @@
 package de.dtonal.sprachgarten.core.data.learner
 
 import androidx.room.withTransaction
+import de.dtonal.sprachgarten.core.data.DataDispatcher
 import de.dtonal.sprachgarten.core.model.AnswerRecord
 import de.dtonal.sprachgarten.core.model.EntryProgress
 import de.dtonal.sprachgarten.core.model.LearningStatus
 import de.dtonal.sprachgarten.core.model.NewWordDosage
 import de.dtonal.sprachgarten.core.model.SessionRecord
 import de.dtonal.sprachgarten.core.model.UnitProgress
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.withContext
 import java.time.Instant
 import javax.inject.Inject
 
+/** Lists that grow with every learned word are mapped on [dispatcher], not in the caller's context (SG-154). */
 internal class RoomLearningProgressRepository
     @Inject
     constructor(
         private val database: LearnerDatabase,
+        @param:DataDispatcher private val dispatcher: CoroutineDispatcher,
     ) : LearningProgressRepository {
         private val progressDao = database.entryProgressDao()
         private val answerLogDao = database.answerLogDao()
@@ -21,16 +26,20 @@ internal class RoomLearningProgressRepository
         override suspend fun progress(entryId: String): EntryProgress? = progressDao.get(entryId)?.toModel()
 
         override suspend fun progress(entryIds: Collection<String>): Map<String, EntryProgress> =
-            entryIds
-                .distinct()
-                // SQLite allows a limited number of bound parameters per statement.
-                .chunked(MAX_IDS_PER_QUERY)
-                .flatMap { progressDao.getAll(it) }
-                .associate { it.entryId to it.toModel() }
+            withContext(dispatcher) {
+                entryIds
+                    .distinct()
+                    // SQLite allows a limited number of bound parameters per statement.
+                    .chunked(MAX_IDS_PER_QUERY)
+                    .flatMap { progressDao.getAll(it) }
+                    .associate { it.entryId to it.toModel() }
+            }
 
-        override suspend fun allProgress(): List<EntryProgress> = progressDao.getAll().map { it.toModel() }
+        override suspend fun allProgress(): List<EntryProgress> =
+            withContext(dispatcher) { progressDao.getAll().map { it.toModel() } }
 
-        override suspend fun due(now: Instant): List<EntryProgress> = progressDao.due(now).map { it.toModel() }
+        override suspend fun due(now: Instant): List<EntryProgress> =
+            withContext(dispatcher) { progressDao.due(now).map { it.toModel() } }
 
         override suspend fun statusCounts(): Map<LearningStatus, Int> =
             progressDao.countByStatus().associate { it.status to it.count }

@@ -9,6 +9,7 @@ import de.dtonal.sprachgarten.core.model.UnitCard
 import de.dtonal.sprachgarten.core.model.UnitLadder
 import de.dtonal.sprachgarten.core.model.UnitSentence
 import de.dtonal.sprachgarten.core.model.UnitType
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -106,7 +107,7 @@ internal class LexiconGrammarRepositoryTest {
                     ),
             )
         database = LexiconDatabase.open(context, "grammar-lexicon.db", "install-1", source)
-        repository = RoomLexiconRepository(database)
+        repository = RoomLexiconRepository(database, Dispatchers.Unconfined)
     }
 
     @After

@@ -6,6 +6,7 @@ import de.dtonal.sprachgarten.core.data.learner.LearnerDatabase
 import de.dtonal.sprachgarten.core.data.learner.RoomLearningProgressRepository
 import de.dtonal.sprachgarten.core.data.learner.answer
 import de.dtonal.sprachgarten.core.data.learner.progress
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -61,7 +62,7 @@ internal class LexiconReplacementTest {
     fun `first open copies the asset`() =
         runTest {
             val database = open("install-1", version1)
-            val repository = RoomLexiconRepository(database)
+            val repository = RoomLexiconRepository(database, Dispatchers.Unconfined)
 
             assertEquals(1, repository.version())
             assertEquals(listOf("es-000003", "es-000002", "es-000001"), repository.entriesByRank("es").map { it.id })
@@ -75,7 +76,7 @@ internal class LexiconReplacementTest {
 
             val database = open("install-1", version2)
 
-            assertEquals(1, RoomLexiconRepository(database).version())
+            assertEquals(1, RoomLexiconRepository(database, Dispatchers.Unconfined).version())
             database.close()
         }
 
@@ -85,7 +86,7 @@ internal class LexiconReplacementTest {
             assertEquals(1, install("install-1", version1))
 
             val database = open("install-2", version2)
-            val repository = RoomLexiconRepository(database)
+            val repository = RoomLexiconRepository(database, Dispatchers.Unconfined)
 
             assertEquals(2, repository.version())
             assertEquals(listOf("es-000004", "es-000001"), repository.entriesByRank("es").map { it.id })
@@ -107,7 +108,7 @@ internal class LexiconReplacementTest {
     fun `replacing the lexicon leaves the learner database unchanged`() =
         runTest {
             val learner = LearnerDatabase.open(context)
-            val learnerRepository = RoomLearningProgressRepository(learner)
+            val learnerRepository = RoomLearningProgressRepository(learner, Dispatchers.Unconfined)
             listOf("es-000001", "es-000002", "es-000003").forEach {
                 learnerRepository.recordAnswer(progress(it), answer(it))
             }
@@ -123,7 +124,7 @@ internal class LexiconReplacementTest {
                 assertArrayEquals("$name changed", digest, learnerFileDigests().getValue(name))
             }
             val reopened = LearnerDatabase.open(context)
-            assertEquals(progressBefore, RoomLearningProgressRepository(reopened).allProgress())
+            assertEquals(progressBefore, RoomLearningProgressRepository(reopened, Dispatchers.Unconfined).allProgress())
             reopened.close()
         }
 
@@ -131,7 +132,7 @@ internal class LexiconReplacementTest {
     fun `progress for deprecated and missing entries is skipped, not deleted`() =
         runTest {
             val learner = LearnerDatabase.open(context)
-            val learnerRepository = RoomLearningProgressRepository(learner)
+            val learnerRepository = RoomLearningProgressRepository(learner, Dispatchers.Unconfined)
             listOf("es-000001", "es-000002", "es-000003").forEach {
                 learnerRepository.recordAnswer(progress(it), answer(it))
             }
@@ -139,7 +140,7 @@ internal class LexiconReplacementTest {
 
             val database = open("install-2", version2)
             val learnedIds = learnerRepository.allProgress().map { it.entryId }
-            val trainable = RoomLexiconRepository(database).entries(learnedIds)
+            val trainable = RoomLexiconRepository(database, Dispatchers.Unconfined).entries(learnedIds)
 
             assertEquals(setOf("es-000001"), trainable.keys)
             assertEquals(
@@ -174,7 +175,7 @@ internal class LexiconReplacementTest {
         source: Callable<InputStream>,
     ): Int {
         val database = open(installation, source)
-        val version = RoomLexiconRepository(database).version()
+        val version = RoomLexiconRepository(database, Dispatchers.Unconfined).version()
         database.close()
         return version
     }

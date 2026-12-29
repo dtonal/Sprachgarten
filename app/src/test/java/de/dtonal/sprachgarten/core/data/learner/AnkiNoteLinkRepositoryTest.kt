@@ -2,6 +2,7 @@ package de.dtonal.sprachgarten.core.data.learner
 
 import de.dtonal.sprachgarten.core.model.AnkiLinkKind
 import de.dtonal.sprachgarten.core.model.AnkiNoteLink
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -18,7 +19,7 @@ internal class AnkiNoteLinkRepositoryTest : LearnerDatabaseTest() {
     @Before
     fun createRepositories() {
         links = RoomAnkiNoteLinkRepository(database)
-        progress = RoomLearningProgressRepository(database)
+        progress = RoomLearningProgressRepository(database, Dispatchers.Unconfined)
     }
 
     private fun import(entryId: String) =
