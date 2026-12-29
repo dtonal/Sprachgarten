@@ -26,6 +26,7 @@ ALLOWED = [
     "python -m unittest discover -s .claude/hooks",
     "python -m unittest discover -s tools/lexicon",
     "python -B -m unittest discover -s .codex/hooks",
+    "python -B -m unittest discover -s tools/task",
 ]
 
 BLOCKED = [

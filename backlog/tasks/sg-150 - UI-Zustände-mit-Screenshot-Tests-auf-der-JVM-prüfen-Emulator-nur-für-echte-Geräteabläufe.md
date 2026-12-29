@@ -7,7 +7,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-29T10:44:40Z'
-updated_date: '2026-12-29T12:17:00Z'
+updated_date: '2026-12-29T12:22:06Z'
 labels: []
 milestone: m-5
 dependencies:
@@ -145,6 +145,8 @@ Hinweise:
 Geprüft ohne Befund: Seit d5b1c7c ändert 81e0a0b nur einen KDoc-Kommentar in app/src/test/java/de/dtonal/sprachgarten/core/ui/Screenshots.kt (Zeile 24), app/src/test/screenshots/README.md (Wortlaut Farbabstand, Hinweis auf Arbeitsverzeichnis app/) und die Task-Datei; die drei K13-Hinweise des letzten Reviews sind damit umgesetzt, keine Logik geändert. AC #4 belegt durch `gh pr checks 142`: `Build, Tests, Lint` pass (Run 52516955301, Stand d5b1c7c), Referenzbilder unverändert seit d5b1c7c. Eigener Lauf `./gradlew assembleDebug testDebugUnitTest spotlessCheck lint --console=plain` auf 81e0a0b: BUILD SUCCESSFUL, testDebugUnitTest und lint neu ausgeführt. Status Done, AC #1-#7 und DoD #1-#3, #5, #6 abgehakt, DoD #4 in den Notizen als entfällt begründet, Final Summary vorhanden. PR ohne Label `low-risk`, korrekt wegen Sperrliste (CLAUDE.md, backlog/config.yml, doc-5). Arbeitsbaum sauber, ein Commit noch nicht gepusht.
 
 REVIEW-ERGEBNIS: BESTANDEN
+
+Merge von main (SG-147, SG-148): Konflikt in CLAUDE.md aufgelöst. SG-148 hat CLAUDE.md gestrafft und die Emulator-Abläufe in den Skill geraetepruefung verschoben; die SG-150-Abgrenzung steht jetzt knapp unter „Befehle“ in CLAUDE.md und ausführlich im Skill .claude/skills/geraetepruefung/SKILL.md. Keine Code-Änderung.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

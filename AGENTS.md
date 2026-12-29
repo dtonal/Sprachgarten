@@ -2,60 +2,44 @@
 
 ## Bei jedem Sitzungsbeginn
 
-1. Lies `CLAUDE.md` vollständig. Alle gemeinsamen Regeln einschließlich Architektur,
-   Befehlen, Git-Ablauf, Datenschutz, Secrets und Stolperfallen gelten auch für Codex.
-   Beachte eine vorhandene `CLAUDE.local.md` lokal und veröffentliche sie nie.
-2. Lies Backlog.md unter `backlog/` als einzige gemeinsame Wissensbasis. Lade
-   `backlog://workflow/overview` oder `get_backlog_instructions` und die jeweils
-   erforderlichen Leitfäden für Erstellung, Ausführung und Abschluss. Lies
-   `backlog/config.yml`, aktuelle Aufgaben, Zuständigkeiten und letzte Änderungen.
-   Lies den betroffenen Task samt Notizen, Abhängigkeiten und zugehörigen Dokumenten
-   vollständig. Suche vor neuen Tasks nach vorhandenen Arbeiten. Bei Widersprüchen
-   prüfe die Implementierung und dokumentiere die Abweichung im Task.
-3. Prüfe `git status -sb`, `git worktree list`, jüngste Commits und lokale Diffs.
-   Bewahre auch unversionierte Arbeiten. Bei Überschneidungen zuerst abstimmen.
-   Keine fremden Änderungen zurücksetzen, stagen oder überschreiben.
+1. Lies `CLAUDE.md` vollständig. Alle Regeln dort gelten auch für Codex; „Claude Code“
+   steht dort für den jeweiligen Agenten. Beachte eine vorhandene `CLAUDE.local.md`
+   lokal und veröffentliche sie nie.
+2. Die Abschnitte unter „Bei Bedarf laden“ in `CLAUDE.md` sind Dateien unter
+   `.claude/skills/<name>/SKILL.md`. Lies die passende Datei per Pfad, sobald ihr
+   Anlass eintritt (z. B. `aufraeumen` nach dem Merge, `geraetepruefung` vor der
+   Emulator-Prüfung). Sie gelten für Codex genauso.
+3. Lies den betroffenen Task samt Notizen, Abhängigkeiten und verlinkten Dokumenten.
+   Die Backlog-Leitfäden (`get_backlog_instructions`) nur in den Fällen aus `CLAUDE.md`
+   laden. Bei Widersprüchen die Implementierung prüfen und die Abweichung im Task notieren.
+4. Prüfe `git status -sb`, `git worktree list`, jüngste Commits und lokale Diffs.
+   Bewahre unversionierte Arbeiten, keine fremden Änderungen zurücksetzen, stagen
+   oder überschreiben. Bei Überschneidungen zuerst abstimmen.
 
-## Zusammenarbeit
+## Codex-spezifisch
 
-- Folge „Arbeitsablauf pro Task“ in `CLAUDE.md`. Verwende für eigene Tasks
-  `@codex`. Übernimm laufende Aufgaben nur nach vereinbarter Übergabe.
-  Vergib IDs ausschließlich über Backlog.md im synchronisierten Hauptordner.
-  Koordiniere Starts auf main, prüfe vor dem Commit erneut Status und Zuständigkeit
-  und stage nur die eigenen Dateien. Bei abgewiesenem Push keine Umsetzung starten.
-- MCP ist auf Lesezugriffe begrenzt. Prüfe dessen Projektwurzel vor der Nutzung.
-  Für den maßgeblichen Branch-Stand und alle Änderungen nutze die Backlog-CLI
-  im verifizierten Checkout (`git rev-parse --show-toplevel`, Branch prüfen).
-  Unter Windows z. B. `backlog.cmd task view 69 --plain`. Keine manuellen Task-Edits.
-  Ohne MCP lies die Dateien lokal und lade die Leitfäden über `backlog mcp start`.
-- Nach dem Start auf main ausschließlich im eigenen Geschwister-Worktree arbeiten.
-  Bei fehlenden Rechten gezielt Zugriff anfordern. Zentrale Dateien koordinieren.
-  Jede Sitzung reserviert für ihre Geräteprüfung über `tools/emulator/pool.py`
-  gemäß CLAUDE.md, wartet bei Vollbelegung und beendet danach den Prozess.
-  Bei Übergabe Zwischenstand, offene Punkte und Tests im Task ergänzen.
-- Pflege Plan, Erkenntnisse, Entscheidungen, Probleme, Kriterien, DoD und
-  Abschluss gemäß Backlog-Workflow. Ergänze bestehende Notizen. Neue Aufgaben
-  wie in `CLAUDE.md` zentral anlegen. Keine zweite Wissensbasis.
-- Führe die Projektprüfungen durch, bei Integrationsänderungen zusätzlich
-  `python -B -m unittest discover -s .codex/hooks`. Nach dem Implementierungscommit
-  beauftrage den Subagenten `projektmanager` mit Task, absolutem Worktree, HEAD
-  und Prüfergebnissen. Der Hauptagent hängt das vollständige Review mit
-  `backlog task edit <nr> --append-notes` im Task-Worktree an. Bei Blockern
-  nachbessern und neu prüfen. Ohne unabhängiges Review keinen Freigabestatus behaupten.
-- Auto-Merge mit `low-risk` ist der Normalfall (SG-98, Sperrliste in doc-5 K12).
-  Kein `low-risk` für Agentenanweisungen und Hooks, `.github/`, Schema und
-  Migrationen der dauerhaften Datenbanken, Signierung und Version, Manifest,
-  Gradle-Wrapper und Lizenz.
-  Kein administrativer Merge. Worktree-Ordner räumt nur der Entwickler auf.
+- Assignee `@codex`; beim Start `python tools/task/task.py start <nr> <kurztitel> --agent codex --plan-file <datei>`.
+  Die Befehle von `task.py` sind in `.codex/rules/task.rules` freigegeben; keine Einzelbefehle
+  statt `start`, `pr`, `cleanup` und `stale`. Bei abgewiesenem Push keine Umsetzung starten.
+- MCP ist auf Lesezugriffe begrenzt. Prüfe dessen Projektwurzel vor der Nutzung. Änderungen
+  am Backlog nur mit der CLI im verifizierten Checkout (`git rev-parse --show-toplevel`,
+  Branch prüfen), unter Windows z. B. `backlog.cmd task view 69 --plain`. Keine manuellen
+  Task-Edits. Ohne MCP die Dateien lokal lesen und Leitfäden über `backlog mcp start` laden.
+- Review: Nach dem Implementierungscommit den Subagenten `projektmanager`
+  (`.codex/agents/projektmanager.toml`) mit Task, absolutem Worktree, HEAD und
+  Prüfergebnissen beauftragen. Der Hauptagent hängt das vollständige Review mit
+  `backlog task edit <nr> --append-notes` im Task-Worktree an. Ohne unabhängiges
+  Review keinen Freigabestatus behaupten.
+- Label und Auto-Merge setzt `task.py pr` nach `CLAUDE.md` und doc-5 K12.
 
 ## Schutz und lokale Aktivierung
 
-Secrets nie lesen, erzeugen, kopieren oder ausgeben. Vor Löschaktionen rückfragen.
-Der Hook blockiert typische gefährliche Aufrufe zusätzlich. Er ersetzt weder Sandbox
-noch Berechtigungen und erfasst keine beliebig verschleierten Befehle.
-Keine Schutzregel umgehen. Bei blockierten Löschaktionen den Entwickler übernehmen lassen.
+Der Hook unter `.codex/hooks/` blockiert typische gefährliche Aufrufe zusätzlich zu den
+Regeln aus `CLAUDE.md` (Secrets, Löschen). Er ersetzt weder Sandbox noch Berechtigungen und
+erfasst keine beliebig verschleierten Befehle. Keine Schutzregel umgehen; bei blockierten
+Löschaktionen den Entwickler übernehmen lassen.
 
-Nach dem Merge Codex im vertrauenswürdigen Projekt neu öffnen. Prüfe den Hook
+Nach dem Merge Codex im vertrauenswürdigen Projekt neu öffnen. Prüfe die Regeln unter `.codex/rules/` und den Hook
 in den Einstellungen unter Hooks bzw. mit `/hooks` und bestätige ihn nach Sichtung.
 Prüfe mit `/mcp` den Server backlog und mit einer lesenden Abfrage den richtigen Task.
 Voraussetzungen sind Git, Python 3 und die installierte Backlog.md-CLI im PATH.
