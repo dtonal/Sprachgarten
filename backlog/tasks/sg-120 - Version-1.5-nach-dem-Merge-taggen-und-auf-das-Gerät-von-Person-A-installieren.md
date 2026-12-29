@@ -1,11 +1,11 @@
 ---
 id: SG-120
 title: Version 1.5 nach dem Merge taggen und auf das Gerät von Person A installieren
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-28T18:49:41Z'
-updated_date: '2026-12-28T20:27:47Z'
+updated_date: '2026-12-29T05:37:19Z'
 labels:
   - release
 milestone: m-2
@@ -27,7 +27,7 @@ Abschluss der Auslieferung 1.5 nach doc-10 A5 Schritte 8 und 9, erst nach dem Me
 - [x] #1 Release-APK vom gemergten Stand auf main gebaut (assembleRelease mit echtem Lexikon) oder code-gleich aus SG-119 übernommen, apksigner verify bestanden
 - [x] #2 Tag v1.5 auf den Merge-Commit von SG-119 gesetzt und gepusht
 - [x] #3 APK als sprachgarten-1.5.apk im privaten Ordner Sprachgarten-releases neben dem Projekt abgelegt, nicht veröffentlicht
-- [ ] #4 Auf dem Gerät von Person A per adb install -r ohne Deinstallation installiert; Über die App zeigt Version 1.5 (Build 6) und die erwartete Wortschatz-Version, der Lernstand ist erhalten, der KI-Key ist noch gesetzt
+- [x] #4 Auf dem Gerät von Person A per adb install -r ohne Deinstallation installiert; Über die App zeigt Version 1.5 (Build 6) und die erwartete Wortschatz-Version, der Lernstand ist erhalten, der KI-Key ist noch gesetzt
 <!-- AC:END -->
 
 ## Definition of Done
@@ -36,8 +36,8 @@ Abschluss der Auslieferung 1.5 nach doc-10 A5 Schritte 8 und 9, erst nach dem Me
 - [ ] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
 - [ ] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
 - [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
-- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
-- [ ] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
+- [x] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [x] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -63,4 +63,12 @@ Abschluss der Auslieferung 1.5 nach doc-10 A5 Schritte 8 und 9, erst nach dem Me
 - AnkiDroid auf dem Gerät: Version 2.25.3 (per adb gelesen), also 2.24.0 oder neuer; damit ist der offene Punkt aus SG-81.1 AC #5 erfüllt.
 - Offen bis zur Bestätigung durch den Entwickler (AC #4): Über die App zeigt Version 1.5 (Build 6) und Wortschatz Version 6, Lernstand erhalten, KI-Key gesetzt.
 - DoD 1 bis 4 entfallen: keine Code- oder UI-Änderung, nur Bau, Tag, Ablage und Installation; Build, Tests, spotlessCheck und lint liefen für denselben Code in SG-119 und in der CI von PR #131 grün. DoD 6: nur Task-Dateien geändert, ohne private Angaben.
+
+2026-12-29 – Der Entwickler hat den Abschluss bestätigt: Über die App zeigt auf dem Gerät von Person A Version 1.5 (Build 6) und Wortschatz Version 6, Lernstand erhalten, KI-Key gesetzt (AC #4). DoD 1 bis 4 entfallen wie oben begründet.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Auslieferung 1.5 abgeschlossen (doc-10 A5 Schritte 8 und 9): Release-APK vom gemergten Stand a18f1cf gebaut und geprüft (apksigner gültig, gleiches Zertifikat wie 1.4, versionCode 6, Lexikon Version 6), Tag v1.5 gesetzt und gepusht, APK als sprachgarten-1.5.apk privat in Sprachgarten-releases abgelegt. Per adb install -r ohne Deinstallation auf das Gerät von Person A gebracht; Version, Wortschatz, Lernstand und KI-Key vom Entwickler bestätigt. AnkiDroid 2.25.3 auf dem Gerät, damit SG-81.1 AC #5 erfüllt. Keine Code-Änderung.
+<!-- SECTION:FINAL_SUMMARY:END -->
