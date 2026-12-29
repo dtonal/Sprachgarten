@@ -1,9 +1,11 @@
 ---
 id: SG-159
 title: Version 1.6 nach dem Merge taggen und auf das Gerät von Person A installieren
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-29T17:13:41Z'
+updated_date: '2026-12-29T18:43:03Z'
 labels:
   - release
 milestone: m-4
