@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-29T10:21:21Z'
-updated_date: '2026-12-29T16:00:49Z'
+updated_date: '2026-12-29T16:02:01Z'
 labels:
   - audio
   - ui
@@ -90,33 +90,37 @@ Prüfläufe: `assembleDebug`, `testDebugUnitTest` (inkl. neue Tests `ListeningPr
 
 Screenshot-Test: `app/src/test/screenshots/reading_listening/` (Start und Satz 2 langsam mit beantworteter Frage, hell und dunkel), angesehen. Erste Fassung brach „Abspielen“ um; danach Abspielen breit, Zurück/Weiter darunter.
 
-Emulator (Pool, Debug-Build, Geschichte und Lesetext per sqlite3 in content.db angelegt, kein Key): Der Pool-Emulator hat keine spanische Stimme (Google TTS ohne es-ES-Daten, Snapshot verwirft Nachladen). Belegt ist der Fall ohne Stimme: Archiv ohne „Erst hören“ mit „„Erst hören“ gibt es nur mit einer Stimme für Spanisch.“ (`captures/sg-127/01-lesen-archiv.png`; danach Sprachname von Gerätesprache auf Deutsch umgestellt). Die Höransicht mit echter Stimme prüft der Entwickler auf dem Handy (Entscheidung des Entwicklers vom 29.12.2026), deshalb bleiben AC #9 und DoD #4 offen.
+Emulator (Pool, Debug-Build, Geschichte und Lesetext per sqlite3 in content.db angelegt, kein Key): Der Pool-Emulator hat keine spanische Stimme (Google TTS ohne es-ES-Daten, Snapshot verwirft Nachladen). Belegt ist der Fall ohne Stimme: Archiv ohne „Erst hören“ mit „„Erst hören“ gibt es nur mit einer Stimme für Spanisch.“ (`captures/sg-127/01-lesen-archiv.png`; danach Sprachname von Gerätesprache auf Deutsch umgestellt). Die Höransicht mit echter Stimme prüft der Entwickler auf dem Handy (Entscheidung des Entwicklers vom 29.12.2026), AC #9 und DoD #4 entfallen deshalb hier, siehe Abschluss-Notiz (SG-157).
 
 Befund aus der Geräteprüfung: Beim Start ANR, weil `RoomLexiconRepository.entriesByRank` die Lexikon-Zeilen im Dispatcher des Aufrufers (Main) umwandelt; nicht durch SG-127, Folge-Task SG-154 (Priorität high). Außerdem lief ein Emulator außerhalb des Pools (`Pixel_8_API_35`, seit 07:34) und lastete die CPU aus; dem Entwickler gemeldet.
 
-### Review SG-127 (Projektmanager, 2026-12-29)
-
-Geprüft: sg-127-erst-hoeren, Stand f9a9363
-Prüfläufe: assembleDebug, testDebugUnitTest, spotlessCheck, lint grün (gemeldet zu f9a9363, Worktree sauber); tools/docs/check_index.py ok (gemeldet zu f9a9363); Python-Testsuiten entfallen (keine Änderung unter .claude/hooks, .codex/hooks, tools/)
-
-ok: K1, K4, K5, K6, K7, K8, K10, K11
-entfällt: K12 (noch kein PR; der Diff berührt die Sperrliste mit LearnerDatabase.kt, ReadingLog.kt, TextReadingLog.kt und Schema 13 der Lerner-DB, also kein `low-risk`, Merge durch den Entwickler)
-
-Blockierend:
-- K9: Status ist In Progress statt Done, DoD #5 nicht abgehakt (`backlog task view 127`). Bewusst offen bis zum Handytest, blockiert aber nach doc-5 K9.
-- K3: DoD #4 offen. Audio und der Ablauf über mehrere Screens (Liste, Höransicht mit Stimme, Aufdecken) sind nach CLAUDE.md nur auf dem Gerät nachweisbar; belegt ist nur der Fall ohne Stimme. Der Screenshot-Test `ListeningScreenshotTest` deckt nur die Höransicht der Geschichte ab, nicht den Hörzweig von `TextReaderScreen.kt` (Zeilen 136-151). Nach dem Handytest des Entwicklers nachtragen.
-
-Hinweise:
-- K2: AC #9 nicht abgehakt, in den Notizen begründet (Pool-Emulator ohne es-ES-Stimme, Entscheidung des Entwicklers für den Handytest). Nach dem Test abhaken und die Abweichung Handy statt Emulator vermerken.
-- K13: Die Hörlogik ist in `ReadingViewModel.kt` (Zeilen 195-272) und `TextReaderViewModel.kt` (Zeilen 171-246) fast gleich (startListening, moveAndPlay, updateListening, playSentence, reveal). Ein gemeinsamer Helfer würde spätere Abweichungen zwischen „Lesen“ und „Text lesen“ verhindern.
-
-REVIEW-ERGEBNIS: BLOCKIERT
+- Frühere Runde: Review 2026-12-29 (Projektmanager), Stand f9a9363: BLOCKIERT – Blocker K9: Status ist In Progress statt Done, DoD #5 nicht abgehakt (`backlog task view 127`).; K3: DoD #4 offen. – 2 Hinweise – korrigiert bis bbca9fa
 
 Nach dem Review (K3): Screenshot-Test TextListeningScreenshotTest für die Höransicht von „Text lesen“ ergänzt (app/src/test/screenshots/text_reader_listening/, hell und dunkel, angesehen). K13 (doppelte Hörlogik in beiden ViewModels) bewusst belassen: Text, Zustand und Lesedaten unterscheiden sich je Ansicht; ein gemeinsamer Helfer lohnt erst bei einer dritten Stelle.
 
 Übergabe (29.12.2026): Umsetzung, Tests und Review fertig (Stand 638c352, noch nicht gepusht, kein PR). Offen ist nur der Handytest des Entwicklers mit Release-Build und echter Stimme (Geschichte und Lesetext: Abspielen, Weiter/Zurück, Langsamer, Aufdecken, Frage vor dem Aufdecken). Danach: AC #9, DoD #4 und #5 abhaken (Abweichung Handy statt Emulator vermerken), Status Done, committen, projektmanager mit „Folgerunde seit f9a9363“, python tools/task/task.py compact-reviews, Review committen, python tools/task/task.py pr --body-file <datei> (Sperrliste: Schema/Migration, Merge durch den Entwickler).
 
 Abschluss (Entscheidung des Entwicklers vom 29.12.2026): Der Handytest mit echter Stimme ist nach SG-157 ausgelagert. AC #9 entfällt hier: Im Emulator ist der Fall ohne Stimme belegt (captures/sg-127/01-lesen-archiv.png), die Höransichten von Geschichte und Lesetext per Screenshot-Test (reading_listening, text_reader_listening), Abspielen, Tempo, „Ohne Ton“ und Lesedaten per ViewModel-Tests; die Prüfung mit Stimme folgt in SG-157. DoD #4 entfällt aus demselben Grund. Die Übergabe-Notiz oben ist damit überholt.
+
+### Review SG-127 (Projektmanager, 2026-12-29)
+
+Geprüft: sg-127-erst-hoeren, Stand bbca9fa, Folgerunde seit f9a9363
+Prüfläufe: spotlessCheck und testDebugUnitTest --tests *Listening* grün (gemeldet zu 638c352; 638c352..bbca9fa ändert nur die Task-Datei, Code-Stand identisch, Worktree sauber); assembleDebug, lint unverändert seit f9a9363 (gemeldet zu f9a9363, danach nur Testdatei und Referenzbilder)
+
+ok: K4, K8, K10, K11
+übernommen: K1, K5, K6, K7 (aus Stand f9a9363)
+entfällt: K12 (noch kein PR; Sperrliste durch Schema 13 und Migration der Lerner-DB, kein `low-risk`, Merge durch den Entwickler)
+
+Blockierend:
+keine
+
+Hinweise:
+- K2: AC #9 nicht abgehakt, in den Notizen als entfällt begründet (Abschluss-Notiz, Entscheidung des Entwicklers vom 29.12.2026, Prüfung mit Stimme in SG-157, auf main angelegt mit f2d4fd3). Der Entwickler entscheidet beim Merge.
+- K3: DoD #4 als entfällt begründet. Die Höransichten beider Screens sind jetzt per Screenshot-Test belegt (`reading_listening`, `text_reader_listening`, Bild angesehen), der Fall ohne Stimme im Emulator. Audio und der Ablauf über mehrere Screens mit Stimme sind nach CLAUDE.md nur auf dem Gerät nachweisbar und bis SG-157 unbelegt; vorheriger Blocker damit durch Entscheidung des Entwicklers in einen Hinweis überführt.
+- K9: Status Done, DoD #5 abgehakt, Final Summary angepasst (vorheriger Blocker behoben). Der Emulator-Absatz der Notizen sagt weiter „deshalb bleiben AC #9 und DoD #4 offen“; die Abschluss-Notiz erklärt nur die Übergabe-Notiz für überholt.
+- K13: Doppelte Hörlogik in `ReadingViewModel.kt` und `TextReaderViewModel.kt` bleibt bewusst bestehen (Begründung in den Notizen). Neuer Code nur `TextListeningScreenshotTest.kt`, ohne Befund.
+
+REVIEW-ERGEBNIS: BESTANDEN
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
