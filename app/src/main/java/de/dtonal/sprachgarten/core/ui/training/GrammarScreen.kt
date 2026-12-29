@@ -29,6 +29,9 @@ import de.dtonal.sprachgarten.core.model.AnswerResult
 import de.dtonal.sprachgarten.core.model.UnitCard
 import de.dtonal.sprachgarten.core.model.UnitLadder
 import de.dtonal.sprachgarten.core.session.SentencePuzzle
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
 @Composable
 internal fun GrammarSummary(
@@ -82,15 +85,41 @@ internal fun RulesScreen(
             TextButton(onClick = back) { Text(stringResource(R.string.navigate_back)) }
             if (card == null) {
                 PromptTitle(stringResource(R.string.grammar))
+                Text(
+                    stringResource(R.string.grammar_counts, state.cards.size, state.cards.count { it.mastered }),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(stringResource(R.string.grammar_hint), style = MaterialTheme.typography.bodyMedium)
                 if (state.cards.isEmpty()) Text(stringResource(R.string.grammar_empty))
-                state.cards.forEachIndexed { index, pair ->
+                state.cards.forEachIndexed { index, topic ->
                     OutlinedButton(
                         onClick = { selected = index },
                         modifier = Modifier.fillMaxWidth(),
-                    ) { Text(pair.first) }
+                        shape = MaterialTheme.shapes.large,
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                            Text(topic.name, style = MaterialTheme.typography.titleMedium)
+                            val status = if (topic.mastered) R.string.grammar_mastered else R.string.grammar_learning
+                            Text(stringResource(R.string.grammar_stage, stringResource(status), topic.progress.stage))
+                            val due =
+                                topic.progress.card.due
+                                    .atZone(ZoneId.systemDefault())
+                            Text(
+                                if (topic.dueNow(state.now)) {
+                                    stringResource(R.string.grammar_due_now)
+                                } else {
+                                    stringResource(
+                                        R.string.detail_due,
+                                        DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT).format(due),
+                                    )
+                                },
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
                 }
             } else {
-                Rule(card.first, card.second, actions)
+                Rule(card.name, card.card, actions)
             }
         }
     }

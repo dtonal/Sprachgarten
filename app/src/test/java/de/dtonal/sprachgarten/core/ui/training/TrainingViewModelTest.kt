@@ -269,8 +269,24 @@ internal class TrainingViewModelTest {
             (vm.state.value as TrainingUiState.Rules)
                 .cards
                 .single()
-                .second.rule,
+                .card.rule,
         )
+    }
+
+    @Test
+    fun `grammar topics distinguish settled from mastered and include the exact due instant`() {
+        val vm = startUnit()
+        vm.introduce(false)
+        vm.end()
+        vm.close()
+        vm.showRules()
+        val topic = (vm.state.value as TrainingUiState.Rules).cards.single()
+        val due = topic.progress.card.due
+        assertTrue(!topic.dueNow(due.minusMillis(1)))
+        assertTrue(topic.dueNow(due))
+        assertTrue(topic.dueNow(due.plusMillis(1)))
+        assertTrue(!topic.copy(progress = topic.progress.copy(settledAt = due)).mastered)
+        assertTrue(topic.copy(progress = topic.progress.copy(status = LearningStatus.MASTERED)).mastered)
     }
 
     @Test

@@ -225,6 +225,12 @@
     <string name="grammar_check">Check</string>
     <string name="grammar_unlock">Verstanden, üben</string>
     <string name="grammar_rule">Regel ansehen</string>
+    <string name="grammar_counts">Freigeschaltet: %1$d · Davon sitzen: %2$d</string>
+    <string name="grammar_hint">Damit du mehr Sätze üben kannst, kommen bei den ersten 10 Themen bis zu 2 pro Sitzung und 4 pro Tag dazu. Danach höchstens eins pro Tag, wenn du beim letzten Thema an einem späteren Tag mit einer richtigen Antwort die Endstufe erreichst oder hältst. Ein bestandener Check genügt sofort und zählt extra. Ab 20 gewerteten Antworten brauchst du mindestens 80 % Treffer.</string>
+    <string name="grammar_mastered">Sitzt</string>
+    <string name="grammar_learning">In Übung</string>
+    <string name="grammar_stage">%1$s · Stufe %2$d</string>
+    <string name="grammar_due_now">Jetzt fällig</string>
     <string name="grammar_empty">Hier findest du die Regeln, sobald du sie im Training freigeschaltet hast.</string>
     <string name="grammar_new">Grammatik neu</string>
     <string name="grammar_known">Grammatik schon gekannt</string>
