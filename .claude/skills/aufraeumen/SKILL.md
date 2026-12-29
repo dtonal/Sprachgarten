@@ -3,7 +3,7 @@ name: aufraeumen
 description: Aufräumen nach dem Merge eines Sprachgarten-Task-PRs (Branch löschen mit task.py cleanup, verwaiste Worktrees mit task.py stale, Sonderfälle unter Windows). Laden beim Warten auf den Merge, wenn ein PR gemergt ist oder ein Worktree-Ordner sich nicht löschen lässt.
 ---
 
-# Aufräumen nach dem Merge (SG-67, SG-147)
+# Aufräumen nach dem Merge (SG-67, SG-147, SG-152)
 
 Den Branch räumt der Agent auf, den Worktree-Ordner der Entwickler per Hand, wann es ihm passt, auch gesammelt für mehrere Tasks. Der Agent löscht keine Worktree-Ordner und ruft `git worktree remove` nicht auf. Ein Worktree, der noch liegt, stört nicht: Der nächste Task zweigt von `main` in einem eigenen Worktree ab.
 
@@ -20,6 +20,8 @@ python tools/task/task.py cleanup <nr>
 ```
 
 Der Befehl prüft, dass der PR des Branches `MERGED` ist und der Hauptordner auf `main` steht, verweigert bei nicht committeten Änderungen im Worktree (dann den Entwickler fragen), löst den Branch per `switch --detach` vom Worktree, löscht ihn mit `branch -D` (Git erkennt squash-gemergte Branches nicht als gemergt) und aktualisiert `main` mit `pull --ff-only` und `fetch --prune`. Der Ordner bleibt mit demselben Stand liegen.
+
+Zum Schluss lagert er erledigte Tasks nach `backlog/archive/tasks/` aus und pusht nur diese Dateien auf `main` (`task.py archive`, SG-152; Auswahl und Ablauf in `tools/task/README.md`). Meldet er, dass das Auslagern übersprungen wurde, später `python tools/task/task.py archive` ausführen.
 
 ## Worktree-Ordner aufräumen (Entwickler)
 

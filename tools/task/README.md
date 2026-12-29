@@ -1,6 +1,6 @@
 # Task-Werkzeug (SG-147)
 
-`tools/task/task.py` führt Start, PR und Aufräumen eines Tasks als je einen Befehl aus, dazu das Kürzen früherer Reviews (Arbeitsablauf in `CLAUDE.md`). Es nutzt nur die Python-Standardbibliothek und bricht bei jeder verletzten Vorbedingung ab, bevor es etwas ändert. Freigegeben in `.claude/settings.json` und `.codex/rules/task.rules`. Es ruft nie `gh pr merge --admin` auf, pusht auf `main` nur den Start-Commit der Task-Datei und löscht keine Worktree-Ordner.
+`tools/task/task.py` führt Start, PR und Aufräumen eines Tasks als je einen Befehl aus, dazu das Kürzen früherer Reviews und das Auslagern erledigter Tasks (Arbeitsablauf in `CLAUDE.md`). Es nutzt nur die Python-Standardbibliothek und bricht bei jeder verletzten Vorbedingung ab, bevor es etwas ändert. Freigegeben in `.claude/settings.json` und `.codex/rules/task.rules`. Es ruft nie `gh pr merge --admin` auf, pusht auf `main` nur Backlog-Commits (Start eines Tasks, Auslagern erledigter Tasks) und löscht keine Worktree-Ordner.
 
 Tests: `python -B -m unittest discover -s tools/task`.
 
@@ -41,4 +41,14 @@ Ein Review reicht von der Überschrift `### Review SG-<nr> (…)` bis zur Zeile 
 
 ## `cleanup <nr>` und `stale`
 
-Siehe Skill `aufraeumen` (`.claude/skills/aufraeumen/SKILL.md`).
+Siehe Skill `aufraeumen` (`.claude/skills/aufraeumen/SKILL.md`). `cleanup` ruft zum Schluss `archive` auf; scheitert das, bleibt der Branch trotzdem gelöscht, und das Werkzeug nennt den Grund.
+
+## `archive [--dry-run]`
+
+Lagert erledigte Tasks aus `backlog/tasks/` nach `backlog/archive/tasks/` aus (SG-152), damit `task list`, `task search` und Grep-Suchen nur offene Arbeit zeigen. `backlog task view <nr>` liest ausgelagerte Tasks weiter, `backlog task restore <nr>` holt einen zurück.
+
+- **Wer und wann:** automatisch durch `cleanup` nach jedem Merge, also der Agent, der aufräumt. Von Hand, wenn `cleanup` das Auslagern meldet oder übersprungen hat; `--dry-run` zeigt nur die Auswahl.
+- **Auswahl:** Status Done auf `main` (das setzt erst der Merge, also ist der PR gemergt). Es bleiben Tasks mit lokalem Branch `sg-<nr>-*` (PR offen oder noch nicht aufgeräumt), Eltern eines nicht erledigten Tasks, Tasks, von denen ein nicht erledigter Task abhängt, und Task-Dateien mit lokalen Änderungen. So zeigen Verweise aus offenen Tasks nie ins Archiv, und die Task-Datei eines Branches liegt während Review und PR immer unter `backlog/tasks/`.
+- **Ablauf:** Aus dem Worktree oder dem Hauptordner; wirkt immer auf den Hauptordner, der auf `main` stehen muss, mit demselben Abgleich wie `start` (bricht ab, wenn `main` zugleich ahead und behind ist). Lagert jeden Task mit `backlog task archive SG-<nr>` aus, committet nur diese Pfade als `Backlog: <n> erledigte Tasks auslagern` (IDs im Body) und pusht. Dateien paralleler Sitzungen bleiben unberührt. Lehnt origin den Push ab, bleibt der Commit lokal; der nächste `start` pusht ihn, ist `main` abgewichen, den Entwickler fragen.
+
+Branches alter, schon gemergter Tasks, die nie aufgeräumt wurden, halten ihren Task in `backlog/tasks/`, bis `cleanup <nr>` läuft.

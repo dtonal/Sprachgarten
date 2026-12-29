@@ -5,9 +5,11 @@
     python tools/task/task.py cleanup <nr>
     python tools/task/task.py stale
     python tools/task/task.py compact-reviews
+    python tools/task/task.py archive [--dry-run]
 
 The tool never merges with --admin, never deletes worktree folders and never
-pushes anything to main except the backlog commit that starts a task.
+pushes anything to main except backlog commits: the one that starts a task and
+the one that moves finished tasks to the archive (SG-152).
 """
 
 import argparse
@@ -27,6 +29,7 @@ TASK_NUMBER = re.compile(r"\d+(?:\.\d+)*")
 BRANCH = re.compile(r"sg-(\d+(?:\.\d+)*)-[a-z0-9]+(?:-[a-z0-9]+)*")
 LOW_RISK_LINE = re.compile(r"(?m)^low-risk:.*$")
 PR_URL = re.compile(r"/pull/(\d+)")
+ARCHIVE_DIR = "backlog/archive/tasks"
 
 # Blocklist of doc-5 K12: a pull request touching any of these is merged by the developer.
 BLOCKED_EXACT = {
@@ -208,6 +211,10 @@ def worktree_dir(root, branch):
 
 def task_file(root, number):
     matches = sorted((root / "backlog" / "tasks").glob(f"sg-{number} - *.md"))
+    if not matches and list((root / ARCHIVE_DIR).glob(f"sg-{number} - *.md")):
+        raise TaskError(
+            f"SG-{number} ist ausgelagert ({ARCHIVE_DIR}/). Zurückholen mit `backlog task restore SG-{number}`."
+        )
     if len(matches) != 1:
         raise TaskError(f"Task-Datei für SG-{number} nicht eindeutig gefunden ({len(matches)} Treffer).")
     return matches[0]
@@ -259,6 +266,24 @@ def require_main_checkout(git, root):
         raise TaskError("Der Hauptordner steht nicht auf main.")
 
 
+def sync_main(runner, git):
+    """Bring main level with origin: push pending backlog commits, pull missing ones."""
+    git("fetch", "--quiet", "origin")
+    ahead, behind = ahead_behind(git, "main", "origin/main")
+    if ahead and behind:
+        raise TaskError(
+            f"main ist von origin abgewichen ({ahead} vor, {behind} zurück). Den Entwickler fragen."
+        )
+    if ahead:
+        changed = [p for p in git("diff", "--name-only", "--no-renames", "-z", "origin/main", "main").split("\0") if p]
+        if any(not path.startswith("backlog/") for path in changed):
+            raise TaskError("main hat ungepushte Commits außerhalb von backlog/. Den Entwickler fragen.")
+        runner.say(f"Pushe {ahead} Backlog-Commit(s) von main.")
+        git("push", "--quiet", "origin", "main:main")
+    if behind:
+        git("pull", "--quiet", "--ff-only")
+
+
 # --- start ------------------------------------------------------------------
 
 
@@ -277,20 +302,7 @@ def start(runner, cwd, number, short_title, agent="claude", plan=None):
     if target.exists():
         raise TaskError(f"Worktree-Ordner {target} gibt es schon.")
 
-    git("fetch", "--quiet", "origin")
-    ahead, behind = ahead_behind(git, "main", "origin/main")
-    if ahead and behind:
-        raise TaskError(
-            f"main ist von origin abgewichen ({ahead} vor, {behind} zurück). Den Entwickler fragen."
-        )
-    if ahead:
-        changed = [p for p in git("diff", "--name-only", "--no-renames", "-z", "origin/main", "main").split("\0") if p]
-        if any(not path.startswith("backlog/") for path in changed):
-            raise TaskError("main hat ungepushte Commits außerhalb von backlog/. Den Entwickler fragen.")
-        runner.say(f"Pushe {ahead} Backlog-Commit(s) von main.")
-        git("push", "--quiet", "origin", "main:main")
-    if behind:
-        git("pull", "--quiet", "--ff-only")
+    sync_main(runner, git)
 
     file = task_file(root, number)
     info = front_matter(file)
@@ -502,6 +514,90 @@ def cleanup(runner, cwd, number):
     git("pull", "--quiet", "--ff-only")
     git("fetch", "--quiet", "--prune")
     runner.say(f"Branch {branch} gelöscht, main aktualisiert. Worktree-Ordner bleiben liegen (`task.py stale`).")
+    try:
+        archive(runner, root)
+    except TaskError as error:
+        runner.say(f"Hinweis: erledigte Tasks nicht ausgelagert, später `task.py archive` im Hauptordner.\n{error}")
+
+
+# --- archive ----------------------------------------------------------------
+
+
+def task_number(task_id):
+    """'SG-12.3' -> '12.3'; None for anything else."""
+    prefix, _, number = str(task_id).partition("-")
+    return number if prefix.upper() == "SG" and TASK_NUMBER.fullmatch(number) else None
+
+
+def archivable(tasks, busy_numbers):
+    """Numbers of Done tasks that may leave backlog/tasks/ (SG-152), sorted.
+
+    A Done task stays while a local branch of it exists (PR not merged or not
+    cleaned up yet), while it is the parent of a task that is not Done, or while
+    a task that is not Done depends on it."""
+    still_needed = set()
+    for item in tasks:
+        if item.get("status") == "Done" or item.get("archived"):
+            continue
+        still_needed.add(task_number(item.get("parentTaskId")))
+        still_needed.update(task_number(dep) for dep in item.get("dependencies") or ())
+    numbers = {
+        task_number(item.get("id")) for item in tasks
+        if item.get("status") == "Done" and not item.get("archived")
+    }
+    numbers -= still_needed | set(busy_numbers) | {None}
+    return sorted(numbers, key=lambda n: [int(part) for part in n.split(".")])
+
+
+def archive(runner, cwd, dry_run=False):
+    root = main_root(runner, cwd)
+    git = Git(runner, root)
+    require_main_checkout(git, root)
+    sync_main(runner, git)
+
+    listing = json.loads(runner.run(["backlog", "task", "list", "--json"], cwd=str(root)) or "{}")
+    busy = set()
+    for name in git("branch", "--list", "--format=%(refname:short)", "sg-*").split():
+        match = BRANCH.fullmatch(name)
+        if match:
+            busy.add(match.group(1))
+    dirty = {entry[3:] for entry in git("status", "--porcelain", "-z", "--", "backlog").split("\0") if entry}
+
+    chosen = []
+    for number in archivable(listing.get("tasks", []), busy):
+        matches = sorted((root / "backlog" / "tasks").glob(f"sg-{number} - *.md"))
+        if len(matches) != 1:
+            continue  # known from another branch only, or ambiguous: leave it alone
+        relative = matches[0].relative_to(root).as_posix()
+        if relative in dirty:
+            runner.say(f"SG-{number} übersprungen: {relative} hat lokale Änderungen.")
+            continue
+        chosen.append((number, relative))
+    if not chosen:
+        runner.say("Keine erledigten Tasks zum Auslagern.")
+        return []
+    ids = ", ".join(f"SG-{number}" for number, _ in chosen)
+    if dry_run:
+        runner.say(f"Würde {len(chosen)} Task(s) auslagern: {ids}")
+        return [number for number, _ in chosen]
+
+    paths = []
+    for number, relative in chosen:
+        runner.run(["backlog", "task", "archive", f"SG-{number}"], cwd=str(root))
+        target = f"{ARCHIVE_DIR}/{Path(relative).name}"
+        if not (root / target).is_file() or (root / relative).exists():
+            raise TaskError(f"SG-{number} liegt nach `backlog task archive` nicht unter {ARCHIVE_DIR}/. Erst prüfen.")
+        paths += [relative, target]
+    git("add", "--", *paths)
+    git("commit", "--quiet", "-m", f"Backlog: {len(chosen)} erledigte Tasks auslagern", "-m", ids, "--", *paths)
+    code, _ = git("push", "--quiet", "origin", "main:main", check=False)
+    if code != 0:
+        raise TaskError(
+            "Auslagerung auf main committet, Push abgelehnt (origin hat neue Commits). "
+            "Der nächste `task.py start` pusht ihn, sonst den Entwickler fragen."
+        )
+    runner.say(f"{len(chosen)} erledigte Task(s) nach {ARCHIVE_DIR}/ ausgelagert und gepusht: {ids}")
+    return [number for number, _ in chosen]
 
 
 # --- stale ------------------------------------------------------------------
@@ -673,6 +769,8 @@ def parse(argv):
     c.add_argument("number")
     sub.add_parser("stale", help="Worktree-Ordner zum Entfernen auflisten")
     sub.add_parser("compact-reviews", help="Frühere Reviews in den Task-Notizen auf je eine Zeile kürzen")
+    a = sub.add_parser("archive", help="Erledigte Tasks nach backlog/archive/tasks/ auslagern (SG-152)")
+    a.add_argument("--dry-run", action="store_true", help="nur anzeigen, was ausgelagert würde")
     return parser.parse_args(argv)
 
 
@@ -690,6 +788,8 @@ def main(argv=None, runner=None, cwd=None):
             cleanup(runner, cwd, args.number)
         elif args.command == "compact-reviews":
             compact_reviews(runner, cwd)
+        elif args.command == "archive":
+            archive(runner, cwd, args.dry_run)
         else:
             stale(runner, cwd)
     except TaskError as error:

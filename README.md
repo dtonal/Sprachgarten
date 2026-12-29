@@ -43,7 +43,7 @@ Konzept und Planung liegen im Backlog ([Backlog.md](https://github.com/MrLesk/Ba
 - [Architektur-Entscheidungen (doc-3)](backlog/docs/konzept/doc-3%20-%20Sprachgarten-–-Architektur-Entscheidungen.md)
 - [Architekturdokumentation nach arc42 (doc-16)](backlog/docs/konzept/doc-16%20-%20Sprachgarten-–-Architekturdokumentation-arc42.md): Kontext, Bausteine, Laufzeit, Verteilung, Qualität und Risiken im Überblick
 - weitere Konzepte unter [`backlog/docs/konzept/`](backlog/docs/konzept/), z. B. Lernregeln (doc-4), Datenquellen (doc-6) und Austauschformat (doc-7) für das Lexikon
-- Arbeitsablauf und Review-Kriterien unter [`backlog/docs/workflow/`](backlog/docs/workflow/), Aufgaben unter [`backlog/tasks/`](backlog/tasks/)
+- Arbeitsablauf und Review-Kriterien unter [`backlog/docs/workflow/`](backlog/docs/workflow/), offene Aufgaben unter [`backlog/tasks/`](backlog/tasks/), erledigte unter [`backlog/archive/tasks/`](backlog/archive/tasks/)
 
 `CLAUDE.md` enthält die Arbeitsanweisungen für Claude Code, mit dem das Projekt entwickelt wird.
 

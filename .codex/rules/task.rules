@@ -1,15 +1,16 @@
-# Task workflow tool (SG-147): start, pr, cleanup, stale and compact-reviews (SG-149)
-# run without a prompt.
+# Task workflow tool (SG-147): start, pr, cleanup, stale, compact-reviews (SG-149)
+# and archive (SG-152) run without a prompt.
 # The tool itself never merges with --admin, never deletes worktree folders and
-# pushes to main only the backlog commit that starts a task.
+# pushes to main only backlog commits: starting a task and archiving finished ones.
 prefix_rule(
-    pattern = ["python", "tools/task/task.py", ["start", "pr", "cleanup", "stale", "compact-reviews"]],
+    pattern = ["python", "tools/task/task.py", ["start", "pr", "cleanup", "stale", "compact-reviews", "archive"]],
     decision = "allow",
     justification = "Task workflow from CLAUDE.md, checked by tools/task/test_task.py",
     match = [
         "python tools/task/task.py start 147 task-werkzeug --agent codex",
         "python tools/task/task.py cleanup 147",
         "python tools/task/task.py compact-reviews",
+        "python tools/task/task.py archive --dry-run",
     ],
     not_match = [
         "python tools/task/other.py stale",
