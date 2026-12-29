@@ -3,7 +3,7 @@ id: doc-18
 title: Sprachgarten – Sandbox für KI-Agenten
 type: specification
 created_date: '2026-12-29T15:50:52Z'
-updated_date: '2026-12-29T17:08:40Z'
+updated_date: '2026-12-29T17:23:52Z'
 tags:
   - konzept
   - security
@@ -13,7 +13,33 @@ tags:
 
 *Ergebnis von SG-155 · Stand: 29.12.2026 · Status: F1 bis F4 bestätigt, Umsetzung ausstehend · Grundlage: CLAUDE.md, doc-3 E19, doc-5 K12, doc-10, doc-16 7.3 und 8.6, Skills `secrets`, `review-workflow`, `geraetepruefung`*
 
+<!-- INDEX:BEGIN -->
+**Index**
+
+- Kurzfassung — Ziel und Vorgehen
+- **B1** Was geschützt wird — Daten, Konten und Arbeitsergebnisse
+- **B2** Heutige Lücken — Risiken der aktuellen Arbeitsweise
+- **B3** Umgebung — Isolation und Ressourcen
+  - Vergleich — Alternativen zur VM
+  - Docker Sandboxes für den Pilot — Voraussetzungen und Rückfallweg
+  - Ausstattung — Werkzeuge und Cache
+- **B4** Entwicklungs-Sandbox — Dateien und Anmeldungen
+  - Netz — Freigabeliste
+- **B5** GitHub-Zugang — Maschinenkonto und Pflichtprüfungen
+- **B6** Was zurück auf den PC kommt — Sperrliste und Release-Profil
+- **B7** Ablauf eines Tasks — Von der Planung bis zum Aufräumen
+- **B8** Umsetzung — Phasen und Zuständigkeiten
+  - Ausbruchstests — Negativtests für die Isolation
+  - Noch nicht geprüft — Annahmen für die Umsetzung
+- **B9** Entscheidungen des Entwicklers — Beschlüsse F1 bis F4
+- **B10** Kommunikation mit dem Entwickler — Direkte Sitzung und Telegram
+- **B11** Backlog-Pflege ohne Admin-Bypass — Reservierung, Prüfungen und Archivierung
+- Quellen — Herstellerdokumentation
+<!-- INDEX:END -->
+
 ## Kurzfassung
+
+- **Backlog** – Task-Pflege läuft über automatische Pull Requests. Der normale Ablauf braucht weder Admin-Bypass noch einen privilegierten Dienst auf dem PC.
 
 - **Umgebung:** Jeder Task läuft in einer eigenen kleinen virtuellen Maschine (Docker Sandboxes, Programm `sbx`) auf dem Entwickler-PC. Der Agent darf darin alles, sieht aber keine Dateien von Windows.
 - **GitHub:** Die Sandbox allein reicht nicht. Die Agenten nutzen heute den Admin-Login, der den Branch-Schutz umgehen darf. Sie bekommen ein eigenes Konto ohne diese Rechte.
@@ -125,9 +151,9 @@ Codex bekommt zusätzlich die Adressen von OpenAI. Eine neue Adresse gibt nur de
 
 **Freigabe:** `.github/CODEOWNERS` erfasst die Sperrliste einschließlich der Datei selbst. Das Ruleset verlangt die Freigabe des Entwicklers für diese Pfade und verwirft veraltete Freigaben bei Änderungen am Diff. SG-155.4 prüft das mit einem weiteren Push nach der Freigabe.
 
-**Prüfung unabhängig vom Label:** Für jeden Agenten-PR gelten die K12-Nachweise zu Tests, lokalem Review, K13 und Änderungen seit dem Review. Ein Sperrlistentreffer verlangt zusätzlich die Freigabe. Nur das Einschalten von Auto-Merge durch das Task-Werkzeug hängt vom Label `low-risk` ab. Der Review liest doc-5 aus dem Basisstand des PRs. Änderungen am Prüfmaßstab im PR sind selbst Gegenstand der Prüfung.
+**Prüfung unabhängig vom Label:** Für jeden Agenten-PR mit Umsetzung gelten die K12-Nachweise zu Tests, lokalem Review, K13 und Änderungen seit dem Review. Für reine Backlog- und Dokumentations-PRs gilt das Prüfverfahren in B11. Ein Sperrlistentreffer verlangt zusätzlich die Freigabe. Nur das Einschalten von Auto-Merge durch das Task-Werkzeug hängt vom Label `low-risk` ab. Der Review liest doc-5 aus dem Basisstand des PRs. Änderungen am Prüfmaßstab im PR sind selbst Gegenstand der Prüfung.
 
-**Pflicht-Check:** Vor dem ersten Agenten-PR prüft der Workflow PR-Autor, auslösendes Konto und Herkunftsrepo. Nur zugelassene Kombinationen aus Entwickler und Maschinenkonto im eigenen Repo dürfen den Job mit Secret starten. Ein separater, immer ausgewerteter Pflichtjob ohne Secret verlangt ein erfolgreiches Review für den aktuellen PR-Head. Ein übersprungener, abgebrochener, fehlgeschlagener oder veralteter Review darf keine Freigabe ergeben. Fremde PRs bleiben damit für den regulären Merge gesperrt. SG-155.4 passt doc-3 E19 Bedingung 4 und die Projektregeln an.
+**Pflicht-Check:** Vor dem ersten Agenten-PR prüft der Workflow PR-Autor, auslösendes Konto und Herkunftsrepo. Nur zugelassene Kombinationen aus Entwickler und Maschinenkonto im eigenen Repo dürfen den Job mit Secret starten. Ein separater, immer ausgewerteter Pflichtjob ohne Secret verlangt alle für den aktuellen PR-Head nach B11 erforderlichen Prüfergebnisse einschließlich des jeweils vorgeschriebenen Reviews. Ein übersprungener, abgebrochener, fehlgeschlagener oder veralteter Review darf keine Freigabe ergeben. Fremde PRs bleiben damit für den regulären Merge gesperrt. SG-155.4 passt doc-3 E19 Bedingung 4 und die Projektregeln an.
 
 ## B6 – Was zurück auf den PC kommt
 
@@ -141,15 +167,15 @@ Gemergter Code kann auf dem PC mit Entwicklerrechten laufen. Folgende Regeln beg
 
 | Schritt | Wo | Wer | Änderung gegenüber heute |
 |---|---|---|---|
-| Konzept und Task entwerfen | Entwicklungs-Sandbox | Agent | Vorschlag zur Prüfung an den Entwickler übergeben |
-| Task anlegen, starten | PC, Hauptordner | Entwickler | Vorschlag prüfen und per CLI übernehmen. `task.py start` pusht Status und Branch ohne lokalen Worktree |
-| Sandbox erzeugen | PC | Entwickler, ein Befehl | neu |
-| Umsetzen, Tests, lokales Review | Sandbox | Agent | keine Rückfragen nötig |
+| Konzept und Tasks planen | Planungssandbox | Agent | Offene Entscheidungen nach B10 klären, Tasks per CLI und Backlog-PR anlegen |
+| Sandbox für die Umsetzung erzeugen | PC | Entwickler | Nach Merge der Planung einen Befehl für den gewünschten Task starten |
+| Task starten | Sandbox | Agent | `task.py start` reserviert den Task und veröffentlicht Status, Assignee und Plan im Task-Branch |
+| Umsetzen, Tests, lokales Review | Sandbox | Agent | Rückfragen nach B10 |
 | PR | Sandbox | Agent mit eigenem Konto | `task.py pr` wie bisher |
 | Prüfen, Merge | GitHub | CI, Claude-Review, bei Sperrliste Entwickler | Sperrliste technisch erzwungen |
 | Aufräumen | PC | Entwickler | Sandbox löschen; vorher prüfen, dass alles gepusht ist |
 
-Das Backlog-Board auf dem PC zeigt den Stand weiter an, weil es aktive Remote-Branches einbezieht (`check_active_branches`, `remote_operations`).
+SG-155.10 prüft, ob das Board auf dem PC den aktuellen Stand über aktive Remote-Branches anzeigt (`check_active_branches`, `remote_operations`).
 
 **Emulator:** Screenshot-Tests (SG-150) laufen in der Sandbox. Für weitere Prüfungen installiert ein vom Entwickler gestartetes Skript aus dem geprüften Hauptstand die Debug-APK über `pool.py` ausschließlich in einem Testemulator ohne private Konten oder Daten. Nur die zugehörigen Screenshots und bereinigten Protokolle gehen zurück. Die Sandbox erhält keinen Zugriff auf `adb` oder angeschlossene Telefone.
 
@@ -164,6 +190,7 @@ Das Backlog-Board auf dem PC zeigt den Stand weiter an, weil es aktive Remote-Br
 | 1 | Pilot: ein Task, ohne GitHub-Zugang | SG-155.2 | Build und Tests grün, Ausbruchstests bestanden, Zeiten gemessen |
 | 2 | Festes Abbild und Netzregeln | SG-155.3 | neue Sandbox mit einem Befehl arbeitsbereit |
 | 2 | Direkte Rückfragen und Wiederaufnahme | SG-155.8 | beide Agenten bleiben ohne Telegram erreichbar |
+| 2 | Backlog-PRs und Reservierung nach SG-155.4 | SG-155.10 | parallele Anlage, Start und Archivierung ohne Admin-Bypass getestet |
 | 3 | Ablauf in `task.py`, CLAUDE.md, AGENTS.md | SG-155.5 | ein echter Task läuft bis zum Auto-Merge durch |
 | 4 | Übergabe an den Emulator | SG-155.6 | UI-Task ohne `adb` in der Sandbox geprüft |
 | 4 | Signieren vom Build trennen | SG-155.7 | Release ohne Passwörter für Gradle |
@@ -215,6 +242,27 @@ SG-155.5 übernimmt die Entscheidungen in doc-3 und aktualisiert doc-16 7.3 und 
 **Telegram (SG-155.9).** Ein optionaler Dienst auf dem PC vermittelt kurze Rückfragen, Blockaden, Freigabehinweise und Abschlussmeldungen. Nur dieser Dienst kennt das Bot-Token. Übertragen werden ausschließlich freigegebene Felder ohne private Daten, Secrets oder Protokolle. Der Austausch eröffnet keinen allgemeinen Zugriff auf den PC.
 
 Der Dienst prüft Absender und Chat und ordnet Auswahl oder Freitext über Task, Sitzung und eindeutige Frage-ID genau einer offenen Frage zu. Antworten sind Daten. Sie dürfen weder Befehle ausführen noch Berechtigungen ändern oder PRs freigeben. Die erste gültige Antwort schließt die Frage kanalübergreifend. Ob die automatische Zustellung an laufende Sitzungen sicher möglich ist, wird je Agent geprüft. Andernfalls meldet Telegram nur die Rückfrage und der Entwickler antwortet direkt in der Sitzung.
+
+## B11 – Backlog-Pflege ohne Admin-Bypass
+
+Backlog.md bleibt im Repository. Im Regelbetrieb gelangen Änderungen ausschließlich per PR nach `main`. Der Agent arbeitet mit dem Konto aus B5. Ein lokaler Dienst mit Admin-Rechten entfällt.
+
+**Anlegen und starten.** Zusammengehörige Tasks wie SG-158 und SG-159 können einen gemeinsamen Planungs-PR bilden. Vor dem Merge müssen IDs eindeutig und Abhängigkeiten gültig sein. Bei konkurrierenden Anlagen muss der zweite PR auf dem aktuellen Stand erneut geprüft werden. Bei einer Kollision sind ID und Verweise gemeinsam zu korrigieren.
+
+Nach dem Merge reserviert `task.py start` die Task-ID exklusiv über eine gemeinsame Gegenstelle. Die konkrete Technik und die Wiederaufnahme nach Abbruch prüft SG-155.10 mit zwei getrennten Klonen. Die Anzeige im Board allein sichert keine Reservierung. Erst nach erfolgreicher Reservierung und Veröffentlichung des Task-Branches beginnt die Umsetzung. Notizen, Review und Abschluss gehen mit ihr durch denselben PR.
+
+**Prüfungen.** Vertrauenswürdige Regeln aus dem Basisstand bewerten bei jedem Push den vollständigen Diff einschließlich alter und neuer Pfade sowie betroffener Felder. Ein Label allein erlaubt keine Vereinfachung. Bei einem gemischten PR gelten alle einschlägigen Anforderungen. Unvollständige oder unklare Änderungen erhalten keine automatische Freigabe.
+
+| Änderung | Erforderliche Prüfung |
+|---|---|
+| A – Neue Tasks, zulässige Status- und Planungsänderungen, Archivierung | Struktur, IDs, Referenzen, zulässige Übergänge und Datenschutz. Nach Erfolg Auto-Merge ohne Android-Build. |
+| B – Fachkonzepte, bestehende Akzeptanzkriterien oder entfernte Abhängigkeiten | Inhaltliches Review, bei Dokumenten Indexprüfung. Offene fachliche Entscheidungen klärt der Entwickler vor dem Merge. |
+| C – Geschützte Regeln, insbesondere doc-5, doc-10, doc-18 und `backlog/config.yml` | Persönliche Freigabe nach B5 und Abdeckung durch Sperrliste und CODEOWNERS. |
+| Umsetzung mit Code | Reguläre CI und Reviews nach B5, auch wenn der PR Task-Dateien enthält. |
+
+Für jeden aktuellen PR-Stand müssen die Pflichtjobs ausdrücklich bestätigen, dass alle erforderlichen Prüfungen erfolgreich waren. Ein übersprungener Job ist kein Nachweis. Bis zur geprüften Umstellung bleiben die bisherigen Pflichtprüfungen aktiv.
+
+**Abschluss.** Erledigte Tasks werden nach verifiziertem Merge gebündelt über einen Backlog-PR archiviert. Bei Verwaltungstasks wie SG-159 dokumentiert die Statusänderung nur bestätigte Ergebnisse. Tag, Signierung und Geräteinstallation bleiben eigenständige Schritte mit gesonderten Berechtigungen.
 
 ## Quellen
 
