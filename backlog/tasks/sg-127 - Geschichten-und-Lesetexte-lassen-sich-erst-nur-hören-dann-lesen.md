@@ -1,11 +1,11 @@
 ---
 id: SG-127
 title: Geschichten und Lesetexte lassen sich erst nur hören, dann lesen
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-29T10:21:21Z'
-updated_date: '2026-12-29T15:56:12Z'
+updated_date: '2026-12-29T16:00:49Z'
 labels:
   - audio
   - ui
@@ -56,7 +56,7 @@ Wie „Lesen“ ändert das keinen Lernstand (doc-12 I1). Neue Lesedaten können
 - [x] #2 `./gradlew testDebugUnitTest` ist grün, neue Fachlogik ist mit Unit-Tests abgedeckt
 - [x] #3 `./gradlew spotlessCheck` und `./gradlew lint` laufen ohne Fehler
 - [ ] #4 UI-Änderungen sind im Emulator geprüft (Screenshot als Nachweis, nicht im Repo)
-- [ ] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
+- [x] #5 Akzeptanzkriterien abgehakt, Task-Notizen und Abschlusszusammenfassung aktualisiert
 - [x] #6 Keine privaten Informationen oder Secrets im Diff (öffentliches Repo)
 <!-- DOD:END -->
 
@@ -115,10 +115,12 @@ REVIEW-ERGEBNIS: BLOCKIERT
 Nach dem Review (K3): Screenshot-Test TextListeningScreenshotTest für die Höransicht von „Text lesen“ ergänzt (app/src/test/screenshots/text_reader_listening/, hell und dunkel, angesehen). K13 (doppelte Hörlogik in beiden ViewModels) bewusst belassen: Text, Zustand und Lesedaten unterscheiden sich je Ansicht; ein gemeinsamer Helfer lohnt erst bei einer dritten Stelle.
 
 Übergabe (29.12.2026): Umsetzung, Tests und Review fertig (Stand 638c352, noch nicht gepusht, kein PR). Offen ist nur der Handytest des Entwicklers mit Release-Build und echter Stimme (Geschichte und Lesetext: Abspielen, Weiter/Zurück, Langsamer, Aufdecken, Frage vor dem Aufdecken). Danach: AC #9, DoD #4 und #5 abhaken (Abweichung Handy statt Emulator vermerken), Status Done, committen, projektmanager mit „Folgerunde seit f9a9363“, python tools/task/task.py compact-reviews, Review committen, python tools/task/task.py pr --body-file <datei> (Sperrliste: Schema/Migration, Merge durch den Entwickler).
+
+Abschluss (Entscheidung des Entwicklers vom 29.12.2026): Der Handytest mit echter Stimme ist nach SG-157 ausgelagert. AC #9 entfällt hier: Im Emulator ist der Fall ohne Stimme belegt (captures/sg-127/01-lesen-archiv.png), die Höransichten von Geschichte und Lesetext per Screenshot-Test (reading_listening, text_reader_listening), Abspielen, Tempo, „Ohne Ton“ und Lesedaten per ViewModel-Tests; die Prüfung mit Stimme folgt in SG-157. DoD #4 entfällt aus demselben Grund. Die Übergabe-Notiz oben ist damit überholt.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-„Erst hören“ für Geschichten in „Lesen“ und Lesetexte in „Text lesen“ (doc-17 D5.1, doc-12 I3.8, doc-15 T4.4): Text verdeckt, Satz für Satz vorlesen mit Zurück, Nochmal, Weiter und Langsamer, jederzeit aufdecken; Verständnisfragen schon vorher. Ohne Stimme nicht angeboten, mit kurzem Grund; „Ohne Ton“ verhindert nur das Abspielen des ersten Satzes. Lesedaten halten fest, ob erst gehört wurde und nach wie vielen Sätzen aufgedeckt (Lerner-DB Version 13, echte Migration mit Test). Tempo als Parameter von `SpeechOutput`. Offen: Prüfung mit echter Stimme auf dem Handy durch den Entwickler (AC #9, DoD #4), da der Emulator keine spanische Stimme hat. Schema/Migration: Merge durch den Entwickler.
+„Erst hören“ für Geschichten in „Lesen“ und Lesetexte in „Text lesen“ (doc-17 D5.1, doc-12 I3.8, doc-15 T4.4): Text verdeckt, Satz für Satz vorlesen mit Zurück, Nochmal, Weiter und Langsamer, jederzeit aufdecken; Verständnisfragen schon vorher. Ohne Stimme nicht angeboten, mit kurzem Grund; „Ohne Ton“ verhindert nur das Abspielen des ersten Satzes. Lesedaten halten fest, ob erst gehört wurde und nach wie vielen Sätzen aufgedeckt (Lerner-DB Version 13, echte Migration mit Test). Tempo als Parameter von `SpeechOutput`. Die Prüfung mit echter Stimme auf dem Handy ist nach SG-157 ausgelagert, da der Emulator keine spanische Stimme hat (AC #9, DoD #4 entfallen hier). Schema/Migration: Merge durch den Entwickler.
 <!-- SECTION:FINAL_SUMMARY:END -->
