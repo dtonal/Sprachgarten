@@ -29,8 +29,10 @@
   Unter Windows z. B. `backlog.cmd task view 69 --plain`. Keine manuellen Task-Edits.
   Ohne MCP lies die Dateien lokal und lade die Leitfäden über `backlog mcp start`.
 - Nach dem Start auf main ausschließlich im eigenen Geschwister-Worktree arbeiten.
-  Bei fehlenden Rechten gezielt Zugriff anfordern. Emulator und zentrale Dateien
-  koordinieren. Bei Übergabe Zwischenstand, offene Punkte und Tests im Task ergänzen.
+  Bei fehlenden Rechten gezielt Zugriff anfordern. Zentrale Dateien koordinieren.
+  Jede Sitzung reserviert für ihre Geräteprüfung über `tools/emulator/pool.py`
+  gemäß CLAUDE.md, wartet bei Vollbelegung und beendet danach den Prozess.
+  Bei Übergabe Zwischenstand, offene Punkte und Tests im Task ergänzen.
 - Pflege Plan, Erkenntnisse, Entscheidungen, Probleme, Kriterien, DoD und
   Abschluss gemäß Backlog-Workflow. Ergänze bestehende Notizen. Neue Aufgaben
   wie in `CLAUDE.md` zentral anlegen. Keine zweite Wissensbasis.
